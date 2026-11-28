@@ -718,11 +718,11 @@
         </div>
 
         <!-- AREA 4: Slide Controls (Chevrons + Numeric Indicator) & CTAs -->
-        <div class="fleet-area-actions z-10">
-          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3 sm:gap-4 pt-2 border-t border-slate-800/80">
+        <div class="fleet-area-actions z-10 w-full">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-800/80 w-full min-w-0">
             
             <!-- Slide Counter & Chevron Navigation -->
-            <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap">
+            <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0">
               <div class="flex items-center gap-1.5 shrink-0">
                 <button type="button" class="fleet-chevron-btn min-w-[44px] min-h-[44px]" aria-label="Previous vehicle" onclick="prevFleetVehicle()">
                   <iconify-icon icon="lucide:chevron-left" width="20" height="20"></iconify-icon>
@@ -731,17 +731,17 @@
                   <iconify-icon icon="lucide:chevron-right" width="20" height="20"></iconify-icon>
                 </button>
               </div>
-              <span class="text-xs sm:text-sm font-mono tracking-wider text-slate-300 font-semibold" id="carousel-indicator-text">
+              <span class="text-xs sm:text-sm font-mono tracking-wider text-slate-300 font-semibold min-w-0" id="carousel-indicator-text">
                 01 / 03 • Mercedes-Benz E-Class Sedan
               </span>
             </div>
 
             <!-- Action CTA Buttons -->
-            <div class="flex items-center gap-2 sm:gap-3 w-full xl:w-auto">
-              <a href="/booking.html" class="btn-outline-gold text-xs py-2.5 px-3.5 sm:px-4 flex-1 xl:flex-none text-center min-h-[44px] inline-flex items-center justify-center whitespace-nowrap">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
+              <a href="/booking.html" class="btn-outline-gold text-xs py-2.5 px-4 text-center min-h-[44px] inline-flex items-center justify-center whitespace-nowrap">
                 Direct Booking
               </a>
-              <button type="button" onclick="bookCurrentFleetVehicle()" class="btn-gold text-xs sm:text-sm py-2.5 px-3 sm:px-5 flex-1 xl:flex-none text-center min-h-[44px] shadow-lg shadow-gold/25 inline-flex items-center justify-center gap-1.5 whitespace-nowrap" id="carousel-book-cta">
+              <button type="button" onclick="bookCurrentFleetVehicle()" class="btn-gold text-xs sm:text-sm py-2.5 px-4 sm:px-5 text-center min-h-[44px] shadow-lg shadow-gold/25 inline-flex items-center justify-center gap-1.5 whitespace-nowrap" id="carousel-book-cta">
                 <span class="whitespace-nowrap">Book This Vehicle</span>
                 <iconify-icon icon="lucide:arrow-right" width="16" height="16" class="shrink-0"></iconify-icon>
               </button>
@@ -766,15 +766,9 @@
           <span>Private Sightseeing Directory</span>
         </div>
         <h2 class="text-3xl sm:text-5xl font-bold font-cinzel text-snow mb-4">Book by Tour: 8-Hour Private Alpine Day Tours</h2>
-        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto mb-6">
+        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
           Immerse in the Austrian Alps with an exclusive English-speaking chauffeur. Bespoke pacing, door-to-door hotel service, child seats, and chilled refreshments included at a guaranteed flat rate.
         </p>
-        <div class="flex items-center justify-center gap-3">
-          <a href="/tours.html" class="btn-outline-gold text-xs sm:text-sm py-2 px-5 min-h-[44px] flex items-center gap-2">
-            <iconify-icon icon="lucide:compass" width="16" height="16"></iconify-icon>
-            <span>Explore Full Day Tours Directory</span>
-          </a>
-        </div>
       </div>
 
       <!-- 7 Signature Tour Cards Grid -->

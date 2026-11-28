@@ -601,7 +601,7 @@ iconify-icon {
     grid-template-areas:
       "info visual"
       "amenities visual"
-      "actions visual";
+      "actions actions";
     align-items: center;
     column-gap: 2.5rem;
     row-gap: 1.75rem;
