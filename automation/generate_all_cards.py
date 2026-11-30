@@ -91,10 +91,10 @@ fleet_left,  fl_sz = get_tight_fleet_composite_b64(flip_to_left=True,  max_width
 fleet_right, fr_sz = get_tight_fleet_composite_b64(flip_to_left=False, max_width=560)
 
 # Salzburg backgrounds
-salzburg_panoramic = get_salzburg_cropped_b64(size=(1004, 380), darken=0.88)
-salzburg_right_panel = get_salzburg_cropped_b64(size=(620, 650), darken=0.92)
-salzburg_duotone_full = get_salzburg_cropped_b64(size=(1004, 650), darken=0.68, duotone=True)
-salzburg_faded_back = get_salzburg_cropped_b64(size=(1004, 240), darken=0.35)
+salzburg_panoramic = get_salzburg_cropped_b64(size=(1004, 380), darken=1.0, duotone=False)
+salzburg_right_panel = get_salzburg_cropped_b64(size=(620, 650), darken=1.0, duotone=False)
+salzburg_duotone_full = get_salzburg_cropped_b64(size=(1004, 650), darken=1.0, duotone=False)
+salzburg_faded_back = get_salzburg_cropped_b64(size=(1004, 240), darken=1.0, duotone=False)
 
 qr_wa = get_qr_b64("https://wa.me/436606416464")
 qr_web = get_qr_b64("https://petrans-salzburg.at")
@@ -613,16 +613,19 @@ c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 
   <rect width="{W}" height="{H}" fill="#0B0F19" />
   <image xlink:href="data:image/jpeg;base64,{salzburg_panoramic}" x="0" y="0" width="{W}" height="380" preserveAspectRatio="xMidYMid slice" />
-  <rect x="0" y="0" width="{W}" height="380" fill="url(#c4SkyScrim)" />
+  <!-- Original Salzburg colors preserved with zero sky filter -->
   <rect x="0" y="230" width="{W}" height="150" fill="url(#c4BottomFade)" />
   <line x1="0" y1="365" x2="{W}" y2="365" stroke="url(#c4Gold)" stroke-width="3" />
 
-  <!-- Top Left Brand -->
-  <g transform="translate(48, 42)">
-    <rect x="0" y="0" width="46" height="46" fill="#0B0F19" stroke="#C5A059" stroke-width="2" />
-    <text x="23" y="33" font-family="'Cinzel', serif" font-size="28" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="60" y="25" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-    <text x="60" y="45" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+  <!-- Top Left Brand (clean dark plate so Salzburg sky stays 100% original) -->
+  <g transform="translate(36, 30)">
+    <rect x="0" y="0" width="340" height="68" rx="6" fill="#0B0F19" opacity="0.82" />
+    <g transform="translate(12, 11)">
+      <rect x="0" y="0" width="46" height="46" fill="#0B0F19" stroke="#C5A059" stroke-width="2" />
+      <text x="23" y="33" font-family="'Cinzel', serif" font-size="28" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+      <text x="60" y="25" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+      <text x="60" y="45" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    </g>
   </g>
 
   <!-- Large & Bold Lead Name + Phone -->
@@ -744,7 +747,7 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   <rect width="{W}" height="{H}" fill="#FAF8F4" />
   <g clip-path="url(#c5RightClip)">
     <image xlink:href="data:image/jpeg;base64,{salzburg_right_panel}" x="385" y="0" width="620" height="{H}" preserveAspectRatio="xMidYMid slice" />
-    <rect x="385" y="0" width="620" height="{H}" fill="url(#c5Overlay)" />
+    <!-- Original Salzburg colors preserved -->
   </g>
   <line x1="485" y1="0" x2="385" y2="{H}" stroke="url(#c5Gold)" stroke-width="5" />
 
@@ -856,8 +859,9 @@ c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   <defs>
     <linearGradient id="c6Scrim" x1="0%" y1="0%" x2="100%" y2="0%">
       <stop offset="0%" stop-color="#070A10" stop-opacity="0.92" />
-      <stop offset="45%" stop-color="#070A10" stop-opacity="0.65" />
-      <stop offset="100%" stop-color="#070A10" stop-opacity="0.25" />
+      <stop offset="38%" stop-color="#070A10" stop-opacity="0.82" />
+      <stop offset="50%" stop-color="#070A10" stop-opacity="0.0" />
+      <stop offset="100%" stop-color="#070A10" stop-opacity="0.0" />
     </linearGradient>
     <linearGradient id="c6GoldSpine" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#DFBF77" />

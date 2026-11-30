@@ -1498,6 +1498,13 @@ function appendFormattedChatReply(container, text) {
   });
 }
 
+function deactivatePreviousInteractiveControls(msgContainer) {
+  msgContainer.querySelectorAll(".ai-quick-replies button, .ai-card-action").forEach((btn) => {
+    btn.disabled = true;
+    btn.classList.add("opacity-50", "pointer-events-none");
+  });
+}
+
 function renderAiRichElements(msgContainer, data) {
   if (Array.isArray(data.cards) && data.cards.length > 0) {
     const cardsWrap = document.createElement("div");
@@ -1513,6 +1520,9 @@ function renderAiRichElements(msgContainer, data) {
         img.className = card.type === "vehicle"
           ? "w-20 h-14 object-contain bg-midnight/70 rounded-lg p-1 shrink-0"
           : "w-20 h-14 object-cover rounded-lg shrink-0";
+        img.addEventListener("load", () => {
+          msgContainer.scrollTop = msgContainer.scrollHeight;
+        });
         cardEl.appendChild(img);
       }
 
@@ -1543,7 +1553,7 @@ function renderAiRichElements(msgContainer, data) {
 
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "px-2.5 py-1 rounded-lg bg-gold text-midnight font-bold text-[10px] hover:bg-amber-300 transition shrink-0";
+      btn.className = "ai-card-action px-2.5 py-1 rounded-lg bg-gold text-midnight font-bold text-[10px] hover:bg-amber-300 transition shrink-0 cursor-pointer";
       btn.textContent = card.actionLabel || "Select";
       btn.addEventListener("click", () => sendAiMessage(card.actionValue || card.title));
       bottomRow.appendChild(btn);
@@ -1598,11 +1608,11 @@ function renderAiRichElements(msgContainer, data) {
 
   if (Array.isArray(data.quickReplies) && data.quickReplies.length > 0) {
     const qrWrap = document.createElement("div");
-    qrWrap.className = "mr-4 flex flex-wrap gap-1.5";
+    qrWrap.className = "ai-quick-replies mr-4 flex flex-wrap gap-1.5";
     data.quickReplies.forEach((qr) => {
       const btn = document.createElement("button");
       btn.type = "button";
-      btn.className = "px-2.5 py-1.5 rounded-full bg-midnight border border-gold/40 text-gold hover:bg-gold hover:text-midnight text-[11px] font-semibold transition";
+      btn.className = "px-2.5 py-1.5 rounded-full bg-midnight border border-gold/40 text-gold hover:bg-gold hover:text-midnight text-[11px] font-semibold transition cursor-pointer";
       btn.textContent = qr.label || qr.value;
       btn.addEventListener("click", () => sendAiMessage(qr.value || qr.label));
       qrWrap.appendChild(btn);
@@ -1618,6 +1628,8 @@ async function sendAiMessage(customText) {
 
   const msgContainer = document.getElementById("ai-chat-messages");
   if (!msgContainer) return;
+
+  deactivatePreviousInteractiveControls(msgContainer);
 
   const userDiv = document.createElement("div");
   userDiv.className = "bg-gold/15 border border-gold/30 p-2.5 rounded-xl text-snow ml-6 text-right text-xs";

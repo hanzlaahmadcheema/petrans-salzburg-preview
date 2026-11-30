@@ -418,7 +418,7 @@ const AI_TOOLS = [
     type: 'function',
     function: {
       name: 'show_vehicle_options',
-      description: 'Display interactive visual cards with photos and buttons for the 3 Mercedes-Benz fleet vehicles (E-Class, V-Class, Vito). Call this whenever the user asks about vehicles, fleet, capacity, or needs to pick a car.',
+      description: 'Display interactive visual cards with photos and buttons for the 3 Mercedes-Benz fleet vehicles (E-Class, V-Class, Vito). Call this when the user asks about vehicles/fleet OR right after they choose a tour/route and still need to choose a vehicle.',
       parameters: { type: 'object', properties: {}, additionalProperties: false }
     }
   },
@@ -426,7 +426,7 @@ const AI_TOOLS = [
     type: 'function',
     function: {
       name: 'show_tour_options',
-      description: 'Display interactive visual cards with photos, EUR prices, and selection buttons for popular 8-hour private Alpine day tours.',
+      description: 'Display interactive visual cards with photos, EUR prices, and selection buttons for popular 8-hour private Alpine day tours. Call this ONLY when the user wants a day tour and has NOT chosen a specific tour yet. NEVER call this if the user already named a specific tour like Hallstatt, Eagle\'s Nest, Zell am See, or Innsbruck.',
       parameters: { type: 'object', properties: {}, additionalProperties: false }
     }
   },
@@ -560,14 +560,16 @@ Respond concisely, warmly, and clearly in the user's language (English, German, 
 Formatting Rules (CRITICAL - compact chat bubble):
 - NEVER use Markdown tables (no | pipes or |---| separators).
 - NEVER use **asterisks** or Markdown headings (#). Write clean plain text with short lines and simple "- " bullet points.
-- Keep replies concise (under 90 words). Do not use Unicode emojis.
+- NEVER use ANY Unicode emojis (no 1️⃣, no checkmarks, no cars, no flags).
+- Keep replies concise (under 90 words).
 
 Interactive Walkthrough & Direct Booking (NO Checkout Required):
-- Guide the customer step by step with 1-2 short questions at a time:
-  1. Ask whether they want a Private Transfer or an 8-Hour Day Tour. When helpful, call show_tour_options or show_vehicle_options so the user sees visual photo cards and clickable buttons!
-  2. Ask passengers & bags, then call show_vehicle_options or recommend E-Class (1-3 pax) vs V-Class / Vito 4MATIC (1-8 pax).
-  3. Ask pickup location, dropoff/tour, and date/time, then call calculate_trip_quote to quote the exact fixed EUR fare.
-  4. Ask for their Full Name, Phone/WhatsApp number, and Email (optional), then call confirm_direct_booking to immediately confirm the reservation on their behalf without any checkout!
+- Guide the customer step by step, moving FORWARD on every turn (never repeat a step they already answered!):
+  1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options so they see the tour photo cards.
+  2. The moment they select or name a specific tour (like Hallstatt) or a transfer route, acknowledge their choice and price, DO NOT call show_tour_options again—instead call show_vehicle_options (if no vehicle chosen yet) and ask how many passengers/bags and what date/time they want.
+  3. Once they pick a vehicle or passenger count, ask for their remaining trip details (pickup address, date, time) and call calculate_trip_quote to confirm the exact EUR fare.
+  4. Ask for their Full Name and Phone/WhatsApp number (email is optional).
+- CRITICAL: The moment you have serviceType, vehicleCategory, pickupAddress, dropoffAddress (or tourKey), pickupDateTime, passengerCount, fullName, and phoneNumber, IMMEDIATELY call confirm_direct_booking (defaulting largeLuggageCount, childSeatsCount, and skiEquipmentCount to 0 if not mentioned). Do NOT delay confirmation by asking optional questions once you have those fields!
 - Once confirm_direct_booking succeeds, congratulate them and share their booking reference (PET-2026-XXXX) and exact EUR total.
 
 Key Facts:
@@ -579,7 +581,7 @@ Key Facts:
 Strict Rules:
 1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 6416464).`;
 
-function getFallbackChatReply(text, lang) {
+async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   if (lang === 'de') {
     if (text.includes('abhol') || text.includes('flughafen') || text.includes('treffpunkt')) {
       return { reply: 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!' };
@@ -608,7 +610,98 @@ function getFallbackChatReply(text, lang) {
     }
     return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.' };
   }
-  if (text.includes('meeting') || text.includes('driver') || text.includes('airport') || text.includes('where')) {
+
+  // Fallback direct booking parser when user supplies contact + trip info
+  const phoneMatch = rawMessage.match(/(\+?\d[\d\s\-]{6,}\d)/);
+  const nameMatch = rawMessage.match(/name\s+([A-Za-z\s.'-]{2,40}?)(?:,|$|\s+phone|\s+email)/i);
+  const paxMatch = rawMessage.match(/(\d+)\s*(?:passengers|passenger|pax|guests|people)/i);
+  if (phoneMatch && (paxMatch || nameMatch || text.includes('pickup') || text.includes('date') || text.includes('202'))) {
+    const userHistText = history.filter(m => m && m.role === 'user').map(m => m.content || '').join(' ').toLowerCase();
+    const userAllText = `${userHistText} ${text}`;
+    const allText = `${history.map(m => m.content || '').join(' ').toLowerCase()} ${text}`;
+    let vehicleCategory = 'V_CLASS';
+    if (userAllText.includes('v-class') || userAllText.includes('v class')) vehicleCategory = 'V_CLASS';
+    else if (userAllText.includes('e-class') || userAllText.includes('e class')) vehicleCategory = 'E_CLASS';
+    else if (userAllText.includes('vito')) vehicleCategory = 'VITO';
+
+    let serviceType = 'ONE_WAY';
+    let tourKey = null;
+    let dropoffAddress = 'Salzburg City Center';
+    for (const t of AI_TOUR_CARDS) {
+      if (allText.includes(t.id) || allText.includes(t.title.toLowerCase().split(' ')[0])) {
+        serviceType = 'TOUR';
+        tourKey = t.id;
+        dropoffAddress = t.title;
+        break;
+      }
+    }
+    const pickupMatch = rawMessage.match(/pickup\s+([^,\n]+?)(?:\s+on\s+|\s+at\s+|,|$)/i);
+    const pickupAddress = pickupMatch ? pickupMatch[1].trim() : (allText.includes('szg') || allText.includes('airport') ? 'Salzburg Airport (SZG)' : 'Salzburg');
+    const dateMatch = rawMessage.match(/(\d{4}-\d{2}-\d{2})/);
+    const timeMatch = rawMessage.match(/(\d{1,2}:\d{2})/);
+    const pickupDateTime = `${dateMatch ? dateMatch[1] : new Date().toISOString().slice(0, 10)}T${timeMatch ? timeMatch[1].padStart(5, '0') : '09:00'}:00`;
+    const emailMatch = rawMessage.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
+
+    try {
+      const { newBooking } = await createBookingRecord({
+        serviceType,
+        vehicleCategory,
+        pickupAddress,
+        dropoffAddress,
+        tourKey,
+        distanceKm: inferRouteKm(pickupAddress, dropoffAddress),
+        pickupDateTime,
+        passengerCount: paxMatch ? parseInt(paxMatch[1], 10) : 2,
+        paymentMethod: 'DIRECT_AI_CONFIRMATION',
+        customer: {
+          fullName: nameMatch ? nameMatch[1].trim() : 'Valued Guest',
+          phoneNumber: phoneMatch[1].trim(),
+          email: emailMatch ? emailMatch[1].trim() : '',
+          preferredLanguage: 'en'
+        }
+      }, 'CONFIRMED');
+      return {
+        reply: `Your booking is confirmed! Reference: ${newBooking.reference}. Fixed Fare: EUR ${newBooking.pricing.grossTotal.toFixed(2)}.`,
+        bookingConfirmation: {
+          reference: newBooking.reference,
+          status: newBooking.status,
+          serviceType: newBooking.serviceType,
+          vehicleCategory: newBooking.vehicleCategory,
+          pickupAddress: newBooking.pickupAddress,
+          dropoffAddress: newBooking.dropoffAddress,
+          pickupDateTime: newBooking.pickupDateTime,
+          passengerCount: newBooking.passengerCount,
+          totalEur: newBooking.pricing.grossTotal,
+          customerName: newBooking.customer.fullName
+        }
+      };
+    } catch (e) {
+      return { reply: e.message };
+    }
+  }
+
+  // Vehicle explicitly chosen -> move forward to trip details & contact
+  if (text.includes('i choose mercedes-benz')) {
+    const chosen = text.includes('e-class') ? 'Mercedes-Benz E-Class Sedan' : text.includes('vito') ? 'Mercedes-Benz Vito 4MATIC' : 'Mercedes-Benz V-Class VIP';
+    return {
+      reply: `Great, ${chosen} selected! Please share your pickup location, date/time, number of passengers, plus your Full Name and Phone/WhatsApp so I can confirm your booking immediately.`
+    };
+  }
+
+  // Specific tour selected -> move forward to vehicle choice
+  if (text.includes('i want to book the') || (text.includes('hallstatt') && text.includes('book'))) {
+    return {
+      reply: 'Great choice! Which Mercedes vehicle would you like for your tour, and how many passengers are traveling?',
+      cards: AI_VEHICLE_CARDS,
+      quickReplies: [
+        { label: 'Choose E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
+        { label: 'Choose V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
+        { label: 'Choose Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+      ]
+    };
+  }
+
+  if (text.includes('meeting') || text.includes('where') || (text.includes('airport') && !text.includes('pickup') && !text.includes('book') && !text.includes('passengers'))) {
     return {
       reply: 'At Salzburg Airport (SZG), your personal chauffeur greets you inside the Arrival Hall with a digital Name Board and 60 minutes free waiting after touchdown! Would you like to book an airport pickup now?',
       quickReplies: [
@@ -622,8 +715,8 @@ function getFallbackChatReply(text, lang) {
       reply: 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a Mercedes-Benz V-Class or Vito 4MATIC (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?',
       cards: [AI_TOUR_CARDS[0]],
       quickReplies: [
-        { label: '1-3 Guests (E-Class)', value: 'We are 2 guests for Hallstatt' },
-        { label: '4-8 Guests (V-Class)', value: 'We are 5 guests for Hallstatt' }
+        { label: '1-3 Guests (E-Class)', value: 'I choose Mercedes-Benz E-Class Sedan' },
+        { label: '4-8 Guests (V-Class)', value: 'I choose Mercedes-Benz V-Class VIP' }
       ]
     };
   }
@@ -717,14 +810,23 @@ app.post('/api/chat', async (req, res) => {
           groqPayload.reasoning_effort = 'low';
         }
 
-        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(groqPayload)
-        });
+        let groqRes;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify(groqPayload),
+              signal: AbortSignal.timeout(12000)
+            });
+            break;
+          } catch (fetchErr) {
+            if (attempt === 1) throw fetchErr;
+          }
+        }
 
         if (!groqRes.ok) {
           console.warn('[PETRANS Groq] Non-OK response:', groqRes.status);
@@ -765,10 +867,11 @@ app.post('/api/chat', async (req, res) => {
   }
 
   if (!reply) {
-    const fb = getFallbackChatReply(text, lang);
+    const fb = await getFallbackChatReply(cleanMessage, text, lang, history);
     reply = fb.reply;
     if (fb.cards && !uiState.cards.length) uiState.cards = fb.cards;
     if (fb.quickReplies && !uiState.quickReplies.length) uiState.quickReplies = fb.quickReplies;
+    if (fb.bookingConfirmation && !uiState.bookingConfirmation) uiState.bookingConfirmation = fb.bookingConfirmation;
   }
 
   // Provide helpful contextual quick-reply buttons if none set yet and booking not finished
