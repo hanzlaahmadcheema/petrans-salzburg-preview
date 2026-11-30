@@ -47,8 +47,8 @@ const VEHICLES_DB = {
     maxPax: 3,
     maxLuggage: 2,
     maxCabin: 2,
-    image: '/images/mercedes-e-class.png',
-    peek: '/images/mercedes-e-class-peek.webp',
+    image: '/images/mercedes-e-class-updated.png',
+    peek: '/images/mercedes-e-class-updated.png',
     description: 'Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.'
   },
   'V_CLASS': {
@@ -61,8 +61,8 @@ const VEHICLES_DB = {
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8,
-    image: '/images/mercedes-v-class.png',
-    peek: '/images/mercedes-v-class-peek.webp',
+    image: '/images/mercedes-v-class-updated.png',
+    peek: '/images/mercedes-v-class-updated.png',
     description: 'VIP flagship luxury minivan in Obsidian Black Metallic with nappa leather seating.'
   },
   'VITO': {
@@ -75,8 +75,8 @@ const VEHICLES_DB = {
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8,
-    image: '/images/mercedes-vito.png',
-    peek: '/images/mercedes-vito-peek.webp',
+    image: '/images/mercedes-vito-updated.png',
+    peek: '/images/mercedes-vito-updated.png',
     description: 'Obsidian Black 4MATIC all-wheel drive minivan for alpine ski transport and large groups.'
   }
 };

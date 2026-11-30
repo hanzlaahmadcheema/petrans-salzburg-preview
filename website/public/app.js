@@ -299,8 +299,8 @@ const FLEET_VEHICLES = [
     amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
     amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
     amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
-    poster: '/images/mercedes-e-class-peek.webp',
-    pngFallback: '/images/mercedes-e-class-peek.png',
+    poster: '/images/mercedes-e-class-updated.png',
+    pngFallback: '/images/mercedes-e-class-updated.png',
     indicator: '01 / 03 • Mercedes-Benz E-Class Sedan'
   },
   {
@@ -317,8 +317,8 @@ const FLEET_VEHICLES = [
     amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
     amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
     amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
-    poster: '/images/mercedes-v-class-peek.webp',
-    pngFallback: '/images/mercedes-v-class-peek.png',
+    poster: '/images/mercedes-v-class-updated.png',
+    pngFallback: '/images/mercedes-v-class-updated.png',
     indicator: '02 / 03 • Mercedes-Benz V-Class VIP'
   },
   {
@@ -335,8 +335,8 @@ const FLEET_VEHICLES = [
     amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
     amenity5: { icon: 'lucide:zap', text: 'USB Fast Power' },
     amenity6: { icon: 'lucide:users', text: 'Group Expedition' },
-    poster: '/images/mercedes-vito-peek.webp',
-    pngFallback: '/images/mercedes-vito-peek.png',
+    poster: '/images/mercedes-vito-updated.png',
+    pngFallback: '/images/mercedes-vito-updated.png',
     indicator: '03 / 03 • Mercedes-Benz Vito Tourer 4MATIC'
   }
 ];
