@@ -4,55 +4,12 @@ import math
 import base64
 import subprocess
 import qrcode
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image
 import pypdf
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfgen import canvas
 from reportlab.lib.units import mm
 import shutil
-
-def get_tight_car_b64(image_path, flip_horizontal=False, max_size=(620, 420)):
-    im = Image.open(image_path).convert("RGBA")
-    alpha = im.split()[-1]
-    bbox = alpha.point(lambda x: 255 if x > 10 else 0).getbbox()
-    if bbox:
-        im = im.crop(bbox)
-    if flip_horizontal:
-        im = im.transpose(Image.FLIP_LEFT_RIGHT)
-    if max_size:
-        im.thumbnail(max_size, Image.Resampling.LANCZOS)
-    buf = io.BytesIO()
-    im.save(buf, format="PNG")
-    return base64.b64encode(buf.getvalue()).decode("utf-8"), im.size
-
-def get_salzburg_cropped_b64(size=(1004, 650), darken=1.0, duotone=False):
-    im = Image.open("website/public/images/salzburg-hero.jpg").convert("RGB")
-    im = ImageOps.fit(im, size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.42))
-    if duotone:
-        gray = ImageOps.grayscale(im)
-        im = ImageOps.colorize(gray, black="#090D16", mid="#3B2E1A", white="#D4AF63")
-    if darken != 1.0:
-        im = ImageEnhance.Brightness(im).enhance(darken)
-    buf = io.BytesIO()
-    im.save(buf, format="JPEG", quality=92)
-    return base64.b64encode(buf.getvalue()).decode("utf-8")
-
-def get_qr_b64(url, fill_color="#0B0F19", back_color="#FFFFFF"):
-    qr = qrcode.QRCode(
-        version=1,
-        error_correction=qrcode.constants.ERROR_CORRECT_M,
-        box_size=6,
-        border=1,
-    )
-    qr.add_data(url)
-    qr.make(fit=True)
-    img = qr.make_image(fill_color=fill_color, back_color=back_color)
-    buf = io.BytesIO()
-    img.save(buf, format="PNG")
-    return base64.b64encode(buf.getvalue()).decode("utf-8")
-
-os.makedirs("card", exist_ok=True)
-W, H = 1004, 650
 
 def get_tight_fleet_composite_b64(flip_to_left=True, max_width=560):
     def load_tight(path):
@@ -64,7 +21,6 @@ def get_tight_fleet_composite_b64(flip_to_left=True, max_width=560):
     v = load_tight("website/public/images/mercedes-v-class-updated.png")
     e = load_tight("website/public/images/mercedes-e-class-updated.png")
 
-    # Build right-facing echelon first (matches reference image exactly)
     v_r = v.transpose(Image.FLIP_LEFT_RIGHT)
     e_r = e.transpose(Image.FLIP_LEFT_RIGHT)
     e_r_scaled = e_r.resize((int(e_r.width * 0.82), int(e_r.height * 0.82)), Image.Resampling.LANCZOS)
@@ -87,30 +43,54 @@ def get_tight_fleet_composite_b64(flip_to_left=True, max_width=560):
     comp.save(buf, format="PNG")
     return base64.b64encode(buf.getvalue()).decode("utf-8"), comp.size
 
-fleet_left,  fl_sz = get_tight_fleet_composite_b64(flip_to_left=True,  max_width=560)
-fleet_right, fr_sz = get_tight_fleet_composite_b64(flip_to_left=False, max_width=560)
+def get_salzburg_cropped_b64(size=(1004, 650)):
+    im = Image.open("website/public/images/salzburg-hero.jpg").convert("RGB")
+    from PIL import ImageOps
+    im = ImageOps.fit(im, size, method=Image.Resampling.LANCZOS, centering=(0.5, 0.42))
+    buf = io.BytesIO()
+    im.save(buf, format="JPEG", quality=92)
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
 
-# Salzburg backgrounds
-salzburg_panoramic = get_salzburg_cropped_b64(size=(1004, 380), darken=1.0, duotone=False)
-salzburg_right_panel = get_salzburg_cropped_b64(size=(620, 650), darken=1.0, duotone=False)
-salzburg_duotone_full = get_salzburg_cropped_b64(size=(1004, 650), darken=1.0, duotone=False)
-salzburg_faded_back = get_salzburg_cropped_b64(size=(1004, 240), darken=1.0, duotone=False)
+def get_qr_b64(url, fill_color="#0B0F19", back_color="#FFFFFF"):
+    qr = qrcode.QRCode(
+        version=1,
+        error_correction=qrcode.constants.ERROR_CORRECT_M,
+        box_size=6,
+        border=1,
+    )
+    qr.add_data(url)
+    qr.make(fit=True)
+    img = qr.make_image(fill_color=fill_color, back_color=back_color)
+    buf = io.BytesIO()
+    img.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("utf-8")
+
+os.makedirs("card", exist_ok=True)
+W, H = 1004, 650
+
+fleet_left,  _ = get_tight_fleet_composite_b64(flip_to_left=True,  max_width=560)
+fleet_right, _ = get_tight_fleet_composite_b64(flip_to_left=False, max_width=560)
+
+salzburg_panoramic   = get_salzburg_cropped_b64(size=(1004, 340))
+salzburg_right_panel = get_salzburg_cropped_b64(size=(620, 650))
+salzburg_full_orig   = get_salzburg_cropped_b64(size=(1004, 650))
+salzburg_faded_back  = get_salzburg_cropped_b64(size=(1004, 240))
 
 qr_wa = get_qr_b64("https://wa.me/436606416464")
 qr_web = get_qr_b64("https://petrans-salzburg.at")
 
 # Crisp Vector SVG Icons (24x24 viewBox, ZERO emojis)
-ICON_PHONE = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-ICON_MAIL = '<rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="COLOR" stroke-width="2.2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-ICON_GLOBE = '<circle cx="12" cy="12" r="10" fill="none" stroke="COLOR" stroke-width="2.2"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" fill="none" stroke="COLOR" stroke-width="2.2"/>'
-ICON_PIN = '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" fill="none" stroke="COLOR" stroke-width="2.2"/><circle cx="12" cy="10" r="3" fill="none" stroke="COLOR" stroke-width="2.2"/>'
-ICON_PLANE = '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-ICON_MOUNTAIN = '<path d="m8 3 4 8 5-5 5 15H2L8 3z" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-ICON_SHIELD = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'
-ICON_CAR = '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" fill="none" stroke="COLOR" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="2" fill="none" stroke="COLOR" stroke-width="2.2"/><path d="M9 17h6" fill="none" stroke="COLOR" stroke-width="2.2"/><circle cx="17" cy="17" r="2" fill="none" stroke="COLOR" stroke-width="2.2"/>'
-ICON_CHECK = '<path d="M20 6 9 17l-5-5" fill="none" stroke="COLOR" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_PHONE = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_MAIL = '<rect x="2" y="4" width="20" height="16" rx="2" fill="none" stroke="COLOR" stroke-width="2.4"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_GLOBE = '<circle cx="12" cy="12" r="10" fill="none" stroke="COLOR" stroke-width="2.4"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20" fill="none" stroke="COLOR" stroke-width="2.4"/>'
+ICON_PIN = '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" fill="none" stroke="COLOR" stroke-width="2.4"/><circle cx="12" cy="10" r="3" fill="none" stroke="COLOR" stroke-width="2.4"/>'
+ICON_PLANE = '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_MOUNTAIN = '<path d="m8 3 4 8 5-5 5 15H2L8 3z" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_SHIELD = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
+ICON_CAR = '<path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="7" cy="17" r="2" fill="none" stroke="COLOR" stroke-width="2.4"/><path d="M9 17h6" fill="none" stroke="COLOR" stroke-width="2.4"/><circle cx="17" cy="17" r="2" fill="none" stroke="COLOR" stroke-width="2.4"/>'
+ICON_CHECK = '<path d="M20 6 9 17l-5-5" fill="none" stroke="COLOR" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'
 
-def icon(svg_str, color, x, y, scale=0.85):
+def icon(svg_str, color, x, y, scale=1.0):
     s = svg_str.replace("COLOR", color)
     return f'<g transform="translate({x},{y}) scale({scale})">{s}</g>'
 
@@ -134,7 +114,7 @@ front_checker = generate_checkered_strip(-40, 360, 780, 660, square_size=16, row
 back_checker  = generate_checkered_strip(-40, 270, 880, 670, square_size=16, rows=2)
 
 # ==============================================================================
-# CONCEPT 1: LUXURY RACING TAXI (Both Updated Cars + Large Bold Fonts)
+# CONCEPT 1: LUXURY RACING TAXI (Senior-Friendly Extra-Large Bold Typography)
 # ==============================================================================
 c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
@@ -149,56 +129,50 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
       <stop offset="60%" stop-color="#0B0F19" />
       <stop offset="100%" stop-color="#070A10" />
     </linearGradient>
-    <pattern id="c1Carbon" width="6" height="6" patternUnits="userSpaceOnUse">
-      <rect width="6" height="6" fill="#0B0F19" />
-      <circle cx="1.5" cy="1.5" r="0.8" fill="#162032" opacity="0.6" />
-      <circle cx="4.5" cy="4.5" r="0.8" fill="#162032" opacity="0.6" />
-    </pattern>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c1Dark)" />
-  <rect width="{W}" height="{H}" fill="url(#c1Carbon)" opacity="0.8" />
   <polygon points="0,375 720,650 0,650" fill="url(#c1Gold)" />
   {front_checker}
 
-  <!-- Executive Contact Info (Large & Bold) -->
-  <g transform="translate(48, 52)">
-    <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="48" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
-    <text x="0" y="76" font-family="'Outfit', sans-serif" font-size="20" font-weight="800" fill="#DFBF77" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
-    <line x1="0" y1="94" x2="290" y2="94" stroke="#C5A059" stroke-width="2" opacity="0.55" />
+  <!-- Executive Contact Info (Large & High-Contrast for Effortless Reading) -->
+  <g transform="translate(42, 42)">
+    <text x="0" y="46" font-family="'Outfit', sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
+    <text x="0" y="82" font-family="'Outfit', sans-serif" font-size="22" font-weight="800" fill="#DFBF77" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
+    <line x1="0" y1="100" x2="340" y2="100" stroke="#C5A059" stroke-width="2.5" opacity="0.7" />
 
-    <g transform="translate(0, 128)" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" fill="#F1F5F9">
+    <g transform="translate(0, 132)" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" fill="#FFFFFF">
       <g transform="translate(0, 0)">
-        {icon(ICON_MAIL, "#DFBF77", 0, -2, 0.9)}
-        <text x="34" y="16" font-weight="700">farooqcheema64164@gmail.com</text>
+        {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.08)}
+        <text x="38" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
       </g>
-      <g transform="translate(0, 42)">
-        {icon(ICON_PIN, "#DFBF77", 0, -2, 0.9)}
-        <text x="34" y="16" font-weight="700">Salzburg Airport &amp; City Centre, 5020 AT</text>
+      <g transform="translate(0, 48)">
+        {icon(ICON_PIN, "#DFBF77", 0, -2, 1.08)}
+        <text x="38" y="19" font-weight="800">Salzburg Airport &amp; City Centre, AT</text>
       </g>
-      <g transform="translate(0, 84)">
-        {icon(ICON_GLOBE, "#DFBF77", 0, -2, 0.9)}
-        <text x="34" y="16" font-weight="800" fill="#DFBF77">www.petrans-salzburg.at</text>
+      <g transform="translate(0, 96)">
+        {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.08)}
+        <text x="38" y="19" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
       </g>
     </g>
   </g>
 
-  <!-- 24/7 Phone Callout on Gold Wedge (Large & Bold) -->
-  <g transform="translate(42, 526)">
-    <circle cx="30" cy="30" r="26" fill="#0B0F19" />
-    {icon(ICON_PHONE, "#DFBF77", 17, 17, 1.08)}
-    <text x="70" y="18" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#0B0F19" letter-spacing="1.5">24/7 CHAUFFEUR SERVICE</text>
-    <text x="70" y="52" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#0B0F19" letter-spacing="0.5">+43 660 6416464</text>
+  <!-- 24/7 Phone Callout on Gold Wedge -->
+  <g transform="translate(36, 518)">
+    <circle cx="32" cy="32" r="28" fill="#0B0F19" />
+    {icon(ICON_PHONE, "#DFBF77", 18, 18, 1.15)}
+    <text x="72" y="18" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#0B0F19" letter-spacing="1.5">24/7 CHAUFFEUR SERVICE</text>
+    <text x="72" y="56" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.5">+43 660 6416464</text>
   </g>
 
-  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
-  <g transform="translate(445, 365)">
-    <image xlink:href="data:image/png;base64,{fleet_left}" width="520" height="216" />
+  <!-- Tight 2-Car Echelon Fleet -->
+  <g transform="translate(465, 375)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="505" height="210" />
   </g>
 
   <!-- Brand Badge / Logo -->
-  <g transform="translate(675, 45)">
-    <path d="M 0 0 L 265 0 C 275 0, 280 5, 280 15 L 280 80 C 280 100, 245 105, 215 105 L 0 105 Z" fill="url(#c1Gold)" />
+  <g transform="translate(650, 38)">
+    <path d="M 0 0 L 295 0 C 305 0, 310 5, 310 15 L 310 85 C 310 105, 275 110, 245 110 L 0 110 Z" fill="url(#c1Gold)" />
     <g transform="translate(20, 22)">
       <g transform="translate(0, 2)">
         <rect x="0" y="0" width="8" height="8" fill="#0B0F19" />
@@ -210,9 +184,9 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
         <rect x="16" y="8" width="8" height="8" fill="#FFFFFF" />
         <rect x="24" y="8" width="8" height="8" fill="#0B0F19" />
       </g>
-      <text x="38" y="24" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#0B0F19" letter-spacing="3">PETRANS</text>
-      <text x="38" y="45" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#0B0F19" letter-spacing="1.8">TAXI &amp; TOUR SALZBURG</text>
-      <text x="38" y="62" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="700" fill="#1E293B" letter-spacing="1">WKO CERTIFIED CHAUFFEUR</text>
+      <text x="40" y="26" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#0B0F19" letter-spacing="3">PETRANS</text>
+      <text x="40" y="50" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" letter-spacing="1.8">TAXI &amp; TOUR SALZBURG</text>
+      <text x="40" y="70" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="800" fill="#1E293B" letter-spacing="1">WKO CERTIFIED CHAUFFEUR</text>
     </g>
   </g>
 </svg>
@@ -238,57 +212,57 @@ c1_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   {back_checker}
 
   <!-- WhatsApp QR -->
-  <g transform="translate(80, 32)">
-    <rect width="170" height="205" rx="10" fill="#FFFFFF" />
-    <rect width="170" height="42" rx="10" fill="#C5A059" />
-    <rect y="25" width="170" height="17" fill="#C5A059" />
-    <text x="85" y="28" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-    <image xlink:href="data:image/png;base64,{qr_wa}" x="15" y="50" width="140" height="140" />
+  <g transform="translate(55, 28)">
+    <rect width="175" height="210" rx="10" fill="#FFFFFF" />
+    <rect width="175" height="44" rx="10" fill="#C5A059" />
+    <rect y="25" width="175" height="19" fill="#C5A059" />
+    <text x="87.5" y="30" font-family="'Outfit', sans-serif" font-size="19" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
+    <image xlink:href="data:image/png;base64,{qr_wa}" x="17" y="52" width="141" height="141" />
   </g>
 
-  <!-- Center Brand & Bold Services (Vector Icons, Large Bold Fonts) -->
-  <g transform="translate(310, 40)">
-    <path d="M 0 0 L 360 0 C 375 0, 385 12, 385 28 L 385 68 C 385 88, 355 92, 325 92 L 0 92 Z" fill="url(#c1GoldBack)" />
-    <text x="24" y="38" font-family="'Cinzel', serif" font-size="32" font-weight="900" fill="#0B0F19" letter-spacing="3.5">PETRANS</text>
-    <text x="24" y="64" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#0B0F19" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
+  <!-- Center Brand & Large Services -->
+  <g transform="translate(270, 32)">
+    <path d="M 0 0 L 420 0 C 435 0, 445 12, 445 28 L 445 72 C 445 92, 415 96, 385 96 L 0 96 Z" fill="url(#c1GoldBack)" />
+    <text x="24" y="42" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#0B0F19" letter-spacing="3.5">PETRANS</text>
+    <text x="24" y="72" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#0B0F19" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
 
-    <g transform="translate(0, 118)" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" fill="#F8FAFC">
+    <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
-        {icon(ICON_CAR, "#DFBF77", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700">Mercedes-Benz V-Class &amp; E-Class</text>
+        {icon(ICON_CAR, "#DFBF77", 0, 0, 1.0)}
+        <text x="34" y="19" font-weight="800">Mercedes V-Class &amp; E-Class</text>
       </g>
-      <g transform="translate(0, 36)">
-        {icon(ICON_PLANE, "#DFBF77", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700">Salzburg &amp; Munich Airport Transfers</text>
+      <g transform="translate(0, 42)">
+        {icon(ICON_PLANE, "#DFBF77", 0, 0, 1.0)}
+        <text x="34" y="19" font-weight="800">Salzburg &amp; Munich Airports</text>
       </g>
-      <g transform="translate(0, 72)">
-        {icon(ICON_MOUNTAIN, "#DFBF77", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700">Hallstatt • Zell am See • Eagles Nest</text>
+      <g transform="translate(0, 84)">
+        {icon(ICON_MOUNTAIN, "#DFBF77", 0, 0, 1.0)}
+        <text x="34" y="19" font-weight="800">Hallstatt • Zell am See Tours</text>
       </g>
     </g>
   </g>
 
   <!-- Online Booking QR -->
-  <g transform="translate(755, 32)">
-    <rect width="170" height="205" rx="10" fill="#FFFFFF" />
-    <rect width="170" height="42" rx="10" fill="#C5A059" />
-    <rect y="25" width="170" height="17" fill="#C5A059" />
-    <text x="85" y="28" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
-    <image xlink:href="data:image/png;base64,{qr_web}" x="15" y="50" width="140" height="140" />
+  <g transform="translate(765, 28)">
+    <rect width="175" height="210" rx="10" fill="#FFFFFF" />
+    <rect width="175" height="44" rx="10" fill="#C5A059" />
+    <rect y="25" width="175" height="19" fill="#C5A059" />
+    <text x="87.5" y="30" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
+    <image xlink:href="data:image/png;base64,{qr_web}" x="17" y="52" width="141" height="141" />
   </g>
 
   <!-- Large Bold Phone Callout -->
-  <g transform="translate(50, 505)">
-    <circle cx="36" cy="36" r="32" fill="#0B0F19" />
-    {icon(ICON_PHONE, "#DFBF77", 20, 20, 1.3)}
-    <text x="84" y="22" font-family="'Outfit', sans-serif" font-size="15" font-weight="800" fill="#0B0F19" letter-spacing="1.5">OMER FAROOQ • DIRECT VIP DISPATCH</text>
-    <text x="84" y="64" font-family="'Outfit', sans-serif" font-size="42" font-weight="900" fill="#0B0F19" letter-spacing="1">+43 660 6416464</text>
+  <g transform="translate(45, 502)">
+    <circle cx="38" cy="38" r="34" fill="#0B0F19" />
+    {icon(ICON_PHONE, "#DFBF77", 21, 21, 1.4)}
+    <text x="88" y="24" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#0B0F19" letter-spacing="1.5">OMER FAROOQ • 24/7 VIP DISPATCH</text>
+    <text x="88" y="68" font-family="'Outfit', sans-serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="1">+43 660 6416464</text>
   </g>
 </svg>
 '''
 
 # ==============================================================================
-# CONCEPT 2: EXECUTIVE ALPINE NOIR (Both Updated Cars + Large Bold Fonts)
+# CONCEPT 2: EXECUTIVE ALPINE NOIR (Senior-Friendly Large Bold Typography)
 # ==============================================================================
 c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
@@ -303,7 +277,7 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
       <stop offset="50%" stop-color="#0B0F19" />
       <stop offset="100%" stop-color="#05070B" />
     </linearGradient>
-    <radialGradient id="c2Glow" cx="65%" cy="55%" r="48%">
+    <radialGradient id="c2Glow" cx="68%" cy="52%" r="48%">
       <stop offset="0%" stop-color="#C5A059" stop-opacity="0.22" />
       <stop offset="60%" stop-color="#C5A059" stop-opacity="0.05" />
       <stop offset="100%" stop-color="#0B0F19" stop-opacity="0" />
@@ -311,71 +285,71 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c2Dark)" />
-  <ellipse cx="660" cy="360" rx="340" ry="200" fill="url(#c2Glow)" />
-  <rect x="24" y="24" width="{W - 48}" height="{H - 48}" rx="6" fill="none" stroke="url(#c2Gold)" stroke-width="1.5" opacity="0.5" />
-  <path d="M 24 48 L 24 24 L 48 24 M {W-24} 48 L {W-24} 24 L {W-48} 24 M 24 {H-48} L 24 {H-24} L 48 {H-24} M {W-24} {H-48} L {W-24} {H-24} L {W-48} {H-24}" fill="none" stroke="#DFBF77" stroke-width="3" />
+  <ellipse cx="680" cy="340" rx="340" ry="200" fill="url(#c2Glow)" />
+  <rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="6" fill="none" stroke="url(#c2Gold)" stroke-width="1.5" opacity="0.5" />
+  <path d="M 20 46 L 20 20 L 46 20 M {W-20} 46 L {W-20} 20 L {W-46} 20 M 20 {H-46} L 20 {H-20} L 46 {H-20} M {W-20} {H-46} L {W-20} {H-20} L {W-46} {H-20}" fill="none" stroke="#DFBF77" stroke-width="3" />
 
   <!-- Top Brand -->
-  <g transform="translate(55, 52)">
-    <rect x="0" y="0" width="46" height="46" rx="4" fill="#141B2D" stroke="url(#c2Gold)" stroke-width="1.8" />
-    <text x="23" y="33" font-family="'Cinzel', serif" font-size="30" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="62" y="26" font-family="'Cinzel', serif" font-size="28" font-weight="800" fill="#FFFFFF" letter-spacing="3.5">PETRANS</text>
-    <text x="62" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="700" fill="#DFBF77" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
+  <g transform="translate(46, 44)">
+    <rect x="0" y="0" width="50" height="50" rx="4" fill="#141B2D" stroke="url(#c2Gold)" stroke-width="2" />
+    <text x="25" y="36" font-family="'Cinzel', serif" font-size="32" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+    <text x="66" y="28" font-family="'Cinzel', serif" font-size="32" font-weight="900" fill="#FFFFFF" letter-spacing="3.5">PETRANS</text>
+    <text x="66" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#DFBF77" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
   </g>
 
-  <text x="{W - 55}" y="80" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" fill="#DFBF77" text-anchor="end" letter-spacing="2">WKO LICENSED CHAUFFEUR</text>
+  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" text-anchor="end" letter-spacing="2">WKO LICENSED CHAUFFEUR</text>
 
   <!-- Left Profile (Large & Bold) -->
-  <g transform="translate(55, 165)">
-    <text x="0" y="44" font-family="'Outfit', sans-serif" font-size="46" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
-    <text x="0" y="76" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.5">CEO &amp; LEAD CHAUFFEUR</text>
-    <line x1="0" y1="94" x2="220" y2="94" stroke="#C5A059" stroke-width="2.5" />
+  <g transform="translate(46, 148)">
+    <text x="0" y="48" font-family="'Outfit', sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
+    <text x="0" y="84" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#DFBF77" letter-spacing="2.2">CEO &amp; LEAD CHAUFFEUR</text>
+    <line x1="0" y1="104" x2="270" y2="104" stroke="#C5A059" stroke-width="3" />
 
-    <g transform="translate(0, 128)" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" fill="#E2E8F0">
+    <g transform="translate(0, 138)" font-family="'Plus Jakarta Sans', sans-serif" font-size="19.5" fill="#FFFFFF">
       <g transform="translate(0, 0)">
-        {icon(ICON_CAR, "#DFBF77", 0, -2, 0.85)}
-        <text x="30" y="15" font-weight="700">Mercedes-Benz V-Class &amp; E-Class</text>
+        {icon(ICON_CAR, "#DFBF77", 0, -2, 1.0)}
+        <text x="34" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
       </g>
-      <g transform="translate(0, 36)">
-        {icon(ICON_PLANE, "#DFBF77", 0, -2, 0.85)}
-        <text x="30" y="15" font-weight="700">Salzburg Airport (SZG) Transfers</text>
+      <g transform="translate(0, 44)">
+        {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.0)}
+        <text x="34" y="18" font-weight="800">Salzburg Airport Transfers</text>
       </g>
-      <g transform="translate(0, 72)">
-        {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 0.85)}
-        <text x="30" y="15" font-weight="700">Hallstatt &amp; Alpine Day Tours</text>
+      <g transform="translate(0, 88)">
+        {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.0)}
+        <text x="34" y="18" font-weight="800">Hallstatt &amp; Alpine Tours</text>
       </g>
     </g>
   </g>
 
-  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
-  <g transform="translate(430, 235)">
-    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
+  <!-- Tight 2-Car Echelon Fleet -->
+  <g transform="translate(455, 225)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="510" height="212" />
   </g>
 
-  <!-- Bottom Contact Strip (Large & Bold) -->
-  <g transform="translate(55, 512)">
-    <rect width="{W - 110}" height="82" rx="8" fill="#111827" stroke="rgba(197, 160, 89, 0.4)" stroke-width="1.2" />
+  <!-- Bottom Contact Strip (Extra Wide & Large Fonts for Easy Reading) -->
+  <g transform="translate(40, 495)">
+    <rect width="{W - 80}" height="104" rx="8" fill="#111827" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
 
-    <g transform="translate(24, 24)">
-      {icon(ICON_PHONE, "#DFBF77", 0, 6, 1.0)}
-      <text x="34" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#DFBF77" letter-spacing="1">24/7 DISPATCH</text>
-      <text x="34" y="38" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">+43 660 6416464</text>
+    <g transform="translate(20, 26)">
+      {icon(ICON_PHONE, "#DFBF77", 0, 8, 1.2)}
+      <text x="38" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">24/7 DISPATCH</text>
+      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">+43 660 6416464</text>
     </g>
 
-    <line x1="295" y1="14" x2="295" y2="68" stroke="rgba(197, 160, 89, 0.3)" stroke-width="1.2" />
+    <line x1="300" y1="16" x2="300" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
 
-    <g transform="translate(315, 24)">
-      {icon(ICON_MAIL, "#DFBF77", 0, 6, 0.95)}
-      <text x="32" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#DFBF77" letter-spacing="1">EMAIL</text>
-      <text x="32" y="37" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="700" fill="#FFFFFF">farooqcheema64164@gmail.com</text>
+    <g transform="translate(316, 26)">
+      {icon(ICON_MAIL, "#DFBF77", 0, 8, 1.05)}
+      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">EMAIL</text>
+      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#FFFFFF">farooqcheema64164@gmail.com</text>
     </g>
 
-    <line x1="645" y1="14" x2="645" y2="68" stroke="rgba(197, 160, 89, 0.3)" stroke-width="1.2" />
+    <line x1="665" y1="16" x2="665" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
 
-    <g transform="translate(665, 24)">
-      {icon(ICON_GLOBE, "#DFBF77", 0, 6, 0.95)}
-      <text x="32" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#DFBF77" letter-spacing="1">SALZBURG, AT</text>
-      <text x="32" y="37" font-family="'Outfit', sans-serif" font-size="18" font-weight="800" fill="#DFBF77">petrans-salzburg.at</text>
+    <g transform="translate(680, 26)">
+      {icon(ICON_GLOBE, "#DFBF77", 0, 8, 1.05)}
+      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">WEBSITE</text>
+      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="900" fill="#DFBF77">petrans-salzburg.at</text>
     </g>
   </g>
 </svg>
@@ -396,51 +370,51 @@ c2_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c2DarkB)" />
-  <rect x="24" y="24" width="{W - 48}" height="{H - 48}" rx="6" fill="none" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.5" />
-  <path d="M 24 48 L 24 24 L 48 24 M {W-24} 48 L {W-24} 24 L {W-48} 24 M 24 {H-48} L 24 {H-24} L 48 {H-24} M {W-24} {H-48} L {W-24} {H-24} L {W-48} {H-24}" fill="none" stroke="#DFBF77" stroke-width="3" />
+  <rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="6" fill="none" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.5" />
+  <path d="M 20 46 L 20 20 L 46 20 M {W-20} 46 L {W-20} 20 L {W-46} 20 M 20 {H-46} L 20 {H-20} L 46 {H-20} M {W-20} {H-46} L {W-20} {H-20} L {W-46} {H-20}" fill="none" stroke="#DFBF77" stroke-width="3" />
 
-  <g transform="translate(220, 200)">
-    <circle cx="0" cy="0" r="76" fill="#141B2D" stroke="url(#c2GoldB)" stroke-width="2.5" />
-    <text x="0" y="24" font-family="'Cinzel', serif" font-size="68" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="0" y="128" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
-    <text x="0" y="158" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <text x="0" y="192" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
-    <text x="0" y="222" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 6416464</text>
+  <g transform="translate(220, 175)">
+    <circle cx="0" cy="0" r="78" fill="#141B2D" stroke="url(#c2GoldB)" stroke-width="2.5" />
+    <text x="0" y="24" font-family="'Cinzel', serif" font-size="70" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+    <text x="0" y="132" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
+    <text x="0" y="164" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="210" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
+    <text x="0" y="250" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 6416464</text>
   </g>
 
-  <line x1="435" y1="80" x2="435" y2="{H - 80}" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.35" />
+  <line x1="435" y1="75" x2="435" y2="{H - 75}" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.4" />
 
-  <g transform="translate(480, 90)">
-    <text x="0" y="20" font-family="'Outfit', sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" letter-spacing="1">VIP Chauffeur Dispatch</text>
-    <text x="0" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#DFBF77">Scan for instant WhatsApp or online fares:</text>
+  <g transform="translate(475, 78)">
+    <text x="0" y="22" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" letter-spacing="1">VIP Chauffeur Dispatch</text>
+    <text x="0" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="16.5" font-weight="700" fill="#DFBF77">Scan for instant WhatsApp or booking:</text>
 
-    <g transform="translate(0, 80)">
-      <rect width="185" height="245" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
-      <rect width="185" height="40" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="185" height="18" fill="url(#c2GoldB)" />
-      <text x="92.5" y="26" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-      <rect x="20" y="54" width="145" height="145" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="22" y="56" width="141" height="141" />
-      <text x="92.5" y="224" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">+43 660 6416464</text>
+    <g transform="translate(0, 82)">
+      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
+      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
+      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
+      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="25" y="61" width="145" height="145" />
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(225, 80)">
-      <rect width="185" height="245" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
-      <rect width="185" height="40" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="185" height="18" fill="url(#c2GoldB)" />
-      <text x="92.5" y="26" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">ONLINE BOOKING</text>
-      <rect x="20" y="54" width="145" height="145" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="22" y="56" width="141" height="141" />
-      <text x="92.5" y="224" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petrans-salzburg.at</text>
+    <g transform="translate(225, 82)">
+      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
+      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
+      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
+      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="25" y="61" width="145" height="145" />
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle">petrans-salzburg.at</text>
     </g>
 
-    <text x="0" y="370" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#DFBF77">Salzburg Airport • Hallstatt • Zell am See • Munich • Vienna</text>
+    <text x="0" y="395" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77">Salzburg • Hallstatt • Zell am See • Munich • Vienna</text>
   </g>
 </svg>
 '''
 
 # ==============================================================================
-# CONCEPT 3: ALPINE PLATINUM MINIMALIST (Both Updated Cars + Large Bold Fonts)
+# CONCEPT 3: ALPINE PLATINUM MINIMALIST (Senior-Friendly Large Bold Typography)
 # ==============================================================================
 c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
@@ -457,70 +431,70 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c3Plat)" />
-  <rect x="0" y="0" width="14" height="{H}" fill="url(#c3GoldBar)" />
-  <rect x="26" y="24" width="{W - 50}" height="{H - 48}" fill="none" stroke="#CBD5E1" stroke-width="1.2" />
+  <rect x="0" y="0" width="16" height="{H}" fill="url(#c3GoldBar)" />
+  <rect x="26" y="20" width="{W - 46}" height="{H - 40}" fill="none" stroke="#CBD5E1" stroke-width="1.5" />
 
   <!-- Top Brand -->
-  <g transform="translate(55, 52)">
-    <circle cx="22" cy="22" r="20" fill="#0F172A" />
-    <text x="22" y="30" font-family="'Cinzel', serif" font-size="24" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="56" y="24" font-family="'Cinzel', serif" font-size="28" font-weight="900" fill="#0F172A" letter-spacing="3.5">PETRANS</text>
-    <text x="56" y="43" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="800" fill="#9A7B38" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
+  <g transform="translate(48, 44)">
+    <circle cx="24" cy="24" r="22" fill="#0F172A" />
+    <text x="24" y="33" font-family="'Cinzel', serif" font-size="26" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+    <text x="60" y="26" font-family="'Cinzel', serif" font-size="32" font-weight="900" fill="#0F172A" letter-spacing="3.5">PETRANS</text>
+    <text x="60" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#9A7B38" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
   </g>
 
-  <text x="{W - 55}" y="78" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" fill="#475569" text-anchor="end" letter-spacing="1.5">WKO SALZBURG CERTIFIED</text>
+  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#334155" text-anchor="end" letter-spacing="1.5">WKO SALZBURG CERTIFIED</text>
 
   <!-- Left Executive Info (Large & Bold) -->
-  <g transform="translate(55, 165)">
-    <text x="0" y="44" font-family="'Outfit', sans-serif" font-size="46" font-weight="900" fill="#0F172A" letter-spacing="-0.5">Omer Farooq</text>
-    <text x="0" y="76" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#9A7B38" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
-    <line x1="0" y1="94" x2="230" y2="94" stroke="#C5A059" stroke-width="2.5" />
+  <g transform="translate(48, 148)">
+    <text x="0" y="48" font-family="'Outfit', sans-serif" font-size="54" font-weight="900" fill="#0F172A" letter-spacing="-0.5">Omer Farooq</text>
+    <text x="0" y="84" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#9A7B38" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
+    <line x1="0" y1="104" x2="270" y2="104" stroke="#C5A059" stroke-width="3" />
 
-    <g transform="translate(0, 128)" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" fill="#334155">
+    <g transform="translate(0, 138)" font-family="'Plus Jakarta Sans', sans-serif" font-size="19.5" fill="#0F172A">
       <g transform="translate(0, 0)">
-        {icon(ICON_CHECK, "#9A7B38", 0, -2, 0.85)}
-        <text x="28" y="15" font-weight="700">Mercedes V-Class &amp; E-Class Fleet</text>
+        {icon(ICON_CHECK, "#9A7B38", 0, -2, 1.0)}
+        <text x="32" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
       </g>
-      <g transform="translate(0, 36)">
-        {icon(ICON_CHECK, "#9A7B38", 0, -2, 0.85)}
-        <text x="28" y="15" font-weight="700">Salzburg &amp; Munich Airport Transfers</text>
+      <g transform="translate(0, 44)">
+        {icon(ICON_CHECK, "#9A7B38", 0, -2, 1.0)}
+        <text x="32" y="18" font-weight="800">Salzburg &amp; Munich Airports</text>
       </g>
-      <g transform="translate(0, 72)">
-        {icon(ICON_CHECK, "#9A7B38", 0, -2, 0.85)}
-        <text x="28" y="15" font-weight="700">Private Alpine Tours (Hallstatt)</text>
+      <g transform="translate(0, 88)">
+        {icon(ICON_CHECK, "#9A7B38", 0, -2, 1.0)}
+        <text x="32" y="18" font-weight="800">Private Alpine Day Tours</text>
       </g>
     </g>
   </g>
 
-  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
-  <g transform="translate(430, 240)">
-    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
+  <!-- Tight 2-Car Echelon Fleet -->
+  <g transform="translate(455, 225)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="510" height="212" />
   </g>
 
-  <!-- Bottom Contact Bar (Large & Bold) -->
-  <g transform="translate(55, 515)">
-    <rect width="{W - 110}" height="80" rx="8" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5" />
+  <!-- Bottom Contact Bar (Extra Wide & Large Fonts) -->
+  <g transform="translate(40, 495)">
+    <rect width="{W - 80}" height="104" rx="8" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
 
-    <g transform="translate(22, 22)">
-      {icon(ICON_PHONE, "#0F172A", 0, 6, 1.0)}
-      <text x="32" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#64748B" letter-spacing="1">24/7 PHONE &amp; WHATSAPP</text>
-      <text x="32" y="38" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#0F172A">+43 660 6416464</text>
+    <g transform="translate(20, 26)">
+      {icon(ICON_PHONE, "#0F172A", 0, 8, 1.2)}
+      <text x="38" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">24/7 PHONE &amp; WHATSAPP</text>
+      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A">+43 660 6416464</text>
     </g>
 
-    <line x1="295" y1="14" x2="295" y2="66" stroke="#CBD5E1" stroke-width="1.2" />
+    <line x1="300" y1="16" x2="300" y2="88" stroke="#CBD5E1" stroke-width="1.5" />
 
-    <g transform="translate(315, 22)">
-      {icon(ICON_MAIL, "#0F172A", 0, 6, 0.95)}
-      <text x="32" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#64748B" letter-spacing="1">EMAIL</text>
-      <text x="32" y="37" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="700" fill="#0F172A">farooqcheema64164@gmail.com</text>
+    <g transform="translate(316, 26)">
+      {icon(ICON_MAIL, "#0F172A", 0, 8, 1.05)}
+      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">EMAIL</text>
+      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#0F172A">farooqcheema64164@gmail.com</text>
     </g>
 
-    <line x1="645" y1="14" x2="645" y2="66" stroke="#CBD5E1" stroke-width="1.2" />
+    <line x1="665" y1="16" x2="665" y2="88" stroke="#CBD5E1" stroke-width="1.5" />
 
-    <g transform="translate(665, 22)">
-      {icon(ICON_GLOBE, "#0F172A", 0, 6, 0.95)}
-      <text x="32" y="12" font-family="'Plus Jakarta Sans', sans-serif" font-size="10.5" font-weight="800" fill="#64748B" letter-spacing="1">WEBSITE</text>
-      <text x="32" y="37" font-family="'Outfit', sans-serif" font-size="18" font-weight="800" fill="#9A7B38">petrans-salzburg.at</text>
+    <g transform="translate(680, 26)">
+      {icon(ICON_GLOBE, "#0F172A", 0, 8, 1.05)}
+      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">WEBSITE</text>
+      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="900" fill="#9A7B38">petrans-salzburg.at</text>
     </g>
   </g>
 </svg>
@@ -529,79 +503,74 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <rect width="{W}" height="{H}" fill="#0B0F19" />
-  <rect x="0" y="0" width="14" height="{H}" fill="#C5A059" />
-  <rect x="26" y="24" width="{W - 50}" height="{H - 48}" fill="none" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.2" />
+  <rect x="0" y="0" width="16" height="{H}" fill="#C5A059" />
+  <rect x="26" y="20" width="{W - 46}" height="{H - 40}" fill="none" stroke="rgba(197, 160, 89, 0.4)" stroke-width="1.5" />
 
-  <g transform="translate(65, 85)">
-    <text x="0" y="36" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-    <text x="0" y="68" font-family="'Outfit', sans-serif" font-size="15" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+  <g transform="translate(55, 76)">
+    <text x="0" y="38" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
 
-    <g transform="translate(0, 120)" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" fill="#F1F5F9">
+    <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
-        {icon(ICON_PLANE, "#DFBF77", 0, -2, 0.9)}
-        <text x="32" y="15" font-weight="700">Salzburg &amp; Munich Airport Transfers</text>
+        {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.05)}
+        <text x="36" y="18" font-weight="800">Salzburg &amp; Munich Airports</text>
       </g>
-      <g transform="translate(0, 44)">
-        {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 0.9)}
-        <text x="32" y="15" font-weight="700">Hallstatt • Zell am See • Eagles Nest</text>
+      <g transform="translate(0, 48)">
+        {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.05)}
+        <text x="36" y="18" font-weight="800">Hallstatt • Zell am See Tours</text>
       </g>
-      <g transform="translate(0, 88)">
-        {icon(ICON_CAR, "#DFBF77", 0, -2, 0.9)}
-        <text x="32" y="15" font-weight="700">Mercedes-Benz V-Class &amp; E-Class</text>
+      <g transform="translate(0, 96)">
+        {icon(ICON_CAR, "#DFBF77", 0, -2, 1.05)}
+        <text x="36" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
       </g>
-      <g transform="translate(0, 132)">
-        {icon(ICON_SHIELD, "#DFBF77", 0, -2, 0.9)}
-        <text x="32" y="15" font-weight="700">WKO Salzburg Licensed Carrier</text>
+      <g transform="translate(0, 144)">
+        {icon(ICON_SHIELD, "#DFBF77", 0, -2, 1.05)}
+        <text x="36" y="18" font-weight="800">WKO Salzburg Licensed</text>
       </g>
     </g>
 
-    <text x="0" y="375" font-family="'Outfit', sans-serif" font-size="24" font-weight="900" fill="#FFFFFF">OMER FAROOQ</text>
-    <text x="0" y="410" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
+    <text x="0" y="395" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">OMER FAROOQ</text>
+    <text x="0" y="438" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
   </g>
 
-  <g transform="translate(565, 65)">
-    <rect width="375" height="520" rx="12" fill="#FFFFFF" />
-    <text x="187.5" y="48" font-family="'Cinzel', serif" font-size="19" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="2">INSTANT DISPATCH</text>
-    <line x1="30" y1="68" x2="345" y2="68" stroke="#E2E8F0" stroke-width="1.5" />
+  <g transform="translate(555, 55)">
+    <rect width="390" height="540" rx="12" fill="#FFFFFF" />
+    <text x="195" y="50" font-family="'Cinzel', serif" font-size="22" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="2">INSTANT DISPATCH</text>
+    <line x1="28" y1="70" x2="362" y2="70" stroke="#CBD5E1" stroke-width="1.5" />
 
     <g transform="translate(26, 95)">
-      <rect width="150" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-      <rect width="150" height="36" rx="8" fill="#0F172A" />
-      <rect y="18" width="150" height="18" fill="#0F172A" />
-      <text x="75" y="23" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" text-anchor="middle">WHATSAPP</text>
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="10" y="48" width="130" height="130" />
-      <text x="75" y="205" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
+      <rect width="158" height="238" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+      <rect width="158" height="40" rx="8" fill="#0F172A" />
+      <rect y="20" width="158" height="20" fill="#0F172A" />
+      <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WHATSAPP</text>
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="11" y="50" width="136" height="136" />
+      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="14" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(198, 95)">
-      <rect width="150" height="225" rx="8" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.2" />
-      <rect width="150" height="36" rx="8" fill="#C5A059" />
-      <rect y="18" width="150" height="18" fill="#C5A059" />
-      <text x="75" y="23" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#0B0F19" text-anchor="middle">BOOK ONLINE</text>
-      <image xlink:href="data:image/png;base64,{qr_web}" x="10" y="48" width="130" height="130" />
-      <text x="75" y="205" font-family="'Outfit', sans-serif" font-size="12" font-weight="800" fill="#9A7B38" text-anchor="middle">petrans-salzburg.at</text>
+    <g transform="translate(206, 95)">
+      <rect width="158" height="238" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+      <rect width="158" height="40" rx="8" fill="#C5A059" />
+      <rect y="20" width="158" height="20" fill="#C5A059" />
+      <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#0B0F19" text-anchor="middle">BOOK ONLINE</text>
+      <image xlink:href="data:image/png;base64,{qr_web}" x="11" y="50" width="136" height="136" />
+      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#9A7B38" text-anchor="middle">petrans-salzburg.at</text>
     </g>
 
-    <text x="187.5" y="405" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
-    <text x="187.5" y="432" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#9A7B38" text-anchor="middle">24/7 Priority Chauffeur Hotline</text>
+    <text x="195" y="418" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
+    <text x="195" y="448" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#9A7B38" text-anchor="middle">24/7 Priority Chauffeur Hotline</text>
   </g>
 </svg>
 '''
 
 # ==============================================================================
-# CONCEPT 4: SALZBURG PANORAMA EDITORIAL (Updated Cars + Large Bold Fonts)
+# CONCEPT 4: SALZBURG PANORAMA EDITORIAL (Original Colors + Extra-Large Bold Fonts)
 # ==============================================================================
 c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <defs>
-    <linearGradient id="c4SkyScrim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#0B0F19" stop-opacity="0.88" />
-      <stop offset="48%" stop-color="#0B0F19" stop-opacity="0.45" />
-      <stop offset="100%" stop-color="#0B0F19" stop-opacity="0.15" />
-    </linearGradient>
     <linearGradient id="c4BottomFade" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#0B0F19" stop-opacity="0" />
-      <stop offset="70%" stop-color="#0B0F19" stop-opacity="0.7" />
+      <stop offset="65%" stop-color="#0B0F19" stop-opacity="0.7" />
       <stop offset="100%" stop-color="#0B0F19" stop-opacity="1" />
     </linearGradient>
     <linearGradient id="c4Gold" x1="0%" y1="0%" x2="100%" y2="0%">
@@ -612,49 +581,52 @@ c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="#0B0F19" />
-  <image xlink:href="data:image/jpeg;base64,{salzburg_panoramic}" x="0" y="0" width="{W}" height="380" preserveAspectRatio="xMidYMid slice" />
-  <!-- Original Salzburg colors preserved with zero sky filter -->
-  <rect x="0" y="230" width="{W}" height="150" fill="url(#c4BottomFade)" />
-  <line x1="0" y1="365" x2="{W}" y2="365" stroke="url(#c4Gold)" stroke-width="3" />
+  <image xlink:href="data:image/jpeg;base64,{salzburg_panoramic}" x="0" y="0" width="{W}" height="340" preserveAspectRatio="xMidYMid slice" />
+  <rect x="0" y="235" width="{W}" height="105" fill="url(#c4BottomFade)" />
+  <line x1="0" y1="330" x2="{W}" y2="330" stroke="url(#c4Gold)" stroke-width="3.5" />
 
   <!-- Top Left Brand (clean dark plate so Salzburg sky stays 100% original) -->
-  <g transform="translate(36, 30)">
-    <rect x="0" y="0" width="340" height="68" rx="6" fill="#0B0F19" opacity="0.82" />
-    <g transform="translate(12, 11)">
-      <rect x="0" y="0" width="46" height="46" fill="#0B0F19" stroke="#C5A059" stroke-width="2" />
-      <text x="23" y="33" font-family="'Cinzel', serif" font-size="28" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-      <text x="60" y="25" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-      <text x="60" y="45" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+  <g transform="translate(32, 26)">
+    <rect x="0" y="0" width="375" height="76" rx="6" fill="#0B0F19" opacity="0.86" />
+    <g transform="translate(14, 13)">
+      <rect x="0" y="0" width="50" height="50" fill="#0B0F19" stroke="#C5A059" stroke-width="2" />
+      <text x="25" y="36" font-family="'Cinzel', serif" font-size="30" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+      <text x="64" y="28" font-family="'Cinzel', serif" font-size="32" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+      <text x="64" y="49" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" letter-spacing="2.8">TAXI &amp; TOUR SALZBURG</text>
     </g>
   </g>
 
-  <!-- Large & Bold Lead Name + Phone -->
-  <g transform="translate(48, 392)">
-    <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="46" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
-    <text x="0" y="70" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" letter-spacing="2.2">CEO &amp; LEAD CHAUFFEUR</text>
+  <!-- Extra-Large & Senior-Friendly Lead Name, Phone, Email & Web -->
+  <g transform="translate(38, 352)">
+    <text x="0" y="48" font-family="'Outfit', sans-serif" font-size="52" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
+    <text x="0" y="78" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#DFBF77" letter-spacing="2.2">CEO &amp; LEAD CHAUFFEUR</text>
 
-    <g transform="translate(0, 92)">
-      {icon(ICON_PHONE, "#DFBF77", 0, 3, 1.15)}
-      <text x="36" y="28" font-family="'Outfit', sans-serif" font-size="33" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">+43 660 6416464</text>
+    <g transform="translate(0, 98)">
+      {icon(ICON_PHONE, "#DFBF77", 0, 5, 1.3)}
+      <text x="40" y="34" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(0, 150)" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" fill="#F1F5F9">
-      {icon(ICON_MAIL, "#DFBF77", 0, -2, 0.85)}
-      <text x="30" y="15" font-weight="700">farooqcheema64164@gmail.com</text>
-      
-      {icon(ICON_GLOBE, "#DFBF77", 0, 30, 0.85)}
-      <text x="30" y="47" font-weight="800" fill="#DFBF77">www.petrans-salzburg.at</text>
-      
-      {icon(ICON_PIN, "#DFBF77", 275, 30, 0.85)}
-      <text x="302" y="47" font-weight="700">5020 Salzburg, Austria</text>
+    <g transform="translate(0, 158)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#FFFFFF">
+      <g transform="translate(0, 0)">
+        {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.05)}
+        <text x="34" y="18" font-weight="800">farooqcheema64164@gmail.com</text>
+      </g>
+      <g transform="translate(0, 42)">
+        {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.05)}
+        <text x="34" y="18" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
+      </g>
+      <g transform="translate(0, 84)">
+        {icon(ICON_PIN, "#DFBF77", 0, -2, 1.05)}
+        <text x="34" y="18" font-weight="800">5020 Salzburg, Austria</text>
+      </g>
     </g>
   </g>
 
   <!-- Tight 2-Car Echelon Fleet resting on horizon -->
-  <g transform="translate(450, 325)">
-    <image xlink:href="data:image/png;base64,{fleet_left}" width="520" height="216" />
+  <g transform="translate(490, 320)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="485" height="202" />
   </g>
-  <text x="745" y="565" font-family="'Outfit', sans-serif" font-size="12.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.8">MERCEDES-BENZ V-CLASS &amp; E-CLASS FLEET</text>
+  <text x="735" y="555" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">MERCEDES V-CLASS &amp; E-CLASS</text>
 </svg>
 '''
 
@@ -669,75 +641,70 @@ c4_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="#0B0F19" />
-  <rect x="28" y="28" width="{W-56}" height="{H-56}" fill="none" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.65" />
-  <rect x="36" y="36" width="{W-72}" height="{H-72}" fill="none" stroke="#C5A059" stroke-width="0.8" opacity="0.4" />
+  <rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.65" />
+  <rect x="32" y="32" width="{W-64}" height="{H-64}" fill="none" stroke="#C5A059" stroke-width="0.8" opacity="0.4" />
 
-  <g transform="translate({W/2}, 96)">
-    <text x="0" y="0" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">PETRANS</text>
-    <text x="0" y="30" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3.5">TAXI &amp; TOUR SALZBURG • AUSTRIA</text>
-    <line x1="-160" y1="50" x2="160" y2="50" stroke="url(#c4BackGold)" stroke-width="1.8" opacity="0.7" />
+  <g transform="translate({W/2}, 92)">
+    <text x="0" y="0" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">PETRANS</text>
+    <text x="0" y="34" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3.5">TAXI &amp; TOUR SALZBURG • AUSTRIA</text>
+    <line x1="-180" y1="54" x2="180" y2="54" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.7" />
   </g>
 
-  <g transform="translate(72, 195)" font-family="'Plus Jakarta Sans', sans-serif" font-size="16.5" fill="#F8FAFC">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" letter-spacing="2">CHAUFFEUR SERVICES</text>
+  <g transform="translate(64, 185)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#FFFFFF">
+    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#DFBF77" letter-spacing="2">CHAUFFEUR SERVICES</text>
     
-    <g transform="translate(0, 34)">
-      {icon(ICON_PLANE, "#DFBF77", 0, -2, 0.9)}
-      <text x="34" y="16" font-weight="700">Salzburg &amp; Munich Airport Transfers</text>
+    <g transform="translate(0, 36)">
+      {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.05)}
+      <text x="38" y="18" font-weight="800">Salzburg &amp; Munich Airports</text>
     </g>
-    <g transform="translate(0, 80)">
-      {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 0.9)}
-      <text x="34" y="16" font-weight="700">Private Alpine Tours (Hallstatt, Eagles Nest)</text>
+    <g transform="translate(0, 88)">
+      {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.05)}
+      <text x="38" y="18" font-weight="800">Hallstatt &amp; Alpine Day Tours</text>
     </g>
-    <g transform="translate(0, 126)">
-      {icon(ICON_CAR, "#DFBF77", 0, -2, 0.9)}
-      <text x="34" y="16" font-weight="700">Mercedes-Benz V-Class &amp; E-Class VIP</text>
+    <g transform="translate(0, 140)">
+      {icon(ICON_CAR, "#DFBF77", 0, -2, 1.05)}
+      <text x="38" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
     </g>
-    <g transform="translate(0, 172)">
-      {icon(ICON_SHIELD, "#DFBF77", 0, -2, 0.9)}
-      <text x="34" y="16" font-weight="700">WKO Certified Austrian Carrier</text>
+    <g transform="translate(0, 192)">
+      {icon(ICON_SHIELD, "#DFBF77", 0, -2, 1.05)}
+      <text x="38" y="18" font-weight="800">WKO Certified Carrier</text>
     </g>
 
-    <g transform="translate(0, 245)">
-      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
-      <text x="175" y="0" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
+    <g transform="translate(0, 268)">
+      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
+      <text x="195" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
     </g>
   </g>
 
-  <g transform="translate(595, 200)">
+  <g transform="translate(590, 190)">
     <g transform="translate(0, 0)">
-      <rect width="145" height="145" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="135" height="135" />
-      <text x="72.5" y="175" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-      <text x="72.5" y="195" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="middle">Direct Dispatch</text>
+      <rect width="155" height="155" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="145" height="145" />
+      <text x="77.5" y="188" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
+      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#DFBF77" text-anchor="middle">Direct Dispatch</text>
     </g>
 
-    <g transform="translate(175, 0)">
-      <rect width="145" height="145" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="135" height="135" />
-      <text x="72.5" y="175" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1">WEBSITE</text>
-      <text x="72.5" y="195" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="600" fill="#CBD5E1" text-anchor="middle">petrans-salzburg.at</text>
+    <g transform="translate(185, 0)">
+      <rect width="155" height="155" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
+      <text x="77.5" y="188" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1">WEBSITE</text>
+      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">petrans-salzburg.at</text>
     </g>
   </g>
 
-  <text x="{W/2}" y="{H - 55}" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="700" fill="#CBD5E1" text-anchor="middle" letter-spacing="1.5">SALZBURG CITY CENTRE  •  5020 SALZBURG, AUSTRIA  •  24/7 CHAUFFEUR SERVICE</text>
+  <text x="{W/2}" y="{H - 52}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="1.5">SALZBURG CITY CENTRE  •  5020 SALZBURG, AUSTRIA  •  24/7 CHAUFFEUR</text>
 </svg>
 '''
 
 # ==============================================================================
-# CONCEPT 5: IMPERIAL IVORY & NAVY HERITAGE (Side-by-Side Updated Cars + Large Bold Fonts)
+# CONCEPT 5: IMPERIAL IVORY & NAVY HERITAGE (Original Salzburg + Senior-Friendly Fonts)
 # ==============================================================================
 c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <defs>
     <clipPath id="c5RightClip">
-      <polygon points="485,0 {W},0 {W},{H} 385,{H}" />
+      <polygon points="515,0 {W},0 {W},{H} 435,{H}" />
     </clipPath>
-    <linearGradient id="c5Overlay" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#0F172A" stop-opacity="0.2" />
-      <stop offset="65%" stop-color="#0F172A" stop-opacity="0.35" />
-      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.88" />
-    </linearGradient>
     <linearGradient id="c5Gold" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#D4AF63" />
       <stop offset="100%" stop-color="#9A7B38" />
@@ -746,121 +713,121 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 
   <rect width="{W}" height="{H}" fill="#FAF8F4" />
   <g clip-path="url(#c5RightClip)">
-    <image xlink:href="data:image/jpeg;base64,{salzburg_right_panel}" x="385" y="0" width="620" height="{H}" preserveAspectRatio="xMidYMid slice" />
-    <!-- Original Salzburg colors preserved -->
+    <image xlink:href="data:image/jpeg;base64,{salzburg_right_panel}" x="435" y="0" width="570" height="{H}" preserveAspectRatio="xMidYMid slice" />
   </g>
-  <line x1="485" y1="0" x2="385" y2="{H}" stroke="url(#c5Gold)" stroke-width="5" />
+  <line x1="515" y1="0" x2="435" y2="{H}" stroke="url(#c5Gold)" stroke-width="5" />
 
-  <!-- LEFT IVORY PANEL (Large & Bold Typography) -->
-  <g transform="translate(42, 42)">
-    <rect x="0" y="0" width="42" height="42" fill="#0F172A" />
-    <text x="21" y="30" font-family="'Cinzel', serif" font-size="26" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="54" y="22" font-family="'Cinzel', serif" font-size="27" font-weight="900" fill="#0F172A" letter-spacing="3">PETRANS</text>
-    <text x="54" y="40" font-family="'Outfit', sans-serif" font-size="11.5" font-weight="800" fill="#9A7B38" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
+  <!-- LEFT IVORY PANEL (Extra-Large & Bold Typography for Elderly Readability) -->
+  <g transform="translate(36, 38)">
+    <rect x="0" y="0" width="46" height="46" fill="#0F172A" />
+    <text x="23" y="33" font-family="'Cinzel', serif" font-size="28" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+    <text x="58" y="24" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#0F172A" letter-spacing="3">PETRANS</text>
+    <text x="58" y="44" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#9A7B38" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
 
-    <g transform="translate(0, 118)">
-      <text x="0" y="38" font-family="'Cinzel', serif" font-size="40" font-weight="900" fill="#0F172A">Omer Farooq</text>
-      <text x="0" y="66" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#9A7B38" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
-      <line x1="0" y1="82" x2="180" y2="82" stroke="#9A7B38" stroke-width="2.5" />
+    <g transform="translate(0, 108)">
+      <text x="0" y="44" font-family="'Cinzel', serif" font-size="48" font-weight="900" fill="#0F172A">Omer Farooq</text>
+      <text x="0" y="76" font-family="'Outfit', sans-serif" font-size="18" font-weight="800" fill="#9A7B38" letter-spacing="2">CEO &amp; LEAD CHAUFFEUR</text>
+      <line x1="0" y1="94" x2="220" y2="94" stroke="#9A7B38" stroke-width="3" />
     </g>
 
-    <g transform="translate(0, 232)">
-      {icon(ICON_PHONE, "#9A7B38", 0, 5, 1.1)}
-      <text x="34" y="28" font-family="'Outfit', sans-serif" font-size="31" font-weight="900" fill="#0F172A" letter-spacing="0.5">+43 660 6416464</text>
+    <g transform="translate(0, 230)">
+      {icon(ICON_PHONE, "#9A7B38", 0, 5, 1.3)}
+      <text x="38" y="34" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#0F172A" letter-spacing="0.5">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(0, 305)" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" fill="#1E293B">
+    <g transform="translate(0, 305)" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" fill="#0F172A">
       <g transform="translate(0, 0)">
-        {icon(ICON_MAIL, "#9A7B38", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700">farooqcheema64164@gmail.com</text>
+        {icon(ICON_MAIL, "#9A7B38", 0, 0, 1.05)}
+        <text x="34" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
       </g>
-      <g transform="translate(0, 38)">
-        {icon(ICON_GLOBE, "#9A7B38", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="800" fill="#0F172A">www.petrans-salzburg.at</text>
+      <g transform="translate(0, 44)">
+        {icon(ICON_GLOBE, "#9A7B38", 0, 0, 1.05)}
+        <text x="34" y="19" font-weight="900" fill="#0F172A">www.petrans-salzburg.at</text>
       </g>
-      <g transform="translate(0, 76)">
-        {icon(ICON_PIN, "#9A7B38", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700">Salzburg Airport &amp; City Centre</text>
+      <g transform="translate(0, 88)">
+        {icon(ICON_PIN, "#9A7B38", 0, 0, 1.05)}
+        <text x="34" y="19" font-weight="800">Salzburg City Centre, AT</text>
       </g>
-      <g transform="translate(0, 114)">
-        {icon(ICON_SHIELD, "#9A7B38", 0, 0, 0.85)}
-        <text x="30" y="16" font-weight="700" fill="#334155">WKO Salzburg Licensed Carrier</text>
+      <g transform="translate(0, 132)">
+        {icon(ICON_SHIELD, "#9A7B38", 0, 0, 1.05)}
+        <text x="34" y="19" font-weight="800" fill="#334155">WKO Salzburg Licensed</text>
       </g>
     </g>
   </g>
 
   <!-- RIGHT PANEL: Tight 2-Car Echelon Fleet -->
-  <g transform="translate(440, 345)">
-    <image xlink:href="data:image/png;base64,{fleet_right}" width="535" height="222" />
+  <g transform="translate(475, 355)">
+    <image xlink:href="data:image/png;base64,{fleet_right}" width="500" height="208" />
   </g>
-  <text x="708" y="595" font-family="'Outfit', sans-serif" font-size="12.5" font-weight="800" fill="#E6C97E" text-anchor="middle" letter-spacing="2">MERCEDES V-CLASS  •  MERCEDES E-CLASS</text>
+  <rect x="520" y="572" width="415" height="32" rx="4" fill="#0F172A" opacity="0.85" />
+  <text x="727.5" y="594" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="2">MERCEDES V-CLASS  •  MERCEDES E-CLASS</text>
 </svg>
 '''
 
 c5_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <rect width="{W}" height="{H}" fill="#FAF8F4" />
-  <rect width="{W}" height="175" fill="#0F172A" />
-  <image xlink:href="data:image/jpeg;base64,{salzburg_faded_back}" x="0" y="0" width="{W}" height="175" opacity="0.35" preserveAspectRatio="xMidYMid slice" />
-  <line x1="0" y1="175" x2="{W}" y2="175" stroke="#C5A059" stroke-width="4" />
+  <rect width="{W}" height="170" fill="#0F172A" />
+  <image xlink:href="data:image/jpeg;base64,{salzburg_faded_back}" x="0" y="0" width="{W}" height="170" opacity="0.28" preserveAspectRatio="xMidYMid slice" />
+  <line x1="0" y1="170" x2="{W}" y2="170" stroke="#C5A059" stroke-width="4" />
 
-  <text x="55" y="82" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-  <text x="55" y="114" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" letter-spacing="2.8">PRIVATE CHAUFFEUR &amp; ALPINE TOURS • SALZBURG</text>
-  <text x="{W - 55}" y="100" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 6416464</text>
+  <text x="48" y="78" font-family="'Cinzel', serif" font-size="40" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+  <text x="48" y="114" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.8">CHAUFFEUR &amp; ALPINE TOURS • SALZBURG</text>
+  <text x="{W - 48}" y="98" font-family="'Outfit', sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 6416464</text>
 
-  <g transform="translate(55, 222)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0F172A">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#9A7B38" letter-spacing="2">OUR SIGNATURE SERVICES</text>
+  <g transform="translate(48, 218)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0F172A">
+    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#9A7B38" letter-spacing="2">OUR SIGNATURE SERVICES</text>
     
-    <g transform="translate(0, 36)" font-size="16.5">
-      {icon(ICON_PLANE, "#9A7B38", 0, -2, 0.9)}
-      <text x="34" y="15" font-weight="800">Airport Transfers</text>
-      <text x="34" y="37" font-size="13.5" font-weight="600" fill="#475569">Salzburg (SZG) &amp; Munich (MUC)</text>
+    <g transform="translate(0, 38)" font-size="20">
+      {icon(ICON_PLANE, "#9A7B38", 0, -2, 1.05)}
+      <text x="38" y="17" font-weight="900">Airport Transfers</text>
+      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">Salzburg (SZG) &amp; Munich (MUC)</text>
     </g>
-    <g transform="translate(0, 110)" font-size="16.5">
-      {icon(ICON_MOUNTAIN, "#9A7B38", 0, -2, 0.9)}
-      <text x="34" y="15" font-weight="800">8-Hour Private Day Tours</text>
-      <text x="34" y="37" font-size="13.5" font-weight="600" fill="#475569">Hallstatt • Eagle's Nest • Zell am See</text>
+    <g transform="translate(0, 122)" font-size="20">
+      {icon(ICON_MOUNTAIN, "#9A7B38", 0, -2, 1.05)}
+      <text x="38" y="17" font-weight="900">8-Hour Private Day Tours</text>
+      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">Hallstatt • Eagle's Nest • Zell am See</text>
     </g>
-    <g transform="translate(0, 184)" font-size="16.5">
-      {icon(ICON_CAR, "#9A7B38", 0, -2, 0.9)}
-      <text x="34" y="15" font-weight="800">Mercedes-Benz Executive Fleet</text>
-      <text x="34" y="37" font-size="13.5" font-weight="600" fill="#475569">V-Class (up to 8 pax) &amp; E-Class Sedan</text>
+    <g transform="translate(0, 206)" font-size="20">
+      {icon(ICON_CAR, "#9A7B38", 0, -2, 1.05)}
+      <text x="38" y="17" font-weight="900">Mercedes Executive Fleet</text>
+      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">V-Class (8 pax) &amp; E-Class Sedan</text>
     </g>
   </g>
 
-  <line x1="530" y1="220" x2="530" y2="555" stroke="#CBD5E1" stroke-width="1.8" />
+  <line x1="535" y1="215" x2="535" y2="560" stroke="#CBD5E1" stroke-width="2" />
 
-  <g transform="translate(575, 226)">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#9A7B38" letter-spacing="2">INSTANT RESERVATIONS</text>
+  <g transform="translate(570, 218)">
+    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#9A7B38" letter-spacing="2">INSTANT RESERVATIONS</text>
 
     <g transform="translate(0, 35)">
-      <rect width="150" height="150" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="140" height="140" />
-      <text x="75" y="178" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0F172A" text-anchor="middle">WHATSAPP</text>
+      <rect width="160" height="160" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="150" height="150" />
+      <text x="80" y="192" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0F172A" text-anchor="middle">WHATSAPP</text>
     </g>
 
-    <g transform="translate(185, 35)">
-      <rect width="150" height="150" fill="#FFFFFF" stroke="#94A3B8" stroke-width="1.5" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="140" height="140" />
-      <text x="75" y="178" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#9A7B38" text-anchor="middle">ONLINE FARE</text>
+    <g transform="translate(195, 35)">
+      <rect width="160" height="160" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="150" height="150" />
+      <text x="80" y="192" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#9A7B38" text-anchor="middle">ONLINE FARE</text>
     </g>
   </g>
 
-  <rect x="0" y="{H - 44}" width="{W}" height="44" fill="#0F172A" />
-  <text x="{W/2}" y="{H - 16}" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#DFBF77" text-anchor="middle" letter-spacing="2">OMER FAROOQ  •  FAROOQCHEEMA64164@GMAIL.COM  •  PETRANS-SALZBURG.AT</text>
+  <rect x="0" y="{H - 48}" width="{W}" height="48" fill="#0F172A" />
+  <text x="{W/2}" y="{H - 17}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">OMER FAROOQ  •  FAROOQCHEEMA64164@GMAIL.COM  •  PETRANS-SALZBURG.AT</text>
 </svg>
 '''
 
 # ==============================================================================
-# CONCEPT 6: SALZBURG GOLD DUOTONE & FOIL (Updated Cars + Large Bold Fonts)
+# CONCEPT 6: SALZBURG ORIGINAL FULL-BLEED & GOLD FOIL (Senior-Friendly Fonts)
 # ==============================================================================
 c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <defs>
     <linearGradient id="c6Scrim" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#070A10" stop-opacity="0.92" />
-      <stop offset="38%" stop-color="#070A10" stop-opacity="0.82" />
-      <stop offset="50%" stop-color="#070A10" stop-opacity="0.0" />
+      <stop offset="0%" stop-color="#070A10" stop-opacity="0.94" />
+      <stop offset="42%" stop-color="#070A10" stop-opacity="0.86" />
+      <stop offset="54%" stop-color="#070A10" stop-opacity="0.0" />
       <stop offset="100%" stop-color="#070A10" stop-opacity="0.0" />
     </linearGradient>
     <linearGradient id="c6GoldSpine" x1="0%" y1="0%" x2="0%" y2="100%">
@@ -870,49 +837,50 @@ c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </linearGradient>
   </defs>
 
-  <image xlink:href="data:image/jpeg;base64,{salzburg_duotone_full}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" />
+  <image xlink:href="data:image/jpeg;base64,{salzburg_full_orig}" x="0" y="0" width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" />
   <rect width="{W}" height="{H}" fill="url(#c6Scrim)" />
   <rect x="0" y="0" width="24" height="{H}" fill="url(#c6GoldSpine)" />
 
   <!-- Brand Lockup -->
-  <g transform="translate(55, 45)">
-    <text x="0" y="30" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#DFBF77" letter-spacing="4.5">PETRANS</text>
-    <text x="0" y="54" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#FFFFFF" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+  <g transform="translate(46, 42)">
+    <text x="0" y="34" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#DFBF77" letter-spacing="4.5">PETRANS</text>
+    <text x="0" y="60" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
   </g>
 
-  <!-- Large & Bold Lead Name + Phone Hero Stack -->
-  <g transform="translate(55, 160)">
-    <text x="0" y="44" font-family="'Outfit', sans-serif" font-size="48" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
-    <text x="0" y="76" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.5">CEO &amp; CHAUFFEUR SERVICES</text>
+  <!-- Extra-Large & Senior-Friendly Lead Name + Phone Hero Stack -->
+  <g transform="translate(46, 155)">
+    <text x="0" y="48" font-family="'Outfit', sans-serif" font-size="54" font-weight="900" fill="#FFFFFF" letter-spacing="0.5">Omer Farooq</text>
+    <text x="0" y="84" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" font-weight="800" fill="#DFBF77" letter-spacing="2.2">CEO &amp; CHAUFFEUR SERVICES</text>
 
-    <g transform="translate(0, 102)">
-      <rect width="380" height="58" fill="url(#c6GoldSpine)" />
-      {icon(ICON_PHONE, "#0B0F19", 18, 16, 1.05)}
-      <text x="58" y="40" font-family="'Outfit', sans-serif" font-size="33" font-weight="900" fill="#0B0F19" letter-spacing="0.8">+43 660 6416464</text>
+    <g transform="translate(0, 108)">
+      <rect width="420" height="68" rx="4" fill="url(#c6GoldSpine)" />
+      {icon(ICON_PHONE, "#0B0F19", 18, 19, 1.25)}
+      <text x="62" y="47" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.8">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(0, 200)" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" fill="#F8FAFC">
+    <g transform="translate(0, 212)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
-        {icon(ICON_MAIL, "#DFBF77", 0, 0, 0.88)}
-        <text x="34" y="16" font-weight="700">farooqcheema64164@gmail.com</text>
+        {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.08)}
+        <text x="36" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
       </g>
-      <g transform="translate(0, 40)">
-        {icon(ICON_GLOBE, "#DFBF77", 0, 0, 0.88)}
-        <text x="34" y="16" font-weight="800" fill="#DFBF77">www.petrans-salzburg.at</text>
+      <g transform="translate(0, 48)">
+        {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.08)}
+        <text x="36" y="19" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
       </g>
-      <g transform="translate(0, 80)">
-        {icon(ICON_PIN, "#DFBF77", 0, 0, 0.88)}
-        <text x="34" y="16" font-weight="700">Salzburg City Centre • 5020 Austria</text>
+      <g transform="translate(0, 96)">
+        {icon(ICON_PIN, "#DFBF77", 0, -2, 1.08)}
+        <text x="36" y="19" font-weight="800">Salzburg City Centre • 5020 AT</text>
       </g>
     </g>
   </g>
 
   <!-- Tight 2-Car Echelon Fleet -->
-  <g transform="translate(445, 345)">
-    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
+  <g transform="translate(475, 355)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="500" height="208" />
   </g>
 
-  <text x="{W - 40}" y="{H - 26}" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="end" letter-spacing="1.5">WKO REGISTERED  •  V-CLASS &amp; E-CLASS CHAUFFEUR</text>
+  <rect x="525" y="575" width="445" height="32" rx="4" fill="#0B0F19" opacity="0.85" />
+  <text x="747.5" y="597" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">WKO REGISTERED  •  V-CLASS &amp; E-CLASS</text>
 </svg>
 '''
 
@@ -927,52 +895,52 @@ c6_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c6BackGold)" />
-  <rect x="26" y="26" width="{W-52}" height="{H-52}" fill="none" stroke="#0B0F19" stroke-width="2.5" />
+  <rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" stroke="#0B0F19" stroke-width="2.5" />
 
-  <g transform="translate(65, 80)">
-    <text x="0" y="36" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#0B0F19" letter-spacing="4">PETRANS</text>
-    <text x="0" y="68" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#0B0F19" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <line x1="0" y1="90" x2="400" y2="90" stroke="#0B0F19" stroke-width="2.5" />
+  <g transform="translate(55, 75)">
+    <text x="0" y="38" font-family="'Cinzel', serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="4">PETRANS</text>
+    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0B0F19" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <line x1="0" y1="94" x2="430" y2="94" stroke="#0B0F19" stroke-width="2.5" />
 
-    <g transform="translate(0, 130)" font-family="'Plus Jakarta Sans', sans-serif" font-size="17" fill="#0B0F19">
+    <g transform="translate(0, 134)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#0B0F19">
       <g transform="translate(0, 0)">
-        {icon(ICON_PLANE, "#0B0F19", 0, -2, 0.92)}
-        <text x="36" y="16" font-weight="800">Airport Transfers (Salzburg &amp; Munich)</text>
+        {icon(ICON_PLANE, "#0B0F19", 0, -2, 1.08)}
+        <text x="38" y="18" font-weight="900">Salzburg &amp; Munich Airports</text>
       </g>
-      <g transform="translate(0, 48)">
-        {icon(ICON_MOUNTAIN, "#0B0F19", 0, -2, 0.92)}
-        <text x="36" y="16" font-weight="800">Private Alpine Tours (Hallstatt • Tyrol)</text>
+      <g transform="translate(0, 50)">
+        {icon(ICON_MOUNTAIN, "#0B0F19", 0, -2, 1.08)}
+        <text x="38" y="18" font-weight="900">Hallstatt &amp; Alpine Day Tours</text>
       </g>
-      <g transform="translate(0, 96)">
-        {icon(ICON_CAR, "#0B0F19", 0, -2, 0.92)}
-        <text x="36" y="16" font-weight="800">Mercedes-Benz V-Class &amp; E-Class</text>
+      <g transform="translate(0, 100)">
+        {icon(ICON_CAR, "#0B0F19", 0, -2, 1.08)}
+        <text x="38" y="18" font-weight="900">Mercedes V-Class &amp; E-Class</text>
       </g>
-      <g transform="translate(0, 144)">
-        {icon(ICON_SHIELD, "#0B0F19", 0, -2, 0.92)}
-        <text x="36" y="16" font-weight="800">24/7 Fixed Fares • WKO Licensed</text>
+      <g transform="translate(0, 150)">
+        {icon(ICON_SHIELD, "#0B0F19", 0, -2, 1.08)}
+        <text x="38" y="18" font-weight="900">24/7 Fixed Fares • WKO Licensed</text>
       </g>
     </g>
 
-    <g transform="translate(0, 365)">
-      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#0B0F19">OMER FAROOQ</text>
-      <text x="0" y="38" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#0B0F19">+43 660 6416464</text>
+    <g transform="translate(0, 380)">
+      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#0B0F19">OMER FAROOQ</text>
+      <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19">+43 660 6416464</text>
     </g>
   </g>
 
-  <rect x="575" y="65" width="365" height="520" fill="#0B0F19" />
-  <g transform="translate(612, 110)">
-    <text x="145" y="0" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="2.5">SCAN TO CONNECT</text>
+  <rect x="570" y="55" width="375" height="540" fill="#0B0F19" />
+  <g transform="translate(612, 102)">
+    <text x="145" y="0" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="2.5">SCAN TO CONNECT</text>
 
-    <g transform="translate(72, 35)">
-      <rect width="146" height="146" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="136" height="136" />
-      <text x="73" y="175" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">WHATSAPP</text>
+    <g transform="translate(68, 32)">
+      <rect width="155" height="155" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="145" height="145" />
+      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">WHATSAPP</text>
     </g>
 
-    <g transform="translate(72, 245)">
-      <rect width="146" height="146" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="136" height="136" />
-      <text x="73" y="175" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">PETRANS-SALZBURG.AT</text>
+    <g transform="translate(68, 255)">
+      <rect width="155" height="155" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
+      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">PETRANS-SALZBURG.AT</text>
     </g>
   </g>
 </svg>
@@ -1041,7 +1009,6 @@ for num, prefix, title, f_svg, b_svg in all_concepts:
     c.drawString(x, 40 * mm, f"PETRANS Taxi & Tour Salzburg • Concept {num} • Omer Farooq (+43 660 6416464)")
     c.save()
 
-    # Sync to website/public/card/ and design/
     for suffix in ["front.svg", "back.svg", "front.vectorcraft", "back.vectorcraft", "front.pdf", "back.pdf", "front.png", "back.png", "complete.pdf", "single_sheet.pdf"]:
         fname = f"{prefix}_{suffix}"
         shutil.copy(f"card/{fname}", f"website/public/card/{fname}")

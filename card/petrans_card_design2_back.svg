@@ -13,44 +13,44 @@
   </defs>
 
   <rect width="1004" height="650" fill="url(#c2DarkB)" />
-  <rect x="24" y="24" width="956" height="602" rx="6" fill="none" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.5" />
-  <path d="M 24 48 L 24 24 L 48 24 M 980 48 L 980 24 L 956 24 M 24 602 L 24 626 L 48 626 M 980 602 L 980 626 L 956 626" fill="none" stroke="#DFBF77" stroke-width="3" />
+  <rect x="20" y="20" width="964" height="610" rx="6" fill="none" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.5" />
+  <path d="M 20 46 L 20 20 L 46 20 M 984 46 L 984 20 L 958 20 M 20 604 L 20 630 L 46 630 M 984 604 L 984 630 L 958 630" fill="none" stroke="#DFBF77" stroke-width="3" />
 
-  <g transform="translate(220, 200)">
-    <circle cx="0" cy="0" r="76" fill="#141B2D" stroke="url(#c2GoldB)" stroke-width="2.5" />
-    <text x="0" y="24" font-family="'Cinzel', serif" font-size="68" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="0" y="128" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
-    <text x="0" y="158" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <text x="0" y="192" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
-    <text x="0" y="222" font-family="'Outfit', sans-serif" font-size="22" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 6416464</text>
+  <g transform="translate(220, 175)">
+    <circle cx="0" cy="0" r="78" fill="#141B2D" stroke="url(#c2GoldB)" stroke-width="2.5" />
+    <text x="0" y="24" font-family="'Cinzel', serif" font-size="70" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
+    <text x="0" y="132" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
+    <text x="0" y="164" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="210" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
+    <text x="0" y="250" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 6416464</text>
   </g>
 
-  <line x1="435" y1="80" x2="435" y2="570" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.35" />
+  <line x1="435" y1="75" x2="435" y2="575" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.4" />
 
-  <g transform="translate(480, 90)">
-    <text x="0" y="20" font-family="'Outfit', sans-serif" font-size="24" font-weight="800" fill="#FFFFFF" letter-spacing="1">VIP Chauffeur Dispatch</text>
-    <text x="0" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="600" fill="#DFBF77">Scan for instant WhatsApp or online fares:</text>
+  <g transform="translate(475, 78)">
+    <text x="0" y="22" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" letter-spacing="1">VIP Chauffeur Dispatch</text>
+    <text x="0" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="16.5" font-weight="700" fill="#DFBF77">Scan for instant WhatsApp or booking:</text>
 
-    <g transform="translate(0, 80)">
-      <rect width="185" height="245" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
-      <rect width="185" height="40" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="185" height="18" fill="url(#c2GoldB)" />
-      <text x="92.5" y="26" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-      <rect x="20" y="54" width="145" height="145" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKIAAACiCAIAAABNkIFMAAADE0lEQVR4nO3dsU7EMBAAUQ5RUlDz/992NQX90SAKnGJZ1msnM69EXDgysmRZjnN7PB5Purrn1V9AHcyMYGYEMyOYGeFl/NHr23v/9/jx+XH/9ZPx+4y/ExH5vyJXjnyf3e6hoxnBzAhmRjAzgpkRDmbao9zMNiI3+819KnKdyCw6dzfW3kNHM4KZEcyMYGYEMyOEZtqj3Jpt1Vr0bmvIOZ330NGMYGYEMyOYGcHMCMmZdqfcvDq356Rq98huHM0IZkYwM4KZEcyMcIKZdkRuZwiHoxnBzAhmRjAzgpkRkjPtzlXc3O6R/deZO7+hoxnBzAhmRjAzgpkRQjPta6wGr52xr72HjmYEMyOYGcHMCGZGuJ3xPO2qE0uuuit75GhGMDOCmRHMjGBmhNB52vufcR25cm5eXWXePD/yO45mBDMjmBnBzAhmRjiYaefmcp1nfeSu0yk3Y593nqGjGcHMCGZGMDOCmREOdo9Uzaur5o1Vs815q+5Vf33erhhHM4KZEcyMYGYEMyOE9mmf8VnC/d9r2XkPHc0IZkYwM4KZEcyMEFrTrtL5lGLne97X7m9xTVvfzIxgZgQzI5gZoWxNu1Pnc5S5K+/2DR3NCGZGMDOCmRHMjDBxTfuM+6vXvhPHfdr6FzMjmBnBzAhmRkiep73bmm3uyp1PKea4T1t/YGYEMyOYGcHMCKHztKt0zlo7d4CvPZ8k8ilHM4KZEcyMYGYEMyOEztOuco03m4/239/iaEYwM4KZEcyMYGaE1jXtiNystXPlOWK3Z0gdzQhmRjAzgpkRzIxwMNMe7f8M4Lz14Zzd3lnpaEYwM4KZEcyMYGaE0Ex7tPZtMp0nWkeuvP9quaMZwcwIZkYwM4KZEZIz7bV2298y71STqv/U0YxgZgQzI5gZwcwIJ5hpz9thMn6qaoac+1TVySc+EQllZgQzI5gZwcwIyZl25z7kec9IzjNvd03ubjiaEcyMYGYEMyOYGSE00167W2PeydhVn5q3n6TqU45mBDMjmBnBzAhmRki+I1Ln4mhGMDOCmRHMjGBmhC+LLoJiUWHWTwAAAABJRU5ErkJggg==" x="22" y="56" width="141" height="141" />
-      <text x="92.5" y="224" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#FFFFFF" text-anchor="middle">+43 660 6416464</text>
+    <g transform="translate(0, 82)">
+      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
+      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
+      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
+      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKIAAACiCAIAAABNkIFMAAADE0lEQVR4nO3dsU7EMBAAUQ5RUlDz/992NQX90SAKnGJZ1msnM69EXDgysmRZjnN7PB5Purrn1V9AHcyMYGYEMyOYGeFl/NHr23v/9/jx+XH/9ZPx+4y/ExH5vyJXjnyf3e6hoxnBzAhmRjAzgpkRDmbao9zMNiI3+819KnKdyCw6dzfW3kNHM4KZEcyMYGYEMyOEZtqj3Jpt1Vr0bmvIOZ330NGMYGYEMyOYGcHMCMmZdqfcvDq356Rq98huHM0IZkYwM4KZEcyMcIKZdkRuZwiHoxnBzAhmRjAzgpkRkjPtzlXc3O6R/deZO7+hoxnBzAhmRjAzgpkRQjPta6wGr52xr72HjmYEMyOYGcHMCGZGuJ3xPO2qE0uuuit75GhGMDOCmRHMjGBmhNB52vufcR25cm5eXWXePD/yO45mBDMjmBnBzAhmRjiYaefmcp1nfeSu0yk3Y593nqGjGcHMCGZGMDOCmREOdo9Uzaur5o1Vs815q+5Vf33erhhHM4KZEcyMYGYEMyOE9mmf8VnC/d9r2XkPHc0IZkYwM4KZEcyMEFrTrtL5lGLne97X7m9xTVvfzIxgZgQzI5gZoWxNu1Pnc5S5K+/2DR3NCGZGMDOCmRHMjDBxTfuM+6vXvhPHfdr6FzMjmBnBzAhmRkiep73bmm3uyp1PKea4T1t/YGYEMyOYGcHMCKHztKt0zlo7d4CvPZ8k8ilHM4KZEcyMYGYEMyOEztOuco03m4/239/iaEYwM4KZEcyMYGaE1jXtiNystXPlOWK3Z0gdzQhmRjAzgpkRzIxwMNMe7f8M4Lz14Zzd3lnpaEYwM4KZEcyMYGaE0Ex7tPZtMp0nWkeuvP9quaMZwcwIZkYwM4KZEZIz7bV2298y71STqv/U0YxgZgQzI5gZwcwIJ5hpz9thMn6qaoac+1TVySc+EQllZgQzI5gZwcwIyZl25z7kec9IzjNvd03ubjiaEcyMYGYEMyOYGSE00167W2PeydhVn5q3n6TqU45mBDMjmBnBzAhmRki+I1Ln4mhGMDOCmRHMjGBmhC+LLoJiUWHWTwAAAABJRU5ErkJggg==" x="25" y="61" width="145" height="145" />
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">+43 660 6416464</text>
     </g>
 
-    <g transform="translate(225, 80)">
-      <rect width="185" height="245" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
-      <rect width="185" height="40" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="185" height="18" fill="url(#c2GoldB)" />
-      <text x="92.5" y="26" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">ONLINE BOOKING</text>
-      <rect x="20" y="54" width="145" height="145" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALoAAAC6CAIAAACWbMCmAAAD5klEQVR4nO3dsW7kNhRA0ThIuUXq/P+3pU6RfrZLEU3ByyUpjXFOuVh7xp4LwQ+kqK/X6/UbjPn97jfAJ5ELgVwI5EIgF4I/rv/048+/zr+P//z7z9//+5fr+7n+nzkjP+nJ93P1tM/C1YVALgRyIZALgVwI3kxGV/f+5b/v1UeMzEFz88vcz3XvZ+HqQiAXArkQyIVALgRDk9HVyVlg5NVXTRn7vvPVqtc6+Vm4uhDIhUAuBHIhkAvB5GR00tyqzckVmXt33J3k6kIgFwK5EMiFQC4EHzAZXY2skjx/n94nzkquLgRyIZALgVwI5EIwORk9f6bYd3bBqnMbRr5qxMnPwtWFQC4EciGQC4FcCIYmo3tPSBux6pyEuV1wc7vp5n6r934Wri4EciGQC4FcCORC8PX85xntu89o3/wywm46vjm5EMiFQC4EciF4MxntOzNt39yxan/dydPhTlo1J7q6EMiFQC4EciGQC8HQmtHzz+hetWZ0de/TizzplQ8mFwK5EMiFQC4Eb+4zWjUvrJognvYUpKun3UO0bwpzdSGQC4FcCORCIBeCod10I06u45x89X33K51c1Vp1Vp6rC4FcCORCIBcCuRBM7qZ72jrOyX1xI07embXvta5cXQjkQiAXArkQyIXg6GS06i//k+tBc05OfPtYM+KXyIVALgRyIZALweSTXq9O7p2bs+8shXvvYFq1U859RiwmFwK5EMiFQC4Ek/cZfddzvE++n32/5xHuM2I7uRDIhUAuBHIhGFozetrZBSNWreN81316V+4zYjG5EMiFQC4EciFYtpvu6t6nBe2bp/bNXHMnn69ae/KkVxaTC4FcCORCIBeCoRMYrk7uQ7vatyIz4t7Z7d6zL1xdCORCIBcCuRDIhWDZZDTiaXcnfeKpd6u4z4jt5EIgFwK5EMiF4M1uun1rPSfPHLh3r9q9p21fXd+hs+nYTi4EciGQC4FcCN5MRt9jvePq3nPeRpx8ZuscVxcCuRDIhUAuBHIhOLpmNGLkr/p95y2MWLX+MmLfU6LmpidXFwK5EMiFQC4EciFYdmr3nFV71e7dg7dvVtp30vjcV7m6EMiFQC4EciGQC8Hkqd2feALDySljztNWmpzAwC+RC4FcCORCIBeCjc8zWuXkHLTqdOvnn1Y39w5dXQjkQiAXArkQyIXgAyajEfuetTpi1Ry07/usenVXFwK5EMiFQC4EciGYnIyetgKyyqrzH/btNpybnlbNgK4uBHIhkAuBXAjkQjA0Gd17Wt29T1/dd0bEvrMdnMDAI8iFQC4EciGQC8HX6/W6+z3wMVxdCORCIBcCuRDIheAnv8QtqXQ+aV4AAAAASUVORK5CYII=" x="22" y="56" width="141" height="141" />
-      <text x="92.5" y="224" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petrans-salzburg.at</text>
+    <g transform="translate(225, 82)">
+      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
+      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
+      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
+      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALoAAAC6CAIAAACWbMCmAAAD5klEQVR4nO3dsW7kNhRA0ThIuUXq/P+3pU6RfrZLEU3ByyUpjXFOuVh7xp4LwQ+kqK/X6/UbjPn97jfAJ5ELgVwI5EIgF4I/rv/048+/zr+P//z7z9//+5fr+7n+nzkjP+nJ93P1tM/C1YVALgRyIZALgVwI3kxGV/f+5b/v1UeMzEFz88vcz3XvZ+HqQiAXArkQyIVALgRDk9HVyVlg5NVXTRn7vvPVqtc6+Vm4uhDIhUAuBHIhkAvB5GR00tyqzckVmXt33J3k6kIgFwK5EMiFQC4EHzAZXY2skjx/n94nzkquLgRyIZALgVwI5EIwORk9f6bYd3bBqnMbRr5qxMnPwtWFQC4EciGQC4FcCIYmo3tPSBux6pyEuV1wc7vp5n6r934Wri4EciGQC4FcCORC8PX85xntu89o3/wywm46vjm5EMiFQC4EciF4MxntOzNt39yxan/dydPhTlo1J7q6EMiFQC4EciGQC8HQmtHzz+hetWZ0de/TizzplQ8mFwK5EMiFQC4Eb+4zWjUvrJognvYUpKun3UO0bwpzdSGQC4FcCORCIBeCod10I06u45x89X33K51c1Vp1Vp6rC4FcCORCIBcCuRBM7qZ72jrOyX1xI07embXvta5cXQjkQiAXArkQyIXg6GS06i//k+tBc05OfPtYM+KXyIVALgRyIZALweSTXq9O7p2bs+8shXvvYFq1U859RiwmFwK5EMiFQC4Ek/cZfddzvE++n32/5xHuM2I7uRDIhUAuBHIhGFozetrZBSNWreN81316V+4zYjG5EMiFQC4EciFYtpvu6t6nBe2bp/bNXHMnn69ae/KkVxaTC4FcCORCIBeCoRMYrk7uQ7vatyIz4t7Z7d6zL1xdCORCIBcCuRDIhWDZZDTiaXcnfeKpd6u4z4jt5EIgFwK5EMiF4M1uun1rPSfPHLh3r9q9p21fXd+hs+nYTi4EciGQC4FcCN5MRt9jvePq3nPeRpx8ZuscVxcCuRDIhUAuBHIhOLpmNGLkr/p95y2MWLX+MmLfU6LmpidXFwK5EMiFQC4EciFYdmr3nFV71e7dg7dvVtp30vjcV7m6EMiFQC4EciGQC8Hkqd2feALDySljztNWmpzAwC+RC4FcCORCIBeCjc8zWuXkHLTqdOvnn1Y39w5dXQjkQiAXArkQyIXgAyajEfuetTpi1Ry07/usenVXFwK5EMiFQC4EciGYnIyetgKyyqrzH/btNpybnlbNgK4uBHIhkAuBXAjkQjA0Gd17Wt29T1/dd0bEvrMdnMDAI8iFQC4EciGQC8HX6/W6+z3wMVxdCORCIBcCuRDIheAnv8QtqXQ+aV4AAAAASUVORK5CYII=" x="25" y="61" width="145" height="145" />
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle">petrans-salzburg.at</text>
     </g>
 
-    <text x="0" y="370" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#DFBF77">Salzburg Airport • Hallstatt • Zell am See • Munich • Vienna</text>
+    <text x="0" y="395" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77">Salzburg • Hallstatt • Zell am See • Munich • Vienna</text>
   </g>
 </svg>
