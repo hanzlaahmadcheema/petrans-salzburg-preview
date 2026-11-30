@@ -316,17 +316,18 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- RIGHT PANEL: Dual Mercedes Fleet over Salzburg Cityscape -->
-  <ellipse cx="720" cy="545" rx="230" ry="18" fill="#000000" opacity="0.85" filter="url(#c5Shadow)" />
-  <!-- V-Class -->
-  <g transform="translate(480, 310)">
-    <image xlink:href="data:image/png;base64,{vclass_right}" width="320" height="198" />
+  <!-- RIGHT PANEL: Dual Mercedes Fleet Side-by-Side over Salzburg Cityscape -->
+  <ellipse cx="567" cy="548" rx="125" ry="14" fill="#000000" opacity="0.82" filter="url(#c5Shadow)" />
+  <ellipse cx="842" cy="548" rx="130" ry="14" fill="#000000" opacity="0.82" filter="url(#c5Shadow)" />
+  <!-- V-Class (Left) -->
+  <g transform="translate(435, 386)">
+    <image xlink:href="data:image/png;base64,{vclass_right}" width="265" height="164" />
   </g>
-  <!-- E-Class -->
-  <g transform="translate(605, 420)">
-    <image xlink:href="data:image/png;base64,{eclass_right}" width="350" height="136" />
+  <!-- E-Class (Right, aligned on same ground baseline) -->
+  <g transform="translate(705, 443)">
+    <image xlink:href="data:image/png;base64,{eclass_right}" width="275" height="107" />
   </g>
-  <text x="720" y="595" font-family="'Outfit', sans-serif" font-size="11.5" font-weight="700" fill="#E6C97E" text-anchor="middle" letter-spacing="2">MERCEDES V-CLASS  •  MERCEDES E-CLASS</text>
+  <text x="708" y="595" font-family="'Outfit', sans-serif" font-size="11.5" font-weight="700" fill="#E6C97E" text-anchor="middle" letter-spacing="2">MERCEDES V-CLASS  •  MERCEDES E-CLASS</text>
 </svg>
 '''
 

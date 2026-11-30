@@ -1709,33 +1709,74 @@ function resetBookingEngine() {
 // AI Concierge Chat Logic
 const aiChatHistory = [];
 
-function appendFormattedChatReply(container, text) {
-  const linkPattern = /(\/booking\.html[^\s]*|https:\/\/wa\.me\/[^\s]+)/g;
+function appendInlineFormattedText(container, text) {
+  const tokenPattern = /(\/booking\.html[^\s)\]]*|https:\/\/wa\.me\/[^\s)\]]+|\*\*[^*]+\*\*)/g;
   let lastIndex = 0;
   let match;
-  while ((match = linkPattern.exec(text)) !== null) {
+  while ((match = tokenPattern.exec(text)) !== null) {
     if (match.index > lastIndex) {
       container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
     }
-    const rawUrl = match[0].replace(/[.,!?;:)]+$/, '');
-    const trailing = match[0].slice(rawUrl.length);
-    const a = document.createElement('a');
-    a.href = rawUrl;
-    a.className = 'text-gold underline font-semibold hover:text-amber-300';
-    if (rawUrl.startsWith('https://')) {
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
+    const token = match[0];
+    if (token.startsWith('**') && token.endsWith('**')) {
+      const strong = document.createElement('strong');
+      strong.className = 'text-snow font-semibold';
+      strong.textContent = token.slice(2, -2);
+      container.appendChild(strong);
+    } else {
+      const rawUrl = token.replace(/[.,!?;:)]+$/, '');
+      const trailing = token.slice(rawUrl.length);
+      const a = document.createElement('a');
+      a.href = rawUrl;
+      if (rawUrl.startsWith('/booking.html')) {
+        a.className = 'inline-flex items-center gap-1 mt-1 px-2.5 py-1 rounded-lg bg-gold text-midnight font-bold text-[11px] hover:bg-amber-300 transition no-underline';
+        a.textContent = 'Open Pre-Filled Booking';
+      } else {
+        a.className = 'text-gold underline font-semibold hover:text-amber-300';
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = 'WhatsApp Omer Farooq';
+      }
+      container.appendChild(a);
+      if (trailing) {
+        container.appendChild(document.createTextNode(trailing));
+      }
     }
-    a.textContent = rawUrl.startsWith('/booking.html') ? 'Open Pre-Filled Booking' : 'WhatsApp Omer Farooq';
-    container.appendChild(a);
-    if (trailing) {
-      container.appendChild(document.createTextNode(trailing));
-    }
-    lastIndex = match.index + match[0].length;
+    lastIndex = match.index + token.length;
   }
   if (lastIndex < text.length) {
     container.appendChild(document.createTextNode(text.slice(lastIndex)));
   }
+}
+
+function appendFormattedChatReply(container, text) {
+  const lines = String(text || '').split(/\r?\n/);
+  lines.forEach((rawLine) => {
+    const trimmed = rawLine.trim();
+    if (!trimmed) {
+      const spacer = document.createElement('div');
+      spacer.className = 'h-1.5';
+      container.appendChild(spacer);
+      return;
+    }
+    // Skip Markdown table separator rows like |---|---|
+    if (/^\|?[\s:-]+\|[\s|:-]*$/.test(trimmed)) return;
+
+    const lineDiv = document.createElement('div');
+    lineDiv.className = 'leading-relaxed';
+
+    // Convert Markdown pipe rows into readable "Col1 — Col2" lines
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      const cells = trimmed.slice(1, -1).split('|').map(c => c.trim()).filter(Boolean);
+      appendInlineFormattedText(lineDiv, cells.join(' — '));
+    } else if (/^[-*•]\s+/.test(trimmed)) {
+      lineDiv.className = 'pl-2.5 border-l border-gold/40 my-0.5 leading-relaxed';
+      appendInlineFormattedText(lineDiv, trimmed.replace(/^[-*•]\s+/, ''));
+    } else {
+      appendInlineFormattedText(lineDiv, trimmed);
+    }
+    container.appendChild(lineDiv);
+  });
 }
 
 async function sendAiMessage(customText) {
