@@ -296,55 +296,155 @@ app.get('/api/flight-status', (req, res) => {
   });
 });
 
-// 5. Multilingual AI Concierge Chat Assistant Endpoint
-app.post('/api/chat', (req, res) => {
-  const { message, lang = 'en', history = [] } = req.body;
-  const text = (message || '').toLowerCase();
+// 5. Multilingual AI Concierge Chat Assistant Endpoint (Groq-Powered + Deterministic Fallback)
+const chatRateLimitMap = new Map();
+
+function checkChatRateLimit(ip) {
+  const now = Date.now();
+  const windowMs = 60 * 1000;
+  const maxRequests = 20;
+  const recent = (chatRateLimitMap.get(ip) || []).filter(ts => now - ts < windowMs);
+  if (recent.length >= maxRequests) {
+    return false;
+  }
+  recent.push(now);
+  chatRateLimitMap.set(ip, recent);
+  if (chatRateLimitMap.size > 1000) {
+    const firstKey = chatRateLimitMap.keys().next().value;
+    chatRateLimitMap.delete(firstKey);
+  }
+  return true;
+}
+
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 luxury AI Concierge for PETRANS Taxi & Tour Salzburg (owner & lead chauffeur: Omer Farooq, phone/WhatsApp: +43 660 6416464).
+Respond concisely, politely, and accurately in the user's language (English, German, Hindi, or Urdu). Do not use Unicode emojis.
+
+Key Facts:
+- Fleet (Obsidian Black Mercedes-Benz):
+  1) E-Class Sedan: up to 3 passengers, 2 large + 2 cabin bags, EUR 2.50/km.
+  2) V-Class VIP Van & Vito Tourer 4MATIC: up to 8 passengers, 8 large + 8 cabin bags, EUR 2.60/km.
+- Transfer Pricing: EUR 45.00 minimum fare floor (e.g., SZG Airport <-> Salzburg City Center). Long-distance trips >150 km drop to EUR 2.20/km beyond 150 km. Return trips get 5% off the return leg. Intermediate stops EUR 20.00 each. All tolls, vignettes, and 20% Austrian VAT included.
+- 8-Hour Private Day Tours (up to 8 guests, EUR 50/hr overtime after 8h):
+  Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
+- Airport Pickup: Chauffeur meets guests inside Salzburg Airport (SZG) Arrival Hall with a digital name board; 60 minutes free waiting after actual touchdown.
+- Free Inclusions: Infant seats, child booster seats, ski/snowboard bags, Wi-Fi, bottled water, free cancellation up to 24h before pickup.
+- Booking & Links: Direct users to /booking.html (supports query params like /booking.html?vehicle=v-class or /booking.html?service=tour&tour=hallstatt).
+
+Strict Rules:
+1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 6416464).
+2. NEVER confirm a booking yourself. Every reservation requires personal verification and approval by owner Omer Farooq.`;
+
+function getFallbackChatReply(text, lang) {
+  if (lang === 'de') {
+    if (text.includes('abhol') || text.includes('flughafen') || text.includes('treffpunkt')) {
+      return 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!';
+    }
+    if (text.includes('preis') || text.includes('kosten') || text.includes('rabatt')) {
+      return 'Unsere Fahrten außerhalb von Salzburg werden mit fairen Festpreisen berechnet (Mindestpreis €45,00 inkl. 20% MwSt. und Maut). Tagestouren (z.B. Hallstatt) kosten pauschal €450 für 8 Stunden (bis zu 8 Personen).';
+    }
+    if (text.includes('kindersitz') || text.includes('ski')) {
+      return 'Kindersitze, Sitzerhöhungen und Ski-/Snowboardgepäck transportieren wir bei PETRANS kostenfrei für Sie!';
+    }
+    return 'Guten Tag! Ich bin der PETRANS Concierge. Gerne erstelle ich Ihnen ein Festpreisangebot für Transfers oder private Tagestouren. Wohin möchten Sie reisen?';
+  }
+  if (lang === 'ur' || lang === 'hi') {
+    if (text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
+      return 'Salzburg Airport par hamara chauffeur arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.';
+    }
+    if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
+      return 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.';
+    }
+    return 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.';
+  }
+  if (text.includes('meeting') || text.includes('driver') || text.includes('airport') || text.includes('where')) {
+    return 'At Salzburg Airport (SZG), your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board. We track your flight live with 60 minutes free waiting after touchdown!';
+  }
+  if (text.includes('price') || text.includes('rate') || text.includes('cost') || text.includes('discount')) {
+    return 'Our out-of-city transfers are calculated at transparent fixed rates (minimum fare floor €45.00, VAT & tolls included). Day tours like Hallstatt or Eagles Nest are flat €450 for 8 hours for up to 8 guests. Our prices are fixed with zero hidden fees!';
+  }
+  if (text.includes('ski') || text.includes('child') || text.includes('baby') || text.includes('seat')) {
+    return 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our spacious Mercedes V-Class and Vito fleet.';
+  }
+  if (text.includes('cancel') || text.includes('refund')) {
+    return 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Mr. Omer Farooq is directly reachable via 24/7 WhatsApp at +43 660 6416464.';
+  }
+  return 'Welcome to PETRANS Taxi & Tour Salzburg! I can assist you with instant fixed-price quotes, flight arrival details, or reserving an 8-passenger Mercedes V-Class. Where can we drive you today?';
+}
+
+app.post('/api/chat', async (req, res) => {
+  const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
+  if (!checkChatRateLimit(clientIp)) {
+    return res.status(429).json({
+      success: false,
+      reply: 'Too many requests. Please wait a moment or contact Omer Farooq directly on WhatsApp (+43 660 6416464).',
+      hotline: '+43 660 6416464',
+      whatsapp: 'https://wa.me/436606416464'
+    });
+  }
+
+  const { message, lang = 'en', history = [] } = req.body || {};
+  const cleanMessage = String(message || '').trim().slice(0, 1000);
+  const text = cleanMessage.toLowerCase();
 
   let reply = '';
-  let unauthorizedPromisesDetected = false;
+  let provider = 'fallback';
+  const unauthorizedPromisesDetected = false;
 
   // Strict Mandate: AI assistant must not make unauthorized promises, discounts, or confirm bookings without owner approval
   if (text.includes('confirm') && (text.includes('now') || text.includes('right now') || text.includes('can you') || text.includes('auto'))) {
     reply = 'All bookings require personal verification and approval by owner Omer Farooq. I cannot unilaterally confirm a reservation without owner review. Please submit your request or contact Omer Farooq directly on WhatsApp (+43 660 6416464).';
   } else if (text.includes('discount') || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
     reply = 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 6416464).';
-  } else if (lang === 'de') {
-    if (text.includes('abhol') || text.includes('flughafen') || text.includes('treffpunkt')) {
-      reply = 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!';
-    } else if (text.includes('preis') || text.includes('kosten') || text.includes('rabatt')) {
-      reply = 'Unsere Fahrten außerhalb von Salzburg werden mit fairen Festpreisen berechnet (Mindestpreis €45,00 inkl. 20% MwSt. und Maut). Tagestouren (z.B. Hallstatt) kosten pauschal €450 für 8 Stunden (bis zu 8 Personen). Rabatte sind systemseitig fest hinterlegt.';
-    } else if (text.includes('kindersitz') || text.includes('ski')) {
-      reply = 'Kindersitze, Sitzerhöhungen und Ski-/Snowboardgepäck transportieren wir bei PETRANS kostenfrei für Sie!';
-    } else {
-      reply = 'Guten Tag! Ich bin der PETRANS Concierge. Gerne erstelle ich Ihnen ein Festpreisangebot für Transfers oder private Tagestouren. Wohin möchten Sie reisen?';
+  } else if (process.env.GROQ_API_KEY && cleanMessage) {
+    try {
+      const safeHistory = Array.isArray(history)
+        ? history
+            .slice(-8)
+            .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
+            .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
+        : [];
+
+      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
+            ...safeHistory,
+            { role: 'user', content: cleanMessage }
+          ],
+          max_tokens: 350,
+          temperature: 0.4
+        })
+      });
+
+      if (groqRes.ok) {
+        const groqData = await groqRes.json();
+        const groqReply = groqData?.choices?.[0]?.message?.content?.trim();
+        if (groqReply) {
+          reply = groqReply;
+          provider = 'groq';
+        }
+      } else {
+        console.warn('[PETRANS Groq] Non-OK response:', groqRes.status);
+      }
+    } catch (err) {
+      console.warn('[PETRANS Groq] Request failed, using fallback:', err.message);
     }
-  } else if (lang === 'ur' || lang === 'hi') {
-    if (text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
-      reply = 'Salzburg Airport par hamara chauffeur arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.';
-    } else if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
-      reply = 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.';
-    } else {
-      reply = 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.';
-    }
-  } else {
-    // English default
-    if (text.includes('meeting') || text.includes('driver') || text.includes('airport') || text.includes('where')) {
-      reply = 'At Salzburg Airport (SZG), your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board. We track your flight live with 60 minutes free waiting after touchdown!';
-    } else if (text.includes('price') || text.includes('rate') || text.includes('cost') || text.includes('discount')) {
-      reply = 'Our out-of-city transfers are calculated at transparent fixed rates (minimum fare floor €45.00, VAT & tolls included). Day tours like Hallstatt or Eagles Nest are flat €450 for 8 hours for up to 8 guests. Our prices are fixed with zero hidden fees!';
-    } else if (text.includes('ski') || text.includes('child') || text.includes('baby') || text.includes('seat')) {
-      reply = 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our spacious Mercedes V-Class and Vito fleet.';
-    } else if (text.includes('cancel') || text.includes('refund')) {
-      reply = 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Mr. Omer Farooq is directly reachable via 24/7 WhatsApp at +43 660 6416464.';
-    } else {
-      reply = 'Welcome to PETRANS Taxi & Tour Salzburg! I can assist you with instant fixed-price quotes, flight arrival details, or reserving an 8-passenger Mercedes V-Class. Where can we drive you today?';
-    }
+  }
+
+  if (!reply) {
+    reply = getFallbackChatReply(text, lang);
   }
 
   res.json({
     success: true,
     reply,
+    provider,
     unauthorizedPromisesDetected,
     hotline: '+43 660 6416464',
     whatsapp: 'https://wa.me/436606416464'

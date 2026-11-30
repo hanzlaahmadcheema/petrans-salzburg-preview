@@ -1428,6 +1428,37 @@ function setupFloatingBarAndDrawer() {
   }
 }
 
+const aiChatHistory = [];
+
+function appendFormattedChatReply(container, text) {
+  const linkPattern = /(\/booking\.html[^\s]*|https:\/\/wa\.me\/[^\s]+)/g;
+  let lastIndex = 0;
+  let match;
+  while ((match = linkPattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      container.appendChild(document.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const rawUrl = match[0].replace(/[.,!?;:)]+$/, "");
+    const trailing = match[0].slice(rawUrl.length);
+    const a = document.createElement("a");
+    a.href = rawUrl;
+    a.className = "text-gold underline font-semibold hover:text-amber-300";
+    if (rawUrl.startsWith("https://")) {
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+    }
+    a.textContent = rawUrl.startsWith("/booking.html") ? "Open Pre-Filled Booking" : "WhatsApp Omer Farooq";
+    container.appendChild(a);
+    if (trailing) {
+      container.appendChild(document.createTextNode(trailing));
+    }
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    container.appendChild(document.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 async function sendAiMessage(customText) {
   const inputEl = document.getElementById("ai-chat-input");
   const message = customText || (inputEl ? inputEl.value.trim() : "");
@@ -1444,20 +1475,37 @@ async function sendAiMessage(customText) {
   if (!customText && inputEl) inputEl.value = "";
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
+  const typingDiv = document.createElement("div");
+  typingDiv.className = "bg-surface/70 p-2.5 rounded-xl border border-slate-800 text-slate-400 mr-4 text-xs italic";
+  typingDiv.textContent = "Concierge is typing...";
+  msgContainer.appendChild(typingDiv);
+  msgContainer.scrollTop = msgContainer.scrollHeight;
+
+  const currentLang = (appState && appState.customer && appState.customer.language) || "en";
+  const historyPayload = aiChatHistory.slice(-8);
+
   try {
     const res = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ message, lang: "en" })
+      body: JSON.stringify({ message, lang: currentLang, history: historyPayload })
     });
 
     const data = await res.json();
+    typingDiv.remove();
+
+    const replyText = data.reply || "Thank you for reaching PETRANS. Omer Farooq will assist you promptly.";
+    aiChatHistory.push({ role: "user", content: message });
+    aiChatHistory.push({ role: "assistant", content: replyText });
+    if (aiChatHistory.length > 16) aiChatHistory.splice(0, aiChatHistory.length - 16);
+
     const botDiv = document.createElement("div");
-    botDiv.className = "bg-surface p-3 rounded-xl border border-slate-800 text-slate-200 mr-4 text-xs";
-    botDiv.textContent = data.reply || "Thank you for reaching PETRANS. Omer Farooq will assist you promptly.";
+    botDiv.className = "bg-surface p-3 rounded-xl border border-slate-800 text-slate-200 mr-4 text-xs leading-relaxed";
+    appendFormattedChatReply(botDiv, replyText);
     msgContainer.appendChild(botDiv);
     msgContainer.scrollTop = msgContainer.scrollHeight;
   } catch (err) {
+    typingDiv.remove();
     const errDiv = document.createElement("div");
     errDiv.className = "bg-red-500/10 p-2 rounded text-red-300 text-xs";
     errDiv.textContent = "Could not reach AI Concierge. Please contact +43 660 6416464 directly.";
