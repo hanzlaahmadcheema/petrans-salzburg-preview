@@ -1779,6 +1779,119 @@ function appendFormattedChatReply(container, text) {
   });
 }
 
+function renderAiRichElements(msgContainer, data) {
+  if (Array.isArray(data.cards) && data.cards.length > 0) {
+    const cardsWrap = document.createElement('div');
+    cardsWrap.className = 'mr-4 space-y-2';
+    data.cards.forEach((card) => {
+      const cardEl = document.createElement('div');
+      cardEl.className = 'rounded-xl bg-surface border border-gold/30 overflow-hidden flex items-center gap-2.5 p-2 shadow-md';
+
+      if (card.image) {
+        const img = document.createElement('img');
+        img.src = card.image;
+        img.alt = card.title || 'PETRANS option';
+        img.className = card.type === 'vehicle'
+          ? 'w-20 h-14 object-contain bg-midnight/70 rounded-lg p-1 shrink-0'
+          : 'w-20 h-14 object-cover rounded-lg shrink-0';
+        cardEl.appendChild(img);
+      }
+
+      const info = document.createElement('div');
+      info.className = 'min-w-0 flex-1';
+
+      const title = document.createElement('div');
+      title.className = 'text-xs font-bold text-snow truncate';
+      title.textContent = card.title || '';
+      info.appendChild(title);
+
+      if (card.subtitle) {
+        const sub = document.createElement('div');
+        sub.className = 'text-[10px] text-slate-400 truncate';
+        sub.textContent = card.subtitle;
+        info.appendChild(sub);
+      }
+
+      const bottomRow = document.createElement('div');
+      bottomRow.className = 'flex items-center justify-between gap-2 mt-1';
+
+      if (card.priceLabel) {
+        const price = document.createElement('span');
+        price.className = 'text-[11px] font-bold text-gold font-mono';
+        price.textContent = card.priceLabel;
+        bottomRow.appendChild(price);
+      }
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-2.5 py-1 rounded-lg bg-gold text-midnight font-bold text-[10px] hover:bg-amber-300 transition shrink-0';
+      btn.textContent = card.actionLabel || 'Select';
+      btn.addEventListener('click', () => sendAiMessage(card.actionValue || card.title));
+      bottomRow.appendChild(btn);
+
+      info.appendChild(bottomRow);
+      cardEl.appendChild(info);
+      cardsWrap.appendChild(cardEl);
+    });
+    msgContainer.appendChild(cardsWrap);
+  }
+
+  if (data.bookingConfirmation) {
+    const bc = data.bookingConfirmation;
+    const confCard = document.createElement('div');
+    confCard.className = 'mr-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3 space-y-1.5 text-xs';
+
+    const hdr = document.createElement('div');
+    hdr.className = 'flex items-center justify-between gap-2 border-b border-emerald-500/20 pb-1.5';
+    const badge = document.createElement('span');
+    badge.className = 'text-emerald-400 font-bold uppercase tracking-wider text-[10px]';
+    badge.textContent = `Booking ${bc.status || 'CONFIRMED'}`;
+    const ref = document.createElement('span');
+    ref.className = 'font-mono font-bold text-gold text-[11px]';
+    ref.textContent = bc.reference || '';
+    hdr.appendChild(badge);
+    hdr.appendChild(ref);
+    confCard.appendChild(hdr);
+
+    const rows = [
+      ['Guest', bc.customerName],
+      ['Route', `${bc.pickupAddress} -> ${bc.dropoffAddress}`],
+      ['Vehicle', `${bc.vehicleCategory} (${bc.passengerCount} pax)`],
+      ['Date/Time', bc.pickupDateTime],
+      ['Fixed Fare', `EUR ${Number(bc.totalEur || 0).toFixed(2)}`]
+    ];
+    rows.forEach(([k, v]) => {
+      if (!v) return;
+      const r = document.createElement('div');
+      r.className = 'flex justify-between gap-2 text-[11px]';
+      const kl = document.createElement('span');
+      kl.className = 'text-slate-400';
+      kl.textContent = k;
+      const vl = document.createElement('span');
+      vl.className = k === 'Fixed Fare' ? 'text-gold font-bold font-mono text-right' : 'text-snow font-medium text-right';
+      vl.textContent = String(v);
+      r.appendChild(kl);
+      r.appendChild(vl);
+      confCard.appendChild(r);
+    });
+    msgContainer.appendChild(confCard);
+  }
+
+  if (Array.isArray(data.quickReplies) && data.quickReplies.length > 0) {
+    const qrWrap = document.createElement('div');
+    qrWrap.className = 'mr-4 flex flex-wrap gap-1.5';
+    data.quickReplies.forEach((qr) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'px-2.5 py-1.5 rounded-full bg-midnight border border-gold/40 text-gold hover:bg-gold hover:text-midnight text-[11px] font-semibold transition';
+      btn.textContent = qr.label || qr.value;
+      btn.addEventListener('click', () => sendAiMessage(qr.value || qr.label));
+      qrWrap.appendChild(btn);
+    });
+    msgContainer.appendChild(qrWrap);
+  }
+}
+
 async function sendAiMessage(customText) {
   const inputEl = document.getElementById('ai-chat-input');
   const message = customText || (inputEl ? inputEl.value.trim() : '');
@@ -1803,7 +1916,7 @@ async function sendAiMessage(customText) {
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
   const currentLang = document.getElementById('lang-select')?.value || 'en';
-  const historyPayload = aiChatHistory.slice(-8);
+  const historyPayload = aiChatHistory.slice(-10);
 
   try {
     const res = await fetch('/api/chat', {
@@ -1818,12 +1931,13 @@ async function sendAiMessage(customText) {
     const replyText = data.reply || 'Thank you for reaching PETRANS. Omer Farooq will assist you promptly.';
     aiChatHistory.push({ role: 'user', content: message });
     aiChatHistory.push({ role: 'assistant', content: replyText });
-    if (aiChatHistory.length > 16) aiChatHistory.splice(0, aiChatHistory.length - 16);
+    if (aiChatHistory.length > 20) aiChatHistory.splice(0, aiChatHistory.length - 20);
 
     const botDiv = document.createElement('div');
     botDiv.className = 'bg-surface p-3 rounded-xl border border-slate-800 text-slate-200 mr-4 text-xs leading-relaxed';
     appendFormattedChatReply(botDiv, replyText);
     msgContainer.appendChild(botDiv);
+    renderAiRichElements(msgContainer, data);
     msgContainer.scrollTop = msgContainer.scrollHeight;
   } catch (err) {
     typingDiv.remove();

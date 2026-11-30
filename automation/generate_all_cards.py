@@ -54,11 +54,41 @@ def get_qr_b64(url, fill_color="#0B0F19", back_color="#FFFFFF"):
 os.makedirs("card", exist_ok=True)
 W, H = 1004, 650
 
-# Tight-cropped updated cars (natively facing front-left)
-v_left, v_sz   = get_tight_car_b64("website/public/images/mercedes-v-class-updated.png", flip_horizontal=False, max_size=(560, 320))
-v_right, _     = get_tight_car_b64("website/public/images/mercedes-v-class-updated.png", flip_horizontal=True,  max_size=(560, 320))
-e_left, e_sz   = get_tight_car_b64("website/public/images/mercedes-e-class-updated.png", flip_horizontal=False, max_size=(560, 280))
-e_right, _     = get_tight_car_b64("website/public/images/mercedes-e-class-updated.png", flip_horizontal=True,  max_size=(560, 280))
+def get_tight_fleet_composite_b64(flip_to_left=True, max_width=560):
+    def load_tight(path):
+        im = Image.open(path).convert("RGBA")
+        alpha = im.split()[-1]
+        bbox = alpha.point(lambda x: 255 if x > 10 else 0).getbbox()
+        return im.crop(bbox) if bbox else im
+
+    v = load_tight("website/public/images/mercedes-v-class-updated.png")
+    e = load_tight("website/public/images/mercedes-e-class-updated.png")
+
+    # Build right-facing echelon first (matches reference image exactly)
+    v_r = v.transpose(Image.FLIP_LEFT_RIGHT)
+    e_r = e.transpose(Image.FLIP_LEFT_RIGHT)
+    e_r_scaled = e_r.resize((int(e_r.width * 0.82), int(e_r.height * 0.82)), Image.Resampling.LANCZOS)
+
+    cw = max(v_r.width, 195 + e_r_scaled.width)
+    ch = max(v_r.height + 20, 10 + e_r_scaled.height)
+    comp = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
+    comp.paste(e_r_scaled, (195, 10), e_r_scaled)
+    comp.paste(v_r, (0, 20), v_r)
+
+    alpha = comp.split()[-1]
+    bbox = alpha.point(lambda x: 255 if x > 10 else 0).getbbox()
+    if bbox:
+        comp = comp.crop(bbox)
+    if flip_to_left:
+        comp = comp.transpose(Image.FLIP_LEFT_RIGHT)
+
+    comp.thumbnail((max_width, 400), Image.Resampling.LANCZOS)
+    buf = io.BytesIO()
+    comp.save(buf, format="PNG")
+    return base64.b64encode(buf.getvalue()).decode("utf-8"), comp.size
+
+fleet_left,  fl_sz = get_tight_fleet_composite_b64(flip_to_left=True,  max_width=560)
+fleet_right, fr_sz = get_tight_fleet_composite_b64(flip_to_left=False, max_width=560)
 
 # Salzburg backgrounds
 salzburg_panoramic = get_salzburg_cropped_b64(size=(1004, 380), darken=0.88)
@@ -161,12 +191,9 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <text x="70" y="52" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#0B0F19" letter-spacing="0.5">+43 660 6416464</text>
   </g>
 
-  <!-- Both Updated Cars: V-Class & E-Class -->
-  <g transform="translate(455, 290)">
-    <image xlink:href="data:image/png;base64,{v_left}" width="330" height="180" />
-  </g>
-  <g transform="translate(615, 425)">
-    <image xlink:href="data:image/png;base64,{e_left}" width="365" height="170" />
+  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
+  <g transform="translate(445, 365)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="520" height="216" />
   </g>
 
   <!-- Brand Badge / Logo -->
@@ -320,12 +347,9 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- Both Updated Cars: V-Class & E-Class -->
-  <g transform="translate(460, 165)">
-    <image xlink:href="data:image/png;base64,{v_left}" width="340" height="186" />
-  </g>
-  <g transform="translate(565, 310)">
-    <image xlink:href="data:image/png;base64,{e_left}" width="390" height="182" />
+  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
+  <g transform="translate(430, 235)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
   </g>
 
   <!-- Bottom Contact Strip (Large & Bold) -->
@@ -468,12 +492,9 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- Both Updated Cars: V-Class & E-Class -->
-  <g transform="translate(465, 175)">
-    <image xlink:href="data:image/png;base64,{v_left}" width="335" height="183" />
-  </g>
-  <g transform="translate(565, 315)">
-    <image xlink:href="data:image/png;base64,{e_left}" width="390" height="182" />
+  <!-- Tight 2-Car Echelon Fleet: V-Class & E-Class -->
+  <g transform="translate(430, 240)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
   </g>
 
   <!-- Bottom Contact Bar (Large & Bold) -->
@@ -626,12 +647,9 @@ c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- Both Updated Cars resting on horizon -->
-  <g transform="translate(485, 255)">
-    <image xlink:href="data:image/png;base64,{v_left}" width="335" height="183" />
-  </g>
-  <g transform="translate(590, 365)">
-    <image xlink:href="data:image/png;base64,{e_left}" width="380" height="177" />
+  <!-- Tight 2-Car Echelon Fleet resting on horizon -->
+  <g transform="translate(450, 325)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="520" height="216" />
   </g>
   <text x="745" y="565" font-family="'Outfit', sans-serif" font-size="12.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.8">MERCEDES-BENZ V-CLASS &amp; E-CLASS FLEET</text>
 </svg>
@@ -768,12 +786,9 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- RIGHT PANEL: Side-by-Side Updated Cars on Same Baseline -->
-  <g transform="translate(432, 396)">
-    <image xlink:href="data:image/png;base64,{v_right}" width="270" height="147" />
-  </g>
-  <g transform="translate(705, 413)">
-    <image xlink:href="data:image/png;base64,{e_right}" width="280" height="130" />
+  <!-- RIGHT PANEL: Tight 2-Car Echelon Fleet -->
+  <g transform="translate(440, 345)">
+    <image xlink:href="data:image/png;base64,{fleet_right}" width="535" height="222" />
   </g>
   <text x="708" y="595" font-family="'Outfit', sans-serif" font-size="12.5" font-weight="800" fill="#E6C97E" text-anchor="middle" letter-spacing="2">MERCEDES V-CLASS  •  MERCEDES E-CLASS</text>
 </svg>
@@ -888,12 +903,9 @@ c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
   </g>
 
-  <!-- Both Updated Cars -->
-  <g transform="translate(465, 290)">
-    <image xlink:href="data:image/png;base64,{v_left}" width="340" height="186" />
-  </g>
-  <g transform="translate(575, 415)">
-    <image xlink:href="data:image/png;base64,{e_left}" width="390" height="182" />
+  <!-- Tight 2-Car Echelon Fleet -->
+  <g transform="translate(445, 345)">
+    <image xlink:href="data:image/png;base64,{fleet_left}" width="525" height="218" />
   </g>
 
   <text x="{W - 40}" y="{H - 26}" font-family="'Plus Jakarta Sans', sans-serif" font-size="12" font-weight="800" fill="#E2E8F0" text-anchor="end" letter-spacing="1.5">WKO REGISTERED  •  V-CLASS &amp; E-CLASS CHAUFFEUR</text>

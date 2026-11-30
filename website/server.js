@@ -108,110 +108,107 @@ app.post('/api/quote', (req, res) => {
   }
 });
 
+// Shared Booking Creation Helper (Used by POST /api/bookings and AI Concierge)
+async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRMATION') {
+  const passengers = parseInt(data.passengerCount) || 1;
+  const luggage = parseInt(data.largeLuggageCount) || 0;
+  const vehicleCategory = data.vehicleCategory || 'V_CLASS';
+
+  if (vehicleCategory === 'E_CLASS') {
+    if (passengers > 3) {
+      const err = new Error('Capacity exceeded: Maximum 3 passengers allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.');
+      err.statusCode = 422;
+      throw err;
+    }
+    if (luggage > 2) {
+      const err = new Error('Luggage limit exceeded: Maximum 2 large suitcases allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.');
+      err.statusCode = 422;
+      throw err;
+    }
+  } else {
+    if (passengers > 8) {
+      const err = new Error('Capacity exceeded: Maximum 8 passengers allowed per Mercedes V-Class or Vito.');
+      err.statusCode = 422;
+      throw err;
+    }
+    if (luggage > 8) {
+      const err = new Error('Luggage limit exceeded: Maximum 8 large suitcases allowed in our minivans.');
+      err.statusCode = 422;
+      throw err;
+    }
+  }
+
+  const randomHex = Math.random().toString(36).substring(2, 6).toUpperCase();
+  const bookingReference = `PET-2026-${randomHex}`;
+
+  const quote = calculateQuote({
+    serviceType: data.serviceType,
+    distanceKm: data.distanceKm,
+    intermediateStopsCount: data.intermediateStopsCount,
+    vehicleCategory,
+    tourKey: data.tourKey,
+    tourHours: data.tourHours
+  });
+
+  const newBooking = {
+    id: `bk_${Date.now()}`,
+    reference: bookingReference,
+    status: statusOverride,
+    createdAt: new Date().toISOString(),
+    customer: {
+      fullName: data.customer?.fullName || 'Valued Guest',
+      email: data.customer?.email || '',
+      phoneNumber: data.customer?.phoneNumber || '',
+      preferredLanguage: data.customer?.preferredLanguage || 'en'
+    },
+    serviceType: data.serviceType || 'ONE_WAY',
+    pickupAddress: data.pickupAddress || 'Salzburg Airport (SZG)',
+    dropoffAddress: data.dropoffAddress || 'Hallstatt Lahn',
+    pickupDateTime: data.pickupDateTime || new Date().toISOString(),
+    returnDateTime: data.returnDateTime || null,
+    flightNumber: data.flightNumber || null,
+    passengerCount: passengers,
+    largeLuggageCount: luggage,
+    cabinBagsCount: parseInt(data.cabinBagsCount) || 0,
+    childSeatsCount: parseInt(data.childSeatsCount) || 0,
+    boosterSeatsCount: parseInt(data.boosterSeatsCount) || 0,
+    skiEquipmentCount: parseInt(data.skiEquipmentCount) || 0,
+    wheelchairAccommodated: !!data.wheelchairAccommodated,
+    specialRequests: data.specialRequests || '',
+    vehicleCategory,
+    paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CARD',
+    paymentStatus: 'UNPAID',
+    pricing: quote
+  };
+
+  bookingsStore.unshift(newBooking);
+  persistBookings();
+
+  if (data.customer) {
+    upsertCustomerProfile({
+      ...data.customer,
+      companyName: data.companyName || data.customer.companyName,
+      taxNumber: data.taxNumber || data.customer.taxNumber,
+      billingStreet: data.billingStreet || data.customer.billingStreet
+    });
+  }
+
+  let notificationRecord = null;
+  try {
+    notificationRecord = await dispatchBookingNotifications(newBooking);
+  } catch (notifErr) {
+    console.error('[Server] Notification dispatch error:', notifErr.message);
+  }
+
+  return { newBooking, notificationRecord };
+}
+
 // 2. Booking Submission Endpoint with Automated Notification Dispatch
 app.post('/api/bookings', async (req, res) => {
   try {
     const data = req.body;
-    
-    // Validation: passengers & luggage per vehicle category
-    const passengers = parseInt(data.passengerCount) || 1;
-    const luggage = parseInt(data.largeLuggageCount) || 0;
-    const vehicleCategory = data.vehicleCategory || 'V_CLASS';
+    const { newBooking, notificationRecord } = await createBookingRecord(data, 'PENDING_OWNER_CONFIRMATION');
 
-    if (vehicleCategory === 'E_CLASS') {
-      if (passengers > 3) {
-        return res.status(422).json({
-          success: false,
-          error: 'Capacity exceeded: Maximum 3 passengers allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.'
-        });
-      }
-      if (luggage > 2) {
-        return res.status(422).json({
-          success: false,
-          error: 'Luggage limit exceeded: Maximum 2 large suitcases allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.'
-        });
-      }
-    } else {
-      if (passengers > 8) {
-        return res.status(422).json({
-          success: false,
-          error: 'Capacity exceeded: Maximum 8 passengers allowed per Mercedes V-Class or Vito.'
-        });
-      }
-      if (luggage > 8) {
-        return res.status(422).json({
-          success: false,
-          error: 'Luggage limit exceeded: Maximum 8 large suitcases allowed in our minivans.'
-        });
-      }
-    }
-
-    // Generate unique booking reference: PET-2026-XXXX
-    const randomHex = Math.random().toString(36).substring(2, 6).toUpperCase();
-    const bookingReference = `PET-2026-${randomHex}`;
-
-    const quote = calculateQuote({
-      serviceType: data.serviceType,
-      distanceKm: data.distanceKm,
-      intermediateStopsCount: data.intermediateStopsCount,
-      vehicleCategory: vehicleCategory,
-      tourKey: data.tourKey,
-      tourHours: data.tourHours
-    });
-
-    const newBooking = {
-      id: `bk_${Date.now()}`,
-      reference: bookingReference,
-      status: 'PENDING_OWNER_CONFIRMATION',
-      createdAt: new Date().toISOString(),
-      customer: {
-        fullName: data.customer?.fullName || 'Valued Guest',
-        email: data.customer?.email || '',
-        phoneNumber: data.customer?.phoneNumber || '',
-        preferredLanguage: data.customer?.preferredLanguage || 'en'
-      },
-      serviceType: data.serviceType || 'ONE_WAY',
-      pickupAddress: data.pickupAddress || 'Salzburg Airport (SZG)',
-      dropoffAddress: data.dropoffAddress || 'Hallstatt Lahn',
-      pickupDateTime: data.pickupDateTime || new Date().toISOString(),
-      returnDateTime: data.returnDateTime || null,
-      flightNumber: data.flightNumber || null,
-      passengerCount: passengers,
-      largeLuggageCount: luggage,
-      cabinBagsCount: parseInt(data.cabinBagsCount) || 0,
-      childSeatsCount: parseInt(data.childSeatsCount) || 0,
-      boosterSeatsCount: parseInt(data.boosterSeatsCount) || 0,
-      skiEquipmentCount: parseInt(data.skiEquipmentCount) || 0,
-      wheelchairAccommodated: !!data.wheelchairAccommodated,
-      specialRequests: data.specialRequests || '',
-      vehicleCategory: data.vehicleCategory || 'V_CLASS',
-      paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CARD',
-      paymentStatus: 'UNPAID',
-      pricing: quote
-    };
-
-    bookingsStore.unshift(newBooking);
-    persistBookings();
-
-    // Persist and index returning customer profile in database
-    if (data.customer) {
-      upsertCustomerProfile({
-        ...data.customer,
-        companyName: data.companyName || data.customer.companyName,
-        taxNumber: data.taxNumber || data.customer.taxNumber,
-        billingStreet: data.billingStreet || data.customer.billingStreet
-      });
-    }
-
-    // Automated dual-channel notification dispatch
-    let notificationRecord = null;
-    try {
-      notificationRecord = await dispatchBookingNotifications(newBooking);
-    } catch (notifErr) {
-      console.error('[Server] Notification dispatch error:', notifErr.message);
-    }
-
-    // Response with meeting point, confirmation instructions, and notification metadata
     res.status(201).json({
       success: true,
       booking: newBooking,
@@ -237,7 +234,7 @@ app.post('/api/bookings', async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(err.statusCode || 500).json({ success: false, error: err.message });
   }
 });
 
@@ -316,86 +313,356 @@ function checkChatRateLimit(ip) {
   return true;
 }
 
-const PETRANS_SYSTEM_PROMPT = `You are the 24/7 luxury AI Concierge for PETRANS Taxi & Tour Salzburg (owner & lead chauffeur: Omer Farooq, phone/WhatsApp: +43 660 6416464).
+const AI_VEHICLE_CARDS = [
+  {
+    type: 'vehicle',
+    id: 'E_CLASS',
+    title: 'Mercedes-Benz E-Class',
+    subtitle: 'Up to 3 guests • 2 large + 2 cabin bags',
+    priceLabel: '€2.50 / km',
+    image: '/images/mercedes-e-class-updated.png',
+    actionLabel: 'Choose E-Class',
+    actionValue: 'I choose Mercedes-Benz E-Class Sedan'
+  },
+  {
+    type: 'vehicle',
+    id: 'V_CLASS',
+    title: 'Mercedes-Benz V-Class VIP',
+    subtitle: 'Up to 8 guests • 8 large + 8 cabin bags',
+    priceLabel: '€2.60 / km',
+    image: '/images/mercedes-v-class-updated.png',
+    actionLabel: 'Choose V-Class',
+    actionValue: 'I choose Mercedes-Benz V-Class VIP'
+  },
+  {
+    type: 'vehicle',
+    id: 'VITO',
+    title: 'Mercedes-Benz Vito 4MATIC',
+    subtitle: 'Up to 8 guests • Alpine All-Wheel Drive',
+    priceLabel: '€2.60 / km',
+    image: '/images/mercedes-vito-updated.png',
+    actionLabel: 'Choose Vito',
+    actionValue: 'I choose Mercedes-Benz Vito Tourer 4MATIC'
+  }
+];
+
+const AI_TOUR_CARDS = [
+  {
+    type: 'tour',
+    id: 'hallstatt',
+    title: 'Hallstatt & Salzkammergut (8h)',
+    subtitle: 'Up to 8 guests • Private Mercedes Minivan',
+    priceLabel: '€450.00',
+    image: '/images/destinations/hallstatt-hero.webp',
+    actionLabel: 'Select Hallstatt',
+    actionValue: 'I want to book the Hallstatt 8-hour day tour'
+  },
+  {
+    type: 'tour',
+    id: 'eagles-nest',
+    title: "Eagle's Nest & Alps (8h)",
+    subtitle: 'Up to 8 guests • Berchtesgaden & Königssee',
+    priceLabel: '€450.00',
+    image: '/images/destinations/eagles-nest-hero.webp',
+    actionLabel: "Select Eagle's Nest",
+    actionValue: "I want to book the Eagle's Nest 8-hour day tour"
+  },
+  {
+    type: 'tour',
+    id: 'zell-am-see',
+    title: 'Zell am See & Kaprun (8h)',
+    subtitle: 'Up to 8 guests • Alpine Glacier & Lake',
+    priceLabel: '€500.00',
+    image: '/images/destinations/zell-am-see-hero.webp',
+    actionLabel: 'Select Zell am See',
+    actionValue: 'I want to book the Zell am See & Kaprun 8-hour day tour'
+  },
+  {
+    type: 'tour',
+    id: 'innsbruck',
+    title: 'Innsbruck & Tyrol (8-9h)',
+    subtitle: 'Up to 8 guests • Golden Roof & Alps',
+    priceLabel: '€650.00',
+    image: '/images/destinations/innsbruck-hero.webp',
+    actionLabel: 'Select Innsbruck',
+    actionValue: 'I want to book the Innsbruck 8-hour day tour'
+  }
+];
+
+const AI_ROUTE_DISTANCES = [
+  { match: ['hallstatt'], km: 73, label: 'Hallstatt Lahn Terminal' },
+  { match: ['zell am see', 'kaprun'], km: 85, label: 'Zell am See / Kaprun' },
+  { match: ['munich airport', 'muc'], km: 175, label: 'Munich Airport (MUC)' },
+  { match: ['munich'], km: 145, label: 'Munich City Center' },
+  { match: ['innsbruck'], km: 185, label: 'Innsbruck' },
+  { match: ['bad gastein'], km: 100, label: 'Bad Gastein' },
+  { match: ['eagles nest', "eagle's nest", 'berchtesgaden'], km: 30, label: "Eagle's Nest / Berchtesgaden" },
+  { match: ['saalbach'], km: 92, label: 'Saalbach-Hinterglemm' },
+  { match: ['vienna', 'vie'], km: 300, label: 'Vienna' },
+  { match: ['prague'], km: 375, label: 'Prague' },
+  { match: ['werfen'], km: 50, label: 'Werfen Ice Caves' },
+  { match: ['swarovski', 'wattens'], km: 165, label: 'Swarovski Crystal Worlds' },
+  { match: ['old town', 'altstadt', 'city center', 'salzburg airport', 'szg'], km: 5.5, label: 'Salzburg Airport / City Center' }
+];
+
+function inferRouteKm(pickup, dropoff) {
+  const combined = `${pickup || ''} ${dropoff || ''}`.toLowerCase();
+  for (const r of AI_ROUTE_DISTANCES) {
+    if (r.match.some(k => combined.includes(k))) return r.km;
+  }
+  return 25;
+}
+
+const AI_TOOLS = [
+  {
+    type: 'function',
+    function: {
+      name: 'show_vehicle_options',
+      description: 'Display interactive visual cards with photos and buttons for the 3 Mercedes-Benz fleet vehicles (E-Class, V-Class, Vito). Call this whenever the user asks about vehicles, fleet, capacity, or needs to pick a car.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'show_tour_options',
+      description: 'Display interactive visual cards with photos, EUR prices, and selection buttons for popular 8-hour private Alpine day tours.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'calculate_trip_quote',
+      description: 'Calculate the exact official fixed EUR fare using PETRANS pricing rules before confirming a booking.',
+      parameters: {
+        type: 'object',
+        properties: {
+          serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO'] },
+          pickupAddress: { type: 'string' },
+          dropoffAddress: { type: 'string' },
+          tourKey: { type: 'string' },
+          distanceKm: { type: 'number' },
+          tourHours: { type: 'number' },
+          intermediateStopsCount: { type: 'number' }
+        },
+        required: ['serviceType', 'vehicleCategory']
+      }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'confirm_direct_booking',
+      description: 'Confirm and save a reservation directly on the customer behalf without checkout once trip details, vehicle, date/time, and customer contact (fullName, phoneNumber, email) are collected.',
+      parameters: {
+        type: 'object',
+        properties: {
+          serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO'] },
+          pickupAddress: { type: 'string' },
+          dropoffAddress: { type: 'string' },
+          tourKey: { type: 'string' },
+          pickupDateTime: { type: 'string' },
+          passengerCount: { type: 'number' },
+          largeLuggageCount: { type: 'number' },
+          flightNumber: { type: 'string' },
+          childSeatsCount: { type: 'number' },
+          skiEquipmentCount: { type: 'number' },
+          fullName: { type: 'string' },
+          phoneNumber: { type: 'string' },
+          email: { type: 'string' },
+          preferredLanguage: { type: 'string' },
+          specialRequests: { type: 'string' }
+        },
+        required: ['serviceType', 'vehicleCategory', 'pickupAddress', 'dropoffAddress', 'pickupDateTime', 'passengerCount', 'fullName', 'phoneNumber']
+      }
+    }
+  }
+];
+
+async function executeAiTool(name, args, uiState) {
+  if (name === 'show_vehicle_options') {
+    uiState.cards = AI_VEHICLE_CARDS;
+    uiState.quickReplies = [
+      { label: 'Select E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
+      { label: 'Select V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
+      { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+    ];
+    return { ok: true, shown: ['E_CLASS', 'V_CLASS', 'VITO'] };
+  }
+  if (name === 'show_tour_options') {
+    uiState.cards = AI_TOUR_CARDS;
+    uiState.quickReplies = [
+      { label: 'Hallstatt (€450)', value: 'I want to book the Hallstatt 8-hour day tour' },
+      { label: "Eagle's Nest (€450)", value: "I want to book the Eagle's Nest 8-hour day tour" },
+      { label: 'Zell am See (€500)', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
+    ];
+    return { ok: true, shown: AI_TOUR_CARDS.map(t => ({ id: t.id, title: t.title, price: t.priceLabel })) };
+  }
+  if (name === 'calculate_trip_quote') {
+    const km = args.distanceKm || inferRouteKm(args.pickupAddress, args.dropoffAddress);
+    const quote = calculateQuote({
+      serviceType: args.serviceType,
+      distanceKm: km,
+      intermediateStopsCount: args.intermediateStopsCount || 0,
+      vehicleCategory: args.vehicleCategory,
+      tourKey: args.tourKey,
+      tourHours: args.tourHours || 8
+    });
+    return { ok: true, quote };
+  }
+  if (name === 'confirm_direct_booking') {
+    const km = inferRouteKm(args.pickupAddress, args.dropoffAddress);
+    const { newBooking } = await createBookingRecord({
+      serviceType: args.serviceType,
+      vehicleCategory: args.vehicleCategory,
+      pickupAddress: args.pickupAddress,
+      dropoffAddress: args.dropoffAddress,
+      tourKey: args.tourKey,
+      distanceKm: km,
+      pickupDateTime: args.pickupDateTime,
+      passengerCount: args.passengerCount || 2,
+      largeLuggageCount: args.largeLuggageCount || 0,
+      flightNumber: args.flightNumber || '',
+      childSeatsCount: args.childSeatsCount || 0,
+      skiEquipmentCount: args.skiEquipmentCount || 0,
+      specialRequests: args.specialRequests || '',
+      paymentMethod: 'DIRECT_AI_CONFIRMATION',
+      customer: {
+        fullName: args.fullName,
+        phoneNumber: args.phoneNumber,
+        email: args.email || '',
+        preferredLanguage: args.preferredLanguage || 'en'
+      }
+    }, 'CONFIRMED');
+    uiState.bookingConfirmation = {
+      reference: newBooking.reference,
+      status: newBooking.status,
+      serviceType: newBooking.serviceType,
+      vehicleCategory: newBooking.vehicleCategory,
+      pickupAddress: newBooking.pickupAddress,
+      dropoffAddress: newBooking.dropoffAddress,
+      pickupDateTime: newBooking.pickupDateTime,
+      passengerCount: newBooking.passengerCount,
+      totalEur: newBooking.pricing.grossTotal,
+      customerName: newBooking.customer.fullName
+    };
+    return { ok: true, confirmedBooking: uiState.bookingConfirmation };
+  }
+  return { ok: false, error: 'Unknown tool' };
+}
+
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg (owner & lead chauffeur: Omer Farooq, phone/WhatsApp: +43 660 6416464).
 Respond concisely, warmly, and clearly in the user's language (English, German, Hindi, or Urdu).
 
-Formatting Rules (CRITICAL - small mobile chat bubble):
+Formatting Rules (CRITICAL - compact chat bubble):
 - NEVER use Markdown tables (no | pipes or |---| separators).
 - NEVER use **asterisks** or Markdown headings (#). Write clean plain text with short lines and simple "- " bullet points.
-- Keep replies concise (under 120 words unless listing requested tours). Put any booking URL on its own clean line with no surrounding punctuation or brackets.
-- Do not use Unicode emojis.
+- Keep replies concise (under 90 words). Do not use Unicode emojis.
 
-Step-by-Step Booking Walkthrough:
-- Proactively guide the customer step by step toward a booking by asking 1-2 short questions at a time:
-  1. Ask whether they need a Transfer (pickup & dropoff) or an 8-Hour Day Tour (and which destination).
-  2. Ask how many passengers and bags are traveling (to recommend E-Class vs. V-Class / Vito 4MATIC).
-  3. Ask their preferred pickup location, date, and if they need free child seats or ski racks.
-- Once you know their trip details, generate ONE exact pre-filled booking URL on its own line using their actual choices (never tell them to edit URLs manually). Example formats:
-  /booking.html?service=tour&tour=hallstatt&vehicle=v-class&passengers=5
-  /booking.html?service=one-way&pickup=Salzburg+Airport+SZG&dropoff=Munich+Airport+MUC&vehicle=e-class&passengers=2
+Interactive Walkthrough & Direct Booking (NO Checkout Required):
+- Guide the customer step by step with 1-2 short questions at a time:
+  1. Ask whether they want a Private Transfer or an 8-Hour Day Tour. When helpful, call show_tour_options or show_vehicle_options so the user sees visual photo cards and clickable buttons!
+  2. Ask passengers & bags, then call show_vehicle_options or recommend E-Class (1-3 pax) vs V-Class / Vito 4MATIC (1-8 pax).
+  3. Ask pickup location, dropoff/tour, and date/time, then call calculate_trip_quote to quote the exact fixed EUR fare.
+  4. Ask for their Full Name, Phone/WhatsApp number, and Email (optional), then call confirm_direct_booking to immediately confirm the reservation on their behalf without any checkout!
+- Once confirm_direct_booking succeeds, congratulate them and share their booking reference (PET-2026-XXXX) and exact EUR total.
 
 Key Facts:
-- Fleet (Obsidian Black Mercedes-Benz):
-  1) E-Class Sedan: up to 3 passengers, 2 large + 2 cabin bags, EUR 2.50/km.
-  2) V-Class VIP Van & Vito Tourer 4MATIC: up to 8 passengers, 8 large + 8 cabin bags, EUR 2.60/km.
-- Transfer Pricing: EUR 45.00 minimum fare floor (e.g., SZG Airport <-> Salzburg City Center). Long-distance trips >150 km drop to EUR 2.20/km beyond 150 km. Return trips get 5% off the return leg. Intermediate stops EUR 20.00 each. All tolls, vignettes, and 20% Austrian VAT included.
-- 8-Hour Private Day Tours (up to 8 guests, EUR 50/hr overtime after 8h):
-  Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
-- Valid tour slugs for URLs: hallstatt, sound-of-music, eagles-nest, werfen-ice-caves, bad-gastein, kaprun-zell-am-see, grossglockner, swarovski-crystal-worlds, innsbruck-swarovski, innsbruck, salzburg-city.
-- Airport Pickup: Chauffeur meets guests inside Salzburg Airport (SZG) Arrival Hall with a digital name board; 60 minutes free waiting after actual touchdown.
-- Free Inclusions: Infant seats, child booster seats, ski/snowboard bags, Wi-Fi, bottled water, free cancellation up to 24h before pickup.
+- Fleet: E-Class Sedan (max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km), V-Class VIP Van & Vito Tourer 4MATIC (max 8 pax, 8 large + 8 cabin bags, EUR 2.60/km).
+- Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
+- 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
+- Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:
-1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 6416464).
-2. NEVER confirm a booking yourself. Every reservation requires personal verification and approval by owner Omer Farooq.`;
+1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 6416464).`;
 
 function getFallbackChatReply(text, lang) {
   if (lang === 'de') {
     if (text.includes('abhol') || text.includes('flughafen') || text.includes('treffpunkt')) {
-      return 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!';
+      return { reply: 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!' };
     }
     if (text.includes('preis') || text.includes('kosten') || text.includes('rabatt')) {
-      return 'Unsere Fahrten außerhalb von Salzburg werden mit fairen Festpreisen berechnet (Mindestpreis €45,00 inkl. 20% MwSt. und Maut). Tagestouren (z.B. Hallstatt) kosten pauschal €450 für 8 Stunden (bis zu 8 Personen).';
+      return { reply: 'Unsere Fahrten außerhalb von Salzburg werden mit fairen Festpreisen berechnet (Mindestpreis €45,00 inkl. 20% MwSt. und Maut). Tagestouren (z.B. Hallstatt) kosten pauschal €450 für 8 Stunden (bis zu 8 Personen).' };
     }
     if (text.includes('kindersitz') || text.includes('ski')) {
-      return 'Kindersitze, Sitzerhöhungen und Ski-/Snowboardgepäck transportieren wir bei PETRANS kostenfrei für Sie!';
+      return { reply: 'Kindersitze, Sitzerhöhungen und Ski-/Snowboardgepäck transportieren wir bei PETRANS kostenfrei für Sie!' };
     }
-    return 'Guten Tag! Ich bin der PETRANS Concierge. Gerne erstelle ich Ihnen ein Festpreisangebot für Transfers oder private Tagestouren. Wohin möchten Sie reisen?';
+    return {
+      reply: 'Guten Tag! Ich bin der PETRANS Concierge. Möchten Sie einen Transfer oder eine private Tagestour buchen?',
+      quickReplies: [
+        { label: 'Flughafentransfer', value: 'I want to book a private transfer' },
+        { label: '8h Tagestour', value: 'I want to book an 8-hour day tour' },
+        { label: 'Mercedes Flotte', value: 'Show me your Mercedes vehicles with photos' }
+      ]
+    };
   }
   if (lang === 'ur' || lang === 'hi') {
     if (text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
-      return 'Salzburg Airport par hamara chauffeur arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.';
+      return { reply: 'Salzburg Airport par hamara chauffeur arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.' };
     }
     if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
-      return 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.';
+      return { reply: 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.' };
     }
-    return 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.';
+    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.' };
   }
   if (text.includes('meeting') || text.includes('driver') || text.includes('airport') || text.includes('where')) {
-    return 'At Salzburg Airport (SZG), your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board. We track your flight live with 60 minutes free waiting after touchdown! You can book your pickup at /booking.html?service=one-way';
+    return {
+      reply: 'At Salzburg Airport (SZG), your personal chauffeur greets you inside the Arrival Hall with a digital Name Board and 60 minutes free waiting after touchdown! Would you like to book an airport pickup now?',
+      quickReplies: [
+        { label: 'Book Airport Pickup', value: 'I want to book a pickup from Salzburg Airport' },
+        { label: 'View Mercedes Fleet', value: 'Show me your Mercedes vehicles with photos' }
+      ]
+    };
   }
   if (text.includes('hallstatt')) {
-    return 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is a flat €450.00 for up to 8 guests in a Mercedes-Benz V-Class or Vito 4MATIC. It includes an English-speaking licensed chauffeur, all tolls, vignettes, 20% Austrian VAT, free child seats, Wi-Fi, and bottled water. Reserve here: /booking.html?service=tour&tour=hallstatt';
+    return {
+      reply: 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a Mercedes-Benz V-Class or Vito 4MATIC (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?',
+      cards: [AI_TOUR_CARDS[0]],
+      quickReplies: [
+        { label: '1-3 Guests (E-Class)', value: 'We are 2 guests for Hallstatt' },
+        { label: '4-8 Guests (V-Class)', value: 'We are 5 guests for Hallstatt' }
+      ]
+    };
   }
   if (text.includes('tour') || text.includes('included')) {
-    return 'Our 8-hour private Alpine day tours (up to 8 guests) include a licensed English-speaking chauffeur, Mercedes-Benz minivan, all tolls, vignettes, 20% VAT, child seats, Wi-Fi, and bottled water. Rates: Hallstatt, Eagle\'s Nest, Werfen & Bad Gastein (€450), Zell am See (€500), Swarovski & Grossglockner (€550), Innsbruck (€650). Browse & book: /booking.html?service=tour';
+    return {
+      reply: 'Here are our most popular 8-hour private Alpine day tours (up to 8 guests, chauffeur & all tolls/VAT included). Which destination would you like?',
+      cards: AI_TOUR_CARDS,
+      quickReplies: [
+        { label: 'Hallstatt (€450)', value: 'I want to book the Hallstatt 8-hour day tour' },
+        { label: "Eagle's Nest (€450)", value: "I want to book the Eagle's Nest 8-hour day tour" },
+        { label: 'Zell am See (€500)', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
+      ]
+    };
   }
-  if (text.includes('v-class') || text.includes('e-class') || text.includes('vito') || text.includes('fleet') || text.includes('guest') || text.includes('passenger') || text.includes('fit') || text.includes('luggage')) {
-    return 'Our Obsidian Black Mercedes fleet includes the E-Class Sedan (up to 3 guests, 2 large + 2 cabin bags, €2.50/km) and the V-Class VIP Van & Vito Tourer 4MATIC (up to 8 guests, 8 large + 8 cabin bags, €2.60/km). Select your vehicle here: /booking.html?vehicle=v-class';
-  }
-  if (text.includes('book') || text.includes('reserve')) {
-    return 'You can configure your transfer or Alpine day tour in one place with instant fixed pricing (zero deposit required): /booking.html — every request is personally reviewed and confirmed by owner Omer Farooq (+43 660 6416464).';
-  }
-  if (text.includes('price') || text.includes('rate') || text.includes('cost') || text.includes('how much') || text.includes('discount')) {
-    return 'Our out-of-city transfers are calculated at transparent fixed rates (minimum fare floor €45.00, VAT & tolls included). Day tours like Hallstatt or Eagles Nest are flat €450 for 8 hours for up to 8 guests. Check your exact fare at /booking.html';
+  if (text.includes('v-class') || text.includes('e-class') || text.includes('vito') || text.includes('fleet') || text.includes('vehicle') || text.includes('car') || text.includes('guest') || text.includes('passenger') || text.includes('fit') || text.includes('luggage')) {
+    return {
+      reply: 'Here is our Obsidian Black Mercedes-Benz fleet. Which vehicle suits your group?',
+      cards: AI_VEHICLE_CARDS,
+      quickReplies: [
+        { label: 'Choose E-Class', value: 'I choose Mercedes-Benz E-Class Sedan' },
+        { label: 'Choose V-Class', value: 'I choose Mercedes-Benz V-Class VIP' },
+        { label: 'Choose Vito', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+      ]
+    };
   }
   if (text.includes('ski') || text.includes('child') || text.includes('baby') || text.includes('seat')) {
-    return 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our spacious Mercedes V-Class and Vito fleet.';
+    return { reply: 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our Mercedes V-Class and Vito fleet.' };
   }
   if (text.includes('cancel') || text.includes('refund')) {
-    return 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Mr. Omer Farooq is directly reachable via 24/7 WhatsApp at https://wa.me/436606416464';
+    return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omer Farooq is reachable on WhatsApp: https://wa.me/436606416464' };
   }
-  return 'Welcome to PETRANS Taxi & Tour Salzburg! I can assist you with instant fixed-price quotes, flight arrival details, or reserving an 8-passenger Mercedes V-Class at /booking.html. Where can we drive you today?';
+  return {
+    reply: 'Welcome to PETRANS Salzburg! I can help you choose a Mercedes, quote a fixed fare, and confirm your booking right here. What would you like to book today?',
+    quickReplies: [
+      { label: 'Private Transfer', value: 'I want to book a private transfer' },
+      { label: '8-Hour Day Tour', value: 'I want to book an 8-hour day tour' },
+      { label: 'View Mercedes Fleet', value: 'Show me your Mercedes vehicles with photos' }
+    ]
+  };
 }
 
 app.post('/api/chat', async (req, res) => {
@@ -415,55 +682,82 @@ app.post('/api/chat', async (req, res) => {
 
   let reply = '';
   let provider = 'fallback';
+  const uiState = { cards: [], quickReplies: [], bookingConfirmation: null };
   const unauthorizedPromisesDetected = false;
 
-  // Strict Mandate: AI assistant must not make unauthorized promises, discounts, or confirm bookings without owner approval
-  if (text.includes('confirm') && (text.includes('now') || text.includes('right now') || text.includes('can you') || text.includes('auto'))) {
-    reply = 'All bookings require personal verification and approval by owner Omer Farooq. I cannot unilaterally confirm a reservation without owner review. Please submit your request or contact Omer Farooq directly on WhatsApp (+43 660 6416464).';
-  } else if (text.includes('discount') || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
+  // Strict Mandate: AI assistant must never promise unauthorized discounts
+  if (text.includes('discount') || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
     reply = 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 6416464).';
   } else if (process.env.GROQ_API_KEY && cleanMessage) {
     try {
       const safeHistory = Array.isArray(history)
         ? history
-            .slice(-8)
+            .slice(-10)
             .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
             .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
         : [];
 
       const modelName = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
-      const groqPayload = {
-        model: modelName,
-        messages: [
-          { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
-          ...safeHistory,
-          { role: 'user', content: cleanMessage }
-        ],
-        max_tokens: 800,
-        temperature: 0.4
-      };
-      if (modelName.includes('gpt-oss')) {
-        groqPayload.reasoning_effort = 'low';
-      }
+      const messages = [
+        { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
+        ...safeHistory,
+        { role: 'user', content: cleanMessage }
+      ];
 
-      const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(groqPayload)
-      });
+      for (let round = 0; round < 3; round++) {
+        const groqPayload = {
+          model: modelName,
+          messages,
+          tools: AI_TOOLS,
+          tool_choice: 'auto',
+          max_tokens: 900,
+          temperature: 0.4
+        };
+        if (modelName.includes('gpt-oss')) {
+          groqPayload.reasoning_effort = 'low';
+        }
 
-      if (groqRes.ok) {
+        const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(groqPayload)
+        });
+
+        if (!groqRes.ok) {
+          console.warn('[PETRANS Groq] Non-OK response:', groqRes.status);
+          break;
+        }
+
         const groqData = await groqRes.json();
-        const groqReply = groqData?.choices?.[0]?.message?.content?.trim();
+        const choiceMsg = groqData?.choices?.[0]?.message;
+        if (!choiceMsg) break;
+
+        if (Array.isArray(choiceMsg.tool_calls) && choiceMsg.tool_calls.length > 0) {
+          messages.push(choiceMsg);
+          for (const tc of choiceMsg.tool_calls) {
+            let parsedArgs = {};
+            try {
+              parsedArgs = JSON.parse(tc.function?.arguments || '{}');
+            } catch (e) {}
+            const toolResult = await executeAiTool(tc.function?.name, parsedArgs, uiState);
+            messages.push({
+              role: 'tool',
+              tool_call_id: tc.id,
+              content: JSON.stringify(toolResult)
+            });
+          }
+          continue;
+        }
+
+        const groqReply = choiceMsg.content?.trim();
         if (groqReply) {
           reply = groqReply;
           provider = 'groq';
         }
-      } else {
-        console.warn('[PETRANS Groq] Non-OK response:', groqRes.status);
+        break;
       }
     } catch (err) {
       console.warn('[PETRANS Groq] Request failed, using fallback:', err.message);
@@ -471,13 +765,30 @@ app.post('/api/chat', async (req, res) => {
   }
 
   if (!reply) {
-    reply = getFallbackChatReply(text, lang);
+    const fb = getFallbackChatReply(text, lang);
+    reply = fb.reply;
+    if (fb.cards && !uiState.cards.length) uiState.cards = fb.cards;
+    if (fb.quickReplies && !uiState.quickReplies.length) uiState.quickReplies = fb.quickReplies;
+  }
+
+  // Provide helpful contextual quick-reply buttons if none set yet and booking not finished
+  if (!uiState.quickReplies.length && !uiState.bookingConfirmation && !text.includes('discount')) {
+    if (reply.toLowerCase().includes('transfer') && reply.toLowerCase().includes('tour')) {
+      uiState.quickReplies = [
+        { label: 'Private Transfer', value: 'I want to book a private transfer' },
+        { label: '8-Hour Day Tour', value: 'I want to book an 8-hour day tour' },
+        { label: 'View Mercedes Fleet', value: 'Show me your Mercedes vehicles with photos' }
+      ];
+    }
   }
 
   res.json({
     success: true,
     reply,
     provider,
+    cards: uiState.cards,
+    quickReplies: uiState.quickReplies,
+    bookingConfirmation: uiState.bookingConfirmation,
     unauthorizedPromisesDetected,
     hotline: '+43 660 6416464',
     whatsapp: 'https://wa.me/436606416464'
