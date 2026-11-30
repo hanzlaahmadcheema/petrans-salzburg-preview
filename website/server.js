@@ -357,18 +357,30 @@ function getFallbackChatReply(text, lang) {
     return 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.';
   }
   if (text.includes('meeting') || text.includes('driver') || text.includes('airport') || text.includes('where')) {
-    return 'At Salzburg Airport (SZG), your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board. We track your flight live with 60 minutes free waiting after touchdown!';
+    return 'At Salzburg Airport (SZG), your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board. We track your flight live with 60 minutes free waiting after touchdown! You can book your pickup at /booking.html?service=one-way';
   }
-  if (text.includes('price') || text.includes('rate') || text.includes('cost') || text.includes('discount')) {
-    return 'Our out-of-city transfers are calculated at transparent fixed rates (minimum fare floor €45.00, VAT & tolls included). Day tours like Hallstatt or Eagles Nest are flat €450 for 8 hours for up to 8 guests. Our prices are fixed with zero hidden fees!';
+  if (text.includes('hallstatt')) {
+    return 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is a flat €450.00 for up to 8 guests in a Mercedes-Benz V-Class or Vito 4MATIC. It includes an English-speaking licensed chauffeur, all tolls, vignettes, 20% Austrian VAT, free child seats, Wi-Fi, and bottled water. Reserve here: /booking.html?service=tour&tour=hallstatt';
+  }
+  if (text.includes('tour') || text.includes('included')) {
+    return 'Our 8-hour private Alpine day tours (up to 8 guests) include a licensed English-speaking chauffeur, Mercedes-Benz minivan, all tolls, vignettes, 20% VAT, child seats, Wi-Fi, and bottled water. Rates: Hallstatt, Eagle\'s Nest, Werfen & Bad Gastein (€450), Zell am See (€500), Swarovski & Grossglockner (€550), Innsbruck (€650). Browse & book: /booking.html?service=tour';
+  }
+  if (text.includes('v-class') || text.includes('e-class') || text.includes('vito') || text.includes('fleet') || text.includes('guest') || text.includes('passenger') || text.includes('fit') || text.includes('luggage')) {
+    return 'Our Obsidian Black Mercedes fleet includes the E-Class Sedan (up to 3 guests, 2 large + 2 cabin bags, €2.50/km) and the V-Class VIP Van & Vito Tourer 4MATIC (up to 8 guests, 8 large + 8 cabin bags, €2.60/km). Select your vehicle here: /booking.html?vehicle=v-class';
+  }
+  if (text.includes('book') || text.includes('reserve')) {
+    return 'You can configure your transfer or Alpine day tour in one place with instant fixed pricing (zero deposit required): /booking.html — every request is personally reviewed and confirmed by owner Omer Farooq (+43 660 6416464).';
+  }
+  if (text.includes('price') || text.includes('rate') || text.includes('cost') || text.includes('how much') || text.includes('discount')) {
+    return 'Our out-of-city transfers are calculated at transparent fixed rates (minimum fare floor €45.00, VAT & tolls included). Day tours like Hallstatt or Eagles Nest are flat €450 for 8 hours for up to 8 guests. Check your exact fare at /booking.html';
   }
   if (text.includes('ski') || text.includes('child') || text.includes('baby') || text.includes('seat')) {
     return 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our spacious Mercedes V-Class and Vito fleet.';
   }
   if (text.includes('cancel') || text.includes('refund')) {
-    return 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Mr. Omer Farooq is directly reachable via 24/7 WhatsApp at +43 660 6416464.';
+    return 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Mr. Omer Farooq is directly reachable via 24/7 WhatsApp at https://wa.me/436606416464';
   }
-  return 'Welcome to PETRANS Taxi & Tour Salzburg! I can assist you with instant fixed-price quotes, flight arrival details, or reserving an 8-passenger Mercedes V-Class. Where can we drive you today?';
+  return 'Welcome to PETRANS Taxi & Tour Salzburg! I can assist you with instant fixed-price quotes, flight arrival details, or reserving an 8-passenger Mercedes V-Class at /booking.html. Where can we drive you today?';
 }
 
 app.post('/api/chat', async (req, res) => {
@@ -404,22 +416,28 @@ app.post('/api/chat', async (req, res) => {
             .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
         : [];
 
+      const modelName = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+      const groqPayload = {
+        model: modelName,
+        messages: [
+          { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
+          ...safeHistory,
+          { role: 'user', content: cleanMessage }
+        ],
+        max_tokens: 800,
+        temperature: 0.4
+      };
+      if (modelName.includes('gpt-oss')) {
+        groqPayload.reasoning_effort = 'low';
+      }
+
       const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
         headers: {
           'Authorization': `Bearer ${process.env.GROQ_API_KEY}`,
           'Content-Type': 'application/json'
         },
-        body: JSON.stringify({
-          model: process.env.GROQ_MODEL || 'llama-3.3-70b-versatile',
-          messages: [
-            { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
-            ...safeHistory,
-            { role: 'user', content: cleanMessage }
-          ],
-          max_tokens: 350,
-          temperature: 0.4
-        })
+        body: JSON.stringify(groqPayload)
       });
 
       if (groqRes.ok) {

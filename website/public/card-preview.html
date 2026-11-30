@@ -100,7 +100,7 @@
     .review-header p {
       color: var(--text-muted);
       font-size: 15px;
-      max-width: 740px;
+      max-width: 780px;
       margin: 0 auto 20px;
       line-height: 1.6;
     }
@@ -142,9 +142,9 @@
     }
 
     .concept-btn {
-      padding: 11px 20px;
+      padding: 10px 18px;
       border-radius: 12px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       background: var(--bg-surface);
       border: 1px solid rgba(197, 160, 89, 0.3);
@@ -196,6 +196,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .concept-tag {
@@ -285,11 +286,13 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 14px;
+      flex-wrap: wrap;
+      gap: 8px;
     }
 
     .card-side-title {
       font-family: 'Outfit', sans-serif;
-      font-size: 16px;
+      font-size: 15.5px;
       font-weight: 700;
       color: var(--text-snow);
       display: flex;
@@ -365,11 +368,11 @@
     <!-- Client Review Header -->
     <div class="review-header">
       <div class="status-badge">
-        <iconify-icon icon="lucide:check-circle"></iconify-icon> 3 Design Concepts Ready for Review
+        <iconify-icon icon="lucide:check-circle"></iconify-icon> 6 Design Concepts Ready for Review
       </div>
       <h1>PETRANS Luxury Visiting Card Suite</h1>
       <p>
-        Compare three distinctive visiting card concepts for PETRANS Taxi &amp; Tour Salzburg. Each design features the obsidian Mercedes-Benz V-Class, verified contact credentials, and instant QR codes.
+        Compare six print-ready visiting card concepts for PETRANS Taxi &amp; Tour Salzburg. Concepts 4–6 feature both the Mercedes-Benz V-Class &amp; E-Class over Salzburg Cityscape with crisp vector print typography.
       </p>
 
       <div class="client-meta">
@@ -391,30 +394,225 @@
     <!-- Design Concept Filter Bar -->
     <div class="concept-nav">
       <button type="button" class="concept-btn active" id="btn-show-all" onclick="showConcept('all')">
-        <iconify-icon icon="lucide:layers"></iconify-icon> All 3 Concepts (Side-by-Side)
+        <iconify-icon icon="lucide:layers"></iconify-icon> All 6 Concepts
+      </button>
+      <button type="button" class="concept-btn" id="btn-show-d4" onclick="showConcept('d4')">
+        <iconify-icon icon="lucide:landmark"></iconify-icon> Concept 4: Salzburg Panorama
+      </button>
+      <button type="button" class="concept-btn" id="btn-show-d5" onclick="showConcept('d5')">
+        <iconify-icon icon="lucide:crown"></iconify-icon> Concept 5: Imperial Ivory
+      </button>
+      <button type="button" class="concept-btn" id="btn-show-d6" onclick="showConcept('d6')">
+        <iconify-icon icon="lucide:award"></iconify-icon> Concept 6: Gold Duotone Foil
       </button>
       <button type="button" class="concept-btn" id="btn-show-d3" onclick="showConcept('d3')">
-        <iconify-icon icon="lucide:sun"></iconify-icon> Concept 3: Alpine Platinum (New Light Minimalist)
+        <iconify-icon icon="lucide:sun"></iconify-icon> Concept 3: Alpine Platinum
       </button>
       <button type="button" class="concept-btn" id="btn-show-d2" onclick="showConcept('d2')">
-        <iconify-icon icon="lucide:sparkles"></iconify-icon> Concept 2: Executive Alpine Noir (Dark Gold Hairline)
+        <iconify-icon icon="lucide:sparkles"></iconify-icon> Concept 2: Alpine Noir
       </button>
       <button type="button" class="concept-btn" id="btn-show-d1" onclick="showConcept('d1')">
-        <iconify-icon icon="lucide:flag"></iconify-icon> Concept 1: Luxury Racing Taxi (Template)
+        <iconify-icon icon="lucide:flag"></iconify-icon> Concept 1: Racing Taxi
       </button>
     </div>
 
+    <!-- ==================================================== -->
+    <!-- CONCEPT 4: SALZBURG PANORAMA EDITORIAL (NEW PRINT)   -->
+    <!-- ==================================================== -->
+    <div class="concept-section" id="section-concept-4">
+      <div class="concept-banner">
+        <div class="concept-title-group">
+          <h2>
+            Concept 4: Salzburg Panorama Editorial
+            <span class="concept-tag">New Print • 2 Cars + Salzburg</span>
+          </h2>
+          <p>Horizontal horizon print split: Salzburg Cityscape top half, matte midnight print stock below, featuring both V-Class &amp; E-Class, crisp vector icons, and prominent phone.</p>
+        </div>
+        <div class="concept-actions">
+          <a href="/card/petrans_card_design4_complete.pdf" download="PETRANS_Card_Design4_Complete.pdf" class="btn btn-gold">
+            <iconify-icon icon="lucide:file-down"></iconify-icon> Single Combined PDF
+          </a>
+          <a href="/card/petrans_card_design4_single_sheet.pdf" download="PETRANS_Card_Design4_Sheet.pdf" class="btn btn-outline">
+            <iconify-icon icon="lucide:layout"></iconify-icon> A4 Print Sheet
+          </a>
+          <a href="/card/petrans_card_design4_front.vectorcraft" download class="btn btn-outline">
+            <iconify-icon icon="lucide:file-code"></iconify-icon> VectorCraft Source
+          </a>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Salzburg Horizon &amp; Dual Fleet
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design4_front.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design4_front.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design4_front.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design4_front.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame">
+            <img src="/card/petrans_card_design4_front.png" alt="Concept 4 Front Side - Salzburg Panorama Editorial">
+          </div>
+        </div>
+
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Classic Framed Print Directory
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design4_back.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design4_back.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design4_back.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design4_back.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame">
+            <img src="/card/petrans_card_design4_back.png" alt="Concept 4 Back Side - Classic Framed Print Directory">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- CONCEPT 5: IMPERIAL IVORY & NAVY HERITAGE (NEW PRINT)-->
+    <!-- ==================================================== -->
+    <div class="concept-section" id="section-concept-5">
+      <div class="concept-banner">
+        <div class="concept-title-group">
+          <h2>
+            Concept 5: Imperial Ivory &amp; Navy Heritage
+            <span class="concept-tag">New Print • 2 Cars + Salzburg</span>
+          </h2>
+          <p>Heavyweight ivory cotton-stock print aesthetic on the left, angled gold foil rule into Salzburg Cityscape with V-Class &amp; E-Class on the right.</p>
+        </div>
+        <div class="concept-actions">
+          <a href="/card/petrans_card_design5_complete.pdf" download="PETRANS_Card_Design5_Complete.pdf" class="btn btn-gold">
+            <iconify-icon icon="lucide:file-down"></iconify-icon> Single Combined PDF
+          </a>
+          <a href="/card/petrans_card_design5_single_sheet.pdf" download="PETRANS_Card_Design5_Sheet.pdf" class="btn btn-outline">
+            <iconify-icon icon="lucide:layout"></iconify-icon> A4 Print Sheet
+          </a>
+          <a href="/card/petrans_card_design5_front.vectorcraft" download class="btn btn-outline">
+            <iconify-icon icon="lucide:file-code"></iconify-icon> VectorCraft Source
+          </a>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Diagonal Ivory &amp; Salzburg Split
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design5_front.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design5_front.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design5_front.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design5_front.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame frame-light">
+            <img src="/card/petrans_card_design5_front.png" alt="Concept 5 Front Side - Imperial Ivory & Navy Heritage">
+          </div>
+        </div>
+
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Navy Header &amp; Ivory Print Back
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design5_back.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design5_back.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design5_back.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design5_back.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame frame-light">
+            <img src="/card/petrans_card_design5_back.png" alt="Concept 5 Back Side - Navy Header & Ivory Print Back">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================================================== -->
+    <!-- CONCEPT 6: SALZBURG GOLD DUOTONE & FOIL (NEW PRINT)  -->
+    <!-- ==================================================== -->
+    <div class="concept-section" id="section-concept-6">
+      <div class="concept-banner">
+        <div class="concept-title-group">
+          <h2>
+            Concept 6: Salzburg Gold Duotone &amp; Foil
+            <span class="concept-tag">New Print • 2 Cars + Salzburg</span>
+          </h2>
+          <p>Full-bleed warm gold-midnight duotone Salzburg Cityscape, high-visibility gold foil phone block, both Mercedes models, and an inverted metallic gold back.</p>
+        </div>
+        <div class="concept-actions">
+          <a href="/card/petrans_card_design6_complete.pdf" download="PETRANS_Card_Design6_Complete.pdf" class="btn btn-gold">
+            <iconify-icon icon="lucide:file-down"></iconify-icon> Single Combined PDF
+          </a>
+          <a href="/card/petrans_card_design6_single_sheet.pdf" download="PETRANS_Card_Design6_Sheet.pdf" class="btn btn-outline">
+            <iconify-icon icon="lucide:layout"></iconify-icon> A4 Print Sheet
+          </a>
+          <a href="/card/petrans_card_design6_front.vectorcraft" download class="btn btn-outline">
+            <iconify-icon icon="lucide:file-code"></iconify-icon> VectorCraft Source
+          </a>
+        </div>
+      </div>
+
+      <div class="cards-row">
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Gold Duotone Salzburg
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design6_front.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design6_front.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design6_front.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design6_front.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame">
+            <img src="/card/petrans_card_design6_front.png" alt="Concept 6 Front Side - Salzburg Gold Duotone & Foil">
+          </div>
+        </div>
+
+        <div class="card-item">
+          <div class="card-item-top">
+            <div class="card-side-title">
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Inverted Champagne Gold Foil
+            </div>
+            <div class="download-pills">
+              <a href="/card/petrans_card_design6_back.vectorcraft" download class="pill-link">.vectorcraft</a>
+              <a href="/card/petrans_card_design6_back.pdf" target="_blank" download class="pill-link">PDF</a>
+              <a href="/card/petrans_card_design6_back.svg" target="_blank" class="pill-link">SVG</a>
+              <a href="/card/petrans_card_design6_back.png" target="_blank" class="pill-link">PNG</a>
+            </div>
+          </div>
+          <div class="card-preview-frame">
+            <img src="/card/petrans_card_design6_back.png" alt="Concept 6 Back Side - Inverted Champagne Gold Foil">
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- ============================================== -->
-    <!-- CONCEPT 3: ALPINE PLATINUM & CHAMPAGNE (NEW)   -->
+    <!-- CONCEPT 3: ALPINE PLATINUM & CHAMPAGNE         -->
     <!-- ============================================== -->
     <div class="concept-section" id="section-concept-3">
       <div class="concept-banner">
         <div class="concept-title-group">
           <h2>
             Concept 3: Alpine Platinum Minimalist
-            <span class="concept-tag">Fresh Light Theme</span>
+            <span class="concept-tag">Light Minimalist</span>
           </h2>
-          <p>Architectural Swiss minimalist light aesthetic: Platinum white card surface with high-contrast obsidian Mercedes V-Class, gold vertical pillar, and floating smart concierge dock.</p>
+          <p>Architectural Swiss minimalist light aesthetic: Platinum white card surface with obsidian Mercedes V-Class, gold vertical pillar, and floating smart concierge dock.</p>
         </div>
         <div class="concept-actions">
           <a href="/card/petrans_card_design3_complete.pdf" download="PETRANS_Card_Design3_Complete.pdf" class="btn btn-gold">
@@ -430,11 +628,10 @@
       </div>
 
       <div class="cards-row">
-        <!-- Front Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:credit-card" class="text-gold"></iconify-icon> Front Side — Platinum White Architectural
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Platinum White Architectural
             </div>
             <div class="download-pills">
               <a href="/card/petrans_card_design3_front.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -448,11 +645,10 @@
           </div>
         </div>
 
-        <!-- Back Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:qr-code" class="text-gold"></iconify-icon> Back Side — Floating Concierge Dock
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Floating Concierge Dock
             </div>
             <div class="download-pills">
               <a href="/card/petrans_card_design3_back.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -494,11 +690,10 @@
       </div>
 
       <div class="cards-row">
-        <!-- Front Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:credit-card" class="text-gold"></iconify-icon> Front Side — Executive Spotlight
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Executive Spotlight
             </div>
             <div class="download-pills">
               <a href="/card/petrans_card_design2_front.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -512,11 +707,10 @@
           </div>
         </div>
 
-        <!-- Back Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:qr-code" class="text-gold"></iconify-icon> Back Side — Concierge &amp; Dual QR
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Concierge &amp; Dual QR
             </div>
             <div class="download-pills">
               <a href="/card/petrans_card_design2_back.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -558,11 +752,10 @@
       </div>
 
       <div class="cards-row">
-        <!-- Front Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:credit-card" class="text-gold"></iconify-icon> Front Side — Racing Checkered Band
+              <iconify-icon icon="lucide:credit-card"></iconify-icon> Front Side — Racing Checkered Band
             </div>
             <div class="download-pills">
               <a href="/card/petrans_visiting_card_front.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -576,11 +769,10 @@
           </div>
         </div>
 
-        <!-- Back Side -->
         <div class="card-item">
           <div class="card-item-top">
             <div class="card-side-title">
-              <iconify-icon icon="lucide:qr-code" class="text-gold"></iconify-icon> Back Side — Dual QR Cards
+              <iconify-icon icon="lucide:qr-code"></iconify-icon> Back Side — Dual QR Cards
             </div>
             <div class="download-pills">
               <a href="/card/petrans_visiting_card_back.vectorcraft" download class="pill-link">.vectorcraft</a>
@@ -600,39 +792,21 @@
 
   <script>
     function showConcept(concept) {
-      const s1 = document.getElementById('section-concept-1');
-      const s2 = document.getElementById('section-concept-2');
-      const s3 = document.getElementById('section-concept-3');
-      const bAll = document.getElementById('btn-show-all');
-      const bD1 = document.getElementById('btn-show-d1');
-      const bD2 = document.getElementById('btn-show-d2');
-      const bD3 = document.getElementById('btn-show-d3');
-
-      bAll.classList.remove('active');
-      bD1.classList.remove('active');
-      bD2.classList.remove('active');
-      bD3.classList.remove('active');
-
-      if (concept === 'd1') {
-        s1.style.display = 'flex';
-        s2.style.display = 'none';
-        s3.style.display = 'none';
-        bD1.classList.add('active');
-      } else if (concept === 'd2') {
-        s1.style.display = 'none';
-        s2.style.display = 'flex';
-        s3.style.display = 'none';
-        bD2.classList.add('active');
-      } else if (concept === 'd3') {
-        s1.style.display = 'none';
-        s2.style.display = 'none';
-        s3.style.display = 'flex';
-        bD3.classList.add('active');
+      const ids = ['d1', 'd2', 'd3', 'd4', 'd5', 'd6'];
+      document.getElementById('btn-show-all').classList.remove('active');
+      ids.forEach(id => {
+        document.getElementById('btn-show-' + id).classList.remove('active');
+        const sec = document.getElementById('section-concept-' + id.slice(1));
+        if (concept === 'all' || concept === id) {
+          sec.style.display = 'flex';
+        } else {
+          sec.style.display = 'none';
+        }
+      });
+      if (concept === 'all') {
+        document.getElementById('btn-show-all').classList.add('active');
       } else {
-        s1.style.display = 'flex';
-        s2.style.display = 'flex';
-        s3.style.display = 'flex';
-        bAll.classList.add('active');
+        document.getElementById('btn-show-' + concept).classList.add('active');
       }
     }
   </script>
