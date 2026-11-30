@@ -495,7 +495,7 @@ iconify-icon {
 /* 3. Showcase Grid Architecture (Mobile Base: <640px) */
 .fleet-showcase-grid {
   display: grid;
-  grid-template-columns: 55% 45%;
+  grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
   grid-template-areas:
     "info visual"
     "amenities amenities"
@@ -518,6 +518,7 @@ iconify-icon {
 
 .fleet-area-visual {
   grid-area: visual;
+  min-width: 0;
   display: flex;
   justify-content: flex-start;
   align-items: center;
@@ -529,12 +530,14 @@ iconify-icon {
 
 .fleet-area-amenities {
   grid-area: amenities;
+  min-width: 0;
   width: 100%;
   z-index: 10;
 }
 
 .fleet-area-actions {
   grid-area: actions;
+  min-width: 0;
   width: 100%;
   max-width: 100%;
   z-index: 10;
@@ -569,7 +572,7 @@ iconify-icon {
 /* Progressive Enhancement: Tablet (min-width: 640px) */
 @media (min-width: 640px) {
   .fleet-showcase-grid {
-    grid-template-columns: 50% 50%;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     column-gap: 1.5rem;
     row-gap: 1.75rem;
   }
@@ -597,7 +600,7 @@ iconify-icon {
     height: 55%;
   }
   .fleet-showcase-grid {
-    grid-template-columns: 55% 45%;
+    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
     grid-template-areas:
       "info visual"
       "amenities visual"
