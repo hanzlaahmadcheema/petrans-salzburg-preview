@@ -1681,7 +1681,7 @@ async function submitBooking() {
       const waText = encodeURIComponent(
         `Hello Omer, I have submitted booking request ${data.booking.reference} for ${appState.pickupAddress} on ${appState.pickupDate} at ${appState.pickupTime}. Vehicle: ${meta.name}. Total: €${quote.grossTotal.toFixed(2)}.`
       );
-      if (confWaBtn) confWaBtn.href = `https://wa.me/436606416464?text=${waText}`;
+      if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 
       // Transition to Stage 6
       goToStep(6);
@@ -1691,7 +1691,7 @@ async function submitBooking() {
       alert(`Booking Submission Alert: ${data.error}`);
     }
   } catch (err) {
-    alert(`Could not submit reservation. Please contact dispatch via WhatsApp at +43 660 6416464. Error: ${err.message}`);
+    alert(`Could not submit reservation. Please contact dispatch via WhatsApp at +43 660 1640064. Error: ${err.message}`);
   }
 }
 
@@ -1955,7 +1955,7 @@ async function sendAiMessage(customText) {
     typingDiv.remove();
     const errDiv = document.createElement('div');
     errDiv.className = 'bg-red-500/10 p-2 rounded text-red-300 text-xs';
-    errDiv.textContent = 'Could not reach AI Concierge. Please contact +43 660 6416464 directly.';
+    errDiv.textContent = 'Could not reach AI Concierge. Please contact +43 660 1640064 directly.';
     msgContainer.appendChild(errDiv);
   }
 }

@@ -227,9 +227,9 @@ app.post('/api/bookings', async (req, res) => {
         cancellationPolicy: 'Free cancellation up to 24 hours prior to scheduled pickup time.',
         ownerContact: {
           name: 'Omer Farooq (CEO & Lead Chauffeur)',
-          phone: '+43 660 6416464',
-          whatsapp: 'https://wa.me/436606416464',
-          email: 'farooqcheema64164@gmail.com'
+          phone: '+43 660 1640064',
+          whatsapp: 'https://wa.me/436601640064',
+          email: 'info@petranstaxisalzburg.com'
         }
       }
     });
@@ -554,7 +554,7 @@ async function executeAiTool(name, args, uiState) {
   return { ok: false, error: 'Unknown tool' };
 }
 
-const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg (owner & lead chauffeur: Omer Farooq, phone/WhatsApp: +43 660 6416464).
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead chauffeur: Omer Farooq, address: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
 Respond concisely, warmly, and clearly in the user's language (English, German, Hindi, or Urdu).
 
 Formatting Rules (CRITICAL - compact chat bubble):
@@ -579,7 +579,7 @@ Key Facts:
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:
-1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 6416464).`;
+1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
 
 async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   if (lang === 'de') {
@@ -608,7 +608,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
     if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
       return { reply: 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.' };
     }
-    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 6416464) se bhi direct WhatsApp par baat kar sakte hain.' };
+    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain.' };
   }
 
   // Fallback direct booking parser when user supplies contact + trip info
@@ -746,7 +746,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
     return { reply: 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our Mercedes V-Class and Vito fleet.' };
   }
   if (text.includes('cancel') || text.includes('refund')) {
-    return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omer Farooq is reachable on WhatsApp: https://wa.me/436606416464' };
+    return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omer Farooq is reachable on WhatsApp: https://wa.me/436601640064' };
   }
   return {
     reply: 'Welcome to PETRANS Salzburg! I can help you choose a Mercedes, quote a fixed fare, and confirm your booking right here. What would you like to book today?',
@@ -763,9 +763,9 @@ app.post('/api/chat', async (req, res) => {
   if (!checkChatRateLimit(clientIp)) {
     return res.status(429).json({
       success: false,
-      reply: 'Too many requests. Please wait a moment or contact Omer Farooq directly on WhatsApp (+43 660 6416464).',
-      hotline: '+43 660 6416464',
-      whatsapp: 'https://wa.me/436606416464'
+      reply: 'Too many requests. Please wait a moment or contact Omer Farooq directly on WhatsApp (+43 660 1640064).',
+      hotline: '+43 660 1640064',
+      whatsapp: 'https://wa.me/436601640064'
     });
   }
 
@@ -780,7 +780,7 @@ app.post('/api/chat', async (req, res) => {
 
   // Strict Mandate: AI assistant must never promise unauthorized discounts
   if (text.includes('discount') || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
-    reply = 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 6416464).';
+    reply = 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 1640064).';
   } else if (process.env.GROQ_API_KEY && cleanMessage) {
     try {
       const safeHistory = Array.isArray(history)
@@ -893,8 +893,8 @@ app.post('/api/chat', async (req, res) => {
     quickReplies: uiState.quickReplies,
     bookingConfirmation: uiState.bookingConfirmation,
     unauthorizedPromisesDetected,
-    hotline: '+43 660 6416464',
-    whatsapp: 'https://wa.me/436606416464'
+    hotline: '+43 660 1640064',
+    whatsapp: 'https://wa.me/436601640064'
   });
 });
 

@@ -166,12 +166,12 @@ function buildCustomerEmail(booking) {
           <!-- Direct WhatsApp Action Button -->
           <tr>
             <td style="padding: 12px 32px 28px 32px; text-align: center;">
-              <a href="https://wa.me/436606416464?text=${encodeURIComponent(`Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
+              <a href="https://wa.me/436601640064?text=${encodeURIComponent(`Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
                  style="display: inline-block; background-color: #25D366; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 28px; border-radius: 8px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
                 Chat Directly with Chauffeur Omer on WhatsApp
               </a>
               <div style="margin-top: 10px; font-size: 12px; color: #94A3B8;">
-                Phone Dispatch: <a href="tel:+436606416464" style="color: #C5A059; text-decoration: none;">+43 660 6416464</a> • Available 24/7
+                Phone Dispatch: <a href="tel:+436601640064" style="color: #C5A059; text-decoration: none;">+43 660 1640064</a> • Available 24/7
               </div>
             </td>
           </tr>
@@ -213,8 +213,8 @@ ${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumb
 
 Free cancellation up to 24 hours prior to scheduled pickup time.
 
-Direct Chauffeur WhatsApp: https://wa.me/436606416464
-Phone Hotline: +43 660 6416464
+Direct Chauffeur WhatsApp: https://wa.me/436601640064
+Phone Hotline: +43 660 1640064
 `;
 
   return { html, text };
@@ -256,8 +256,8 @@ function buildOwnerAlert(booking) {
 3. Confirm in Dispatch: http://localhost:3000/api/bookings`;
 
   return {
-    recipientPhone: '+436606416464',
-    recipientEmail: 'farooqcheema64164@gmail.com',
+    recipientPhone: '+436601640064',
+    recipientEmail: 'info@petranstaxisalzburg.com',
     whatsAppText,
     subject: `🚨 New Booking Request ${booking.reference}: ${routeText} [€${grossTotal}]`
   };
@@ -303,7 +303,7 @@ async function dispatchBookingNotifications(booking) {
           'Content-Type': 'application/json'
         },
         body: JSON.stringify({
-          from: 'PETRANS Salzburg <bookings@petrans-salzburg.at>',
+          from: 'PETRANS Salzburg <info@petranstaxisalzburg.com>',
           to: [booking.customer.email],
           subject: `Booking Request Received: ${booking.reference} — PETRANS Salzburg`,
           html: customerEmail.html,
