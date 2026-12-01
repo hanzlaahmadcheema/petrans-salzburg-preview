@@ -418,7 +418,7 @@ const AI_TOOLS = [
     type: 'function',
     function: {
       name: 'show_vehicle_options',
-      description: 'Display interactive visual cards with photos and buttons for the 3 Mercedes-Benz fleet vehicles (E-Class, V-Class, Vito). Call this when the user asks about vehicles/fleet OR right after they choose a tour/route and still need to choose a vehicle.',
+      description: 'Display interactive visual cards with photos and buttons for the 3 Mercedes-Benz fleet vehicles (E-Class, V-Class, Vito). Call this ONLY when the user has NOT chosen a vehicle yet or explicitly asks to see/change vehicles. NEVER call this after the user already chose a vehicle or while collecting bags/addresses/dates.',
       parameters: { type: 'object', properties: {}, additionalProperties: false }
     }
   },
@@ -427,6 +427,14 @@ const AI_TOOLS = [
     function: {
       name: 'show_tour_options',
       description: 'Display interactive visual cards with photos, EUR prices, and selection buttons for popular 8-hour private Alpine day tours. Call this ONLY when the user wants a day tour and has NOT chosen a specific tour yet. NEVER call this if the user already named a specific tour like Hallstatt, Eagle\'s Nest, Zell am See, or Innsbruck.',
+      parameters: { type: 'object', properties: {}, additionalProperties: false }
+    }
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'show_destination_suggestions',
+      description: 'Display clickable quick-reply buttons for popular transfer destinations/drop-off addresses (Salzburg Old Town, Hallstatt, Zell am See, Munich Airport MUC, Innsbruck, Vienna). Call this whenever the user asks for drop-off/pickup suggestions or needs ideas for transfer destinations.',
       parameters: { type: 'object', properties: {}, additionalProperties: false }
     }
   },
@@ -482,8 +490,11 @@ const AI_TOOLS = [
   }
 ];
 
-async function executeAiTool(name, args, uiState) {
+async function executeAiTool(name, args, uiState, context = {}) {
   if (name === 'show_vehicle_options') {
+    if (context.vehicleAlreadyChosen && !context.explicitVehicleRequest) {
+      return { ok: true, skipped: 'Vehicle already chosen by user; do not re-display vehicle cards.' };
+    }
     uiState.cards = AI_VEHICLE_CARDS;
     uiState.quickReplies = [
       { label: 'Select E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
@@ -491,6 +502,17 @@ async function executeAiTool(name, args, uiState) {
       { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
     ];
     return { ok: true, shown: ['E_CLASS', 'V_CLASS', 'VITO'] };
+  }
+  if (name === 'show_destination_suggestions') {
+    uiState.quickReplies = [
+      { label: 'Salzburg Old Town (€45)', value: 'Drop-off is Salzburg City Center / Old Town' },
+      { label: 'Hallstatt Lahn', value: 'Drop-off is Hallstatt Lahn Terminal' },
+      { label: 'Zell am See / Kaprun', value: 'Drop-off is Zell am See / Kaprun' },
+      { label: 'Munich Airport (MUC)', value: 'Drop-off is Munich Airport (MUC)' },
+      { label: 'Innsbruck', value: 'Drop-off is Innsbruck City Center' },
+      { label: 'Vienna / VIE', value: 'Drop-off is Vienna City Center' }
+    ];
+    return { ok: true, destinations: uiState.quickReplies.map(q => q.label) };
   }
   if (name === 'show_tour_options') {
     uiState.cards = AI_TOUR_CARDS;
@@ -564,11 +586,11 @@ Formatting Rules (CRITICAL - compact chat bubble):
 - Keep replies concise (under 90 words).
 
 Interactive Walkthrough & Direct Booking (NO Checkout Required):
-- Guide the customer step by step, moving FORWARD on every turn (never repeat a step they already answered!):
-  1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options so they see the tour photo cards.
-  2. The moment they select or name a specific tour (like Hallstatt) or a transfer route, acknowledge their choice and price, DO NOT call show_tour_options again—instead call show_vehicle_options (if no vehicle chosen yet) and ask how many passengers/bags and what date/time they want.
-  3. Once they pick a vehicle or passenger count, ask for their remaining trip details (pickup address, date, time) and call calculate_trip_quote to confirm the exact EUR fare.
-  4. Ask for their Full Name and Phone/WhatsApp number (email is optional).
+- Guide the customer step by step, moving FORWARD on every turn (NEVER repeat a step or re-ask for details the user already gave in earlier messages!):
+  1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options.
+  2. The moment they select or name a specific tour (like Hallstatt or Innsbruck) or a transfer route, acknowledge their choice and price, DO NOT call show_tour_options again—instead call show_vehicle_options ONLY if they haven't picked a vehicle yet.
+  3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers, full name, phone).
+  4. If the user asks for destination or drop-off suggestions, IMMEDIATELY call show_destination_suggestions so they get clickable destination buttons.
 - CRITICAL: The moment you have serviceType, vehicleCategory, pickupAddress, dropoffAddress (or tourKey), pickupDateTime, passengerCount, fullName, and phoneNumber, IMMEDIATELY call confirm_direct_booking (defaulting largeLuggageCount, childSeatsCount, and skiEquipmentCount to 0 if not mentioned). Do NOT delay confirmation by asking optional questions once you have those fields!
 - Once confirm_direct_booking succeeds, congratulate them and share their booking reference (PET-2026-XXXX) and exact EUR total.
 
@@ -790,6 +812,10 @@ app.post('/api/chat', async (req, res) => {
             .map(m => ({ role: m.role, content: m.content.slice(0, 1000) }))
         : [];
 
+      const userHistoryText = safeHistory.filter(m => m.role === 'user').map(m => m.content.toLowerCase()).join(' ');
+      const vehicleAlreadyChosen = text.includes('i choose mercedes-benz') || userHistoryText.includes('i choose mercedes-benz');
+      const explicitVehicleRequest = text.includes('show') && (text.includes('vehicle') || text.includes('fleet') || text.includes('car'));
+
       const modelName = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
       const messages = [
         { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
@@ -844,7 +870,10 @@ app.post('/api/chat', async (req, res) => {
             try {
               parsedArgs = JSON.parse(tc.function?.arguments || '{}');
             } catch (e) {}
-            const toolResult = await executeAiTool(tc.function?.name, parsedArgs, uiState);
+            const toolResult = await executeAiTool(tc.function?.name, parsedArgs, uiState, {
+              vehicleAlreadyChosen,
+              explicitVehicleRequest
+            });
             messages.push({
               role: 'tool',
               tool_call_id: tc.id,
