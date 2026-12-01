@@ -208,56 +208,55 @@ c1_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c1DarkBack)" />
-  <polygon points="0,270 860,650 0,650" fill="url(#c1GoldBack)" />
-  {back_checker}
+  <polygon points="0,330 820,650 0,650" fill="url(#c1GoldBack)" />
+  {generate_checkered_strip(-40, 325, 840, 665, square_size=14, rows=2)}
 
-  <!-- WhatsApp QR -->
-  <g transform="translate(55, 28)">
-    <rect width="175" height="210" rx="10" fill="#FFFFFF" />
-    <rect width="175" height="44" rx="10" fill="#C5A059" />
-    <rect y="25" width="175" height="19" fill="#C5A059" />
-    <text x="87.5" y="30" font-family="'Outfit', sans-serif" font-size="19" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-    <image xlink:href="data:image/png;base64,{qr_wa}" x="17" y="52" width="141" height="141" />
+  <!-- Top Header -->
+  <g transform="translate(42, 32)">
+    <text x="0" y="28" font-family="'Cinzel', serif" font-size="30" font-weight="900" fill="#DFBF77" letter-spacing="3">PETRANS</text>
+    <text x="195" y="27" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#FFFFFF" letter-spacing="0.5">Premium Taxi &amp; Tours Services in Austria</text>
+    <line x1="0" y1="42" x2="660" y2="42" stroke="#C5A059" stroke-width="1.5" opacity="0.6" />
   </g>
 
-  <!-- Center Brand & Large Services -->
-  <g transform="translate(270, 32)">
-    <path d="M 0 0 L 420 0 C 435 0, 445 12, 445 28 L 445 72 C 445 92, 415 96, 385 96 L 0 96 Z" fill="url(#c1GoldBack)" />
-    <text x="24" y="42" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#0B0F19" letter-spacing="3.5">PETRANS</text>
-    <text x="24" y="68" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
-    <text x="24" y="86" font-family="'Outfit', sans-serif" font-size="11" font-weight="800" fill="#1E293B" letter-spacing="1.5">SAFE • COMFORTABLE • RELIABLE</text>
+  <!-- Tours & Services (Left/Center) -->
+  <g transform="translate(42, 92)" font-family="'Plus Jakarta Sans', sans-serif" fill="#FFFFFF">
+    <text x="0" y="16" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#DFBF77" letter-spacing="1.5">SIGNATURE TOURS</text>
+    <text x="0" y="42" font-size="15.5" font-weight="800">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+    <text x="0" y="66" font-size="15.5" font-weight="800">2. Swarovski, Innsbruck Tour</text>
+    <text x="0" y="90" font-size="15.5" font-weight="800">3. Eagle Nest, Werfen Ice Cave Tour</text>
 
-    <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
-      <g transform="translate(0, 0)">
-        {icon(ICON_CAR, "#DFBF77", 0, 0, 1.0)}
-        <text x="34" y="19" font-weight="800">Mercedes V-Class &amp; E-Class</text>
-      </g>
-      <g transform="translate(0, 42)">
-        {icon(ICON_PLANE, "#DFBF77", 0, 0, 1.0)}
-        <text x="34" y="19" font-weight="800">Salzburg &amp; Munich Airports</text>
-      </g>
-      <g transform="translate(0, 84)">
-        {icon(ICON_MOUNTAIN, "#DFBF77", 0, 0, 1.0)}
-        <text x="34" y="19" font-weight="800">Hallstatt • Zell am See Tours</text>
-      </g>
+    <text x="0" y="128" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#DFBF77" letter-spacing="1.5">OUR SERVICES</text>
+    <g transform="translate(0, 152)" font-size="13.5" font-weight="800" fill="#F1F5F9">
+      <text x="0" y="0">• PACKAGE TOURS</text>     <text x="195" y="0">• TAXI</text>               <text x="360" y="0">• DAILY DISPOSAL</text>
+      <text x="0" y="24">• PRIVATE TOURS</text>    <text x="195" y="24">• FESTSPIEL SERVICE</text> <text x="360" y="24">• GUIDED TOUR</text>
+      <text x="0" y="48">• AIRPORT TRANSFER</text> <text x="195" y="48">• SIGHTSEEING</text>       <text x="360" y="48">• EUROPE WIDE TOUR</text>
     </g>
   </g>
 
-  <!-- Online Booking QR -->
-  <g transform="translate(765, 28)">
-    <rect width="175" height="210" rx="10" fill="#FFFFFF" />
-    <rect width="175" height="44" rx="10" fill="#C5A059" />
-    <rect y="25" width="175" height="19" fill="#C5A059" />
-    <text x="87.5" y="30" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
-    <image xlink:href="data:image/png;base64,{qr_web}" x="17" y="52" width="141" height="141" />
+  <!-- Dual QR Codes (Right) -->
+  <g transform="translate(650, 88)">
+    <g transform="translate(0, 0)">
+      <rect width="145" height="175" rx="8" fill="#FFFFFF" />
+      <rect width="145" height="32" rx="8" fill="#C5A059" />
+      <rect y="16" width="145" height="16" fill="#C5A059" />
+      <text x="72.5" y="22" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#0B0F19" text-anchor="middle">WHATSAPP</text>
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="10" y="38" width="125" height="125" />
+    </g>
+    <g transform="translate(162, 0)">
+      <rect width="145" height="175" rx="8" fill="#FFFFFF" />
+      <rect width="145" height="32" rx="8" fill="#C5A059" />
+      <rect y="16" width="145" height="16" fill="#C5A059" />
+      <text x="72.5" y="22" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#0B0F19" text-anchor="middle">WEBSITE</text>
+      <image xlink:href="data:image/png;base64,{qr_web}" x="10" y="38" width="125" height="125" />
+    </g>
   </g>
 
-  <!-- Large Bold Phone Callout -->
-  <g transform="translate(45, 502)">
-    <circle cx="38" cy="38" r="34" fill="#0B0F19" />
-    {icon(ICON_PHONE, "#DFBF77", 21, 21, 1.4)}
-    <text x="88" y="24" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#0B0F19" letter-spacing="1.5">OMER FAROOQ • 24/7 VIP DISPATCH</text>
-    <text x="88" y="68" font-family="'Outfit', sans-serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="1">+43 660 1640064</text>
+  <!-- Bottom Phone Callout -->
+  <g transform="translate(38, 520)">
+    <circle cx="32" cy="32" r="28" fill="#0B0F19" />
+    {icon(ICON_PHONE, "#DFBF77", 18, 18, 1.15)}
+    <text x="72" y="20" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" letter-spacing="1.2">OMER FAROOQ • 24/7 VIP DISPATCH</text>
+    <text x="72" y="58" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19">+43 660 1640064</text>
   </g>
 </svg>
 '''
@@ -374,43 +373,59 @@ c2_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <rect x="20" y="20" width="{W - 40}" height="{H - 40}" rx="6" fill="none" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.5" />
   <path d="M 20 46 L 20 20 L 46 20 M {W-20} 46 L {W-20} 20 L {W-46} 20 M 20 {H-46} L 20 {H-20} L 46 {H-20} M {W-20} {H-46} L {W-20} {H-20} L {W-46} {H-20}" fill="none" stroke="#DFBF77" stroke-width="3" />
 
-  <g transform="translate(220, 175)">
-    <circle cx="0" cy="0" r="78" fill="#141B2D" stroke="url(#c2GoldB)" stroke-width="2.5" />
-    <text x="0" y="24" font-family="'Cinzel', serif" font-size="70" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
-    <text x="0" y="132" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
-    <text x="0" y="164" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <text x="0" y="186" font-family="'Outfit', sans-serif" font-size="12" font-weight="700" fill="#94A3B8" text-anchor="middle" letter-spacing="1.8">SAFE • COMFORTABLE • RELIABLE</text>
-    <text x="0" y="222" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
-    <text x="0" y="260" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 1640064</text>
+  <!-- Top Brand Header (Large P Logo Removed for Spacious Layout) -->
+  <g transform="translate(46, 48)">
+    <text x="0" y="30" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+    <text x="235" y="28" font-family="'Outfit', sans-serif" font-size="20" font-weight="800" fill="#DFBF77" letter-spacing="0.5">Premium Taxi &amp; Tours Services in Austria</text>
+    <line x1="0" y1="48" x2="{W - 92}" y2="48" stroke="url(#c2GoldB)" stroke-width="1.8" opacity="0.65" />
   </g>
 
-  <line x1="435" y1="75" x2="435" y2="{H - 75}" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.4" />
+  <!-- Left Column: 3 Tours + 9 Services (Spacious, Senior-Friendly Typography) -->
+  <g transform="translate(46, 120)" font-family="'Plus Jakarta Sans', sans-serif" fill="#FFFFFF">
+    <text x="0" y="18" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" letter-spacing="2">ALPINE &amp; SIGHTSEEING TOURS</text>
+    <text x="0" y="50" font-size="18.5" font-weight="800">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+    <text x="0" y="80" font-size="18.5" font-weight="800">2. Swarovski, Innsbruck Tour</text>
+    <text x="0" y="110" font-size="18.5" font-weight="800">3. Eagle Nest, Werfen Ice Cave Tour</text>
 
-  <g transform="translate(475, 78)">
-    <text x="0" y="22" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" letter-spacing="1">VIP Chauffeur Dispatch</text>
-    <text x="0" y="54" font-family="'Plus Jakarta Sans', sans-serif" font-size="16.5" font-weight="700" fill="#DFBF77">Scan for instant WhatsApp or booking:</text>
+    <line x1="0" y1="134" x2="540" y2="134" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.2" />
 
-    <g transform="translate(0, 82)">
-      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
-      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
-      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="25" y="61" width="145" height="145" />
-      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">+43 660 1640064</text>
+    <text x="0" y="166" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" letter-spacing="2">CHAUFFEUR &amp; TRANSFER SERVICES</text>
+    <g transform="translate(0, 198)" font-size="15.5" font-weight="800" fill="#F1F5F9">
+      <text x="0" y="0">• PACKAGE TOURS</text>     <text x="200" y="0">• TAXI</text>               <text x="370" y="0">• DAILY DISPOSAL</text>
+      <text x="0" y="32">• PRIVATE TOURS</text>    <text x="200" y="32">• FESTSPIEL SERVICE</text> <text x="370" y="32">• GUIDED TOUR</text>
+      <text x="0" y="64">• AIRPORT TRANSFER</text> <text x="200" y="64">• SIGHTSEEING</text>       <text x="370" y="64">• EUROPE WIDE TOUR</text>
     </g>
 
-    <g transform="translate(225, 82)">
-      <rect width="195" height="260" rx="10" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
-      <rect width="195" height="44" rx="10" fill="url(#c2GoldB)" />
-      <rect y="22" width="195" height="22" fill="url(#c2GoldB)" />
-      <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
-      <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="25" y="61" width="145" height="145" />
-      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
+    <!-- Bottom Executive Contact -->
+    <g transform="translate(0, 316)">
+      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="24" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
+      <text x="175" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
+      <text x="0" y="30" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#94A3B8" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
+    </g>
+  </g>
+
+  <!-- Right Column: Dual QR Cards -->
+  <g transform="translate(650, 130)">
+    <g transform="translate(0, 0)">
+      <rect width="148" height="190" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="148" height="36" rx="8" fill="url(#c2GoldB)" />
+      <rect y="18" width="148" height="18" fill="url(#c2GoldB)" />
+      <text x="74" y="24" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" text-anchor="middle">WHATSAPP</text>
+      <rect x="12" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="14" y="48" width="120" height="120" />
     </g>
 
-    <text x="0" y="395" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77">Salzburg • Hallstatt • Zell am See • Munich • Vienna</text>
+    <g transform="translate(164, 0)">
+      <rect width="148" height="190" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
+      <rect width="148" height="36" rx="8" fill="url(#c2GoldB)" />
+      <rect y="18" width="148" height="18" fill="url(#c2GoldB)" />
+      <text x="74" y="24" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" text-anchor="middle">WEBSITE</text>
+      <rect x="12" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="14" y="48" width="120" height="120" />
+    </g>
+
+    <text x="156" y="226" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
+    <text x="156" y="252" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#CBD5E1" text-anchor="middle">info@petranstaxisalzburg.com</text>
   </g>
 </svg>
 '''
@@ -508,59 +523,52 @@ c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <rect x="0" y="0" width="16" height="{H}" fill="#C5A059" />
   <rect x="26" y="20" width="{W - 46}" height="{H - 40}" fill="none" stroke="rgba(197, 160, 89, 0.4)" stroke-width="1.5" />
 
-  <g transform="translate(55, 76)">
-    <text x="0" y="38" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <text x="0" y="96" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="700" fill="#CBD5E1" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
+  <g transform="translate(46, 46)">
+    <text x="0" y="34" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+    <text x="0" y="64" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="800" fill="#DFBF77">Premium Taxi &amp; Tours Services in Austria</text>
+    <line x1="0" y1="80" x2="540" y2="80" stroke="#C5A059" stroke-width="1.5" opacity="0.6" />
 
-    <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
-      <g transform="translate(0, 0)">
-        {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.05)}
-        <text x="36" y="18" font-weight="800">Salzburg &amp; Munich Airports</text>
-      </g>
-      <g transform="translate(0, 48)">
-        {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.05)}
-        <text x="36" y="18" font-weight="800">Hallstatt • Zell am See Tours</text>
-      </g>
-      <g transform="translate(0, 96)">
-        {icon(ICON_CAR, "#DFBF77", 0, -2, 1.05)}
-        <text x="36" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
-      </g>
-      <g transform="translate(0, 144)">
-        {icon(ICON_SHIELD, "#DFBF77", 0, -2, 1.05)}
-        <text x="36" y="18" font-weight="800">WKO Salzburg Licensed</text>
+    <g transform="translate(0, 108)" font-family="'Plus Jakarta Sans', sans-serif" fill="#FFFFFF">
+      <text x="0" y="14" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#DFBF77" letter-spacing="1.5">SIGNATURE TOURS</text>
+      <text x="0" y="44" font-size="17.5" font-weight="800">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+      <text x="0" y="72" font-size="17.5" font-weight="800">2. Swarovski, Innsbruck Tour</text>
+      <text x="0" y="100" font-size="17.5" font-weight="800">3. Eagle Nest, Werfen Ice Cave Tour</text>
+
+      <text x="0" y="142" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#DFBF77" letter-spacing="1.5">OUR SERVICES</text>
+      <g transform="translate(0, 172)" font-size="15" font-weight="800" fill="#F1F5F9">
+        <text x="0" y="0">• PACKAGE TOURS</text>     <text x="195" y="0">• TAXI</text>               <text x="360" y="0">• DAILY DISPOSAL</text>
+        <text x="0" y="30">• PRIVATE TOURS</text>    <text x="195" y="30">• FESTSPIEL SERVICE</text> <text x="360" y="30">• GUIDED TOUR</text>
+        <text x="0" y="60">• AIRPORT TRANSFER</text> <text x="195" y="60">• SIGHTSEEING</text>       <text x="360" y="60">• EUROPE WIDE TOUR</text>
       </g>
     </g>
 
-    <text x="0" y="395" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">OMER FAROOQ</text>
-    <text x="0" y="438" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
+    <text x="0" y="410" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">OMER FAROOQ</text>
+    <text x="0" y="448" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
   </g>
 
-  <g transform="translate(555, 55)">
-    <rect width="390" height="540" rx="12" fill="#FFFFFF" />
-    <text x="195" y="50" font-family="'Cinzel', serif" font-size="22" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="2">INSTANT DISPATCH</text>
-    <line x1="28" y1="70" x2="362" y2="70" stroke="#CBD5E1" stroke-width="1.5" />
+  <g transform="translate(625, 48)">
+    <rect width="325" height="554" rx="12" fill="#FFFFFF" />
+    <text x="162.5" y="44" font-family="'Cinzel', serif" font-size="19" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="1.5">INSTANT DISPATCH</text>
+    <line x1="24" y1="62" x2="301" y2="62" stroke="#CBD5E1" stroke-width="1.5" />
 
-    <g transform="translate(26, 95)">
-      <rect width="158" height="238" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
-      <rect width="158" height="40" rx="8" fill="#0F172A" />
-      <rect y="20" width="158" height="20" fill="#0F172A" />
-      <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WHATSAPP</text>
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="11" y="50" width="136" height="136" />
-      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="14" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 1640064</text>
+    <g transform="translate(87, 82)">
+      <rect width="150" height="175" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+      <rect width="150" height="32" rx="8" fill="#0F172A" />
+      <rect y="16" width="150" height="16" fill="#0F172A" />
+      <text x="75" y="22" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WHATSAPP</text>
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="15" y="38" width="120" height="120" />
     </g>
 
-    <g transform="translate(206, 95)">
-      <rect width="158" height="238" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
-      <rect width="158" height="40" rx="8" fill="#C5A059" />
-      <rect y="20" width="158" height="20" fill="#C5A059" />
-      <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#0B0F19" text-anchor="middle">BOOK ONLINE</text>
-      <image xlink:href="data:image/png;base64,{qr_web}" x="11" y="50" width="136" height="136" />
-      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#9A7B38" text-anchor="middle">petranstaxisalzburg.com</text>
+    <g transform="translate(87, 275)">
+      <rect width="150" height="175" rx="8" fill="#F8FAFC" stroke="#94A3B8" stroke-width="1.5" />
+      <rect width="150" height="32" rx="8" fill="#C5A059" />
+      <rect y="16" width="150" height="16" fill="#C5A059" />
+      <text x="75" y="22" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#0B0F19" text-anchor="middle">BOOK ONLINE</text>
+      <image xlink:href="data:image/png;base64,{qr_web}" x="15" y="38" width="120" height="120" />
     </g>
 
-    <text x="195" y="418" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 1640064</text>
-    <text x="195" y="448" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#9A7B38" text-anchor="middle">24/7 Priority Chauffeur Hotline</text>
+    <text x="162.5" y="486" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0F172A" text-anchor="middle">petranstaxisalzburg.com</text>
+    <text x="162.5" y="514" font-family="'Outfit', sans-serif" font-size="12.5" font-weight="800" fill="#9A7B38" text-anchor="middle">SAFE • COMFORTABLE • RELIABLE</text>
   </g>
 </svg>
 '''
@@ -648,55 +656,49 @@ c4_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.65" />
   <rect x="32" y="32" width="{W-64}" height="{H-64}" fill="none" stroke="#C5A059" stroke-width="0.8" opacity="0.4" />
 
-  <g transform="translate({W/2}, 92)">
-    <text x="0" y="0" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">PETRANS</text>
-    <text x="0" y="34" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">SAFE • COMFORTABLE • RELIABLE</text>
-    <line x1="-180" y1="54" x2="180" y2="54" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.7" />
+  <g transform="translate({W/2}, 78)">
+    <text x="0" y="0" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">PETRANS</text>
+    <text x="0" y="30" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1">Premium Taxi &amp; Tours Services in Austria</text>
+    <line x1="-260" y1="46" x2="260" y2="46" stroke="url(#c4BackGold)" stroke-width="1.8" opacity="0.7" />
   </g>
 
-  <g transform="translate(64, 185)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#FFFFFF">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#DFBF77" letter-spacing="2">CHAUFFEUR SERVICES</text>
-    
-    <g transform="translate(0, 36)">
-      {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.05)}
-      <text x="38" y="18" font-weight="800">Salzburg &amp; Munich Airports</text>
-    </g>
-    <g transform="translate(0, 88)">
-      {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.05)}
-      <text x="38" y="18" font-weight="800">Hallstatt &amp; Alpine Day Tours</text>
-    </g>
-    <g transform="translate(0, 140)">
-      {icon(ICON_CAR, "#DFBF77", 0, -2, 1.05)}
-      <text x="38" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
-    </g>
-    <g transform="translate(0, 192)">
-      {icon(ICON_SHIELD, "#DFBF77", 0, -2, 1.05)}
-      <text x="38" y="18" font-weight="800">WKO Certified Carrier</text>
+  <g transform="translate(56, 152)" font-family="'Plus Jakarta Sans', sans-serif" fill="#FFFFFF">
+    <text x="0" y="16" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#DFBF77" letter-spacing="2">ALPINE TOURS</text>
+    <text x="0" y="46" font-size="18" font-weight="800">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+    <text x="0" y="75" font-size="18" font-weight="800">2. Swarovski, Innsbruck Tour</text>
+    <text x="0" y="104" font-size="18" font-weight="800">3. Eagle Nest, Werfen Ice Cave Tour</text>
+
+    <text x="0" y="146" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#DFBF77" letter-spacing="2">OUR SERVICES</text>
+    <g transform="translate(0, 176)" font-size="15" font-weight="800" fill="#F1F5F9">
+      <text x="0" y="0">• PACKAGE TOURS</text>     <text x="195" y="0">• TAXI</text>               <text x="360" y="0">• DAILY DISPOSAL</text>
+      <text x="0" y="30">• PRIVATE TOURS</text>    <text x="195" y="30">• FESTSPIEL SERVICE</text> <text x="360" y="30">• GUIDED TOUR</text>
+      <text x="0" y="60">• AIRPORT TRANSFER</text> <text x="195" y="60">• SIGHTSEEING</text>       <text x="360" y="60">• EUROPE WIDE TOUR</text>
     </g>
 
-    <g transform="translate(0, 268)">
-      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
-      <text x="195" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
+    <g transform="translate(0, 290)">
+      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="24" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
+      <text x="180" y="0" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
     </g>
   </g>
 
-  <g transform="translate(590, 190)">
+  <g transform="translate(625, 162)">
     <g transform="translate(0, 0)">
-      <rect width="155" height="155" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="145" height="145" />
-      <text x="77.5" y="188" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
-      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#DFBF77" text-anchor="middle">Direct Dispatch</text>
+      <rect width="145" height="145" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="135" height="135" />
+      <text x="72.5" y="172" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">WHATSAPP</text>
     </g>
 
-    <g transform="translate(185, 0)">
-      <rect width="155" height="155" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
-      <text x="77.5" y="188" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1">WEBSITE</text>
-      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">petranstaxisalzburg.com</text>
+    <g transform="translate(170, 0)">
+      <rect width="145" height="145" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="135" height="135" />
+      <text x="72.5" y="172" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WEBSITE</text>
     </g>
+
+    <text x="157.5" y="218" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
+    <text x="157.5" y="244" font-family="'Outfit', sans-serif" font-size="13" font-weight="800" fill="#CBD5E1" text-anchor="middle">SAFE • COMFORTABLE • RELIABLE</text>
   </g>
 
-  <text x="{W/2}" y="{H - 52}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="1.5">IGNAZ HARRER STRASSE 45 / TOP 8  •  5020 SALZBURG  •  24/7 CHAUFFEUR</text>
+  <text x="{W/2}" y="{H - 48}" font-family="'Plus Jakarta Sans', sans-serif" font-size="14" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="1.2">IGNAZ HARRER STRASSE 45 / TOP 8  •  5020 SALZBURG  •  24/7 CHAUFFEUR</text>
 </svg>
 '''
 
@@ -772,54 +774,53 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 c5_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="85mm" height="55mm" viewBox="0 0 {W} {H}">
   <rect width="{W}" height="{H}" fill="#FAF8F4" />
-  <rect width="{W}" height="170" fill="#0F172A" />
-  <image xlink:href="data:image/jpeg;base64,{salzburg_faded_back}" x="0" y="0" width="{W}" height="170" opacity="0.28" preserveAspectRatio="xMidYMid slice" />
-  <line x1="0" y1="170" x2="{W}" y2="170" stroke="#C5A059" stroke-width="4" />
+  <rect width="{W}" height="125" fill="#0F172A" />
+  <image xlink:href="data:image/jpeg;base64,{salzburg_faded_back}" x="0" y="0" width="{W}" height="125" opacity="0.25" preserveAspectRatio="xMidYMid slice" />
+  <line x1="0" y1="125" x2="{W}" y2="125" stroke="#C5A059" stroke-width="4" />
 
-  <text x="48" y="78" font-family="'Cinzel', serif" font-size="40" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-  <text x="48" y="114" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.8">SAFE • COMFORTABLE • RELIABLE</text>
-  <text x="{W - 48}" y="98" font-family="'Outfit', sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 1640064</text>
+  <text x="44" y="62" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
+  <text x="44" y="96" font-family="'Outfit', sans-serif" font-size="18" font-weight="800" fill="#DFBF77">Premium Taxi &amp; Tours Services in Austria</text>
+  <text x="{W - 44}" y="78" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 1640064</text>
 
-  <g transform="translate(48, 218)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0F172A">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#9A7B38" letter-spacing="2">OUR SIGNATURE SERVICES</text>
-    
-    <g transform="translate(0, 38)" font-size="20">
-      {icon(ICON_PLANE, "#9A7B38", 0, -2, 1.05)}
-      <text x="38" y="17" font-weight="900">Airport Transfers</text>
-      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">Salzburg (SZG) &amp; Munich (MUC)</text>
-    </g>
-    <g transform="translate(0, 122)" font-size="20">
-      {icon(ICON_MOUNTAIN, "#9A7B38", 0, -2, 1.05)}
-      <text x="38" y="17" font-weight="900">8-Hour Private Day Tours</text>
-      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">Hallstatt • Eagle's Nest • Zell am See</text>
-    </g>
-    <g transform="translate(0, 206)" font-size="20">
-      {icon(ICON_CAR, "#9A7B38", 0, -2, 1.05)}
-      <text x="38" y="17" font-weight="900">Mercedes Executive Fleet</text>
-      <text x="38" y="42" font-size="16" font-weight="700" fill="#334155">V-Class (8 pax) &amp; E-Class Sedan</text>
+  <g transform="translate(44, 158)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0F172A">
+    <text x="0" y="14" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#9A7B38" letter-spacing="1.8">SIGNATURE TOURS</text>
+    <text x="0" y="44" font-size="18.5" font-weight="800">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+    <text x="0" y="74" font-size="18.5" font-weight="800">2. Swarovski, Innsbruck Tour</text>
+    <text x="0" y="104" font-size="18.5" font-weight="800">3. Eagle Nest, Werfen Ice Cave Tour</text>
+
+    <line x1="0" y1="126" x2="540" y2="126" stroke="#CBD5E1" stroke-width="1.5" />
+
+    <text x="0" y="156" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#9A7B38" letter-spacing="1.8">OUR SERVICES</text>
+    <g transform="translate(0, 186)" font-size="15.5" font-weight="800" fill="#0F172A">
+      <text x="0" y="0">• PACKAGE TOURS</text>     <text x="195" y="0">• TAXI</text>               <text x="360" y="0">• DAILY DISPOSAL</text>
+      <text x="0" y="32">• PRIVATE TOURS</text>    <text x="195" y="32">• FESTSPIEL SERVICE</text> <text x="360" y="32">• GUIDED TOUR</text>
+      <text x="0" y="64">• AIRPORT TRANSFER</text> <text x="195" y="64">• SIGHTSEEING</text>       <text x="360" y="64">• EUROPE WIDE TOUR</text>
     </g>
   </g>
 
-  <line x1="535" y1="215" x2="535" y2="560" stroke="#CBD5E1" stroke-width="2" />
+  <line x1="600" y1="160" x2="600" y2="565" stroke="#CBD5E1" stroke-width="2" />
 
-  <g transform="translate(570, 218)">
-    <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#9A7B38" letter-spacing="2">INSTANT RESERVATIONS</text>
+  <g transform="translate(630, 164)">
+    <text x="160" y="12" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#9A7B38" text-anchor="middle" letter-spacing="1.5">INSTANT BOOKING</text>
 
-    <g transform="translate(0, 35)">
-      <rect width="160" height="160" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="150" height="150" />
-      <text x="80" y="192" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0F172A" text-anchor="middle">WHATSAPP</text>
+    <g transform="translate(0, 40)">
+      <rect width="150" height="150" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="140" height="140" />
+      <text x="75" y="178" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0F172A" text-anchor="middle">WHATSAPP</text>
     </g>
 
-    <g transform="translate(195, 35)">
-      <rect width="160" height="160" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="150" height="150" />
-      <text x="80" y="192" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#9A7B38" text-anchor="middle">ONLINE FARE</text>
+    <g transform="translate(172, 40)">
+      <rect width="150" height="150" fill="#FFFFFF" stroke="#64748B" stroke-width="1.5" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="140" height="140" />
+      <text x="75" y="178" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#9A7B38" text-anchor="middle">WEBSITE</text>
     </g>
+
+    <text x="160" y="255" font-family="'Outfit', sans-serif" font-size="15" font-weight="900" fill="#0F172A" text-anchor="middle">petranstaxisalzburg.com</text>
+    <text x="160" y="282" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#9A7B38" text-anchor="middle">SAFE • COMFORTABLE • RELIABLE</text>
   </g>
 
-  <rect x="0" y="{H - 48}" width="{W}" height="48" fill="#0F172A" />
-  <text x="{W/2}" y="{H - 17}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">OMER FAROOQ  •  INFO@PETRANSTAXISALZBURG.COM  •  PETRANSTAXISALZBURG.COM</text>
+  <rect x="0" y="{H - 46}" width="{W}" height="46" fill="#0F172A" />
+  <text x="{W/2}" y="{H - 16}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">OMER FAROOQ  •  INFO@PETRANSTAXISALZBURG.COM  •  IGNAZ HARRER STRASSE 45 / TOP 8</text>
 </svg>
 '''
 
@@ -902,53 +903,50 @@ c6_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </defs>
 
   <rect width="{W}" height="{H}" fill="url(#c6BackGold)" />
-  <rect x="24" y="24" width="{W-48}" height="{H-48}" fill="none" stroke="#0B0F19" stroke-width="2.5" />
+  <rect x="22" y="22" width="{W-44}" height="{H-44}" fill="none" stroke="#0B0F19" stroke-width="2.5" />
 
-  <g transform="translate(55, 75)">
-    <text x="0" y="38" font-family="'Cinzel', serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="4">PETRANS</text>
-    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0B0F19" letter-spacing="3">SAFE • COMFORTABLE • RELIABLE</text>
-    <line x1="0" y1="94" x2="430" y2="94" stroke="#0B0F19" stroke-width="2.5" />
+  <g transform="translate(46, 52)">
+    <text x="0" y="34" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="4">PETRANS</text>
+    <text x="0" y="64" font-family="'Outfit', sans-serif" font-size="19.5" font-weight="900" fill="#0B0F19">Premium Taxi &amp; Tours Services in Austria</text>
+    <line x1="0" y1="80" x2="540" y2="80" stroke="#0B0F19" stroke-width="2.5" />
 
-    <g transform="translate(0, 134)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#0B0F19">
-      <g transform="translate(0, 0)">
-        {icon(ICON_PLANE, "#0B0F19", 0, -2, 1.08)}
-        <text x="38" y="18" font-weight="900">Salzburg &amp; Munich Airports</text>
-      </g>
-      <g transform="translate(0, 50)">
-        {icon(ICON_MOUNTAIN, "#0B0F19", 0, -2, 1.08)}
-        <text x="38" y="18" font-weight="900">Hallstatt &amp; Alpine Day Tours</text>
-      </g>
-      <g transform="translate(0, 100)">
-        {icon(ICON_CAR, "#0B0F19", 0, -2, 1.08)}
-        <text x="38" y="18" font-weight="900">Mercedes V-Class &amp; E-Class</text>
-      </g>
-      <g transform="translate(0, 150)">
-        {icon(ICON_SHIELD, "#0B0F19", 0, -2, 1.08)}
-        <text x="38" y="18" font-weight="900">24/7 Fixed Fares • WKO Licensed</text>
+    <g transform="translate(0, 108)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0B0F19">
+      <text x="0" y="14" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" letter-spacing="1.5">SIGNATURE TOURS</text>
+      <text x="0" y="44" font-size="18.5" font-weight="900">1. Hallstatt, Zell am See &amp; Kaprun Tour</text>
+      <text x="0" y="74" font-size="18.5" font-weight="900">2. Swarovski, Innsbruck Tour</text>
+      <text x="0" y="104" font-size="18.5" font-weight="900">3. Eagle Nest, Werfen Ice Cave Tour</text>
+
+      <text x="0" y="144" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" letter-spacing="1.5">OUR SERVICES</text>
+      <g transform="translate(0, 174)" font-size="15.5" font-weight="900">
+        <text x="0" y="0">• PACKAGE TOURS</text>     <text x="195" y="0">• TAXI</text>               <text x="360" y="0">• DAILY DISPOSAL</text>
+        <text x="0" y="30">• PRIVATE TOURS</text>    <text x="195" y="30">• FESTSPIEL SERVICE</text> <text x="360" y="30">• GUIDED TOUR</text>
+        <text x="0" y="60">• AIRPORT TRANSFER</text> <text x="195" y="60">• SIGHTSEEING</text>       <text x="360" y="60">• EUROPE WIDE TOUR</text>
       </g>
     </g>
 
-    <g transform="translate(0, 380)">
-      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#0B0F19">OMER FAROOQ</text>
-      <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19">+43 660 1640064</text>
+    <g transform="translate(0, 405)">
+      <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0B0F19">OMER FAROOQ</text>
+      <text x="0" y="38" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#0B0F19">+43 660 1640064</text>
     </g>
   </g>
 
-  <rect x="570" y="55" width="375" height="540" fill="#0B0F19" />
-  <g transform="translate(612, 102)">
-    <text x="145" y="0" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="2.5">SCAN TO CONNECT</text>
+  <rect x="615" y="46" width="335" height="558" fill="#0B0F19" />
+  <g transform="translate(642, 90)">
+    <text x="140" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="2">SCAN TO CONNECT</text>
 
-    <g transform="translate(68, 32)">
-      <rect width="155" height="155" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="145" height="145" />
-      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="1.5">WHATSAPP</text>
+    <g transform="translate(65, 28)">
+      <rect width="150" height="150" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_wa}" x="5" y="5" width="140" height="140" />
+      <text x="75" y="180" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#FFFFFF" text-anchor="middle">WHATSAPP</text>
     </g>
 
-    <g transform="translate(68, 255)">
-      <rect width="155" height="155" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
-      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">PETRANSTAXISALZBURG.COM</text>
+    <g transform="translate(65, 240)">
+      <rect width="150" height="150" fill="#FFFFFF" />
+      <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="140" height="140" />
+      <text x="75" y="180" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WEBSITE</text>
     </g>
+
+    <text x="140" y="465" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#CBD5E1" text-anchor="middle">SAFE • COMFORTABLE • RELIABLE</text>
   </g>
 </svg>
 '''

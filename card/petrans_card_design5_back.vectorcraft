@@ -128,13 +128,13 @@
                         {
                           "p": [
                             240.8794742524624,
-                            40.77528901398182
+                            29.981830157339573
                           ]
                         },
                         {
                           "p": [
                             0.0654144287109375,
-                            40.77528901398182
+                            29.981830157339573
                           ]
                         }
                       ],
@@ -146,7 +146,7 @@
             },
             {
               "id": 6,
-              "opacity": 0.28,
+              "opacity": 0.25,
               "kind": {
                 "type": "group",
                 "children": [
@@ -174,13 +174,13 @@
                               {
                                 "p": [
                                   240.8794742524624,
-                                  40.77528901398182
+                                  29.981830157339573
                                 ]
                               },
                               {
                                 "p": [
                                   0.0654144287109375,
-                                  40.77528901398182
+                                  29.981830157339573
                                 ]
                               }
                             ],
@@ -204,7 +204,7 @@
                         0.0,
                         0.23985464125871658,
                         0.0654144287109375,
-                        -8.39491244405508
+                        -13.791641872376204
                       ]
                     }
                   }
@@ -253,13 +253,13 @@
                         {
                           "p": [
                             0.0654144287109375,
-                            40.77528901398182
+                            29.981830157339573
                           ]
                         },
                         {
                           "p": [
                             240.8794742524624,
-                            40.77528901398182
+                            29.981830157339573
                           ]
                         }
                       ],
@@ -281,8 +281,8 @@
                   0.0,
                   0.0,
                   0.999998504341025,
-                  11.578437209129333,
-                  18.708662018179893
+                  10.619018644094467,
+                  14.870987758040428
                 ],
                 "runs": [
                   {
@@ -290,8 +290,8 @@
                     "style": {
                       "font_family": "Cinzel",
                       "font_style": "Black",
-                      "size": 9.5942,
-                      "tracking": 100.0,
+                      "size": 8.15507,
+                      "tracking": 117.6470588235294,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
@@ -338,17 +338,17 @@
                   0.0,
                   0.0,
                   0.999998504341025,
-                  11.578437209129333,
-                  27.34342910349369
+                  10.619018644094467,
+                  23.026045560836792
                 ],
                 "runs": [
                   {
-                    "text": "SAFE • COMFORTABLE • RELIABLE",
+                    "text": "Premium Taxi & Tours Services in Austria",
                     "style": {
                       "font_family": "Outfit",
                       "font_style": "ExtraBold",
-                      "size": 3.83768,
-                      "tracking": 175.0,
+                      "size": 4.3173900000000005,
+                      "tracking": 0.0,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
@@ -395,8 +395,8 @@
                   0.0,
                   0.0,
                   0.999998504341025,
-                  229.366451472044,
-                  23.505754843354225
+                  230.32587003707886,
+                  18.708662018179893
                 ],
                 "runs": [
                   {
@@ -404,7 +404,7 @@
                     "style": {
                       "font_family": "Outfit",
                       "font_style": "Black",
-                      "size": 7.67536,
+                      "size": 7.1956500000000005,
                       "tracking": 0.0,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
@@ -441,7 +441,7 @@
               }
             },
             {
-              "id": 28,
+              "id": 27,
               "kind": {
                 "type": "group",
                 "children": [
@@ -457,17 +457,17 @@
                         0.0,
                         0.0,
                         0.999998504341025,
-                        11.578437209129333,
-                        52.288311794400215
+                        10.619018644094467,
+                        41.25499829649925
                       ],
                       "runs": [
                         {
-                          "text": "OUR SIGNATURE SERVICES",
+                          "text": "SIGNATURE TOURS",
                           "style": {
                             "font_family": "Outfit",
                             "font_style": "Black",
-                            "size": 4.077535,
-                            "tracking": 117.6470588235294,
+                            "size": 3.7177525,
+                            "tracking": 116.12903225806453,
                             "baseline_shift": 0.0,
                             "h_scale": 100.0,
                             "v_scale": 100.0,
@@ -503,413 +503,295 @@
                     }
                   },
                   {
-                    "id": 15,
+                    "id": 12,
                     "kind": {
-                      "type": "group",
-                      "children": [
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        10.619018644094467,
+                        48.45063753426075
+                      ],
+                      "runs": [
                         {
-                          "id": 12,
-                          "appearance": {
-                            "items": [
-                              {
-                                "kind": "stroke",
-                                "paint": {
-                                  "type": "solid",
-                                  "color": {
-                                    "model": "rgb",
-                                    "r": 0.6039216,
-                                    "g": 0.48235294,
-                                    "b": 0.21960784
-                                  }
-                                },
-                                "width": 0.6044336925408166,
-                                "cap": "Round",
-                                "join": "Round",
-                                "miter_limit": 4.0
+                          "text": "1. Hallstatt, Zell am See & Kaprun Tour",
+                          "style": {
+                            "font_family": "Plus Jakarta Sans",
+                            "font_style": "ExtraBold",
+                            "size": 4.4373175,
+                            "tracking": 0.0,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.05882353,
+                                "g": 0.09019608,
+                                "b": 0.16470589
                               }
-                            ]
-                          },
-                          "kind": {
-                            "type": "path",
-                            "path": {
-                              "subpaths": [
-                                {
-                                  "anchors": [
-                                    {
-                                      "p": [
-                                        16.061320058529,
-                                        65.75854842004054
-                                      ],
-                                      "in": [
-                                        16.086504890789595,
-                                        65.88447210098279
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.607994999281203,
-                                        63.69339986044342
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        16.489460765876924,
-                                        62.811934093847704
-                                      ],
-                                      "out": [
-                                        16.867231808703664,
-                                        62.43416305102096
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        16.867231808703664,
-                                        61.678620965367486
-                                      ],
-                                      "in": [
-                                        16.993155489645908,
-                                        61.93046832725198
-                                      ],
-                                      "out": [
-                                        16.61538444681917,
-                                        61.55269728442524
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.73391868022345,
-                                        62.05639200819422
-                                      ],
-                                      "in": [
-                                        16.111689723050187,
-                                        61.678620965367486
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        14.852452913627728,
-                                        62.93785777478995
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.787304594210967,
-                                        62.48453247536179
-                                      ],
-                                      "out": [
-                                        12.66138091326872,
-                                        62.459347763191374
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.510272460110972,
-                                        62.61045615630403
-                                      ],
-                                      "in": [
-                                        12.560641944496888,
-                                        62.50971730762238
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.434718263554641,
-                                        62.73637983724628
-                                      ],
-                                      "out": [
-                                        12.384348779168725,
-                                        62.862303518188526
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.510272460110972,
-                                        63.06378145573219
-                                      ],
-                                      "in": [
-                                        12.409533491339138,
-                                        62.988227199130776
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.84506346608976,
-                                        63.945247222327914
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.341368742320777,
-                                        64.7007893079814
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.585826656667301,
-                                        64.7007893079814
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.333979294782809,
-                                        64.95263666986588
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.089521380436285,
-                                        65.45633139363487
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.593216104205268,
-                                        66.21187347928834
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.84506346608976,
-                                        65.96002611740386
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        13.84506346608976,
-                                        65.20448403175037
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        14.600605551743236,
-                                        64.7007893079814
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.482071318338956,
-                                        66.03558013382491
-                                      ],
-                                      "out": [
-                                        15.557625574940378,
-                                        66.13631946286728
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.809472696644509,
-                                        66.11113463060668
-                                      ],
-                                      "in": [
-                                        15.683549015702262,
-                                        66.16150381476716
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.935396377586754,
-                                        66.0607649660855
-                                      ],
-                                      "out": [
-                                        16.03613570662913,
-                                        65.98521094966445
-                                      ]
-                                    }
-                                  ],
-                                  "closed": true
-                                }
-                              ]
-                            }
-                          }
-                        },
-                        {
-                          "id": 13,
-                          "kind": {
-                            "type": "text",
-                            "kind": {
-                              "kind": "point"
                             },
-                            "xf": [
-                              0.999998504341025,
-                              0.0,
-                              0.0,
-                              0.999998504341025,
-                              20.692913576960564,
-                              65.48031706362963
-                            ],
-                            "runs": [
-                              {
-                                "text": "Airport Transfers",
-                                "style": {
-                                  "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Black",
-                                  "size": 4.7971,
-                                  "tracking": 0.0,
-                                  "baseline_shift": 0.0,
-                                  "h_scale": 100.0,
-                                  "v_scale": 100.0,
-                                  "rotation": 0.0,
-                                  "fill": {
-                                    "type": "solid",
-                                    "color": {
-                                      "model": "rgb",
-                                      "r": 0.05882353,
-                                      "g": 0.09019608,
-                                      "b": 0.16470589
-                                    }
-                                  },
-                                  "stroke": {
-                                    "type": "none"
-                                  },
-                                  "stroke_width": 0.0,
-                                  "underline": false,
-                                  "strikethrough": false,
-                                  "all_caps": false
-                                }
-                              }
-                            ],
-                            "para": {
-                              "justify": "Left",
-                              "left_indent": 0.0,
-                              "right_indent": 0.0,
-                              "first_line_indent": 0.0,
-                              "space_before": 0.0,
-                              "space_after": 0.0,
-                              "hyphenate": false
-                            }
-                          }
-                        },
-                        {
-                          "id": 14,
-                          "kind": {
-                            "type": "text",
-                            "kind": {
-                              "kind": "point"
+                            "stroke": {
+                              "type": "none"
                             },
-                            "xf": [
-                              0.999998504341025,
-                              0.0,
-                              0.0,
-                              0.999998504341025,
-                              20.692913576960564,
-                              71.47668309509754
-                            ],
-                            "runs": [
-                              {
-                                "text": "Salzburg (SZG) & Munich (MUC)",
-                                "style": {
-                                  "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Bold",
-                                  "size": 3.83768,
-                                  "tracking": 0.0,
-                                  "baseline_shift": 0.0,
-                                  "h_scale": 100.0,
-                                  "v_scale": 100.0,
-                                  "rotation": 0.0,
-                                  "fill": {
-                                    "type": "solid",
-                                    "color": {
-                                      "model": "rgb",
-                                      "r": 0.2,
-                                      "g": 0.25490198,
-                                      "b": 0.33333334
-                                    }
-                                  },
-                                  "stroke": {
-                                    "type": "none"
-                                  },
-                                  "stroke_width": 0.0,
-                                  "underline": false,
-                                  "strikethrough": false,
-                                  "all_caps": false
-                                }
-                              }
-                            ],
-                            "para": {
-                              "justify": "Left",
-                              "left_indent": 0.0,
-                              "right_indent": 0.0,
-                              "first_line_indent": 0.0,
-                              "space_before": 0.0,
-                              "space_after": 0.0,
-                              "hyphenate": false
-                            }
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
                           }
                         }
                       ],
-                      "clip": false
+                      "para": {
+                        "justify": "Left",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
                     }
                   },
                   {
-                    "id": 19,
+                    "id": 13,
                     "kind": {
-                      "type": "group",
-                      "children": [
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        10.619018644094467,
+                        55.64627677202225
+                      ],
+                      "runs": [
                         {
-                          "id": 16,
-                          "appearance": {
-                            "items": [
-                              {
-                                "kind": "stroke",
-                                "paint": {
-                                  "type": "solid",
-                                  "color": {
-                                    "model": "rgb",
-                                    "r": 0.6039216,
-                                    "g": 0.48235294,
-                                    "b": 0.21960784
-                                  }
-                                },
-                                "width": 0.6044336925408166,
-                                "cap": "Round",
-                                "join": "Round",
-                                "miter_limit": 4.0
+                          "text": "2. Swarovski, Innsbruck Tour",
+                          "style": {
+                            "font_family": "Plus Jakarta Sans",
+                            "font_style": "ExtraBold",
+                            "size": 4.4373175,
+                            "tracking": 0.0,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.05882353,
+                                "g": 0.09019608,
+                                "b": 0.16470589
                               }
-                            ]
-                          },
-                          "kind": {
-                            "type": "path",
-                            "path": {
-                              "subpaths": [
-                                {
-                                  "anchors": [
-                                    {
-                                      "p": [
-                                        13.593216104205268,
-                                        81.82641083109968
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        14.600605551743236,
-                                        83.84118972617561
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        15.859842361165695,
-                                        82.58195291675315
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        17.119079170588154,
-                                        86.35966334502054
-                                      ]
-                                    },
-                                    {
-                                      "p": [
-                                        12.082131932898317,
-                                        86.35966334502054
-                                      ]
-                                    }
-                                  ],
-                                  "closed": true
-                                }
-                              ]
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Left",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
+                  },
+                  {
+                    "id": 14,
+                    "kind": {
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        10.619018644094467,
+                        62.841916009783745
+                      ],
+                      "runs": [
+                        {
+                          "text": "3. Eagle Nest, Werfen Ice Cave Tour",
+                          "style": {
+                            "font_family": "Plus Jakarta Sans",
+                            "font_style": "ExtraBold",
+                            "size": 4.4373175,
+                            "tracking": 0.0,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.05882353,
+                                "g": 0.09019608,
+                                "b": 0.16470589
+                              }
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Left",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
+                  },
+                  {
+                    "id": 15,
+                    "appearance": {
+                      "items": [
+                        {
+                          "kind": "fill",
+                          "paint": {
+                            "type": "solid",
+                            "color": {
+                              "model": "rgb",
+                              "r": 0.05882353,
+                              "g": 0.09019608,
+                              "b": 0.16470589
                             }
                           }
                         },
+                        {
+                          "kind": "stroke",
+                          "paint": {
+                            "type": "solid",
+                            "color": {
+                              "model": "rgb",
+                              "r": 0.79607844,
+                              "g": 0.8352941,
+                              "b": 0.88235295
+                            }
+                          },
+                          "width": 0.3597819618880749,
+                          "miter_limit": 4.0
+                        }
+                      ]
+                    },
+                    "kind": {
+                      "type": "path",
+                      "path": {
+                        "subpaths": [
+                          {
+                            "anchors": [
+                              {
+                                "p": [
+                                  10.619018644094467,
+                                  68.11871811747551
+                                ]
+                              },
+                              {
+                                "p": [
+                                  140.14052492380142,
+                                  68.11871811747551
+                                ]
+                              }
+                            ],
+                            "closed": false
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "id": 16,
+                    "kind": {
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        10.619018644094467,
+                        75.31435735523701
+                      ],
+                      "runs": [
+                        {
+                          "text": "OUR SERVICES",
+                          "style": {
+                            "font_family": "Outfit",
+                            "font_style": "Black",
+                            "size": 3.7177525,
+                            "tracking": 116.12903225806453,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.6039216,
+                                "g": 0.48235294,
+                                "b": 0.21960784
+                              }
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Left",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
+                  },
+                  {
+                    "id": 26,
+                    "kind": {
+                      "type": "group",
+                      "children": [
                         {
                           "id": 17,
                           "kind": {
@@ -922,16 +804,16 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              20.692913576960564,
-                              85.62810692936182
+                              10.619018644094467,
+                              82.5099965929985
                             ],
                             "runs": [
                               {
-                                "text": "8-Hour Private Day Tours",
+                                "text": "• PACKAGE TOURS",
                                 "style": {
                                   "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Black",
-                                  "size": 4.7971,
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -979,503 +861,16 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              20.692913576960564,
-                              91.62447296082973
+                              57.3906736895442,
+                              82.5099965929985
                             ],
                             "runs": [
                               {
-                                "text": "Hallstatt • Eagle's Nest • Zell am See",
+                                "text": "• TAXI",
                                 "style": {
                                   "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Bold",
-                                  "size": 3.83768,
-                                  "tracking": 0.0,
-                                  "baseline_shift": 0.0,
-                                  "h_scale": 100.0,
-                                  "v_scale": 100.0,
-                                  "rotation": 0.0,
-                                  "fill": {
-                                    "type": "solid",
-                                    "color": {
-                                      "model": "rgb",
-                                      "r": 0.2,
-                                      "g": 0.25490198,
-                                      "b": 0.33333334
-                                    }
-                                  },
-                                  "stroke": {
-                                    "type": "none"
-                                  },
-                                  "stroke_width": 0.0,
-                                  "underline": false,
-                                  "strikethrough": false,
-                                  "all_caps": false
-                                }
-                              }
-                            ],
-                            "para": {
-                              "justify": "Left",
-                              "left_indent": 0.0,
-                              "right_indent": 0.0,
-                              "first_line_indent": 0.0,
-                              "space_before": 0.0,
-                              "space_after": 0.0,
-                              "hyphenate": false
-                            }
-                          }
-                        }
-                      ],
-                      "clip": false
-                    }
-                  },
-                  {
-                    "id": 27,
-                    "kind": {
-                      "type": "group",
-                      "children": [
-                        {
-                          "id": 24,
-                          "kind": {
-                            "type": "group",
-                            "children": [
-                              {
-                                "id": 20,
-                                "appearance": {
-                                  "items": [
-                                    {
-                                      "kind": "stroke",
-                                      "paint": {
-                                        "type": "solid",
-                                        "color": {
-                                          "model": "rgb",
-                                          "r": 0.6039216,
-                                          "g": 0.48235294,
-                                          "b": 0.21960784
-                                        }
-                                      },
-                                      "width": 0.6044336925408166,
-                                      "cap": "Round",
-                                      "join": "Round",
-                                      "miter_limit": 4.0
-                                    }
-                                  ]
-                                },
-                                "kind": {
-                                  "type": "path",
-                                  "path": {
-                                    "subpaths": [
-                                      {
-                                        "anchors": [
-                                          {
-                                            "p": [
-                                              16.363537084934677,
-                                              105.50006376321475
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              16.867231808703664,
-                                              105.50006376321475
-                                            ],
-                                            "out": [
-                                              17.0183403219065,
-                                              105.50006376321475
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              17.119079170588154,
-                                              105.24821640133027
-                                            ],
-                                            "in": [
-                                              17.119079170588154,
-                                              105.39932491453311
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              17.119079170588154,
-                                              104.4926743156768
-                                            ],
-                                            "out": [
-                                              17.119079170588154,
-                                              104.2660117860529
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              16.741308127761418,
-                                              104.0141644241684
-                                            ],
-                                            "in": [
-                                              16.942785825124723,
-                                              104.06453384850923
-                                            ],
-                                            "out": [
-                                              16.28798306851362,
-                                              103.88824074322616
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              15.607994999281203,
-                                              103.73713223002332
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              15.053930851171394,
-                                              103.15788324965291
-                                            ],
-                                            "in": [
-                                              15.280593380795292,
-                                              103.38454601945718
-                                            ],
-                                            "out": [
-                                              14.928007170229147,
-                                              103.05714440097127
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              14.600605551743236,
-                                              102.98159014436985
-                                            ],
-                                            "in": [
-                                              14.776898657026308,
-                                              102.98159014436985
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.837674018551793,
-                                              102.98159014436985
-                                            ],
-                                            "out": [
-                                              12.686565625439133,
-                                              102.98159014436985
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.485087687895469,
-                                              103.20825279408392
-                                            ],
-                                            "in": [
-                                              12.560641944496888,
-                                              103.08232911314167
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.132501417284233,
-                                              103.93861016756698
-                                            ],
-                                            "out": [
-                                              12.099151773752371,
-                                              104.03587985111892
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.082131932898317,
-                                              104.2408269537923
-                                            ],
-                                            "in": [
-                                              12.082131932898317,
-                                              104.13799901633342
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.082131932898317,
-                                              105.24821640133027
-                                            ],
-                                            "out": [
-                                              12.082131932898317,
-                                              105.39932491453311
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.333979294782809,
-                                              105.50006376321475
-                                            ],
-                                            "in": [
-                                              12.18287090167015,
-                                              105.50006376321475
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              12.837674018551793,
-                                              105.50006376321475
-                                            ]
-                                          }
-                                        ],
-                                        "closed": false
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": 21,
-                                "appearance": {
-                                  "items": [
-                                    {
-                                      "kind": "stroke",
-                                      "paint": {
-                                        "type": "solid",
-                                        "color": {
-                                          "model": "rgb",
-                                          "r": 0.6039216,
-                                          "g": 0.48235294,
-                                          "b": 0.21960784
-                                        }
-                                      },
-                                      "width": 0.6044336925408166,
-                                      "miter_limit": 4.0
-                                    }
-                                  ]
-                                },
-                                "kind": {
-                                  "type": "path",
-                                  "path": {
-                                    "subpaths": [
-                                      {
-                                        "anchors": [
-                                          {
-                                            "p": [
-                                              13.84506346608976,
-                                              105.50006376321475
-                                            ],
-                                            "in": [
-                                              13.84506346608976,
-                                              105.22188086496163
-                                            ],
-                                            "out": [
-                                              13.84506346608976,
-                                              105.77824690164825
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              13.341368742320777,
-                                              106.00375848698374
-                                            ],
-                                            "in": [
-                                              13.6195516405739,
-                                              106.00375848698374
-                                            ],
-                                            "out": [
-                                              13.063185844067654,
-                                              106.00375848698374
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              12.837674018551793,
-                                              105.50006376321475
-                                            ],
-                                            "in": [
-                                              12.837674018551793,
-                                              105.77824690164825
-                                            ],
-                                            "out": [
-                                              12.837674018551793,
-                                              105.22188086496163
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              13.341368742320777,
-                                              104.99636903944578
-                                            ],
-                                            "in": [
-                                              13.063185844067654,
-                                              104.99636903944578
-                                            ],
-                                            "out": [
-                                              13.6195516405739,
-                                              104.99636903944578
-                                            ],
-                                            "kind": "Smooth"
-                                          }
-                                        ],
-                                        "closed": true
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": 22,
-                                "appearance": {
-                                  "items": [
-                                    {
-                                      "kind": "stroke",
-                                      "paint": {
-                                        "type": "solid",
-                                        "color": {
-                                          "model": "rgb",
-                                          "r": 0.6039216,
-                                          "g": 0.48235294,
-                                          "b": 0.21960784
-                                        }
-                                      },
-                                      "width": 0.6044336925408166,
-                                      "miter_limit": 4.0
-                                    }
-                                  ]
-                                },
-                                "kind": {
-                                  "type": "path",
-                                  "path": {
-                                    "subpaths": [
-                                      {
-                                        "anchors": [
-                                          {
-                                            "p": [
-                                              13.84506346608976,
-                                              105.50006376321475
-                                            ]
-                                          },
-                                          {
-                                            "p": [
-                                              15.356147637396711,
-                                              105.50006376321475
-                                            ]
-                                          }
-                                        ],
-                                        "closed": false
-                                      }
-                                    ]
-                                  }
-                                }
-                              },
-                              {
-                                "id": 23,
-                                "appearance": {
-                                  "items": [
-                                    {
-                                      "kind": "stroke",
-                                      "paint": {
-                                        "type": "solid",
-                                        "color": {
-                                          "model": "rgb",
-                                          "r": 0.6039216,
-                                          "g": 0.48235294,
-                                          "b": 0.21960784
-                                        }
-                                      },
-                                      "width": 0.6044336925408166,
-                                      "miter_limit": 4.0
-                                    }
-                                  ]
-                                },
-                                "kind": {
-                                  "type": "path",
-                                  "path": {
-                                    "subpaths": [
-                                      {
-                                        "anchors": [
-                                          {
-                                            "p": [
-                                              16.363537084934677,
-                                              105.50006376321475
-                                            ],
-                                            "in": [
-                                              16.363537084934677,
-                                              105.22188086496163
-                                            ],
-                                            "out": [
-                                              16.363537084934677,
-                                              105.77824690164825
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              15.859842361165695,
-                                              106.00375848698374
-                                            ],
-                                            "in": [
-                                              16.138025499599177,
-                                              106.00375848698374
-                                            ],
-                                            "out": [
-                                              15.581659462912572,
-                                              106.00375848698374
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              15.356147637396711,
-                                              105.50006376321475
-                                            ],
-                                            "in": [
-                                              15.356147637396711,
-                                              105.77824690164825
-                                            ],
-                                            "out": [
-                                              15.356147637396711,
-                                              105.22188086496163
-                                            ],
-                                            "kind": "Smooth"
-                                          },
-                                          {
-                                            "p": [
-                                              15.859842361165695,
-                                              104.99636903944578
-                                            ],
-                                            "in": [
-                                              15.581659462912572,
-                                              104.99636903944578
-                                            ],
-                                            "out": [
-                                              16.138025499599177,
-                                              104.99636903944578
-                                            ],
-                                            "kind": "Smooth"
-                                          }
-                                        ],
-                                        "closed": true
-                                      }
-                                    ]
-                                  }
-                                }
-                              }
-                            ],
-                            "clip": false
-                          }
-                        },
-                        {
-                          "id": 25,
-                          "kind": {
-                            "type": "text",
-                            "kind": {
-                              "kind": "point"
-                            },
-                            "xf": [
-                              0.999998504341025,
-                              0.0,
-                              0.0,
-                              0.999998504341025,
-                              20.692913576960564,
-                              105.77589679509401
-                            ],
-                            "runs": [
-                              {
-                                "text": "Mercedes Executive Fleet",
-                                "style": {
-                                  "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Black",
-                                  "size": 4.7971,
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -1512,7 +907,7 @@
                           }
                         },
                         {
-                          "id": 26,
+                          "id": 19,
                           "kind": {
                             "type": "text",
                             "kind": {
@@ -1523,16 +918,16 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              20.692913576960564,
-                              111.77226282656193
+                              96.96668949723244,
+                              82.5099965929985
                             ],
                             "runs": [
                               {
-                                "text": "V-Class (8 pax) & E-Class Sedan",
+                                "text": "• DAILY DISPOSAL",
                                 "style": {
                                   "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Bold",
-                                  "size": 3.83768,
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -1542,9 +937,351 @@
                                     "type": "solid",
                                     "color": {
                                       "model": "rgb",
-                                      "r": 0.2,
-                                      "g": 0.25490198,
-                                      "b": 0.33333334
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 20,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              10.619018644094467,
+                              90.18534511327744
+                            ],
+                            "runs": [
+                              {
+                                "text": "• PRIVATE TOURS",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 21,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              57.3906736895442,
+                              90.18534511327744
+                            ],
+                            "runs": [
+                              {
+                                "text": "• FESTSPIEL SERVICE",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 22,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              96.96668949723244,
+                              90.18534511327744
+                            ],
+                            "runs": [
+                              {
+                                "text": "• GUIDED TOUR",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 23,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              10.619018644094467,
+                              97.86069363355637
+                            ],
+                            "runs": [
+                              {
+                                "text": "• AIRPORT TRANSFER",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 24,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              57.3906736895442,
+                              97.86069363355637
+                            ],
+                            "runs": [
+                              {
+                                "text": "• SIGHTSEEING",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
+                                    }
+                                  },
+                                  "stroke": {
+                                    "type": "none"
+                                  },
+                                  "stroke_width": 0.0,
+                                  "underline": false,
+                                  "strikethrough": false,
+                                  "all_caps": false
+                                }
+                              }
+                            ],
+                            "para": {
+                              "justify": "Left",
+                              "left_indent": 0.0,
+                              "right_indent": 0.0,
+                              "first_line_indent": 0.0,
+                              "space_before": 0.0,
+                              "space_after": 0.0,
+                              "hyphenate": false
+                            }
+                          }
+                        },
+                        {
+                          "id": 25,
+                          "kind": {
+                            "type": "text",
+                            "kind": {
+                              "kind": "point"
+                            },
+                            "xf": [
+                              0.999998504341025,
+                              0.0,
+                              0.0,
+                              0.999998504341025,
+                              96.96668949723244,
+                              97.86069363355637
+                            ],
+                            "runs": [
+                              {
+                                "text": "• EUROPE WIDE TOUR",
+                                "style": {
+                                  "font_family": "Plus Jakarta Sans",
+                                  "font_style": "ExtraBold",
+                                  "size": 3.7177525,
+                                  "tracking": 0.0,
+                                  "baseline_shift": 0.0,
+                                  "h_scale": 100.0,
+                                  "v_scale": 100.0,
+                                  "rotation": 0.0,
+                                  "fill": {
+                                    "type": "solid",
+                                    "color": {
+                                      "model": "rgb",
+                                      "r": 0.05882353,
+                                      "g": 0.09019608,
+                                      "b": 0.16470589
                                     }
                                   },
                                   "stroke": {
@@ -1577,7 +1314,7 @@
               }
             },
             {
-              "id": 29,
+              "id": 28,
               "appearance": {
                 "items": [
                   {
@@ -1616,14 +1353,14 @@
                       "anchors": [
                         {
                           "p": [
-                            128.3876475021243,
-                            51.568747870624065
+                            143.9781991839409,
+                            38.37674260139465
                           ]
                         },
                         {
                           "p": [
-                            128.3876475021243,
-                            134.3185991048813
+                            143.9781991839409,
+                            135.51787231117487
                           ]
                         }
                       ],
@@ -1634,12 +1371,12 @@
               }
             },
             {
-              "id": 39,
+              "id": 40,
               "kind": {
                 "type": "group",
                 "children": [
                   {
-                    "id": 30,
+                    "id": 29,
                     "kind": {
                       "type": "text",
                       "kind": {
@@ -1650,17 +1387,17 @@
                         0.0,
                         0.0,
                         0.999998504341025,
-                        136.7825599461794,
-                        52.288311794400215
+                        189.55058102309704,
+                        42.21441686153412
                       ],
                       "runs": [
                         {
-                          "text": "INSTANT RESERVATIONS",
+                          "text": "INSTANT BOOKING",
                           "style": {
                             "font_family": "Outfit",
                             "font_style": "Black",
-                            "size": 4.077535,
-                            "tracking": 117.6470588235294,
+                            "size": 3.7177525,
+                            "tracking": 96.77419354838709,
                             "baseline_shift": 0.0,
                             "h_scale": 100.0,
                             "v_scale": 100.0,
@@ -1685,7 +1422,7 @@
                         }
                       ],
                       "para": {
-                        "justify": "Left",
+                        "justify": "Center",
                         "left_indent": 0.0,
                         "right_indent": 0.0,
                         "first_line_indent": 0.0,
@@ -1696,12 +1433,12 @@
                     }
                   },
                   {
-                    "id": 34,
+                    "id": 33,
                     "kind": {
                       "type": "group",
                       "children": [
                         {
-                          "id": 31,
+                          "id": 30,
                           "appearance": {
                             "items": [
                               {
@@ -1740,26 +1477,26 @@
                                   "anchors": [
                                     {
                                       "p": [
-                                        136.7825599461794,
-                                        60.683224238455296
+                                        151.17383842170238,
+                                        48.93034681677818
                                       ]
                                     },
                                     {
                                       "p": [
-                                        175.15930254757404,
-                                        60.683224238455296
+                                        187.15203461050987,
+                                        48.93034681677818
                                       ]
                                     },
                                     {
                                       "p": [
-                                        175.15930254757404,
-                                        99.05996683984995
+                                        187.15203461050987,
+                                        84.90854300558567
                                       ]
                                     },
                                     {
                                       "p": [
-                                        136.7825599461794,
-                                        99.05996683984995
+                                        151.17383842170238,
+                                        84.90854300558567
                                       ]
                                     }
                                   ],
@@ -1770,24 +1507,24 @@
                           }
                         },
                         {
-                          "id": 32,
+                          "id": 31,
                           "kind": {
                             "type": "image",
                             "key": "img-692fed524c17ccb0",
                             "width": 162,
                             "height": 162,
                             "xf": [
-                              0.22208762708862073,
+                              0.2072817938605831,
                               0.0,
                               0.0,
-                              0.22208762708862073,
-                              137.98183315247297,
-                              61.88249744474888
+                              0.2072817938605831,
+                              152.37311162799597,
+                              50.129620023071766
                             ]
                           }
                         },
                         {
-                          "id": 33,
+                          "id": 32,
                           "kind": {
                             "type": "text",
                             "kind": {
@@ -1798,8 +1535,8 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              155.97093124687672,
-                              106.73531536012888
+                              169.16293651610613,
+                              91.62447296082973
                             ],
                             "runs": [
                               {
@@ -1807,7 +1544,7 @@
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "Black",
-                                  "size": 4.1974625,
+                                  "size": 3.5978250000000003,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -1848,12 +1585,12 @@
                     }
                   },
                   {
-                    "id": 38,
+                    "id": 37,
                     "kind": {
                       "type": "group",
                       "children": [
                         {
-                          "id": 35,
+                          "id": 34,
                           "appearance": {
                             "items": [
                               {
@@ -1892,26 +1629,26 @@
                                   "anchors": [
                                     {
                                       "p": [
-                                        183.55421499162912,
-                                        60.683224238455296
+                                        192.42883671820164,
+                                        48.93034681677818
                                       ]
                                     },
                                     {
                                       "p": [
-                                        221.93095759302378,
-                                        60.683224238455296
+                                        228.40703290700912,
+                                        48.93034681677818
                                       ]
                                     },
                                     {
                                       "p": [
-                                        221.93095759302378,
-                                        99.05996683984995
+                                        228.40703290700912,
+                                        84.90854300558567
                                       ]
                                     },
                                     {
                                       "p": [
-                                        183.55421499162912,
-                                        99.05996683984995
+                                        192.42883671820164,
+                                        84.90854300558567
                                       ]
                                     }
                                   ],
@@ -1922,24 +1659,24 @@
                           }
                         },
                         {
-                          "id": 36,
+                          "id": 35,
                           "kind": {
                             "type": "image",
                             "key": "img-0bd45e3fbfb50866",
                             "width": 186,
                             "height": 186,
                             "xf": [
-                              0.19343116368894409,
+                              0.1805357508701544,
                               0.0,
                               0.0,
-                              0.19343116368894409,
-                              184.7534881979227,
-                              61.88249744474888
+                              0.1805357508701544,
+                              193.62810992449522,
+                              50.129620023071766
                             ]
                           }
                         },
                         {
-                          "id": 37,
+                          "id": 36,
                           "kind": {
                             "type": "text",
                             "kind": {
@@ -1950,16 +1687,16 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              202.74258629232645,
-                              106.73531536012888
+                              210.41793481260538,
+                              91.62447296082973
                             ],
                             "runs": [
                               {
-                                "text": "ONLINE FARE",
+                                "text": "WEBSITE",
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "Black",
-                                  "size": 4.1974625,
+                                  "size": 3.5978250000000003,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -1998,13 +1735,127 @@
                       ],
                       "clip": false
                     }
+                  },
+                  {
+                    "id": 38,
+                    "kind": {
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        189.55058102309704,
+                        100.49909468740225
+                      ],
+                      "runs": [
+                        {
+                          "text": "petranstaxisalzburg.com",
+                          "style": {
+                            "font_family": "Outfit",
+                            "font_style": "Black",
+                            "size": 3.5978250000000003,
+                            "tracking": 0.0,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.05882353,
+                                "g": 0.09019608,
+                                "b": 0.16470589
+                              }
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Center",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
+                  },
+                  {
+                    "id": 39,
+                    "kind": {
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        189.55058102309704,
+                        106.9751700013876
+                      ],
+                      "runs": [
+                        {
+                          "text": "SAFE • COMFORTABLE • RELIABLE",
+                          "style": {
+                            "font_family": "Outfit",
+                            "font_style": "ExtraBold",
+                            "size": 3.2380425,
+                            "tracking": 0.0,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.6039216,
+                                "g": 0.48235294,
+                                "b": 0.21960784
+                              }
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Center",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
                   }
                 ],
                 "clip": false
               }
             },
             {
-              "id": 40,
+              "id": 41,
               "appearance": {
                 "items": [
                   {
@@ -2030,13 +1881,13 @@
                         {
                           "p": [
                             0.0654144287109375,
-                            144.39249403774738
+                            144.87220332026482
                           ]
                         },
                         {
                           "p": [
                             240.8794742524624,
-                            144.39249403774738
+                            144.87220332026482
                           ]
                         },
                         {
@@ -2059,7 +1910,7 @@
               }
             },
             {
-              "id": 41,
+              "id": 42,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -2071,16 +1922,16 @@
                   0.0,
                   0.999998504341025,
                   120.47244434058666,
-                  151.8279879167676
+                  152.0678425580263
                 ],
                 "runs": [
                   {
-                    "text": "OMER FAROOQ • INFO@PETRANSTAXISALZBURG.COM • PETRANSTAXISALZBURG.COM",
+                    "text": "OMER FAROOQ • INFO@PETRANSTAXISALZBURG.COM • IGNAZ HARRER STRASSE 45 / TOP 8",
                     "style": {
                       "font_family": "Plus Jakarta Sans",
                       "font_style": "ExtraBold",
-                      "size": 3.7177525,
-                      "tracking": 96.77419354838709,
+                      "size": 3.5978250000000003,
+                      "tracking": 100.0,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
@@ -3051,7 +2902,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 42
+    "next_id": 43
   },
   "images": {
     "img-0bd45e3fbfb50866": {
