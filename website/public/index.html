@@ -280,28 +280,31 @@
           </div>
         </div>
 
-        <!-- Transfer Inputs -->
+        <!-- Transfer Inputs (Custom Nominatim Search + Map Pin) -->
         <div id="hero-transfer-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
-          <div>
-            <label for="hero-pickup" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pickup</label>
-            <select id="hero-pickup" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
-              <option value="Salzburg Airport (SZG)" selected>Salzburg Airport (SZG)</option>
-              <option value="Salzburg Old Town">Salzburg Old Town / Hotel</option>
-              <option value="Salzburg Hbf">Salzburg Central Station (Hbf)</option>
-            </select>
+          <div class="relative">
+            <label for="hero-pickup" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pickup Location</label>
+            <div class="flex gap-1.5 items-stretch">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" id="hero-pickup" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Airport, hotel, or street" autocomplete="off" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+                <div id="hero-pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
+              </div>
+              <button type="button" onclick="openHeroMapPin('pickup')" class="px-2.5 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 transition" title="Pin pickup on map" aria-label="Pin pickup on map">
+                <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
+              </button>
+            </div>
           </div>
-          <div>
+          <div class="relative">
             <label for="hero-dropoff" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Drop-Off Destination</label>
-            <select id="hero-dropoff" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
-              <option value="Salzburg Old Town" data-km="5.5" selected>Salzburg Old Town (€45)</option>
-              <option value="Hallstatt Lahn Terminal" data-km="73">Hallstatt Lahn</option>
-              <option value="Zell am See / Kaprun" data-km="85">Zell am See / Kaprun</option>
-              <option value="Bad Gastein" data-km="100">Bad Gastein</option>
-              <option value="Munich Airport (MUC)" data-km="175">Munich Airport (MUC)</option>
-              <option value="Innsbruck" data-km="185">Innsbruck</option>
-              <option value="Vienna City Center" data-km="300">Vienna City Center</option>
-              <option value="Prague" data-km="375">Prague</option>
-            </select>
+            <div class="flex gap-1.5 items-stretch">
+              <div class="relative flex-1 min-w-0">
+                <input type="text" id="hero-dropoff" value="Salzburg City Center / Old Town" placeholder="Any hotel, resort, or city" autocomplete="off" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+                <div id="hero-dropoff-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
+              </div>
+              <button type="button" onclick="openHeroMapPin('dropoff')" class="px-2.5 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 transition" title="Pin destination on map" aria-label="Pin destination on map">
+                <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
+              </button>
+            </div>
           </div>
           <div>
             <label for="hero-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Passengers &amp; Car</label>
@@ -2115,6 +2118,7 @@
   <script src="/pricing-config.js"></script>
 
   <!-- Client Application Script -->
+  <script src="/locations.js"></script>
   <script src="/app.js"></script>
   
 </body>

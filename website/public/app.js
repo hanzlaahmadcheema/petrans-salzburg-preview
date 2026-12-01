@@ -587,6 +587,63 @@ function setHeroTripMode(mode) {
   updateHeroLivePrice();
 }
 
+let heroPickupLoc = { label: 'Salzburg Airport W. A. Mozart (SZG)', lat: 47.7933, lng: 13.0043, source: 'chip' };
+let heroDropoffLoc = { label: 'Salzburg City Center / Old Town', lat: 47.7989, lng: 13.0473, source: 'chip' };
+let heroDistanceKm = 5.5;
+
+async function recalcHeroRouteAndPrice() {
+  if (window.PETRANS_LOCATIONS && heroPickupLoc?.lat != null && heroDropoffLoc?.lat != null) {
+    const routed = await window.PETRANS_LOCATIONS.routeBetween(heroPickupLoc, heroDropoffLoc);
+    if (routed) {
+      heroDistanceKm = routed.distanceKm;
+    }
+  }
+  updateHeroLivePrice();
+}
+
+window.openHeroMapPin = function(which) {
+  if (!window.PETRANS_LOCATIONS) return;
+  const isPickup = which === 'pickup';
+  window.PETRANS_LOCATIONS.openLocationMapModal({
+    title: isPickup ? 'Pin Pickup Location' : 'Pin Destination Location',
+    initialLoc: isPickup ? heroPickupLoc : heroDropoffLoc,
+    pickupLoc: heroPickupLoc,
+    dropoffLoc: heroDropoffLoc,
+    onConfirm: (loc) => {
+      if (isPickup) {
+        heroPickupLoc = loc;
+        const el = document.getElementById('hero-pickup');
+        if (el) el.value = loc.label;
+      } else {
+        heroDropoffLoc = loc;
+        const el = document.getElementById('hero-dropoff');
+        if (el) el.value = loc.label;
+      }
+      recalcHeroRouteAndPrice();
+    }
+  });
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (!window.PETRANS_LOCATIONS) return;
+  const hp = document.getElementById('hero-pickup');
+  const hpList = document.getElementById('hero-pickup-suggestions');
+  const hd = document.getElementById('hero-dropoff');
+  const hdList = document.getElementById('hero-dropoff-suggestions');
+  if (hp && hpList) {
+    window.PETRANS_LOCATIONS.attachLocationAutocomplete(hp, hpList, (loc) => {
+      heroPickupLoc = loc;
+      recalcHeroRouteAndPrice();
+    });
+  }
+  if (hd && hdList) {
+    window.PETRANS_LOCATIONS.attachLocationAutocomplete(hd, hdList, (loc) => {
+      heroDropoffLoc = loc;
+      recalcHeroRouteAndPrice();
+    });
+  }
+});
+
 function updateHeroLivePrice() {
   const priceEl = document.getElementById('hero-live-price');
   if (!priceEl || typeof window.calculatePetransQuote !== 'function') return;
@@ -604,33 +661,57 @@ function updateHeroLivePrice() {
     });
     priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
   } else {
-    const dropSelect = document.getElementById('hero-dropoff');
-    const selectedOpt = dropSelect?.options[dropSelect.selectedIndex];
-    const km = parseFloat(selectedOpt?.getAttribute('data-km')) || 5.5;
     const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
     const vehSlug = paxVal.split('|')[1] || 'v-class';
     const vehCat = vehSlug.toUpperCase().replace('-', '_');
     const q = window.calculatePetransQuote({
       serviceType: 'ONE_WAY',
-      distanceKm: km,
+      distanceKm: heroDistanceKm || 5.5,
       vehicleCategory: vehCat
     });
     priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
   }
 }
 
-function launchHeroBooking() {
+async function launchHeroBooking() {
   if (heroTripMode === 'TOUR') {
     const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
     const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
     const [pax, veh] = paxVal.split('|');
     window.location.href = `/booking.html?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
   } else {
-    const pickup = document.getElementById('hero-pickup')?.value || 'Salzburg Airport (SZG)';
-    const dropoff = document.getElementById('hero-dropoff')?.value || 'Salzburg Old Town';
+    const pickup = document.getElementById('hero-pickup')?.value.trim() || 'Salzburg Airport W. A. Mozart (SZG)';
+    const dropoff = document.getElementById('hero-dropoff')?.value.trim() || 'Salzburg City Center / Old Town';
+    if (window.PETRANS_LOCATIONS) {
+      if (!heroPickupLoc || heroPickupLoc.label !== pickup) {
+        const g = await window.PETRANS_LOCATIONS.geocodeTopResult(pickup);
+        if (g) heroPickupLoc = g;
+      }
+      if (!heroDropoffLoc || heroDropoffLoc.label !== dropoff) {
+        const g = await window.PETRANS_LOCATIONS.geocodeTopResult(dropoff);
+        if (g) heroDropoffLoc = g;
+      }
+      await recalcHeroRouteAndPrice();
+    }
     const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
     const [pax, veh] = paxVal.split('|');
-    window.location.href = `/booking.html?service=one-way&pickup=${encodeURIComponent(pickup)}&dropoff=${encodeURIComponent(dropoff)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
+    const qParams = new URLSearchParams({
+      service: 'one-way',
+      pickup,
+      dropoff,
+      vehicle: veh,
+      passengers: pax,
+      km: String(heroDistanceKm || 5.5)
+    });
+    if (heroPickupLoc?.lat != null && heroPickupLoc?.lng != null) {
+      qParams.set('plat', String(heroPickupLoc.lat));
+      qParams.set('plng', String(heroPickupLoc.lng));
+    }
+    if (heroDropoffLoc?.lat != null && heroDropoffLoc?.lng != null) {
+      qParams.set('dlat', String(heroDropoffLoc.lat));
+      qParams.set('dlng', String(heroDropoffLoc.lng));
+    }
+    window.location.href = `/booking.html?${qParams.toString()}`;
   }
 }
 

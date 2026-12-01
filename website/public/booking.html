@@ -182,27 +182,27 @@
     <div class="flex items-center justify-between mb-1.5 gap-2">
       <div class="flex items-center gap-2 min-w-0">
         <span id="mobile-step-num" class="w-6 h-6 rounded-full bg-gold text-midnight font-bold text-xs flex items-center justify-center shrink-0">1</span>
-        <span id="mobile-step-name" class="text-xs font-bold text-snow uppercase tracking-wider truncate">Service & Route</span>
+        <span id="mobile-step-name" class="text-xs font-bold text-snow uppercase tracking-wider truncate">Your Trip</span>
       </div>
-      <span id="mobile-step-indicator" class="text-[11px] font-semibold text-gold whitespace-nowrap shrink-0 font-mono">Step 1 of 6</span>
+      <span id="mobile-step-indicator" class="text-[11px] font-semibold text-gold whitespace-nowrap shrink-0 font-mono">Step 1 of 3</span>
     </div>
     <div class="w-full bg-slate-800 h-1 rounded-full overflow-hidden">
       <div id="mobile-sticky-progress-bar" class="bg-gold h-full w-[0%] transition-all duration-300"></div>
     </div>
   </div>
 
-  <!-- Main Booking Container (Mobile-First Foundation) -->
-  <main class="flex-1 pt-5 pb-28 sm:py-10 sm:pb-28 px-3 sm:px-6">
-    <div class="max-w-4xl mx-auto">
+  <!-- Main Booking Container (Mobile-First 390px Foundation + 2-Col Desktop) -->
+  <main class="flex-1 pt-5 pb-40 sm:py-10 sm:pb-36 lg:pb-16 px-3 sm:px-6">
+    <div class="max-w-6xl mx-auto">
 
       <!-- Official Portal Header & Senior Accessibility Strip -->
       <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div class="text-left">
-          <span class="badge-gold">Easy Step-by-Step Booking</span>
+          <span class="badge-gold">Easy 3-Step Booking</span>
           <h1 class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-1.5 leading-snug">Book Your Ride or Day Tour</h1>
           <p class="text-sm text-slate-300 leading-relaxed">Fixed prices, no online payment needed today, and free cancellation up to 24 hours before pickup.</p>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-2 shrink-0 flex-wrap">
           <button type="button" onclick="toggleAccessibilityMode()" class="accessibility-btn min-h-[48px] px-4 py-2.5 rounded-xl border border-gold/40 bg-surface text-gold text-xs sm:text-sm font-bold flex items-center gap-2 hover:bg-gold hover:text-midnight transition cursor-pointer" title="Switch to Larger Text & High Contrast" aria-label="Toggle Larger Text Mode">
             <iconify-icon icon="lucide:eye" width="18" height="18"></iconify-icon>
             <span class="accessibility-text">Aa+ Larger Text</span>
@@ -210,43 +210,27 @@
         </div>
       </div>
 
-      <!-- Stepper Progress Tracker (Desktop & Tablet >= 640px) -->
-      <div class="hidden sm:block mb-8">
+      <!-- 3-Step Progress Tracker (Always visible >= 640px) -->
+      <div class="hidden sm:block mb-8 max-w-2xl mx-auto">
         <div class="flex items-center justify-between relative px-4">
-          <!-- Connecting Line -->
           <div class="absolute top-4 left-8 right-8 h-0.5 bg-slate-800 -z-0">
             <div id="step-progress-bar" class="h-full bg-gold transition-all duration-300 w-[0%]"></div>
           </div>
-          
+
           <!-- Step 1 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="1">
+          <div class="step-indicator flex flex-col items-center gap-1.5 z-10 cursor-pointer" data-step="1" onclick="goToStep(1)">
             <div class="step-bubble w-8 h-8 rounded-full bg-gold text-midnight font-bold flex items-center justify-center text-xs shadow-lg">1</div>
-            <span class="text-[11px] font-bold text-gold">Route & Date</span>
+            <span class="text-xs font-bold text-gold">1. Your Trip</span>
           </div>
           <!-- Step 2 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="2">
+          <div class="step-indicator flex flex-col items-center gap-1.5 z-10 cursor-pointer" data-step="2" onclick="goToStep(2)">
             <div class="step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700">2</div>
-            <span class="text-[11px] font-medium text-slate-400">Vehicle</span>
+            <span class="text-xs font-medium text-slate-400">2. Choose Vehicle</span>
           </div>
           <!-- Step 3 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="3">
+          <div class="step-indicator flex flex-col items-center gap-1.5 z-10 cursor-pointer" data-step="3" onclick="goToStep(3)">
             <div class="step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700">3</div>
-            <span class="text-[11px] font-medium text-slate-400">Extras & Options</span>
-          </div>
-          <!-- Step 4 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="4">
-            <div class="step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700">4</div>
-            <span class="text-[11px] font-medium text-slate-400">Passenger Info</span>
-          </div>
-          <!-- Step 5 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="5">
-            <div class="step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700">5</div>
-            <span class="text-[11px] font-medium text-slate-400">Review & Quote</span>
-          </div>
-          <!-- Step 6 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10" data-step="6">
-            <div class="step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700">6</div>
-            <span class="text-[11px] font-medium text-slate-400">Confirmation</span>
+            <span class="text-xs font-medium text-slate-400">3. Details &amp; Review</span>
           </div>
         </div>
       </div>
@@ -257,672 +241,737 @@
           <iconify-icon icon="lucide:check-circle-2" width="20" height="20" class="text-gold flex-shrink-0"></iconify-icon>
           <span id="preselection-banner-text">Vehicle Pre-selected. You can change this at any time.</span>
         </div>
-        <button type="button" onclick="dismissPreselectionBanner()" class="text-gold/70 hover:text-gold p-1 min-h-[44px] min-w-[44px] flex items-center justify-center" aria-label="Dismiss banner">
+        <button type="button" onclick="dismissPreselectionBanner()" class="text-gold/70 hover:text-gold p-1 min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Dismiss banner">
           <iconify-icon icon="lucide:x" width="18" height="18"></iconify-icon>
         </button>
       </div>
 
-      <!-- Stepper Card Container -->
-      <section id="booking-stepper" class="glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl">
-        
-        <!-- STAGE 1: JOURNEY DETAILS & ROUTE -->
-        <div id="step-pane-1" class="step-pane">
-          <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
-              <iconify-icon icon="lucide:map-pin" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
-              <span>1. Where &amp; When?</span>
-            </h2>
-            <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 1 of 6</span>
-          </div>
+      <!-- 2-Column Layout: Stepper (Left 8 cols) + Sticky Summary (Right 4 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-          <div class="space-y-5">
-            <div>
-              <label class="form-label text-sm sm:text-base">Choose Trip Type</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                <button type="button" class="service-opt-btn active p-3.5 rounded-xl border border-gold bg-gold/15 text-gold text-sm font-bold text-left sm:text-center min-h-[52px]" data-val="ONE_WAY">
-                  One-Way Transfer
-                </button>
-                <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="RETURN">
-                  Return Trip (-5%)
-                </button>
-                <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="TOUR">
-                  8-Hour Day Tour
-                </button>
-              </div>
+        <!-- LEFT: Stepper Card Container -->
+        <section id="booking-stepper" class="lg:col-span-8 glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl">
+
+          <!-- ============================================================ -->
+          <!-- STEP 1: YOUR TRIP (Custom Search, Map Pin, Date, Pax/Bags)   -->
+          <!-- ============================================================ -->
+          <div id="step-pane-1" class="step-pane">
+            <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
+              <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
+                <iconify-icon icon="lucide:map-pin" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
+                <span>1. Your Trip</span>
+              </h2>
+              <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 1 of 3</span>
             </div>
 
-            <!-- Transfer Route Fields -->
-            <div id="step1-transfer-fields" class="space-y-4">
+            <div class="space-y-5">
+              <!-- Trip Type -->
               <div>
-                <label class="form-label text-sm" for="step1-pickup">Pickup Location (Tap a quick button or type)</label>
-                <input type="text" id="step1-pickup" class="form-input text-base min-h-[48px]" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Enter address, airport or hotel">
-                <div class="flex flex-wrap gap-2 mt-2.5">
-                  <button type="button" onclick="selectQuickPickup('Salzburg Airport W. A. Mozart (SZG)')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Airport (SZG)</button>
-                  <button type="button" onclick="selectQuickPickup('Salzburg Central Train Station (Hbf)')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Hbf Station</button>
-                  <button type="button" onclick="selectQuickPickup('Salzburg City Center / Old Town')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Old Town</button>
+                <label class="form-label text-sm sm:text-base">Choose Trip Type</label>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <button type="button" class="service-opt-btn active p-3.5 rounded-xl border border-gold bg-gold/15 text-gold text-sm font-bold text-left sm:text-center min-h-[52px]" data-val="ONE_WAY">
+                    One-Way Transfer
+                  </button>
+                  <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="RETURN">
+                    Return Trip (-5%)
+                  </button>
+                  <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="TOUR">
+                    8-Hour Day Tour
+                  </button>
                 </div>
               </div>
 
-              <div>
-                <label class="form-label text-sm" for="step1-dropoff">Where are you going? (Tap a destination or type)</label>
-                <input type="text" id="step1-dropoff" class="form-input text-base min-h-[48px]" value="Hallstatt Lahn Terminal" placeholder="Enter ski resort, airport, hotel or city">
-                <div class="flex flex-wrap gap-2 mt-2.5">
-                  <button type="button" onclick="selectQuickDropoff('Salzburg Airport W. A. Mozart (SZG)', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Airport (€45)</button>
-                  <button type="button" onclick="selectQuickDropoff('Salzburg City Center / Old Town', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Old Town (€45)</button>
-                  <button type="button" onclick="selectQuickDropoff('Hallstatt Lahn Terminal', 73, '1h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Hallstatt (73 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Zell am See / Kaprun', 85, '1h 30m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Zell am See (85 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Munich Airport MUC', 175, '1h 50m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Munich Airport (175 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Vienna City Center / VIE', 300, '3h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Vienna (300 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Prague (Czech Republic)', 375, '4h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Prague (375 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Innsbruck Highlights', 185, '2h 00m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Innsbruck (185 km)</button>
-                  <button type="button" onclick="selectQuickDropoff('Bad Gastein Valley', 100, '1h 30m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Bad Gastein (100 km)</button>
+              <!-- Transfer Route Fields (Custom Nominatim Search + Map Pin + Quick Chips) -->
+              <div id="step1-transfer-fields" class="space-y-4">
+
+                <!-- Pickup LocationField -->
+                <div class="relative">
+                  <label class="form-label text-sm" for="step1-pickup">Pickup Location (Search any address or tap a shortcut)</label>
+                  <div class="flex gap-2 items-stretch">
+                    <div class="relative flex-1 min-w-0">
+                      <input type="text" id="step1-pickup" class="form-input text-base min-h-[48px] pr-3" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Search airport, hotel, street or city" autocomplete="off">
+                      <div id="pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
+                    </div>
+                    <button type="button" onclick="openPickupMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[48px] transition" title="Pin pickup on map" aria-label="Pin pickup location on map">
+                      <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
+                      <span class="hidden sm:inline">Pin on map</span>
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-2 mt-2.5">
+                    <button type="button" onclick="selectQuickPickup('Salzburg Airport W. A. Mozart (SZG)')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Airport (SZG)</button>
+                    <button type="button" onclick="selectQuickPickup('Salzburg Central Train Station (Hbf)')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Hbf Station</button>
+                    <button type="button" onclick="selectQuickPickup('Salzburg City Center / Old Town')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Salzburg Old Town</button>
+                  </div>
+                </div>
+
+                <!-- Swap Locations Button -->
+                <div class="flex justify-end -my-1">
+                  <button type="button" onclick="swapLocations()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-surface/80 hover:border-gold text-xs font-semibold text-gold flex items-center gap-1.5 min-h-[44px] transition" aria-label="Swap pickup and destination">
+                    <iconify-icon icon="lucide:arrow-up-down" width="15" height="15"></iconify-icon>
+                    <span>Swap</span>
+                  </button>
+                </div>
+
+                <!-- Destination LocationField -->
+                <div class="relative">
+                  <label class="form-label text-sm" for="step1-dropoff">Where are you going? (Search any address, hotel, or tap below)</label>
+                  <div class="flex gap-2 items-stretch">
+                    <div class="relative flex-1 min-w-0">
+                      <input type="text" id="step1-dropoff" class="form-input text-base min-h-[48px] pr-3" value="Hallstatt Lahn Terminal" placeholder="Enter any ski resort, airport, hotel or street" autocomplete="off">
+                      <div id="dropoff-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
+                    </div>
+                    <button type="button" onclick="openDropoffMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[48px] transition" title="Pin destination on map" aria-label="Pin destination on map">
+                      <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
+                      <span class="hidden sm:inline">Pin on map</span>
+                    </button>
+                  </div>
+                  <div class="flex flex-wrap gap-2 mt-2.5">
+                    <button type="button" onclick="selectQuickDropoff('Salzburg Airport W. A. Mozart (SZG)', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Airport (€45)</button>
+                    <button type="button" onclick="selectQuickDropoff('Salzburg City Center / Old Town', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Old Town (€45)</button>
+                    <button type="button" onclick="selectQuickDropoff('Hallstatt Lahn Terminal', 73, '1h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Hallstatt (73 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Zell am See / Kaprun', 85, '1h 30m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Zell am See (85 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Munich Airport (MUC)', 175, '1h 50m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Munich Airport (175 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Vienna City Center / VIE', 300, '3h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Vienna (300 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Prague (Czech Republic)', 375, '4h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Prague (375 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Innsbruck Highlights', 185, '2h 00m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Innsbruck (185 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Bad Gastein Valley', 100, '1h 30m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Bad Gastein (100 km)</button>
+                  </div>
+                </div>
+
+                <!-- Live Route Estimate & Interactive Map Preview -->
+                <div id="step1-live-estimate" class="p-3.5 rounded-xl bg-midnight/90 border border-gold/30 flex flex-col gap-3">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <span class="text-[11px] uppercase tracking-wider text-gold font-bold block">Route Estimate</span>
+                      <span id="step1-estimate-line" class="text-xs sm:text-sm font-semibold text-snow">Hallstatt Lahn Terminal • approx. 73 km · about 1h 15m</span>
+                    </div>
+                    <span id="step1-estimate-price" class="text-base sm:text-lg font-mono font-bold text-gold shrink-0">€204.40</span>
+                  </div>
+                  <div id="step1-route-map" class="hidden w-full h-44 rounded-lg overflow-hidden border border-slate-800 z-0"></div>
+                  <p class="text-[11px] text-slate-400">PETRANS confirms your fixed price before you travel. Tolls, vignettes &amp; 20% VAT included.</p>
+                </div>
+
+                <!-- Intermediate Stops Counter -->
+                <div class="flex items-center justify-between p-3 rounded-lg bg-surface/50 border border-slate-800 gap-3">
+                  <div>
+                    <span class="text-xs font-semibold text-slate-200 block">Intermediate En-Route Stops (+€20 / stop)</span>
+                    <span class="text-[11px] text-slate-400">Grocery, ski hire pickup, or scenic photo pause</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="adjustStops(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease stops">-</button>
+                    <span id="step1-stops-count" class="font-mono font-bold text-base text-snow w-6 text-center">0</span>
+                    <button type="button" onclick="adjustStops(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase stops">+</button>
+                  </div>
                 </div>
               </div>
 
-              <!-- Intermediate Stops Counter -->
-              <div class="flex items-center justify-between p-3 rounded-lg bg-surface/50 border border-slate-800">
+              <!-- Tour Selector Fields -->
+              <div id="step1-tour-fields" class="space-y-4 hidden">
                 <div>
-                  <span class="text-xs font-semibold text-slate-200 block">Intermediate En-Route Stops (+€20 / stop)</span>
-                  <span class="text-[11px] text-slate-400">Grocery, ski hire pickup, or scenic photo pause</span>
+                  <label class="form-label" for="step1-tour-select">Select Private Day Tour</label>
+                  <select id="step1-tour-select" class="form-input text-base min-h-[48px]">
+                    <option value="hallstatt" selected>Hallstatt &amp; Salzkammergut Lakes (8 Hours) — Flat €450.00</option>
+                    <option value="sound-of-music">Sound of Music &amp; Salzburg Lakes (8 Hours) — Flat €450.00</option>
+                    <option value="salzburg-city">Salzburg City Tour (From €70/hr • Min 3h: €210.00)</option>
+                    <option value="innsbruck-swarovski">Innsbruck and Swarovski Day Tour (8-9 Hours) — Flat €600.00</option>
+                    <option value="kaprun-zell-am-see">Kaprun and Zell am See Day Tour (8 Hours) — Flat €500.00</option>
+                    <option value="eagles-nest">Eagles Nest &amp; Berchtesgaden (6-8 Hours) — Flat €450.00</option>
+                    <option value="grossglockner">Grossglockner High Alpine Glacier Road (8-9 Hours) — Flat €550.00</option>
+                    <option value="werfen-ice-caves">Werfen Ice Caves &amp; Fortress (8 Hours) — Flat €450.00</option>
+                    <option value="zell-am-see">Zell am See &amp; Kaprun Alpine Glacier (8 Hours) — Flat €500.00</option>
+                    <option value="bad-gastein">Bad Gastein Thermal &amp; Waterfall (8 Hours) — Flat €450.00</option>
+                    <option value="swarovski-crystal-worlds">Swarovski Crystal Worlds &amp; Hall in Tirol (8 Hours) — Flat €550.00</option>
+                    <option value="innsbruck">Innsbruck &amp; Tyrolean Alps Highlights (8-9 Hours) — Flat €650.00</option>
+                  </select>
                 </div>
-                <div class="flex items-center gap-3">
-                  <button type="button" onclick="adjustStops(-1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700" aria-label="Decrease stops">-</button>
-                  <span id="step1-stops-count" class="font-mono font-bold text-sm text-snow w-4 text-center">0</span>
-                  <button type="button" onclick="adjustStops(1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700" aria-label="Increase stops">+</button>
-                </div>
               </div>
-            </div>
 
-            <!-- Tour Selector Fields -->
-            <div id="step1-tour-fields" class="space-y-4 hidden">
-              <div>
-                <label class="form-label" for="step1-tour-select">Select Private Day Tour</label>
-                <select id="step1-tour-select" class="form-input text-base">
-                  <option value="hallstatt" selected>Hallstatt & Salzkammergut Lakes (8 Hours) — Flat €450.00</option>
-                  <option value="sound-of-music">Sound of Music & Salzburg Lakes (8 Hours) — Flat €450.00</option>
-                  <option value="salzburg-city">Salzburg City Tour (From €70/hr • Min 3h: €210.00)</option>
-                  <option value="innsbruck-swarovski">Innsbruck and Swarovski Day Tour (8-9 Hours) — Flat €600.00</option>
-                  <option value="kaprun-zell-am-see">Kaprun and Zell am See Day Tour (8 Hours) — Flat €500.00</option>
-                  <option value="eagles-nest">Eagles Nest & Berchtesgaden (6-8 Hours) — Flat €450.00</option>
-                  <option value="grossglockner">Grossglockner High Alpine Glacier Road (8-9 Hours) — Flat €550.00</option>
-                  <option value="werfen-ice-caves">Werfen Ice Caves & Fortress (8 Hours) — Flat €450.00</option>
-                  <option value="zell-am-see">Zell am See & Kaprun Alpine Glacier (8 Hours) — Flat €500.00</option>
-                  <option value="bad-gastein">Bad Gastein Thermal & Waterfall (8 Hours) — Flat €450.00</option>
-                  <option value="swarovski-crystal-worlds">Swarovski Crystal Worlds & Hall in Tirol (8 Hours) — Flat €550.00</option>
-                  <option value="innsbruck">Innsbruck & Tyrolean Alps Highlights (8-9 Hours) — Flat €650.00</option>
-                </select>
-              </div>
-            </div>
-
-            <!-- Date & Time Row -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="form-label" for="step1-date">Pickup Date</label>
-                <input type="date" id="step1-date" class="form-input text-base">
-              </div>
-              <div>
-                <label class="form-label" for="step1-time">Pickup Time (CET)</label>
-                <input type="time" id="step1-time" class="form-input text-base" value="14:30">
-              </div>
-            </div>
-
-            <!-- Flight Tracking Field -->
-            <div>
-              <label class="form-label" for="step1-flight">Flight Number (Optional for Airport Touchdown Sync)</label>
-              <div class="relative">
-                <input type="text" id="step1-flight" class="form-input text-base uppercase" placeholder="e.g. OS 915 or LH 1104">
-                <span class="absolute right-3 top-3 text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
-              </div>
-            </div>
-
-            <!-- Return Date Box (Conditional) -->
-            <div id="step1-return-box" class="space-y-4 p-4 rounded-xl bg-midnight/70 border border-slate-800 hidden">
-              <span class="text-xs font-bold text-gold uppercase tracking-wider block">Return Journey Details (-5% Discount Applied)</span>
+              <!-- Date & Time Row -->
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label class="form-label" for="step1-return-date">Return Pickup Date</label>
-                  <input type="date" id="step1-return-date" class="form-input text-base">
+                  <label class="form-label" for="step1-date">Pickup Date</label>
+                  <input type="date" id="step1-date" class="form-input text-base min-h-[48px]">
                 </div>
                 <div>
-                  <label class="form-label" for="step1-return-time">Return Pickup Time</label>
-                  <input type="time" id="step1-return-time" class="form-input text-base" value="10:00">
+                  <label class="form-label" for="step1-time">Pickup Time (CET)</label>
+                  <input type="time" id="step1-time" class="form-input text-base min-h-[48px]" value="10:00">
                 </div>
               </div>
-            </div>
 
-          </div>
-        </div>
-
-        <!-- STAGE 2: VEHICLE SELECTION & CAPACITY -->
-        <div id="step-pane-2" class="step-pane hidden">
-          <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
-              <iconify-icon icon="lucide:car" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
-              <span>2. Choose Your Vehicle</span>
-            </h2>
-            <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 2 of 6</span>
-          </div>
-
-          <!-- Capacity Warning Banner for E-Class -->
-          <div id="eclass-warning-banner" class="hidden mb-4 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs text-amber-300 flex items-start gap-3">
-            <iconify-icon icon="lucide:alert-triangle" width="18" height="18" class="text-amber-400 flex-shrink-0 mt-0.5"></iconify-icon>
-            <div class="flex-1">
-              <strong class="font-bold">Luggage / Passenger Limit for Mercedes E-Class</strong>
-              <p class="mt-0.5 text-amber-200/90">E-Class accommodates max 3 passengers and 2 large suitcases. Upgrade to V-Class for full party comfort.</p>
-            </div>
-            <button type="button" onclick="upgradeToVClass()" class="btn-gold text-xs py-2 px-3 whitespace-nowrap min-h-[44px]">Upgrade to V-Class</button>
-          </div>
-
-          <!-- Fleet Capacity Max Warning -->
-          <div id="fleet-max-warning" class="hidden mb-4 p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-xs text-red-300 flex items-center gap-2">
-            <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-red-400 flex-shrink-0"></iconify-icon>
-            <span>Party size exceeds single-vehicle max (8 passengers). Please contact dispatch for multi-van convoy scheduling.</span>
-          </div>
-
-          <!-- Vehicle Cards Grid (Ordered: V-Class, Vito, E-Class, Renault) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
-            
-            <!-- V-Class (Luxury Van) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
+              <!-- Flight Tracking Field -->
               <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-gold">Luxury Van</span>
-                  <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-gold veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes V-Class</h4>
-                <p class="text-xs text-slate-300 mt-1">VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 6 Large Suitcases</div>
+                <label class="form-label" for="step1-flight">Flight Number (Optional for Airport Touchdown Sync)</label>
+                <div class="relative">
+                  <input type="text" id="step1-flight" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
+                  <span class="absolute right-3 top-3 text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
                 </div>
               </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.80 / km</span>
-              </div>
-            </div>
 
-            <!-- Vito (or similar van) (Premium Van) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Premium Van</span>
-                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes Vito (or similar van)</h4>
-                <p class="text-xs text-slate-300 mt-1">Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:mountain" width="14" height="14" class="text-gold"></iconify-icon> 4MATIC All-Wheel</div>
-                </div>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.60 / km</span>
-              </div>
-            </div>
-
-            <!-- E-Class (Premium Car) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="E_CLASS">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Premium Car</span>
-                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes E-Class</h4>
-                <p class="text-xs text-slate-300 mt-1">Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate guests.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 3 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 2 Large + 2 Cabin Bags</div>
-                </div>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
-              </div>
-            </div>
-
-            <!-- Renault (or similar van) (Standard Van) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Standard Van</span>
-                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h4>
-                <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Large Suitcases</div>
-                </div>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
-              </div>
-            </div>
-
-          </div>
-
-          <!-- Passenger and Luggage Stepper Counters -->
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-surface/50 border border-slate-800">
-            <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-sm sm:text-xs text-slate-200 font-medium">Adult Passengers</span>
-              <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustPax(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease passengers">-</button>
-                <span id="step2-pax-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
-                <button type="button" onclick="adjustPax(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase passengers">+</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-sm sm:text-xs text-slate-200 font-medium">Large Suitcases</span>
-              <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustLuggage(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease suitcases">-</button>
-                <span id="step2-luggage-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
-                <button type="button" onclick="adjustLuggage(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase suitcases">+</button>
-              </div>
-            </div>
-
-            <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-sm sm:text-xs text-slate-200 font-medium">Cabin Bags / Hand Luggage</span>
-              <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustCabin(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease cabin bags">-</button>
-                <span id="step2-cabin-count" class="font-mono font-bold text-lg text-snow w-6 text-center">2</span>
-                <button type="button" onclick="adjustCabin(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase cabin bags">+</button>
-              </div>
-            </div>
-          </div>
-
-        </div>
-
-        <!-- STAGE 3: COMPLIMENTARY EXTRAS -->
-        <div id="step-pane-3" class="step-pane hidden">
-          <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
-              <iconify-icon icon="lucide:gift" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
-              <span>3. Free Extras &amp; Child Seats</span>
-            </h2>
-            <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 3 of 6</span>
-          </div>
-
-          <div class="space-y-4">
-            
-            <!-- Child Seats -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <div>
-                  <span class="text-sm font-bold text-snow block">Infant & Child Safety Seats</span>
-                  <span class="text-xs text-emerald-400 font-semibold">100% Free of Charge (Austrian StVO Compliant)</span>
-                </div>
-                <iconify-icon icon="lucide:shield-check" width="20" height="20" class="text-emerald-400"></iconify-icon>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
-                  <span class="text-sm sm:text-xs text-slate-200">Baby Capsule (0–13 kg)</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('baby', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease baby capsule">-</button>
-                    <span id="addon-baby-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('baby', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase baby capsule">+</button>
+              <!-- Return Date Box (Conditional) -->
+              <div id="step1-return-box" class="space-y-4 p-4 rounded-xl bg-midnight/70 border border-slate-800 hidden">
+                <span class="text-xs font-bold text-gold uppercase tracking-wider block">Return Journey Details (-5% Discount Applied)</span>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="form-label" for="step1-return-date">Return Pickup Date</label>
+                    <input type="date" id="step1-return-date" class="form-input text-base min-h-[48px]">
                   </div>
-                </div>
-
-                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
-                  <span class="text-sm sm:text-xs text-slate-200">Child Seat (9–18 kg)</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('child', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease child seat">-</button>
-                    <span id="addon-child-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('child', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase child seat">+</button>
-                  </div>
-                </div>
-
-                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
-                  <span class="text-sm sm:text-xs text-slate-200">Booster (15–36 kg)</span>
-                  <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('booster', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease booster">-</button>
-                    <span id="addon-booster-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('booster', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase booster">+</button>
+                  <div>
+                    <label class="form-label" for="step1-return-time">Return Pickup Time</label>
+                    <input type="time" id="step1-return-time" class="form-input text-base min-h-[48px]" value="10:00">
                   </div>
                 </div>
               </div>
-            </div>
 
-            <!-- Ski & Snowboard Equipment -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between gap-3">
-              <div>
-                <span class="text-sm font-bold text-snow block">Ski & Snowboard Equipment</span>
-                <span class="text-xs text-emerald-400">Free transport in Mercedes V-Class / Vito</span>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <button type="button" onclick="adjustAddon('ski', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease ski equipment">-</button>
-                <span id="addon-ski-count" class="font-mono text-base text-snow w-5 text-center">0</span>
-                <button type="button" onclick="adjustAddon('ski', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase ski equipment">+</button>
-              </div>
-            </div>
+              <!-- Passenger & Luggage Stepper Counters (Moved into Step 1 for accurate Step 2 pricing) -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-surface/50 border border-slate-800">
+                <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+                  <span class="text-sm sm:text-xs text-slate-200 font-medium">Passengers</span>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="adjustPax(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease passengers">-</button>
+                    <span id="step2-pax-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                    <button type="button" onclick="adjustPax(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase passengers">+</button>
+                  </div>
+                </div>
 
-            <!-- Water Preference (Exclusive to Day Tours) -->
-            <div id="water-preference-block" class="p-4 rounded-xl bg-surface/50 border border-slate-800 hidden">
-              <span class="text-xs font-semibold text-slate-300 block mb-2">Complimentary Austrian Mineral Water (Day Tour Exclusive)</span>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <button type="button" class="water-opt-btn active p-3 rounded-lg border border-gold bg-gold/15 text-gold text-sm sm:text-xs font-bold min-h-[48px]" data-water="STILL">
-                  Still Natural Alpine Water
-                </button>
-                <button type="button" class="water-opt-btn p-3 rounded-lg border border-slate-700 bg-midnight text-slate-300 text-sm sm:text-xs font-semibold hover:border-gold min-h-[48px]" data-water="SPARKLING">
-                  Sparkling Mineral Water
-                </button>
-              </div>
-            </div>
+                <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+                  <span class="text-sm sm:text-xs text-slate-200 font-medium">Large Suitcases</span>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="adjustLuggage(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease suitcases">-</button>
+                    <span id="step2-luggage-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                    <button type="button" onclick="adjustLuggage(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase suitcases">+</button>
+                  </div>
+                </div>
 
-          </div>
-        </div>
-
-        <!-- STAGE 4: PASSENGER INFO & INVOICING -->
-        <div id="step-pane-4" class="step-pane hidden">
-          <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
-              <iconify-icon icon="lucide:user" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
-              <span>4. Your Contact Details</span>
-            </h2>
-            <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 4 of 6</span>
-          </div>
-
-          <div class="space-y-4">
-            <!-- Returning Client Autofill Banner -->
-            <div id="returning-customer-banner" class="hidden p-3.5 rounded-xl bg-gold/10 border border-gold/40 flex items-center justify-between gap-3">
-              <div class="flex items-center gap-2.5">
-                <iconify-icon icon="lucide:user-check" width="18" height="18" class="text-gold shrink-0"></iconify-icon>
-                <div class="text-xs text-slate-200">
-                  <span class="font-bold text-gold" id="returning-customer-name">Welcome back!</span>
-                  <span class="text-slate-300 ml-1">Your details have been prefilled from your secure client profile.</span>
+                <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+                  <span class="text-sm sm:text-xs text-slate-200 font-medium">Cabin Bags</span>
+                  <div class="flex items-center gap-3">
+                    <button type="button" onclick="adjustCabin(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease cabin bags">-</button>
+                    <span id="step2-cabin-count" class="font-mono font-bold text-lg text-snow w-6 text-center">2</span>
+                    <button type="button" onclick="adjustCabin(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase cabin bags">+</button>
+                  </div>
                 </div>
               </div>
-              <button type="button" onclick="clearSavedCustomerProfile()" class="text-[11px] text-slate-400 hover:text-rose-400 underline shrink-0 min-h-[44px] flex items-center">Clear Form</button>
-            </div>
 
-            <div>
-              <label class="form-label" for="cust-name">Lead Passenger Full Name</label>
-              <input type="text" id="cust-name" class="form-input text-base" placeholder="e.g. Dr. Alexander Weber">
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label class="form-label" for="cust-email">Email Address (for instant confirmation)</label>
-                <input type="email" id="cust-email" class="form-input text-base" placeholder="client@example.com">
+              <!-- Step 1 Inline Error Banner -->
+              <div id="step1-error" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
+                <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-rose-400 shrink-0"></iconify-icon>
+                <span id="step1-error-text">Please enter both pickup and destination locations.</span>
               </div>
-              <div>
-                <label class="form-label" for="cust-phone">Mobile Number (with country code)</label>
-                <input type="tel" id="cust-phone" class="form-input text-base" placeholder="+43 664 1234567">
-              </div>
+
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- STEP 2: CHOOSE YOUR VEHICLE (Visual Cards + Live Prices)     -->
+          <!-- ============================================================ -->
+          <div id="step-pane-2" class="step-pane hidden">
+            <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
+              <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
+                <iconify-icon icon="lucide:car" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
+                <span>2. Choose Your Vehicle</span>
+              </h2>
+              <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 2 of 3</span>
             </div>
 
-            <div>
-              <label class="form-label" id="comm-channel-label">Preferred Communication Channel</label>
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-labelledby="comm-channel-label">
-                <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[44px]">
-                  <input type="radio" name="comm-channel" value="WHATSAPP_EMAIL" checked class="text-gold shrink-0" aria-label="WhatsApp and Email">
-                  <span class="text-xs text-slate-200">WhatsApp & Email</span>
-                </label>
-                <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[44px]">
-                  <input type="radio" name="comm-channel" value="EMAIL_ONLY" class="text-gold shrink-0" aria-label="Email Only">
-                  <span class="text-xs text-slate-200">Email Only</span>
-                </label>
-                <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[44px]">
-                  <input type="radio" name="comm-channel" value="PHONE_SMS" class="text-gold shrink-0" aria-label="Phone Call and SMS">
-                  <span class="text-xs text-slate-200">Phone Call / SMS</span>
-                </label>
+            <!-- Capacity Warning Banner for E-Class -->
+            <div id="eclass-warning-banner" class="hidden mb-4 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs text-amber-300 flex items-start gap-3">
+              <iconify-icon icon="lucide:alert-triangle" width="18" height="18" class="text-amber-400 flex-shrink-0 mt-0.5"></iconify-icon>
+              <div class="flex-1">
+                <strong class="font-bold">Luggage / Passenger Limit for Mercedes E-Class</strong>
+                <p class="mt-0.5 text-amber-200/90">E-Class accommodates max 3 passengers and 2 large suitcases. Upgrade to V-Class or Vito for full party comfort.</p>
               </div>
+              <button type="button" onclick="upgradeToVClass()" class="btn-gold text-xs py-2 px-3 whitespace-nowrap min-h-[48px]">Upgrade to V-Class</button>
             </div>
 
-            <!-- Austrian B2B UStG § 11 Invoicing Toggle -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800">
-              <div class="flex items-center justify-between cursor-pointer min-h-[44px]" onclick="toggleCompanyInvoice()">
+            <!-- Fleet Capacity Max Warning -->
+            <div id="fleet-max-warning" class="hidden mb-4 p-4 rounded-xl border border-red-500/40 bg-red-500/10 text-xs text-red-300 flex items-center gap-2">
+              <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-red-400 flex-shrink-0"></iconify-icon>
+              <span>Party size exceeds single-vehicle max (8 passengers). Please contact dispatch for multi-van convoy scheduling.</span>
+            </div>
+
+            <!-- Vehicle Cards Grid (Ordered: V-Class, Vito, E-Class, Renault) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+
+              <!-- 1. V-Class (Luxury Van) -->
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
                 <div>
-                  <span class="text-xs font-bold text-snow">Need a Business Invoice? (Austrian UStG § 11 Compliant)</span>
-                  <span class="text-[11px] text-slate-400 block">Add Company Legal Name, UID / VAT ID, and Billing Address</span>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-gold">Luxury Van</span>
+                    <iconify-icon icon="lucide:check-circle" width="20" height="20" class="text-gold veh-check"></iconify-icon>
+                  </div>
+                  <div class="h-24 flex items-center justify-center my-1">
+                    <img src="/images/mercedes-v-class-updated.png" alt="Mercedes-Benz V-Class" class="max-h-22 w-auto object-contain">
+                  </div>
+                  <h4 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz V-Class</h4>
+                  <p class="text-xs text-slate-300 mt-1">VIP flagship luxury van with nappa leather seating.</p>
+                  <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1 text-xs text-slate-300">
+                    <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers • 6 Large Suitcases</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Free Cancellation</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Flight Tracking</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Child Seats Free</span>
+                    </div>
+                  </div>
                 </div>
-                <iconify-icon id="invoice-chevron" icon="lucide:chevron-down" width="16" height="16" class="text-slate-400"></iconify-icon>
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <span class="text-xs text-slate-400">€2.80 / km</span>
+                  <span class="text-base font-bold text-gold font-mono" data-veh-price="V_CLASS">€204.40</span>
+                </div>
               </div>
-              <div id="invoice-fields" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3">
-                <input type="text" id="cust-company" class="form-input text-base" placeholder="Company Legal Name" aria-label="Company Legal Name">
+
+              <!-- 2. Vito (or similar van) (Premium Van) -->
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-1.5">
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Premium Van</span>
+                      <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold uppercase">Best Value</span>
+                    </div>
+                    <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
+                  </div>
+                  <div class="h-24 flex items-center justify-center my-1">
+                    <img src="/images/mercedes-vito-updated.png" alt="Mercedes-Benz Vito (or similar van)" class="max-h-22 w-auto object-contain">
+                  </div>
+                  <h4 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz Vito (or similar van)</h4>
+                  <p class="text-xs text-slate-300 mt-1">4MATIC all-wheel drive van for alpine ski transport and large groups.</p>
+                  <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1 text-xs text-slate-300">
+                    <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers • 4MATIC All-Wheel</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Free Cancellation</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Flight Tracking</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Child Seats Free</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <span class="text-xs text-slate-400">€2.60 / km</span>
+                  <span class="text-base font-bold text-gold font-mono" data-veh-price="VITO">€189.80</span>
+                </div>
+              </div>
+
+              <!-- 3. E-Class (Premium Car) -->
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="E_CLASS">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Premium Car</span>
+                    <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
+                  </div>
+                  <div class="h-24 flex items-center justify-center my-1">
+                    <img src="/images/mercedes-e-class-updated.png" alt="Mercedes-Benz E-Class" class="max-h-22 w-auto object-contain">
+                  </div>
+                  <h4 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz E-Class</h4>
+                  <p class="text-xs text-slate-300 mt-1">Executive sedan for solo travelers, couples &amp; corporate guests.</p>
+                  <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1 text-xs text-slate-300">
+                    <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 3 Passengers • 2 Large + 2 Cabin</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Free Cancellation</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Flight Tracking</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Child Seats Free</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <span class="text-xs text-slate-400">€2.50 / km</span>
+                  <span class="text-base font-bold text-gold font-mono" data-veh-price="E_CLASS">€182.50</span>
+                </div>
+              </div>
+
+              <!-- 4. Renault (or similar van) (Standard Van) -->
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
+                <div>
+                  <div class="flex items-center justify-between mb-2">
+                    <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Standard Van</span>
+                    <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
+                  </div>
+                  <div class="h-24 flex items-center justify-center my-1">
+                    <img src="/images/mercedes-vito-updated.png" alt="Renault (or similar van)" class="max-h-22 w-auto object-contain">
+                  </div>
+                  <h4 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h4>
+                  <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger standard van ideal for families, luggage &amp; ski gear.</p>
+                  <div class="mt-3 pt-2.5 border-t border-slate-800 space-y-1 text-xs text-slate-300">
+                    <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers • 8 Large Suitcases</div>
+                    <div class="flex flex-wrap gap-1.5 pt-1">
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Free Cancellation</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Flight Tracking</span>
+                      <span class="px-2 py-0.5 rounded bg-surface border border-slate-700 text-[10px] text-slate-300">Child Seats Free</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between">
+                  <span class="text-xs text-slate-400">€2.50 / km</span>
+                  <span class="text-base font-bold text-gold font-mono" data-veh-price="RENAULT">€182.50</span>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- ============================================================ -->
+          <!-- STEP 3: DETAILS, FREE EXTRAS & REVIEW                        -->
+          <!-- ============================================================ -->
+          <div id="step-pane-3" class="step-pane hidden">
+            <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
+              <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
+                <iconify-icon icon="lucide:check-circle" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
+                <span>3. Details &amp; Review</span>
+              </h2>
+              <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 3 of 3</span>
+            </div>
+
+            <div class="space-y-5">
+
+              <!-- Returning Client Autofill Banner -->
+              <div id="returning-customer-banner" class="hidden p-3.5 rounded-xl bg-gold/10 border border-gold/40 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                  <iconify-icon icon="lucide:user-check" width="18" height="18" class="text-gold shrink-0"></iconify-icon>
+                  <div class="text-xs text-slate-200">
+                    <span class="font-bold text-gold" id="returning-customer-name">Welcome back!</span>
+                    <span class="text-slate-300 ml-1">Your details have been prefilled from your saved profile.</span>
+                  </div>
+                </div>
+                <button type="button" onclick="clearSavedCustomerProfile()" class="text-[11px] text-slate-400 hover:text-rose-400 underline shrink-0 min-h-[48px] flex items-center">Clear Form</button>
+              </div>
+
+              <!-- Contact Details -->
+              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-4">
+                <h3 class="text-sm font-bold text-snow font-outfit">Passenger Contact Information</h3>
+
+                <div>
+                  <label class="form-label" for="cust-name">Lead Passenger Full Name</label>
+                  <input type="text" id="cust-name" class="form-input text-base min-h-[48px]" placeholder="e.g. Dr. Alexander Weber">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="form-label" for="cust-email">Email Address (for confirmation)</label>
+                    <input type="email" id="cust-email" class="form-input text-base min-h-[48px]" placeholder="client@example.com">
+                  </div>
+                  <div>
+                    <label class="form-label" for="cust-phone">Mobile Number (WhatsApp / Calls)</label>
+                    <div class="flex gap-2">
+                      <select id="cust-phone-cc" class="form-input text-sm w-24 shrink-0 min-h-[48px]" aria-label="Country code">
+                        <option value="+43" selected>+43 AT</option>
+                        <option value="+49">+49 DE</option>
+                        <option value="+41">+41 CH</option>
+                        <option value="+44">+44 UK</option>
+                        <option value="+1">+1 US</option>
+                        <option value="+92">+92 PK</option>
+                        <option value="">Other</option>
+                      </select>
+                      <input type="tel" id="cust-phone" class="form-input text-base min-h-[48px] flex-1 min-w-0" placeholder="660 1234567">
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <label class="form-label" id="comm-channel-label">Preferred Communication Channel</label>
+                  <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" role="radiogroup" aria-labelledby="comm-channel-label">
+                    <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[48px]">
+                      <input type="radio" name="comm-channel" value="WHATSAPP_EMAIL" checked class="text-gold shrink-0" aria-label="WhatsApp and Email">
+                      <span class="text-xs text-slate-200">WhatsApp &amp; Email</span>
+                    </label>
+                    <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[48px]">
+                      <input type="radio" name="comm-channel" value="EMAIL_ONLY" class="text-gold shrink-0" aria-label="Email Only">
+                      <span class="text-xs text-slate-200">Email Only</span>
+                    </label>
+                    <label class="p-3 rounded-lg border border-slate-700 bg-midnight flex items-center gap-2 cursor-pointer hover:border-gold min-h-[48px]">
+                      <input type="radio" name="comm-channel" value="PHONE_SMS" class="text-gold shrink-0" aria-label="Phone Call and SMS">
+                      <span class="text-xs text-slate-200">Phone Call / SMS</span>
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Free Extras & Child Seats -->
+              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <span class="text-sm font-bold text-snow block">Free Extras &amp; Child Safety Seats</span>
+                    <span class="text-xs text-emerald-400 font-semibold">100% Free of Charge (Austrian StVO Compliant)</span>
+                  </div>
+                  <iconify-icon icon="lucide:shield-check" width="20" height="20" class="text-emerald-400"></iconify-icon>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+                  <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                    <span class="text-sm sm:text-xs text-slate-200">Baby Capsule (0–13 kg)</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="adjustAddon('baby', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease baby capsule">-</button>
+                      <span id="addon-baby-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                      <button type="button" onclick="adjustAddon('baby', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase baby capsule">+</button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                    <span class="text-sm sm:text-xs text-slate-200">Child Seat (9–18 kg)</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="adjustAddon('child', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease child seat">-</button>
+                      <span id="addon-child-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                      <button type="button" onclick="adjustAddon('child', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase child seat">+</button>
+                    </div>
+                  </div>
+
+                  <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                    <span class="text-sm sm:text-xs text-slate-200">Booster (15–36 kg)</span>
+                    <div class="flex items-center gap-2">
+                      <button type="button" onclick="adjustAddon('booster', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease booster">-</button>
+                      <span id="addon-booster-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                      <button type="button" onclick="adjustAddon('booster', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase booster">+</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Ski & Snowboard Equipment -->
+                <div class="p-3 rounded bg-midnight border border-slate-800 flex items-center justify-between gap-3">
+                  <div>
+                    <span class="text-sm font-bold text-snow block">Ski &amp; Snowboard Equipment</span>
+                    <span class="text-xs text-emerald-400">Free transport in V-Class / Vito / Renault</span>
+                  </div>
+                  <div class="flex items-center gap-2 shrink-0">
+                    <button type="button" onclick="adjustAddon('ski', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease ski equipment">-</button>
+                    <span id="addon-ski-count" class="font-mono text-base text-snow w-5 text-center">0</span>
+                    <button type="button" onclick="adjustAddon('ski', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase ski equipment">+</button>
+                  </div>
+                </div>
+
+                <!-- Water Preference (Exclusive to Day Tours) -->
+                <div id="water-preference-block" class="p-3 rounded bg-midnight border border-slate-800 hidden">
+                  <span class="text-xs font-semibold text-slate-300 block mb-2">Complimentary Austrian Mineral Water (Day Tour Exclusive)</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <button type="button" class="water-opt-btn active p-3 rounded-lg border border-gold bg-gold/15 text-gold text-sm sm:text-xs font-bold min-h-[48px]" data-water="STILL">
+                      Still Natural Alpine Water
+                    </button>
+                    <button type="button" class="water-opt-btn p-3 rounded-lg border border-slate-700 bg-surface text-slate-300 text-sm sm:text-xs font-semibold hover:border-gold min-h-[48px]" data-water="SPARKLING">
+                      Sparkling Mineral Water
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Austrian B2B UStG § 11 Invoicing Toggle -->
+              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800">
+                <div class="flex items-center justify-between cursor-pointer min-h-[48px]" onclick="toggleCompanyInvoice()">
+                  <div>
+                    <span class="text-xs font-bold text-snow">Need a Business Invoice? (Austrian UStG § 11 Compliant)</span>
+                    <span class="text-[11px] text-slate-400 block">Add Company Legal Name, UID / VAT ID, and Billing Address</span>
+                  </div>
+                  <iconify-icon id="invoice-chevron" icon="lucide:chevron-down" width="16" height="16" class="text-slate-400"></iconify-icon>
+                </div>
+                <div id="invoice-fields" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3">
+                  <input type="text" id="cust-company" class="form-input text-base min-h-[48px]" placeholder="Company Legal Name" aria-label="Company Legal Name">
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <input type="text" id="cust-tax" class="form-input text-base min-h-[48px]" placeholder="VAT / UID Number (e.g. ATU12345678)" aria-label="VAT / UID Number">
+                    <input type="text" id="cust-street" class="form-input text-base min-h-[48px]" placeholder="Billing Address / City" aria-label="Billing Address and City">
+                  </div>
+                </div>
+              </div>
+
+              <!-- Driver Notes with 500-char counter -->
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="form-label mb-0" for="cust-notes">Special Driver Requests (Greeting signs, luggage notes)</label>
+                  <span id="notes-char-counter" class="text-[11px] text-slate-400 font-mono">500 characters left</span>
+                </div>
+                <textarea id="cust-notes" maxlength="500" class="form-input text-base" rows="2" placeholder="e.g. Please meet us at Exit B holding sign 'Dr. Weber'. 2 sets of ski poles."></textarea>
+              </div>
+
+              <!-- Payment Method Selection -->
+              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-bold text-snow uppercase tracking-wider">Select Payment Method</span>
+                  <span class="text-[11px] text-emerald-400 font-semibold">5% Off with Cash</span>
+                </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <input type="text" id="cust-tax" class="form-input text-base" placeholder="VAT / UID Number (e.g. ATU12345678)" aria-label="VAT / UID Number">
-                  <input type="text" id="cust-street" class="form-input text-base" placeholder="Billing Address / City" aria-label="Billing Address and City">
-                </div>
-              </div>
-            </div>
-
-            <div>
-              <label class="form-label" for="cust-notes">Special Driver Requests (Flight delays, luggage notes, greeting signs)</label>
-              <textarea id="cust-notes" class="form-input text-base" rows="2" placeholder="e.g. Please meet us at Exit B holding sign 'Dr. Weber'. 2 sets of ski poles."></textarea>
-            </div>
-          </div>
-        </div>
-
-        <!-- STAGE 5: FINAL REVIEW & IN-LINE EDITING -->
-        <div id="step-pane-5" class="step-pane hidden">
-          <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
-            <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
-              <iconify-icon icon="lucide:check-circle" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
-              <span>5. Review &amp; Confirm</span>
-            </h2>
-            <span class="text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full">Step 5 of 6</span>
-          </div>
-
-          <div class="space-y-4">
-            
-            <!-- Route Card with Inline Edit -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800">
-              <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                <span class="text-xs uppercase tracking-wider text-gold font-bold" id="sum-service-badge">One-Way Driver Transfer</span>
-                <button type="button" onclick="toggleInlineEdit('route')" class="text-xs text-gold hover:underline flex items-center gap-1 min-h-[44px]">
-                  <iconify-icon icon="lucide:edit-3" width="14" height="14"></iconify-icon> Edit Route
-                </button>
-              </div>
-              <div class="pt-2">
-                <h4 class="text-base font-bold text-snow" id="sum-route">Salzburg Airport → Hallstatt Lahn Terminal</h4>
-                <div class="flex items-center gap-3 text-xs text-slate-300 mt-1">
-                  <span id="sum-datetime">Selected Date at 14:30 CET</span>
-                  <span id="sum-flight-row" class="hidden text-emerald-400">• Flight: <strong id="sum-flight">OS 915</strong></span>
+                  <label class="payment-option-card active p-3.5 rounded-xl border border-gold bg-gold/10 flex items-start gap-3 cursor-pointer transition min-h-[48px]">
+                    <input type="radio" name="payment-method" value="PAY_TO_DRIVER_CARD" checked class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
+                    <div>
+                      <span class="text-xs font-bold text-snow block">Card Payment (Visa / Mastercard / Debit)</span>
+                      <span class="text-[11px] text-slate-300 block mt-0.5">Pay in-car by Visa, Mastercard, or Debit Card (online gateway coming soon).</span>
+                    </div>
+                  </label>
+                  <label class="payment-option-card p-3.5 rounded-xl border border-slate-700 bg-midnight flex items-start gap-3 cursor-pointer hover:border-gold transition min-h-[48px]">
+                    <input type="radio" name="payment-method" value="PAY_TO_DRIVER_CASH" class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
+                    <div>
+                      <span class="text-xs font-bold text-snow flex items-center gap-1.5">
+                        <span>Cash to Driver</span>
+                        <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">5% OFF</span>
+                      </span>
+                      <span class="text-[11px] text-slate-300 block mt-0.5">Pay EUR cash directly to your driver and save 5% instantly.</span>
+                    </div>
+                  </label>
                 </div>
               </div>
 
-              <!-- Inline Route Editor -->
-              <div id="inline-edit-route" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3 bg-surface/50 p-3 rounded-lg">
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <!-- Full Review Breakdown Box (Synced 1:1 with Sticky Summary) -->
+              <div id="step3-review-box" class="p-5 rounded-xl bg-midnight border border-gold/40 space-y-2">
+                <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
+                  <span class="text-xs uppercase tracking-wider text-gold font-bold" id="sum-service-badge">One-Way Driver Transfer</span>
+                  <span class="text-xs text-slate-300 font-semibold" id="sum-vehicle-name">Mercedes-Benz V-Class</span>
+                </div>
+                <div class="text-xs text-slate-200 space-y-1 py-1">
+                  <div class="font-bold text-snow" id="sum-route">Salzburg Airport → Hallstatt Lahn Terminal</div>
+                  <div class="text-slate-300"><span id="sum-datetime">Selected Date at 10:00 CET</span> <span id="sum-flight-row" class="hidden text-emerald-400">• Flight: <strong id="sum-flight">OS 915</strong></span></div>
+                  <div class="text-slate-400" id="sum-capacity">4 Passengers • 4 Large Suitcases • 2 Cabin Bags</div>
+                </div>
+                <div id="sum-breakdown-lines" class="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-300"></div>
+                <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
                   <div>
-                    <label class="text-[10px] text-slate-400 uppercase" for="inline-pickup">Pickup Location</label>
-                    <input type="text" id="inline-pickup" class="form-input text-base" oninput="applyInlineRoute()">
+                    <span class="text-sm font-bold text-snow block">Guaranteed Fixed Total</span>
+                    <span class="text-[11px] text-slate-400">Free cancellation up to 24 hours before pickup</span>
                   </div>
-                  <div>
-                    <label class="text-[10px] text-slate-400 uppercase" for="inline-dropoff">Dropoff Destination</label>
-                    <input type="text" id="inline-dropoff" class="form-input text-base" oninput="applyInlineRoute()">
-                  </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <div>
-                    <label class="text-[10px] text-slate-400 uppercase" for="inline-date">Pickup Date</label>
-                    <input type="date" id="inline-date" class="form-input text-base" onchange="applyInlineRoute()">
-                  </div>
-                  <div>
-                    <label class="text-[10px] text-slate-400 uppercase" for="inline-time">Pickup Time</label>
-                    <input type="time" id="inline-time" class="form-input text-base" onchange="applyInlineRoute()">
-                  </div>
-                </div>
-                <div class="flex justify-end">
-                  <button type="button" onclick="toggleInlineEdit('route')" class="btn-gold text-xs py-1 px-3 min-h-[44px]">Done</button>
+                  <span id="sum-gross-total" class="text-2xl sm:text-3xl font-mono font-bold text-gold">€204.40</span>
                 </div>
               </div>
-            </div>
 
-            <!-- Vehicle Card with Inline Edit -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800">
-              <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
-                <span class="text-xs uppercase tracking-wider text-slate-400 font-bold">Selected Vehicle</span>
-                <button type="button" onclick="toggleInlineEdit('vehicle')" class="text-xs text-gold hover:underline flex items-center gap-1 min-h-[44px]">
-                  <iconify-icon icon="lucide:edit-3" width="14" height="14"></iconify-icon> Switch Vehicle
-                </button>
-              </div>
-              <div class="pt-2 flex items-center justify-between">
-                <div>
-                  <h4 class="text-base font-bold text-snow" id="sum-vehicle-name">Mercedes-Benz V-Class</h4>
-                  <span class="text-xs text-slate-400" id="sum-vehicle-sub">VIP Driver Minivan</span>
-                </div>
-                <span class="text-xs text-gold font-semibold" id="sum-capacity">4 Passengers • 4 Large Bags</span>
+              <!-- Step 3 Inline Error Banner -->
+              <div id="step3-error" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
+                <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-rose-400 shrink-0"></iconify-icon>
+                <span id="step3-error-text">Please enter your full name, valid email address, and mobile number.</span>
               </div>
 
-              <!-- Inline Vehicle Switcher -->
-              <div id="inline-edit-vehicle" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3 bg-surface/50 p-3 rounded-lg">
-                <div class="grid grid-cols-3 gap-2">
-                  <button type="button" id="inline-btn-eclass" onclick="setInlineVehicle('E_CLASS')" class="p-2 rounded border border-slate-700 bg-surface/80 text-xs font-semibold text-center text-slate-300 min-h-[44px] hover:border-gold/40 transition">E-Class Sedan</button>
-                  <button type="button" id="inline-btn-vclass" onclick="setInlineVehicle('V_CLASS')" class="p-2 rounded border border-gold bg-gold text-midnight font-bold text-xs text-center min-h-[44px] shadow-sm">V-Class Van</button>
-                  <button type="button" id="inline-btn-vito" onclick="setInlineVehicle('VITO')" class="p-2 rounded border border-slate-700 bg-surface/80 text-xs font-semibold text-center text-slate-300 min-h-[44px] hover:border-gold/40 transition">Vito 4MATIC</button>
-                </div>
-                <div class="flex justify-end">
-                  <button type="button" onclick="toggleInlineEdit('vehicle')" class="btn-gold text-xs py-1 px-3 min-h-[44px]">Done</button>
-                </div>
-              </div>
-            </div>
-
-            <!-- Financial Breakdown Box -->
-            <div class="p-5 rounded-xl bg-midnight border border-gold/40 space-y-2">
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span id="sum-rate-note">Base Distance Rate</span>
-                <span id="sum-base-fare" class="font-mono text-slate-200">€189.80</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span>Austrian Road Tolls & Highway Vignette</span>
-                <span class="text-emerald-400 font-semibold">Included (€0.00)</span>
-              </div>
-              <div id="sum-discount-row" class="hidden flex items-center justify-between text-xs text-emerald-400">
-                <span id="sum-discount-label">Cash Payment Discount (5%)</span>
-                <span id="sum-discount-amount" class="font-mono font-bold">-€0.00</span>
-              </div>
-              <div class="flex items-center justify-between text-xs text-slate-400">
-                <span>Austrian Passenger VAT (20%)</span>
-                <span id="sum-vat" class="font-mono text-slate-200">€31.63</span>
-              </div>
-              <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
-                <div>
-                  <span class="text-sm font-bold text-snow block">Guaranteed Fixed Total</span>
-                  <span class="text-[11px] text-slate-400">All-inclusive Austrian statutory price</span>
-                </div>
-                <span id="sum-gross-total" class="text-3xl font-mono font-bold text-gold">€189.80</span>
-              </div>
-            </div>
-
-            <!-- Payment Method Selection -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-bold text-snow uppercase tracking-wider">Select Payment Method</span>
-                <span class="text-[11px] text-emerald-400 font-semibold">5% Off with Cash</span>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label class="payment-option-card active p-3.5 rounded-xl border border-gold bg-gold/10 flex items-start gap-3 cursor-pointer transition min-h-[48px]">
-                  <input type="radio" name="payment-method" value="PAY_TO_DRIVER_CARD" checked class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
-                  <div>
-                    <span class="text-xs font-bold text-snow block">Card Payment (Visa / Mastercard / Debit)</span>
-                    <span class="text-[11px] text-slate-300 block mt-0.5">Pay in-car by Visa, Mastercard, or Debit Card (online gateway coming soon).</span>
-                  </div>
-                </label>
-                <label class="payment-option-card p-3.5 rounded-xl border border-slate-700 bg-midnight flex items-start gap-3 cursor-pointer hover:border-gold transition min-h-[48px]">
-                  <input type="radio" name="payment-method" value="PAY_TO_DRIVER_CASH" class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
-                  <div>
-                    <span class="text-xs font-bold text-snow flex items-center gap-1.5">
-                      <span>Cash to Driver</span>
-                      <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">5% OFF</span>
-                    </span>
-                    <span class="text-[11px] text-slate-300 block mt-0.5">Pay EUR cash directly to your driver and save 5% instantly.</span>
-                  </div>
-                </label>
-              </div>
-            </div>
-
-            <!-- Austrian FAGG § 8 Compliance Card -->
-            <div class="p-4 rounded-xl bg-emerald-950/20 border border-emerald-500/30 text-xs text-emerald-300 space-y-1">
-              <div class="flex items-center gap-2 font-bold text-emerald-400">
-                <iconify-icon icon="lucide:check-shield" width="16" height="16"></iconify-icon>
-                <span>Zero Online Card Capture — Pay Driver Upon Arrival</span>
-              </div>
-              <p class="text-slate-300 text-[11px] leading-relaxed">
-                Online payment gateway integration is coming soon. No card details are charged online at this step. You pay your driver directly via Visa, Mastercard, Debit Card, or Cash (with 5% cash discount).
-              </p>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- STAGE 6: SUBMISSION CONFIRMATION -->
-        <div id="step-pane-6" class="step-pane hidden text-center py-6">
-          <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 flex items-center justify-center mx-auto mb-4">
-            <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
-          </div>
-
-          <span class="badge-gold">Reservation Request Registered</span>
-          <h3 class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Thank You, Your Transfer is Requested</h3>
-          <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
-            Booking Reference: <strong id="conf-ref" class="text-gold font-mono font-bold">PET-202611-001</strong>
-          </p>
-
-          <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-slate-400">Status:</span>
-              <span class="text-amber-400 font-bold uppercase tracking-wider">Pending Owner Confirmation</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-slate-400">Dispatch SLA:</span>
-              <span class="text-snow font-semibold">15–30 Minutes via WhatsApp / Email</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-slate-400">Route:</span>
-              <span id="conf-route" class="text-snow font-semibold text-right">Salzburg → Hallstatt</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-slate-400">Date & Time:</span>
-              <span id="conf-datetime" class="text-snow font-semibold">2026-11-21 at 14:30 CET</span>
-            </div>
-            <div class="flex justify-between border-b border-slate-800 pb-2">
-              <span class="text-slate-400">Vehicle:</span>
-              <span id="conf-vehicle" class="text-gold font-bold">Mercedes-Benz V-Class</span>
-            </div>
-            <div class="flex justify-between pt-1">
-              <span class="text-slate-400">Total Fare:</span>
-              <span id="conf-total" class="text-lg font-mono font-bold text-gold">€189.80</span>
             </div>
           </div>
 
-          <!-- Action Buttons -->
-          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a id="conf-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold w-full sm:w-auto text-xs sm:text-sm py-3 px-6 min-h-[44px] flex items-center justify-center gap-2">
-              <iconify-icon icon="lucide:message-circle" width="18" height="18"></iconify-icon>
-              <span>Connect on WhatsApp Dispatch</span>
-            </a>
-            <button type="button" onclick="resetBookingEngine()" class="btn-outline-gold w-full sm:w-auto text-xs sm:text-sm py-3 px-6 min-h-[44px]">
-              <iconify-icon icon="lucide:plus-circle" width="18" height="18"></iconify-icon>
-              <span>Book Another Transfer</span>
+          <!-- ============================================================ -->
+          <!-- CONFIRMATION VIEW (After Submit)                             -->
+          <!-- ============================================================ -->
+          <div id="step-pane-4" class="step-pane hidden text-center py-6">
+            <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 flex items-center justify-center mx-auto mb-4">
+              <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
+            </div>
+
+            <span class="badge-gold">Reservation Request Registered</span>
+            <h3 class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Thank You, Your Transfer is Requested</h3>
+            <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
+              Booking Reference: <strong id="conf-ref" class="text-gold font-mono font-bold">PET-202612-001</strong>
+            </p>
+
+            <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
+              <div class="flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Status:</span>
+                <span class="text-amber-400 font-bold uppercase tracking-wider">Pending Owner Confirmation</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Dispatch SLA:</span>
+                <span class="text-snow font-semibold">15–30 Minutes via WhatsApp / Email</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Route:</span>
+                <span id="conf-route" class="text-snow font-semibold text-right">Salzburg → Hallstatt</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Date &amp; Time:</span>
+                <span id="conf-datetime" class="text-snow font-semibold">02 Dec 2026, 10:00</span>
+              </div>
+              <div class="flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Vehicle:</span>
+                <span id="conf-vehicle" class="text-gold font-bold">Mercedes-Benz V-Class</span>
+              </div>
+              <div class="flex justify-between pt-1">
+                <span class="text-slate-400">Total Fare:</span>
+                <span id="conf-total" class="text-lg font-mono font-bold text-gold">€204.40</span>
+              </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <a id="conf-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold w-full sm:w-auto text-xs sm:text-sm py-3 px-6 min-h-[48px] flex items-center justify-center gap-2">
+                <iconify-icon icon="lucide:message-circle" width="18" height="18"></iconify-icon>
+                <span>Connect on WhatsApp Dispatch</span>
+              </a>
+              <button type="button" onclick="resetBookingEngine()" class="btn-outline-gold w-full sm:w-auto text-xs sm:text-sm py-3 px-6 min-h-[48px]">
+                <iconify-icon icon="lucide:plus-circle" width="18" height="18"></iconify-icon>
+                <span>Book Another Transfer</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Stepper Navigation Footer -->
+          <div id="stepper-nav-footer" class="flex items-center justify-between gap-3 border-t border-slate-800/80 pt-5 mt-6">
+            <button type="button" id="btn-step-prev" class="btn-outline-gold text-sm py-3 px-4 sm:px-5 invisible min-h-[52px] inline-flex items-center justify-center gap-1.5">
+              <iconify-icon icon="lucide:arrow-left" width="18" height="18"></iconify-icon> <span>Back</span>
+            </button>
+
+            <button type="button" id="btn-step-next" class="btn-gold flex-1 sm:flex-none text-sm sm:text-base py-3 px-6 sm:px-8 min-h-[52px] inline-flex items-center justify-center gap-2 font-bold shadow-lg shadow-gold/25">
+              <span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>
             </button>
           </div>
 
-        </div>
+        </section>
 
-        <!-- Stepper Navigation Footer (Mobile-First Large Thumb Targets) -->
-        <div id="stepper-nav-footer" class="flex items-center justify-between gap-3 border-t border-slate-800/80 pt-5 mt-6">
-          <button type="button" id="btn-step-prev" class="btn-outline-gold text-sm py-3 px-4 sm:px-5 invisible min-h-[52px] inline-flex items-center justify-center gap-1.5">
-            <iconify-icon icon="lucide:arrow-left" width="18" height="18"></iconify-icon> <span>Back</span>
-          </button>
-          
-          <button type="button" id="btn-step-next" class="btn-gold flex-1 sm:flex-none text-sm sm:text-base py-3 px-6 sm:px-8 min-h-[52px] inline-flex items-center justify-center gap-2 font-bold shadow-lg shadow-gold/25">
-            <span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>
-          </button>
-        </div>
+        <!-- RIGHT: Sticky Live Summary (Desktop >= 1024px) -->
+        <aside id="sticky-summary-desktop" class="hidden lg:block lg:col-span-4 lg:sticky lg:top-24 glass-card p-6 rounded-2xl border border-gold/30 shadow-2xl space-y-4">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+            <h3 class="font-outfit font-bold text-base text-snow flex items-center gap-2">
+              <iconify-icon icon="lucide:receipt" width="18" height="18" class="text-gold"></iconify-icon>
+              <span>Your Booking Summary</span>
+            </h3>
+            <span class="text-[10px] uppercase tracking-wider px-2 py-0.5 rounded bg-gold/15 text-gold font-bold" id="sticky-service-badge">One-Way</span>
+          </div>
 
-      </section>
+          <div class="space-y-2.5 text-xs">
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Route</span>
+              <span id="sticky-route" class="font-semibold text-snow block leading-snug">Salzburg Airport → Hallstatt Lahn Terminal</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Date &amp; Time</span>
+              <span id="sticky-datetime" class="text-slate-200 font-medium block">Select Date, 10:00</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Guests &amp; Luggage</span>
+              <span id="sticky-pax-bags" class="text-slate-200 font-medium block">4 Passengers • 4 Large • 2 Cabin</span>
+            </div>
+            <div>
+              <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Vehicle</span>
+              <span id="sticky-vehicle" class="text-gold font-bold block">Mercedes-Benz V-Class (Luxury Van)</span>
+            </div>
+          </div>
+
+          <div id="sticky-breakdown-lines" class="pt-3 border-t border-slate-800 space-y-1.5 text-xs text-slate-300"></div>
+
+          <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
+            <div>
+              <span class="text-xs font-bold text-snow block">Estimated Total</span>
+              <span class="text-[10px] text-slate-400">Confirmed by PETRANS</span>
+            </div>
+            <span id="sticky-total-desktop" class="text-2xl font-mono font-bold text-gold">€204.40</span>
+          </div>
+
+          <div class="text-[11px] text-emerald-400 flex items-center gap-1.5 pt-1">
+            <iconify-icon icon="lucide:shield-check" width="14" height="14" class="shrink-0"></iconify-icon>
+            <span>Free cancellation up to 24 hours before pickup</span>
+          </div>
+        </aside>
+
+      </div>
 
     </div>
   </main>
 
+  <!-- Mobile Sticky Bottom Summary Bar (< 1024px) -->
+  <div id="mobile-sticky-summary" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-midnight/98 backdrop-blur-xl border-t border-gold/40 px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.75)]">
+    <div id="mobile-summary-drawer" class="hidden pb-3 mb-3 border-b border-slate-800 space-y-1.5 text-xs max-h-48 overflow-y-auto">
+      <div class="font-bold text-snow" id="mobile-sum-route">Salzburg Airport → Hallstatt Lahn Terminal</div>
+      <div class="text-slate-300" id="mobile-sum-pax">4 Passengers • 4 Large • 2 Cabin</div>
+      <div id="mobile-sum-lines" class="space-y-1 text-slate-300 pt-1"></div>
+    </div>
+    <div class="flex items-center justify-between gap-3">
+      <button type="button" onclick="toggleMobileSummaryDrawer()" class="text-left min-w-0 min-h-[48px] flex flex-col justify-center">
+        <span class="text-[10px] uppercase tracking-wider text-slate-400 flex items-center gap-1">
+          <span>Total Estimate</span>
+          <iconify-icon icon="lucide:chevron-up" width="12" height="12" class="text-gold"></iconify-icon>
+        </span>
+        <span id="sticky-total-mobile" class="text-lg font-mono font-bold text-gold leading-tight">€204.40</span>
+      </button>
+      <button type="button" id="mobile-sticky-continue-btn" onclick="document.getElementById('btn-step-next').click()" class="btn-gold px-5 py-3 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shrink-0">
+        <span id="mobile-sticky-btn-label">Continue</span>
+        <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
+      </button>
+    </div>
+  </div>
+
   <!-- Distraction-Free Sub-Footer -->
-  <footer class="bg-midnight border-t border-slate-800/80 pt-8 pb-24 sm:pb-12 px-4 text-center text-xs text-slate-400">
+  <footer class="bg-midnight border-t border-slate-800/80 pt-8 pb-28 lg:pb-12 px-4 text-center text-xs text-slate-400">
     <div class="max-w-4xl mx-auto space-y-3">
       <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-300">
         <a href="/" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">Home</a>
@@ -936,18 +985,19 @@
         <a href="tel:+436601640064" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">+43 660 1640064</a>
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed max-w-2xl mx-auto">
-        PETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.
+        PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Driver &amp; Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.
       </p>
       <div class="mt-4 pt-3 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal max-w-2xl mx-auto">
-        Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG.
+        Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi &amp; Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG.
       </div>
     </div>
   </footer>
 
   <script src="/pricing-config.js"></script>
+  <script src="/locations.js"></script>
   <script src="/booking.js"></script>
-  <!-- Bottom Floating App Bar (Phone • AI Concierge • WhatsApp) -->
-  <div id="ai-chat-root" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center">
+  <!-- Bottom Floating App Bar (Desktop Only on Booking Page to prevent 390px overlap with Sticky Summary Bar) -->
+  <div id="ai-chat-root" class="hidden lg:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex-col items-center">
     <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-surface/95 backdrop-blur-xl border border-gold/40 shadow-[0_12px_40px_rgba(0,0,0,0.85)] shrink-0 w-max max-w-[calc(100vw-1.5rem)] overflow-hidden">
       
       <!-- Phone Call Button (Left) -->

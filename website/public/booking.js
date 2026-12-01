@@ -75,18 +75,24 @@ window.selectQuickPickup = function(address) {
   const pInput = document.getElementById('step1-pickup');
   if (pInput) pInput.value = address;
   appState.pickupAddress = address;
+  const known = window.PETRANS_LOCATIONS?.matchKnownPlace(address);
+  appState.pickupLoc = known || { label: address, lat: null, lng: null, source: 'chip' };
   const dInput = document.getElementById('step1-dropoff');
   const route = resolveRouteInfo(address, dInput ? dInput.value : '');
   if (route) {
     appState.distanceKm = route.distance;
     appState.durationText = route.duration;
   }
+  recalculateCustomRoute();
+  updateAllSummaries();
 };
 
 window.selectQuickDropoff = function(address, distance, duration) {
   const dInput = document.getElementById('step1-dropoff');
   if (dInput) dInput.value = address;
   appState.dropoffAddress = address;
+  const known = window.PETRANS_LOCATIONS?.matchKnownPlace(address);
+  appState.dropoffLoc = known || { label: address, lat: null, lng: null, source: 'chip' };
   if (distance) {
     appState.distanceKm = distance;
     if (duration) appState.durationText = duration;
@@ -98,6 +104,8 @@ window.selectQuickDropoff = function(address, distance, duration) {
       appState.durationText = route.duration;
     }
   }
+  recalculateCustomRoute();
+  updateAllSummaries();
 };
 
 const VEHICLE_META = {
@@ -141,13 +149,17 @@ const appState = {
   serviceType: 'ONE_WAY', // ONE_WAY | RETURN | TOUR
   pickupAddress: 'Salzburg Airport W. A. Mozart (SZG)',
   dropoffAddress: 'Hallstatt Lahn Terminal',
+  pickupLoc: { label: 'Salzburg Airport W. A. Mozart (SZG)', lat: 47.7933, lng: 13.0043, source: 'chip' },
+  dropoffLoc: { label: 'Hallstatt Lahn Terminal', lat: 47.5622, lng: 13.6493, source: 'chip' },
+  routeGeom: null,
+  routeApprox: false,
   distanceKm: 73.0,
   durationText: '1h 15m',
   tourKey: 'hallstatt',
   tourHours: 8,
   intermediateStops: 0,
   pickupDate: '',
-  pickupTime: '14:30',
+  pickupTime: '10:00',
   flightNumber: '',
   returnDate: '',
   returnTime: '10:00',
@@ -179,7 +191,9 @@ window.appState = appState;
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
   setupBookingEventListeners();
+  setupCustomLocationFields();
   initDateDefaults();
+  restoreBookingDraft();
   restoreSessionState();
   hydrateBookingFromUrl();
   checkCapacityWarning();
@@ -188,6 +202,8 @@ document.addEventListener('DOMContentLoaded', () => {
   setupCustomerLookup();
   initAccessibilityMode();
   setupFloatingBarAndDrawer();
+  recalculateCustomRoute();
+  updateAllSummaries();
 });
 
 // Default dates
@@ -292,18 +308,34 @@ function hydrateBookingFromUrl() {
     if (returnBox) returnBox.classList.add('hidden');
   }
 
-  // 4. Pickup and Dropoff
+  // 4. Pickup and Dropoff (with optional coordinates from Hero Bar)
   const pickupParam = params.get('pickup') || params.get('origin');
   const dropoffParam = params.get('dropoff') || params.get('dest');
+  const plat = parseFloat(params.get('plat'));
+  const plng = parseFloat(params.get('plng'));
+  const dlat = parseFloat(params.get('dlat'));
+  const dlng = parseFloat(params.get('dlng'));
+  const kmParam = parseFloat(params.get('km'));
   if (pickupParam) {
     appState.pickupAddress = pickupParam;
+    const knownP = window.PETRANS_LOCATIONS?.matchKnownPlace(pickupParam);
+    appState.pickupLoc = !isNaN(plat) && !isNaN(plng)
+      ? { label: pickupParam, lat: plat, lng: plng, source: 'prefill' }
+      : (knownP || { label: pickupParam, lat: null, lng: null, source: 'typed' });
     const pInput = document.getElementById('step1-pickup');
     if (pInput) pInput.value = pickupParam;
   }
   if (dropoffParam) {
     appState.dropoffAddress = dropoffParam;
+    const knownD = window.PETRANS_LOCATIONS?.matchKnownPlace(dropoffParam);
+    appState.dropoffLoc = !isNaN(dlat) && !isNaN(dlng)
+      ? { label: dropoffParam, lat: dlat, lng: dlng, source: 'prefill' }
+      : (knownD || { label: dropoffParam, lat: null, lng: null, source: 'typed' });
     const dInput = document.getElementById('step1-dropoff');
     if (dInput) dInput.value = dropoffParam;
+  }
+  if (!isNaN(kmParam) && kmParam > 0) {
+    appState.distanceKm = kmParam;
   }
   const resolvedRoute = resolveRouteInfo(appState.pickupAddress, appState.dropoffAddress);
   if (resolvedRoute) {
@@ -498,7 +530,45 @@ function setupBookingEventListeners() {
   if (step1TourSelect) {
     step1TourSelect.addEventListener('change', (e) => {
       appState.tourKey = e.target.value;
+      updateAllSummaries();
     });
+  }
+
+  // Date & Time change listeners
+  const step1Date = document.getElementById('step1-date');
+  const step1Time = document.getElementById('step1-time');
+  const step1Flight = document.getElementById('step1-flight');
+  if (step1Date) {
+    step1Date.addEventListener('change', (e) => {
+      appState.pickupDate = e.target.value;
+      updateAllSummaries();
+    });
+  }
+  if (step1Time) {
+    step1Time.addEventListener('change', (e) => {
+      appState.pickupTime = e.target.value;
+      updateAllSummaries();
+    });
+  }
+  if (step1Flight) {
+    step1Flight.addEventListener('input', (e) => {
+      appState.flightNumber = e.target.value.trim();
+      updateAllSummaries();
+    });
+  }
+
+  // Driver Notes 500-char counter
+  const notesEl = document.getElementById('cust-notes');
+  const notesCounter = document.getElementById('notes-char-counter');
+  if (notesEl && notesCounter) {
+    const syncNotesCount = () => {
+      const rem = Math.max(0, 500 - (notesEl.value || '').length);
+      notesCounter.textContent = `${rem} characters left`;
+      appState.customer.specialRequests = notesEl.value;
+      saveBookingDraft();
+    };
+    notesEl.addEventListener('input', syncNotesCount);
+    syncNotesCount();
   }
 
   // Vehicle Selection Cards in Stage 2
@@ -508,6 +578,7 @@ function setupBookingEventListeners() {
       appState.vehicleCategory = veh;
       syncVehicleCardSelection();
       checkCapacityWarning();
+      updateAllSummaries();
     });
   });
 
@@ -521,25 +592,14 @@ function setupBookingEventListeners() {
       btn.classList.add('active', 'border-gold', 'bg-gold/15', 'text-gold');
       btn.classList.remove('border-slate-700', 'bg-midnight', 'text-slate-300');
       appState.hospitality.water = btn.getAttribute('data-water');
+      saveBookingDraft();
     });
   });
 
-  document.querySelectorAll('.temp-opt-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('.temp-opt-btn').forEach(b => {
-        b.classList.remove('active', 'border-gold', 'bg-gold/15', 'text-gold');
-        b.classList.add('border-slate-700', 'bg-midnight', 'text-slate-300');
-      });
-      btn.classList.add('active', 'border-gold', 'bg-gold/15', 'text-gold');
-      btn.classList.remove('border-slate-700', 'bg-midnight', 'text-slate-300');
-      appState.hospitality.temp = btn.getAttribute('data-temp');
-    });
-  });
-
-  // Payment Preference Cards
-  document.querySelectorAll('.payment-card').forEach(card => {
+  // Payment Option Cards
+  document.querySelectorAll('.payment-option-card').forEach(card => {
     card.addEventListener('click', () => {
-      document.querySelectorAll('.payment-card').forEach(c => {
+      document.querySelectorAll('.payment-option-card').forEach(c => {
         c.classList.remove('active', 'border-gold', 'bg-gold/10');
         c.classList.add('border-slate-700', 'bg-midnight');
       });
@@ -549,7 +609,7 @@ function setupBookingEventListeners() {
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
-        if (appState.currentStep === 5) updateStep5Summary();
+        updateAllSummaries();
       }
     });
   });
@@ -558,8 +618,8 @@ function setupBookingEventListeners() {
   const nextBtn = document.getElementById('btn-step-next');
   if (nextBtn) {
     nextBtn.addEventListener('click', () => {
-      if (appState.currentStep === 5) {
-        submitBooking();
+      if (appState.currentStep === 3) {
+        validateAndSubmitStep3();
       } else {
         goToStep(appState.currentStep + 1);
       }
@@ -621,38 +681,77 @@ function syncVehicleCardSelection() {
   }
 }
 
-// Step Navigation State Machine
-function goToStep(step, pushHistory = true) {
-  if (step < 1 || step > 6) return;
+// 3-Step Navigation State Machine (+ Step 4 Confirmation)
+async function goToStep(step, pushHistory = true) {
+  if (step < 1 || step > 4) return;
 
-  // Validation rules before transitioning forward
-  if (step === 2 && appState.currentStep === 1) {
+  const step1Err = document.getElementById('step1-error');
+  const step1ErrText = document.getElementById('step1-error-text');
+  const showStep1Err = (msg) => {
+    if (step1Err && step1ErrText) {
+      step1ErrText.textContent = msg;
+      step1Err.classList.remove('hidden');
+      step1Err.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(msg);
+    }
+  };
+  if (step1Err) step1Err.classList.add('hidden');
+
+  // Validation before leaving Step 1 -> Step 2
+  if (step >= 2 && appState.currentStep === 1) {
     if (appState.serviceType !== 'TOUR') {
       const pickup = document.getElementById('step1-pickup')?.value.trim();
       const dropoff = document.getElementById('step1-dropoff')?.value.trim();
       if (!pickup || pickup.length < 3) {
-        alert('Please enter a valid pickup location.');
+        showStep1Err('Please enter a valid pickup location.');
         return;
       }
       if (!dropoff || dropoff.length < 3) {
-        alert('Please enter a valid destination.');
+        showStep1Err('Please enter a valid destination.');
         return;
       }
       appState.pickupAddress = pickup;
       appState.dropoffAddress = dropoff;
+
+      // Geocode free-text locations that were not picked from suggestions/map
+      const nextBtn = document.getElementById('btn-step-next');
+      if (nextBtn) nextBtn.disabled = true;
+      try {
+        if (window.PETRANS_LOCATIONS) {
+          if (!appState.pickupLoc || appState.pickupLoc.label !== pickup || appState.pickupLoc.lat == null) {
+            const gPick = await window.PETRANS_LOCATIONS.geocodeTopResult(pickup);
+            if (gPick) appState.pickupLoc = gPick;
+          }
+          if (!appState.dropoffLoc || appState.dropoffLoc.label !== dropoff || appState.dropoffLoc.lat == null) {
+            const gDrop = await window.PETRANS_LOCATIONS.geocodeTopResult(dropoff);
+            if (gDrop) appState.dropoffLoc = gDrop;
+          }
+          await recalculateCustomRoute();
+        }
+      } finally {
+        if (nextBtn) nextBtn.disabled = false;
+      }
+
       const info = resolveRouteInfo(pickup, dropoff);
-      if (info) {
+      if (info && (!appState.pickupLoc?.lat || !appState.dropoffLoc?.lat)) {
         appState.distanceKm = info.distance;
         appState.durationText = info.duration;
       }
     }
+
     const date = document.getElementById('step1-date')?.value;
     if (!date) {
-      alert('Please select a pickup date.');
+      showStep1Err('Please select a pickup date.');
+      return;
+    }
+    const today = new Date().toISOString().split('T')[0];
+    if (date < today) {
+      showStep1Err('Pickup date cannot be in the past.');
       return;
     }
     appState.pickupDate = date;
-    appState.pickupTime = document.getElementById('step1-time')?.value || '14:30';
+    appState.pickupTime = document.getElementById('step1-time')?.value || '10:00';
     appState.flightNumber = document.getElementById('step1-flight')?.value.trim() || '';
     if (appState.serviceType === 'RETURN') {
       appState.returnDate = document.getElementById('step1-return-date')?.value || '';
@@ -660,93 +759,32 @@ function goToStep(step, pushHistory = true) {
     }
   }
 
-  // Validation before leaving Stage 2 (Vehicle & Capacity)
+  // Validation before leaving Step 2 -> Step 3
   if (step === 3) {
     updateHospitalityVisibility();
+    checkAndApplySavedCustomer();
     if (appState.currentStep === 2) {
-      if (appState.vehicleCategory === 'E_CLASS') {
-        if (appState.passengerCount > 3 || appState.largeLuggageCount > 2) {
-          alert('Mercedes-Benz E-Class is capped at max 3 passengers and 2 large suitcases. Please adjust party size or upgrade to V-Class.');
-          return;
-        }
+      if (appState.vehicleCategory === 'E_CLASS' && (appState.passengerCount > 3 || appState.largeLuggageCount > 2)) {
+        alert('Mercedes-Benz E-Class is capped at max 3 passengers and 2 large suitcases. Please adjust party size or choose V-Class / Vito / Renault.');
+        return;
+      }
+      if (appState.vehicleCategory === 'V_CLASS' && (appState.passengerCount > 6 || appState.largeLuggageCount > 6)) {
+        alert('Mercedes-Benz V-Class is capped at max 6 passengers and 6 large suitcases. Please choose Vito or Renault for up to 8 guests.');
+        return;
       }
     }
   }
 
-  // Validation before entering Stage 5 (Review)
-  if (step === 5 && appState.currentStep === 4) {
-    const name = document.getElementById('cust-name')?.value.trim();
-    const email = document.getElementById('cust-email')?.value.trim();
-    const phone = document.getElementById('cust-phone')?.value.trim();
-
-    if (!name || name.length < 3) {
-      alert('Please enter your full name.');
-      return;
-    }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!email || !emailRegex.test(email)) {
-      alert('Please enter a valid email address.');
-      return;
-    }
-    if (!phone || phone.length < 7) {
-      alert('Please enter a valid mobile number with country code.');
-      return;
-    }
-
-    appState.customer.fullName = name;
-    appState.customer.email = email;
-    appState.customer.phoneNumber = phone;
-    appState.customer.language = document.getElementById('cust-lang')?.value || 'en';
-    const commRadio = document.querySelector('input[name="comm-channel"]:checked');
-    if (commRadio) appState.customer.commChannel = commRadio.value;
-    appState.customer.specialRequests = document.getElementById('cust-notes')?.value || '';
-
-    // Invoicing
-    appState.customer.companyName = document.getElementById('cust-company')?.value || '';
-    appState.customer.taxNumber = document.getElementById('cust-tax')?.value || '';
-    appState.customer.billingStreet = document.getElementById('cust-street')?.value || '';
-
-    // Save profile to database and local storage for returning client autofill
-    try {
-      const customerProfile = {
-        fullName: name,
-        email: email,
-        phoneNumber: phone,
-        preferredLanguage: appState.customer.language,
-        companyName: appState.customer.companyName,
-        taxNumber: appState.customer.taxNumber,
-        billingStreet: appState.customer.billingStreet
-      };
-      localStorage.setItem('petrans_saved_customer', JSON.stringify(customerProfile));
-      fetch('/api/customers', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(customerProfile)
-      }).catch(() => {});
-    } catch (e) {}
-
-    updateStep5Summary();
-  }
-
-  if (step === 4) {
-    checkAndApplySavedCustomer();
-  }
-
   const previousStep = appState.currentStep;
 
-  // Update step visibility with fluid spring slide
-  for (let i = 1; i <= 6; i++) {
+  for (let i = 1; i <= 4; i++) {
     const pane = document.getElementById(`step-pane-${i}`);
     if (pane) {
       if (i === step) {
-        pane.classList.remove('hidden');
-        pane.classList.remove('step-slide-forward', 'step-slide-backward');
+        pane.classList.remove('hidden', 'step-slide-forward', 'step-slide-backward');
         void pane.offsetWidth;
-        if (step > previousStep) {
-          pane.classList.add('step-slide-forward');
-        } else if (step < previousStep) {
-          pane.classList.add('step-slide-backward');
-        }
+        if (step > previousStep) pane.classList.add('step-slide-forward');
+        else if (step < previousStep) pane.classList.add('step-slide-backward');
       } else {
         pane.classList.add('hidden');
         pane.classList.remove('step-slide-forward', 'step-slide-backward');
@@ -754,89 +792,143 @@ function goToStep(step, pushHistory = true) {
     }
   }
 
-  // Update Progress Tracker Bubbles
+  const displayStep = Math.min(step, 3);
   document.querySelectorAll('.step-indicator').forEach(ind => {
-    const s = parseInt(ind.getAttribute('data-step'));
+    const s = parseInt(ind.getAttribute('data-step'), 10);
     const bubble = ind.querySelector('.step-bubble');
     const label = ind.querySelector('span');
-
     if (s < step) {
       bubble.className = 'step-bubble w-8 h-8 rounded-full bg-emerald-500 text-white font-bold flex items-center justify-center text-xs shadow-lg';
       bubble.innerHTML = '<iconify-icon icon="lucide:check" width="14" height="14"></iconify-icon>';
-      if (label) label.className = 'hidden sm:block text-[11px] font-semibold text-emerald-400';
-    } else if (s === step) {
+      if (label) label.className = 'text-xs font-semibold text-emerald-400';
+    } else if (s === displayStep) {
       bubble.className = 'step-bubble w-8 h-8 rounded-full bg-gold text-midnight font-bold flex items-center justify-center text-xs shadow-lg';
       bubble.innerHTML = s;
-      if (label) label.className = 'hidden sm:block text-[11px] font-bold text-gold';
+      if (label) label.className = 'text-xs font-bold text-gold';
     } else {
       bubble.className = 'step-bubble w-8 h-8 rounded-full bg-elevated text-slate-400 font-bold flex items-center justify-center text-xs border border-slate-700';
       bubble.innerHTML = s;
-      if (label) label.className = 'hidden sm:block text-[11px] font-medium text-slate-400';
+      if (label) label.className = 'text-xs font-medium text-slate-400';
     }
   });
 
   const progressBar = document.getElementById('step-progress-bar');
-  if (progressBar) {
-    const pct = ((step - 1) / 5) * 100;
-    progressBar.style.width = `${pct}%`;
-  }
+  if (progressBar) progressBar.style.width = `${((displayStep - 1) / 2) * 100}%`;
 
-  // Mobile Sticky Header Step Update
-  const stepNames = {
-    1: 'Service & Route',
-    2: 'Vehicle Selection',
-    3: 'Options & Extras',
-    4: 'Passenger Info',
-    5: 'Review & In-Line Edit',
-    6: 'Confirmation'
-  };
+  const stepNames = { 1: 'Your Trip', 2: 'Choose Vehicle', 3: 'Details & Review', 4: 'Confirmation' };
   const mobStepNum = document.getElementById('mobile-step-num');
   const mobStepName = document.getElementById('mobile-step-name');
   const mobStepInd = document.getElementById('mobile-step-indicator');
   const mobStickyProgress = document.getElementById('mobile-sticky-progress-bar');
-  if (mobStepNum) mobStepNum.textContent = step;
+  if (mobStepNum) mobStepNum.textContent = displayStep;
   if (mobStepName) mobStepName.textContent = stepNames[step] || '';
-  if (mobStepInd) mobStepInd.textContent = `Step ${step} of 6`;
-  if (mobStickyProgress) {
-    const pct = ((step - 1) / 5) * 100;
-    mobStickyProgress.style.width = `${pct}%`;
-  }
+  if (mobStepInd) mobStepInd.textContent = step === 4 ? 'Confirmed' : `Step ${displayStep} of 3`;
+  if (mobStickyProgress) mobStickyProgress.style.width = `${((displayStep - 1) / 2) * 100}%`;
 
-  // Prev Button visibility
   const prevBtn = document.getElementById('btn-step-prev');
   if (prevBtn) {
-    if (step > 1 && step < 6) prevBtn.classList.remove('invisible');
+    if (step > 1 && step < 4) prevBtn.classList.remove('invisible');
     else prevBtn.classList.add('invisible');
   }
 
-  // Next Button Copy & Visibility
   const nextBtn = document.getElementById('btn-step-next');
+  const mobNextLabel = document.getElementById('mobile-sticky-btn-label');
   const navFooter = document.getElementById('stepper-nav-footer');
+  const mobStickyBar = document.getElementById('mobile-sticky-summary');
+
   if (nextBtn) {
-    if (step === 5) {
-      nextBtn.innerHTML = `<span>Request Booking Confirmation — Pay After Approval</span> <iconify-icon icon="lucide:shield-check" width="18" height="18"></iconify-icon>`;
-      nextBtn.className = 'btn-gold text-xs sm:text-sm py-3 px-6 shadow-xl w-full sm:w-auto';
+    if (step === 3) {
+      nextBtn.innerHTML = `<span>Confirm Booking</span> <iconify-icon icon="lucide:shield-check" width="18" height="18"></iconify-icon>`;
+      if (mobNextLabel) mobNextLabel.textContent = 'Confirm Booking';
     } else {
-      nextBtn.innerHTML = `<span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>`;
-      nextBtn.className = 'btn-gold text-xs sm:text-sm py-2.5 px-6 min-h-[44px]';
+      nextBtn.innerHTML = `<span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>`;
+      if (mobNextLabel) mobNextLabel.textContent = 'Continue';
     }
   }
 
   if (navFooter) {
-    if (step === 6) navFooter.classList.add('hidden');
+    if (step === 4) navFooter.classList.add('hidden');
     else navFooter.classList.remove('hidden');
   }
+  if (mobStickyBar) {
+    if (step === 4) mobStickyBar.classList.add('hidden');
+    else mobStickyBar.classList.remove('hidden');
+  }
 
-  // History & Session persistence
   if (pushHistory) {
     window.history.pushState({ stage: step }, '', '#step-' + step);
   }
+  appState.currentStep = step;
+  saveBookingDraft();
+  updateAllSummaries();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function validateAndSubmitStep3() {
+  const errBox = document.getElementById('step3-error');
+  const errText = document.getElementById('step3-error-text');
+  const showErr = (msg) => {
+    if (errBox && errText) {
+      errText.textContent = msg;
+      errBox.classList.remove('hidden');
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      alert(msg);
+    }
+  };
+  if (errBox) errBox.classList.add('hidden');
+
+  const name = document.getElementById('cust-name')?.value.trim();
+  const email = document.getElementById('cust-email')?.value.trim();
+  const cc = document.getElementById('cust-phone-cc')?.value || '';
+  const phoneRaw = document.getElementById('cust-phone')?.value.trim() || '';
+  const fullPhone = phoneRaw.startsWith('+') ? phoneRaw : `${cc} ${phoneRaw}`.trim();
+  const digits = fullPhone.replace(/\D/g, '');
+
+  if (!name || name.length < 2) {
+    showErr('Please enter your full name (at least 2 characters).');
+    return;
+  }
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!email || !emailRegex.test(email)) {
+    showErr('Please enter a valid email address.');
+    return;
+  }
+  if (digits.length < 7) {
+    showErr('Please enter a valid mobile number (at least 7 digits).');
+    return;
+  }
+
+  appState.customer.fullName = name;
+  appState.customer.email = email;
+  appState.customer.phoneNumber = fullPhone;
+  const commRadio = document.querySelector('input[name="comm-channel"]:checked');
+  if (commRadio) appState.customer.commChannel = commRadio.value;
+  appState.customer.specialRequests = document.getElementById('cust-notes')?.value || '';
+  appState.customer.companyName = document.getElementById('cust-company')?.value || '';
+  appState.customer.taxNumber = document.getElementById('cust-tax')?.value || '';
+  appState.customer.billingStreet = document.getElementById('cust-street')?.value || '';
+
   try {
-    sessionStorage.setItem('petrans_booking_state', JSON.stringify(appState));
+    const customerProfile = {
+      fullName: name,
+      email,
+      phoneNumber: fullPhone,
+      preferredLanguage: appState.customer.language,
+      companyName: appState.customer.companyName,
+      taxNumber: appState.customer.taxNumber,
+      billingStreet: appState.customer.billingStreet
+    };
+    localStorage.setItem('petrans_saved_customer', JSON.stringify(customerProfile));
+    fetch('/api/customers', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(customerProfile)
+    }).catch(() => {});
   } catch (e) {}
 
-  appState.currentStep = step;
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  saveBookingDraft();
+  submitBooking();
 }
 
 // Capacity Safeguard & Auto-Upgrade Logic
@@ -994,7 +1086,169 @@ function applyInlineContact() {
 }
 
 // Update Stage 5 Summary Screen
-function updateStep5Summary() {
+function formatFixedDateTime(dateStr, timeStr) {
+  if (!dateStr) return `Select Date, ${timeStr || '10:00'}`;
+  const parts = dateStr.split('-');
+  if (parts.length !== 3) return `${dateStr}, ${timeStr || '10:00'}`;
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+  return `${parts[2]} ${months[mIdx]} ${parts[0]}, ${timeStr || '10:00'}`;
+}
+
+function saveBookingDraft() {
+  try {
+    localStorage.setItem('petrans-booking-draft', JSON.stringify(appState));
+    sessionStorage.setItem('petrans_booking_state', JSON.stringify(appState));
+  } catch (e) {}
+}
+
+function restoreBookingDraft() {
+  try {
+    const raw = localStorage.getItem('petrans-booking-draft');
+    if (!raw) return;
+    const saved = JSON.parse(raw);
+    if (!saved || typeof saved !== 'object') return;
+    Object.assign(appState, saved, { currentStep: 1 });
+    const pIn = document.getElementById('step1-pickup');
+    const dIn = document.getElementById('step1-dropoff');
+    const dtIn = document.getElementById('step1-date');
+    const tmIn = document.getElementById('step1-time');
+    if (pIn && appState.pickupAddress) pIn.value = appState.pickupAddress;
+    if (dIn && appState.dropoffAddress) dIn.value = appState.dropoffAddress;
+    if (dtIn && appState.pickupDate) dtIn.value = appState.pickupDate;
+    if (tmIn && appState.pickupTime) tmIn.value = appState.pickupTime;
+    const paxEl = document.getElementById('step2-pax-count');
+    const lugEl = document.getElementById('step2-luggage-count');
+    const cabEl = document.getElementById('step2-cabin-count');
+    if (paxEl) paxEl.textContent = appState.passengerCount;
+    if (lugEl) lugEl.textContent = appState.largeLuggageCount;
+    if (cabEl) cabEl.textContent = appState.cabinBagsCount;
+    syncVehicleCardSelection();
+  } catch (e) {}
+}
+
+function setupCustomLocationFields() {
+  if (!window.PETRANS_LOCATIONS) return;
+  const pIn = document.getElementById('step1-pickup');
+  const pList = document.getElementById('pickup-suggestions');
+  const dIn = document.getElementById('step1-dropoff');
+  const dList = document.getElementById('dropoff-suggestions');
+
+  if (pIn && pList) {
+    window.PETRANS_LOCATIONS.attachLocationAutocomplete(pIn, pList, (loc) => {
+      appState.pickupAddress = loc.label;
+      appState.pickupLoc = loc;
+      recalculateCustomRoute();
+    });
+  }
+  if (dIn && dList) {
+    window.PETRANS_LOCATIONS.attachLocationAutocomplete(dIn, dList, (loc) => {
+      appState.dropoffAddress = loc.label;
+      appState.dropoffLoc = loc;
+      recalculateCustomRoute();
+    });
+  }
+}
+
+async function recalculateCustomRoute() {
+  if (appState.serviceType === 'TOUR') {
+    updateAllSummaries();
+    return;
+  }
+  if (window.PETRANS_LOCATIONS && appState.pickupLoc?.lat != null && appState.dropoffLoc?.lat != null) {
+    const routed = await window.PETRANS_LOCATIONS.routeBetween(appState.pickupLoc, appState.dropoffLoc);
+    if (routed) {
+      appState.distanceKm = routed.distanceKm;
+      appState.durationText = routed.durationText;
+      appState.routeGeom = routed.geometry;
+      appState.routeApprox = routed.approx;
+      const mapEl = document.getElementById('step1-route-map');
+      window.PETRANS_LOCATIONS.renderRoutePreviewMap(mapEl, appState.pickupLoc, appState.dropoffLoc, routed.geometry);
+    }
+  }
+  updateAllSummaries();
+}
+
+window.openPickupMapPin = function() {
+  if (!window.PETRANS_LOCATIONS) return;
+  window.PETRANS_LOCATIONS.openLocationMapModal({
+    title: 'Pin Pickup Location',
+    initialLoc: appState.pickupLoc,
+    pickupLoc: appState.pickupLoc,
+    dropoffLoc: appState.dropoffLoc,
+    routeGeom: appState.routeGeom,
+    onConfirm: (loc) => {
+      appState.pickupLoc = loc;
+      appState.pickupAddress = loc.label;
+      const pIn = document.getElementById('step1-pickup');
+      if (pIn) pIn.value = loc.label;
+      recalculateCustomRoute();
+    }
+  });
+};
+
+window.openDropoffMapPin = function() {
+  if (!window.PETRANS_LOCATIONS) return;
+  window.PETRANS_LOCATIONS.openLocationMapModal({
+    title: 'Pin Destination Location',
+    initialLoc: appState.dropoffLoc,
+    pickupLoc: appState.pickupLoc,
+    dropoffLoc: appState.dropoffLoc,
+    routeGeom: appState.routeGeom,
+    onConfirm: (loc) => {
+      appState.dropoffLoc = loc;
+      appState.dropoffAddress = loc.label;
+      const dIn = document.getElementById('step1-dropoff');
+      if (dIn) dIn.value = loc.label;
+      recalculateCustomRoute();
+    }
+  });
+};
+
+window.swapLocations = function() {
+  const tmpAddr = appState.pickupAddress;
+  const tmpLoc = appState.pickupLoc;
+  appState.pickupAddress = appState.dropoffAddress;
+  appState.pickupLoc = appState.dropoffLoc;
+  appState.dropoffAddress = tmpAddr;
+  appState.dropoffLoc = tmpLoc;
+  const pIn = document.getElementById('step1-pickup');
+  const dIn = document.getElementById('step1-dropoff');
+  if (pIn) pIn.value = appState.pickupAddress;
+  if (dIn) dIn.value = appState.dropoffAddress;
+  recalculateCustomRoute();
+};
+
+window.toggleMobileSummaryDrawer = function() {
+  const drawer = document.getElementById('mobile-summary-drawer');
+  if (drawer) drawer.classList.toggle('hidden');
+};
+
+function buildBreakdownHtml(quote) {
+  const lines = [];
+  const baseLabel = appState.serviceType === 'TOUR'
+    ? (TOURS_DB[appState.tourKey]?.title || 'Private Day Tour')
+    : `Base Distance (${appState.distanceKm} km)`;
+  lines.push(`<div class="flex justify-between"><span>${baseLabel}</span><span class="font-mono text-snow">€${quote.baseFare.toFixed(2)}</span></div>`);
+  if (appState.intermediateStops > 0) {
+    lines.push(`<div class="flex justify-between"><span>Intermediate Stops (${appState.intermediateStops})</span><span class="font-mono text-snow">€${quote.stopsFee.toFixed(2)}</span></div>`);
+  }
+  const seatCount = (appState.childSeats.baby || 0) + (appState.childSeats.child || 0) + (appState.childSeats.booster || 0);
+  if (seatCount > 0) {
+    lines.push(`<div class="flex justify-between text-emerald-400"><span>Child / Booster Seats (${seatCount})</span><span class="font-semibold">Free</span></div>`);
+  }
+  if (appState.skiEquipment > 0) {
+    lines.push(`<div class="flex justify-between text-emerald-400"><span>Ski / Snowboard Gear (${appState.skiEquipment})</span><span class="font-semibold">Free</span></div>`);
+  }
+  lines.push(`<div class="flex justify-between text-emerald-400"><span>Tolls, Vignette &amp; 20% VAT</span><span>Included</span></div>`);
+  if (quote.discountAmount > 0) {
+    const discLabel = appState.paymentMethod === 'PAY_TO_DRIVER_CASH' ? 'Cash Payment Discount (5%)' : 'Return Discount (5%)';
+    lines.push(`<div class="flex justify-between text-emerald-400 font-semibold"><span>${discLabel}</span><span class="font-mono">-€${quote.discountAmount.toFixed(2)}</span></div>`);
+  }
+  return lines.join('');
+}
+
+function updateAllSummaries() {
   const quote = calculateClientPrice(
     appState.serviceType,
     appState.distanceKm,
@@ -1004,85 +1258,81 @@ function updateStep5Summary() {
     appState.tourHours,
     appState.paymentMethod
   );
-
   appState.currentQuote = quote;
+
   const meta = VEHICLE_META[appState.vehicleCategory] || VEHICLE_META['V_CLASS'];
+  const routeDisplay = appState.serviceType === 'TOUR'
+    ? (TOURS_DB[appState.tourKey]?.title || '8-Hour Day Tour')
+    : `${appState.pickupAddress} → ${appState.dropoffAddress}`;
+  const dateDisplay = formatFixedDateTime(appState.pickupDate, appState.pickupTime);
+  const paxDisplay = `${appState.passengerCount} Passengers • ${appState.largeLuggageCount} Large • ${appState.cabinBagsCount} Cabin`;
+  const breakdownHtml = buildBreakdownHtml(quote);
+  const totalStr = `€${quote.grossTotal.toFixed(2)}`;
 
-  // Route & Service
-  const sumRoute = document.getElementById('sum-route');
-  if (sumRoute) {
-    sumRoute.textContent = appState.serviceType === 'TOUR'
-      ? (TOURS_DB[appState.tourKey]?.title || '8-Hour Day Tour')
-      : `${appState.pickupAddress} → ${appState.dropoffAddress}`;
+  // Step 1 Mini-Estimate
+  const estLine = document.getElementById('step1-estimate-line');
+  const estPrice = document.getElementById('step1-estimate-price');
+  if (estLine) {
+    const prefix = appState.routeApprox ? 'approx. ' : '';
+    estLine.textContent = `${appState.dropoffAddress} • ${prefix}${appState.distanceKm} km · about ${appState.durationText}`;
   }
+  if (estPrice) estPrice.textContent = totalStr;
 
-  const sumBadge = document.getElementById('sum-service-badge');
-  if (sumBadge) {
-    sumBadge.textContent = appState.serviceType === 'TOUR'
-      ? '8-Hour Private Day Tour'
-      : appState.serviceType === 'RETURN'
-      ? 'Return Journey (-5%)'
-      : 'One-Way Transfer';
-  }
+  // Step 2 Per-Vehicle Live Prices
+  document.querySelectorAll('[data-veh-price]').forEach((el) => {
+    const cat = el.getAttribute('data-veh-price');
+    const vQuote = calculateClientPrice(
+      appState.serviceType,
+      appState.distanceKm,
+      appState.intermediateStops,
+      cat,
+      appState.tourKey,
+      appState.tourHours,
+      appState.paymentMethod
+    );
+    el.textContent = `€${vQuote.grossTotal.toFixed(2)}`;
+  });
 
-  const sumDateTime = document.getElementById('sum-datetime');
-  if (sumDateTime) {
-    sumDateTime.textContent = `${appState.pickupDate || 'Selected Date'} at ${appState.pickupTime || '14:30'} CET`;
-  }
+  // Desktop Sticky Summary
+  const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
+  const setHtml = (id, val) => { const e = document.getElementById(id); if (e) e.innerHTML = val; };
+  setTxt('sticky-service-badge', appState.serviceType === 'TOUR' ? 'Day Tour' : appState.serviceType === 'RETURN' ? 'Return (-5%)' : 'One-Way');
+  setTxt('sticky-route', routeDisplay);
+  setTxt('sticky-datetime', dateDisplay);
+  setTxt('sticky-pax-bags', paxDisplay);
+  setTxt('sticky-vehicle', `${meta.name} (${meta.subtitle.split('(')[0].trim()})`);
+  setHtml('sticky-breakdown-lines', breakdownHtml);
+  setTxt('sticky-total-desktop', totalStr);
+
+  // Mobile Sticky Bottom Summary
+  setTxt('mobile-sum-route', routeDisplay);
+  setTxt('mobile-sum-pax', paxDisplay);
+  setHtml('mobile-sum-lines', breakdownHtml);
+  setTxt('sticky-total-mobile', totalStr);
+
+  // Step 3 Review Box (identical breakdown & total)
+  setTxt('sum-service-badge', appState.serviceType === 'TOUR' ? '8-Hour Private Day Tour' : appState.serviceType === 'RETURN' ? 'Return Journey (-5%)' : 'One-Way Driver Transfer');
+  setTxt('sum-vehicle-name', meta.name);
+  setTxt('sum-route', routeDisplay);
+  setTxt('sum-datetime', dateDisplay);
+  setTxt('sum-capacity', paxDisplay);
+  setHtml('sum-breakdown-lines', breakdownHtml);
+  setTxt('sum-gross-total', totalStr);
 
   const sumFlightRow = document.getElementById('sum-flight-row');
   const sumFlight = document.getElementById('sum-flight');
   if (appState.flightNumber) {
     if (sumFlightRow) sumFlightRow.classList.remove('hidden');
     if (sumFlight) sumFlight.textContent = appState.flightNumber;
-  } else {
-    if (sumFlightRow) sumFlightRow.classList.add('hidden');
+  } else if (sumFlightRow) {
+    sumFlightRow.classList.add('hidden');
   }
 
-  // Vehicle
-  const sumVehName = document.getElementById('sum-vehicle-name');
-  const sumVehSub = document.getElementById('sum-vehicle-sub');
-  const sumCapacity = document.getElementById('sum-capacity');
-  if (sumVehName) sumVehName.textContent = meta.name;
-  if (sumVehSub) sumVehSub.textContent = meta.subtitle;
-  if (sumCapacity) sumCapacity.textContent = `${appState.passengerCount} Passengers • ${appState.largeLuggageCount} Large Bags`;
+  saveBookingDraft();
+}
 
-  // Financial Breakdown
-  const sumBase = document.getElementById('sum-base-fare');
-  const sumVat = document.getElementById('sum-vat');
-  const sumGross = document.getElementById('sum-gross-total');
-  const sumRateNote = document.getElementById('sum-rate-note');
-
-  if (sumBase) sumBase.textContent = `€${quote.baseFare.toFixed(2)}`;
-  if (sumVat) sumVat.textContent = `€${quote.vatAmount.toFixed(2)}`;
-  if (sumGross) sumGross.textContent = `€${quote.grossTotal.toFixed(2)}`;
-  const sumDiscountRow = document.getElementById('sum-discount-row');
-  const sumDiscountLabel = document.getElementById('sum-discount-label');
-  const sumDiscountAmount = document.getElementById('sum-discount-amount');
-  if (sumDiscountRow) {
-    if (quote.discountAmount > 0) {
-      sumDiscountRow.classList.remove('hidden');
-      if (sumDiscountLabel) {
-        sumDiscountLabel.textContent = appState.paymentMethod === 'PAY_TO_DRIVER_CASH'
-          ? 'Cash Payment Discount (5%)'
-          : 'Applied Discount';
-      }
-      if (sumDiscountAmount) sumDiscountAmount.textContent = `-€${quote.discountAmount.toFixed(2)}`;
-    } else {
-      sumDiscountRow.classList.add('hidden');
-    }
-  }
-  if (sumRateNote) {
-    sumRateNote.textContent = appState.serviceType === 'TOUR'
-      ? 'Fixed 8h Private Tour'
-      : 'Fixed Guaranteed Fare (Base Floor: €45.00)';
-  }
-
-  // Contact Details
-  const sumCustName = document.getElementById('sum-cust-name');
-  const sumCustContact = document.getElementById('sum-cust-contact');
-  if (sumCustName) sumCustName.textContent = appState.customer.fullName || 'Guest Driver Client';
-  if (sumCustContact) sumCustContact.textContent = `${appState.customer.email || 'email@example.com'} • ${appState.customer.phoneNumber || '+43...'}`;
+function updateStep5Summary() {
+  updateAllSummaries();
 }
 
 // Counter Adjustments
@@ -1096,7 +1346,7 @@ function adjustPax(delta) {
     if (inlinePax) inlinePax.textContent = newVal;
   }
   checkCapacityWarning();
-  if (appState.currentStep === 5) updateStep5Summary();
+  updateAllSummaries();
 }
 
 function adjustLuggage(delta) {
@@ -1109,7 +1359,7 @@ function adjustLuggage(delta) {
     if (inlineLug) inlineLug.textContent = newVal;
   }
   checkCapacityWarning();
-  if (appState.currentStep === 5) updateStep5Summary();
+  updateAllSummaries();
 }
 
 function adjustCabin(delta) {
@@ -1120,7 +1370,7 @@ function adjustCabin(delta) {
     if (countEl) countEl.textContent = newVal;
   }
   checkCapacityWarning();
-  if (appState.currentStep === 5) updateStep5Summary();
+  updateAllSummaries();
 }
 
 function adjustStops(delta) {
@@ -1130,6 +1380,7 @@ function adjustStops(delta) {
     const countEl = document.getElementById('step1-stops-count');
     if (countEl) countEl.textContent = newVal;
   }
+  updateAllSummaries();
 }
 
 function adjustAddon(type, delta) {
@@ -1158,7 +1409,7 @@ function adjustAddon(type, delta) {
     const el = document.getElementById('addon-ski-count');
     if (el) el.textContent = newVal;
   }
-  if (appState.currentStep === 5) updateStep5Summary();
+  updateAllSummaries();
 }
 
 function toggleCompanyInvoice() {
@@ -1231,7 +1482,7 @@ async function submitBooking() {
 
       if (confRef) confRef.textContent = data.booking.reference;
       if (confRoute) confRoute.textContent = routeDisplay;
-      if (confDateTime) confDateTime.textContent = `${appState.pickupDate} at ${appState.pickupTime} CET`;
+      if (confDateTime) confDateTime.textContent = formatFixedDateTime(appState.pickupDate, appState.pickupTime);
       if (confVehicle) confVehicle.textContent = meta.name;
       if (confTotal) confTotal.textContent = `€${quote.grossTotal.toFixed(2)}`;
 
@@ -1240,7 +1491,7 @@ async function submitBooking() {
       );
       if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 
-      goToStep(6);
+      goToStep(4);
     } else {
       alert(`Booking Submission Alert: ${data.error}`);
     }
@@ -1253,6 +1504,7 @@ function resetBookingEngine() {
   appState.currentStep = 1;
   try {
     sessionStorage.removeItem('petrans_booking_state');
+    localStorage.removeItem('petrans-booking-draft');
   } catch (e) {}
   goToStep(1);
   window.scrollTo({ top: 0, behavior: 'smooth' });
