@@ -305,18 +305,18 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <text x="0" y="84" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="800" fill="#DFBF77" letter-spacing="2.2">CEO &amp; LEAD CHAUFFEUR</text>
     <line x1="0" y1="104" x2="270" y2="104" stroke="#C5A059" stroke-width="3" />
 
-    <g transform="translate(0, 138)" font-family="'Plus Jakarta Sans', sans-serif" font-size="19.5" fill="#FFFFFF">
+    <g transform="translate(0, 138)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
         {icon(ICON_CAR, "#DFBF77", 0, -2, 1.0)}
-        <text x="34" y="18" font-weight="800">Mercedes V-Class &amp; E-Class</text>
+        <text x="34" y="18" font-weight="800">Ski &amp; Hotel Transfers</text>
       </g>
       <g transform="translate(0, 44)">
         {icon(ICON_PLANE, "#DFBF77", 0, -2, 1.0)}
-        <text x="34" y="18" font-weight="800">Salzburg Airport Transfers</text>
+        <text x="34" y="18" font-weight="800">Airport Transfers</text>
       </g>
       <g transform="translate(0, 88)">
         {icon(ICON_MOUNTAIN, "#DFBF77", 0, -2, 1.0)}
-        <text x="34" y="18" font-weight="800">Hallstatt &amp; Alpine Tours</text>
+        <text x="34" y="18" font-weight="800">Tours &amp; Sightseeing</text>
       </g>
     </g>
   </g>
