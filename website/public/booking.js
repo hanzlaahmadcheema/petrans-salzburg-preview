@@ -149,7 +149,6 @@ const appState = {
   cabinBagsCount: 2,
   childSeats: { baby: 0, child: 0, booster: 0 },
   skiEquipment: 0,
-  wheelchair: false,
   hospitality: { water: 'STILL', temp: 'STANDARD' },
   customer: {
     fullName: '',
@@ -1195,7 +1194,6 @@ async function submitBooking() {
     childSeatsCount: (appState.childSeats.baby || 0) + (appState.childSeats.child || 0),
     boosterSeatsCount: appState.childSeats.booster || 0,
     skiEquipmentCount: appState.skiEquipment || 0,
-    wheelchairAccommodated: document.getElementById('addon-wheelchair')?.checked || false,
     specialRequests: appState.customer.specialRequests,
     customer: appState.customer,
     paymentMethod: appState.paymentMethod

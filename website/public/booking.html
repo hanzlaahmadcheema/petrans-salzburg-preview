@@ -560,29 +560,16 @@
               </div>
             </div>
 
-            <!-- Ski Gear & Wheelchair -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <span class="text-sm font-bold text-snow block">Ski & Snowboard Equipment</span>
-                  <span class="text-xs text-emerald-400">Free transport in Mercedes V-Class / Vito</span>
-                </div>
-                <div class="flex items-center gap-2">
-                  <button type="button" onclick="adjustAddon('ski', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
-                  <span id="addon-ski-count" class="font-mono text-sm text-snow w-4 text-center">0</span>
-                  <button type="button" onclick="adjustAddon('ski', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
-                </div>
+            <!-- Ski & Snowboard Equipment -->
+            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between">
+              <div>
+                <span class="text-sm font-bold text-snow block">Ski & Snowboard Equipment</span>
+                <span class="text-xs text-emerald-400">Free transport in Mercedes V-Class / Vito</span>
               </div>
-
-              <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between">
-                <div>
-                  <span class="text-sm font-bold text-snow block">Foldable Wheelchair</span>
-                  <span class="text-xs text-slate-400">Accommodated in boot at no extra cost</span>
-                </div>
-                <label for="addon-wheelchair" class="inline-flex items-center justify-center cursor-pointer min-h-[44px] min-w-[48px] select-none shrink-0">
-                  <input type="checkbox" id="addon-wheelchair" class="sr-only peer" aria-label="Foldable wheelchair transport">
-                  <div class="relative w-11 h-6 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-0.5 after:left-0.5 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all duration-300 peer-checked:bg-gold"></div>
-                </label>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adjustAddon('ski', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
+                <span id="addon-ski-count" class="font-mono text-sm text-snow w-4 text-center">0</span>
+                <button type="button" onclick="adjustAddon('ski', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
               </div>
             </div>
 

@@ -174,7 +174,6 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     childSeatsCount: parseInt(data.childSeatsCount) || 0,
     boosterSeatsCount: parseInt(data.boosterSeatsCount) || 0,
     skiEquipmentCount: parseInt(data.skiEquipmentCount) || 0,
-    wheelchairAccommodated: !!data.wheelchairAccommodated,
     specialRequests: data.specialRequests || '',
     vehicleCategory,
     paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CARD',

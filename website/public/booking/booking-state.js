@@ -102,7 +102,6 @@ const DEFAULT_STATE = {
   childSeats: 0,
   boosterSeats: 0,
   skiEquipment: 0,
-  wheelchair: false,
   specialRequests: '',
   customer: {
     fullName: '',
