@@ -152,7 +152,7 @@
       <a href="/" class="flex items-center group min-h-[44px]">
         <div>
           <span class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-snow block leading-none">PETRANS</span>
-          <span class="text-[9px] font-sans font-semibold tracking-widest text-gold uppercase block mt-1">Salzburg Chauffeur</span>
+          <span class="text-[9px] font-sans font-semibold tracking-widest text-gold uppercase block mt-1">Salzburg Driver</span>
         </div>
       </a>
 
@@ -169,7 +169,7 @@
         </div>
       </div>
 
-      <!-- Chauffeur Hotline -->
+      <!-- Driver Hotline -->
       <a href="tel:+436601640064" class="text-xs text-gold font-bold flex items-center gap-1.5 bg-gold/10 border border-gold/30 hover:border-gold px-3 py-2 rounded-lg min-h-[44px]">
         <iconify-icon icon="lucide:phone-call" width="14" height="14"></iconify-icon>
         <span class="hidden md:inline">+43 660 1640064</span>
@@ -368,7 +368,7 @@
   <footer class="bg-surface/90 border-t border-slate-800 py-6 px-4 text-center text-xs text-slate-500 relative z-10">
     <div class="max-w-4xl mx-auto space-y-2">
       <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
-        <div>PETRANS Taxi & Tour Salzburg e.U. • WKO Licensed Chauffeur</div>
+        <div>PETRANS Taxi & Tour Salzburg e.U. • WKO Licensed Driver</div>
         <div class="text-slate-400">FAGG § 8 Compliant • Zero Upfront Payment Today</div>
       </div>
       <div class="pt-2 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal max-w-2xl mx-auto">
@@ -424,7 +424,7 @@
       document.getElementById('check-childseat').checked = (s.childSeats > 0);
       document.getElementById('check-skigear').checked = (s.skiEquipment > 0);
 
-      document.getElementById('banner-service-type').textContent = s.serviceType === 'TOUR' ? '8-Hour Private Day Tour' : (s.serviceType === 'RETURN' ? 'Return Chauffeur Transfer (5% Off)' : 'One-Way Private Transfer');
+      document.getElementById('banner-service-type').textContent = s.serviceType === 'TOUR' ? '8-Hour Private Day Tour' : (s.serviceType === 'RETURN' ? 'Return Driver Transfer (5% Off)' : 'One-Way Private Transfer');
       document.getElementById('banner-route-title').textContent = `${s.pickupAddress} → ${s.dropoffAddress}`;
       document.getElementById('banner-route-meta').textContent = `${s.distanceKm} km • ~${s.durationText} • ${bookingManager.getVehicleAsset().name}`;
     }

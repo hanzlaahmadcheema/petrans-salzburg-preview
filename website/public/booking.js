@@ -103,7 +103,7 @@ window.selectQuickDropoff = function(address, distance, duration) {
 const VEHICLE_META = {
   'E_CLASS': {
     name: 'Mercedes-Benz E-Class',
-    subtitle: 'Executive Chauffeur Sedan',
+    subtitle: 'Executive Driver Sedan',
     ratePerKm: 2.50,
     maxPax: 3,
     maxLuggage: 2,
@@ -111,7 +111,7 @@ const VEHICLE_META = {
   },
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'VIP Chauffeur Minivan',
+    subtitle: 'VIP Driver Minivan',
     ratePerKm: 2.60,
     maxPax: 8,
     maxLuggage: 8,
@@ -236,7 +236,7 @@ function hydrateBookingFromUrl() {
       appState.serviceType = sKey;
       if (sKey === 'HOURLY') {
         appState.tourHours = parseInt(params.get('hours')) || 4;
-        preselectedNote = `Hourly As-Directed Chauffeur: ${appState.tourHours} Hours Pre-selected.`;
+        preselectedNote = `Hourly As-Directed Driver: ${appState.tourHours} Hours Pre-selected.`;
       }
       const optBtn = document.querySelector(`.service-opt-btn[data-val="${sKey}"]`);
       if (optBtn) optBtn.click();
@@ -1073,7 +1073,7 @@ function updateStep5Summary() {
   // Contact Details
   const sumCustName = document.getElementById('sum-cust-name');
   const sumCustContact = document.getElementById('sum-cust-contact');
-  if (sumCustName) sumCustName.textContent = appState.customer.fullName || 'Guest Chauffeur Client';
+  if (sumCustName) sumCustName.textContent = appState.customer.fullName || 'Guest Driver Client';
   if (sumCustContact) sumCustContact.textContent = `${appState.customer.email || 'email@example.com'} • ${appState.customer.phoneNumber || '+43...'}`;
 }
 

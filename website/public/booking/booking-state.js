@@ -40,7 +40,7 @@ const VEHICLES_DB = {
   'E_CLASS': {
     slug: 'e-class',
     name: 'Mercedes-Benz E-Class',
-    badge: 'Executive Chauffeur Sedan',
+    badge: 'Executive Driver Sedan',
     subtitle: 'Obsidian Black Metallic • W214 Series',
     ratePerKm: 2.50,
     baseFloor: 45.00,
@@ -54,7 +54,7 @@ const VEHICLES_DB = {
   'V_CLASS': {
     slug: 'v-class',
     name: 'Mercedes-Benz V-Class',
-    badge: 'Exclusive VIP Chauffeur',
+    badge: 'Exclusive VIP Driver',
     subtitle: 'Obsidian Black Metallic • W447 Exclusive',
     ratePerKm: 2.60,
     baseFloor: 45.00,

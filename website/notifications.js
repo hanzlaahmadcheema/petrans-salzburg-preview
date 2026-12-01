@@ -79,7 +79,7 @@ function buildCustomerEmail(booking) {
           <tr>
             <td style="background-color: #0B0F19; padding: 28px 32px; border-bottom: 1px solid rgba(197, 160, 89, 0.25); text-align: center;">
               <h1 style="margin: 0; font-size: 24px; letter-spacing: 2px; color: #C5A059; text-transform: uppercase; font-family: Georgia, serif;">PETRANS</h1>
-              <p style="margin: 4px 0 0 0; font-size: 11px; letter-spacing: 1.5px; color: #94A3B8; text-transform: uppercase;">Taxi &amp; Tour Salzburg • Chauffeur Service</p>
+              <p style="margin: 4px 0 0 0; font-size: 11px; letter-spacing: 1.5px; color: #94A3B8; text-transform: uppercase;">Taxi &amp; Tour Salzburg • Driver Service</p>
             </td>
           </tr>
 
@@ -91,7 +91,7 @@ function buildCustomerEmail(booking) {
               </span>
               <p style="margin: 16px 0 0 0; font-size: 14px; color: #E2E8F0; line-height: 1.6;">
                 Dear <strong>${escapeHtml(booking.customer?.fullName || 'Valued Guest')}</strong>,<br>
-                Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief chauffeur, <strong>Omer Farooq</strong>.
+                Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, <strong>Omer Farooq</strong>.
               </p>
               <div style="margin-top: 12px; font-size: 13px; color: #94A3B8;">
                 Booking Reference: <strong style="color: #F8FAFC; font-family: monospace; font-size: 15px;">${escapeHtml(booking.reference)}</strong>
@@ -142,17 +142,17 @@ function buildCustomerEmail(booking) {
             </td>
           </tr>
 
-          <!-- Chauffeur Meeting Point & Flight Delay Policy -->
+          <!-- Driver Meeting Point & Flight Delay Policy -->
           <tr>
             <td style="padding: 8px 32px 16px 32px;">
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: rgba(197, 160, 89, 0.08); border-left: 3px solid #C5A059; padding: 14px 16px; border-radius: 4px;">
                 <tr>
                   <td>
-                    <div style="font-size: 12px; font-weight: 700; color: #C5A059; text-transform: uppercase; letter-spacing: 0.5px;">Chauffeur Meet &amp; Greet Policy</div>
+                    <div style="font-size: 12px; font-weight: 700; color: #C5A059; text-transform: uppercase; letter-spacing: 0.5px;">Driver Meet &amp; Greet Policy</div>
                     <p style="margin: 4px 0 0 0; font-size: 12px; color: #CBD5E1; line-height: 1.5;">
                       ${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumber
-                        ? '<strong>Salzburg Airport Arrival Hall:</strong> Your personal chauffeur will greet you inside the Arrival Hall holding a digital Name Board with your name. We monitor your flight live—<strong>60 minutes complimentary waiting time</strong> is included from actual touchdown.'
-                        : '<strong>Direct Hotel / Address Pickup:</strong> Your chauffeur will meet you in the hotel lobby or at your doorstep at the confirmed time, with 10 minutes complimentary waiting included.'}
+                        ? '<strong>Salzburg Airport Arrival Hall:</strong> Your personal driver will greet you inside the Arrival Hall holding a digital Name Board with your name. We monitor your flight live—<strong>60 minutes complimentary waiting time</strong> is included from actual touchdown.'
+                        : '<strong>Direct Hotel / Address Pickup:</strong> Your driver will meet you in the hotel lobby or at your doorstep at the confirmed time, with 10 minutes complimentary waiting included.'}
                     </p>
                     <p style="margin: 6px 0 0 0; font-size: 11px; color: #94A3B8;">
                       Free cancellation or schedule adjustment is permitted up to 24 hours prior to scheduled pickup.
@@ -168,7 +168,7 @@ function buildCustomerEmail(booking) {
             <td style="padding: 12px 32px 28px 32px; text-align: center;">
               <a href="https://wa.me/436601640064?text=${encodeURIComponent(`Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
                  style="display: inline-block; background-color: #25D366; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 28px; border-radius: 8px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-                Chat Directly with Chauffeur Omer on WhatsApp
+                Chat Directly with Driver Omer on WhatsApp
               </a>
               <div style="margin-top: 10px; font-size: 12px; color: #94A3B8;">
                 Phone Dispatch: <a href="tel:+436601640064" style="color: #C5A059; text-decoration: none;">+43 660 1640064</a> • Available 24/7
@@ -179,7 +179,7 @@ function buildCustomerEmail(booking) {
           <!-- Sub-Footer Legal -->
           <tr>
             <td style="background-color: #0B0F19; padding: 20px 32px; border-top: 1px solid #1E293B; text-align: center; font-size: 11px; color: #64748B; line-height: 1.5;">
-              PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Chauffeur &amp; Passenger Transport.<br>
+              PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Driver &amp; Passenger Transport.<br>
               In full compliance with Austrian FAGG § 8. Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG.
             </td>
           </tr>
@@ -196,7 +196,7 @@ Status: PENDING OPERATOR CONFIRMATION
 
 Dear ${booking.customer?.fullName || 'Valued Guest'},
 
-Thank you for choosing PETRANS Salzburg. Your booking request has been received and routed directly to our chief chauffeur, Omer Farooq.
+Thank you for choosing PETRANS Salzburg. Your booking request has been received and routed directly to our chief driver, Omer Farooq.
 
 RESERVATION DETAILS:
 • Service / Route: ${routeText}
@@ -204,7 +204,7 @@ RESERVATION DETAILS:
 • Vehicle: ${booking.vehicleCategory}
 • Passengers: ${booking.passengerCount} | Large Bags: ${booking.largeLuggageCount}
 • Total Fare: €${grossTotal} (Includes 20% Austrian VAT, Vignette & Tolls)
-• Payment: ${booking.paymentMethod} (Pay upon chauffeur approval)
+• Payment: ${booking.paymentMethod} (Pay upon driver approval)
 
 MEET & GREET:
 ${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumber
@@ -213,7 +213,7 @@ ${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumb
 
 Free cancellation up to 24 hours prior to scheduled pickup time.
 
-Direct Chauffeur WhatsApp: https://wa.me/436601640064
+Direct Driver WhatsApp: https://wa.me/436601640064
 Phone Hotline: +43 660 1640064
 `;
 

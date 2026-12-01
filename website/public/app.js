@@ -75,7 +75,7 @@ function resolveRouteInfo(pickup, dropoff) {
 const VEHICLE_META = {
   'E_CLASS': {
     name: 'Mercedes-Benz E-Class',
-    subtitle: 'Executive Chauffeur Sedan',
+    subtitle: 'Executive Driver Sedan',
     ratePerKm: 2.50,
     maxPax: 3,
     maxLuggage: 2,
@@ -83,7 +83,7 @@ const VEHICLE_META = {
   },
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'VIP Chauffeur Minivan',
+    subtitle: 'VIP Driver Minivan',
     ratePerKm: 2.60,
     maxPax: 8,
     maxLuggage: 8,
@@ -288,7 +288,7 @@ const FLEET_VEHICLES = [
   {
     category: 'E_CLASS',
     slug: 'e-class',
-    badge: 'Executive Chauffeur Sedan',
+    badge: 'Executive Driver Sedan',
     name: 'Mercedes-Benz E-Class',
     subtitle: 'Obsidian Black Metallic • W214 Series',
     ratePerKm: 2.50,
@@ -306,7 +306,7 @@ const FLEET_VEHICLES = [
   {
     category: 'V_CLASS',
     slug: 'v-class',
-    badge: 'Exclusive VIP Chauffeur',
+    badge: 'Exclusive VIP Driver',
     name: 'Mercedes-Benz V-Class',
     subtitle: 'Obsidian Black Metallic • W447 Exclusive',
     ratePerKm: 2.60,
@@ -689,7 +689,7 @@ function setupEventListeners() {
     });
   }
 
-  // Mode 2: Hourly Chauffeur (As-Directed)
+  // Mode 2: Hourly Driver (As-Directed)
   const heroHourlyDuration = document.getElementById('hero-hourly-duration');
   const heroHourlyVehicle = document.getElementById('hero-hourly-vehicle');
   const heroHourlyPrice = document.getElementById('hero-hourly-price');

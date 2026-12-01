@@ -38,7 +38,7 @@ const PETRANS_PRICING = {
   // Tour Overtime Rate (per hour beyond standard 8 hours)
   TOUR_OVERTIME_RATE_PER_HOUR: 50.0,
 
-  // Hourly Chauffeur Hire Rates (As-Directed Service)
+  // Hourly Driver Hire Rates (As-Directed Service)
   HOURLY_RATES: {
     E_CLASS: 80.0,
     V_CLASS: 85.0,
@@ -55,8 +55,8 @@ const PETRANS_PRICING = {
   CAPACITIES: {
     'E_CLASS': {
       name: 'Mercedes-Benz E-Class',
-      subtitle: 'Executive Chauffeur Sedan',
-      badge: 'Executive Chauffeur Sedan',
+      subtitle: 'Executive Driver Sedan',
+      badge: 'Executive Driver Sedan',
       ratePerKm: 2.50,
       baseFloor: 45.0,
       maxPassengers: 3,
@@ -66,8 +66,8 @@ const PETRANS_PRICING = {
     },
     'V_CLASS': {
       name: 'Mercedes-Benz V-Class',
-      subtitle: 'Exclusive VIP Chauffeur',
-      badge: 'Exclusive VIP Chauffeur',
+      subtitle: 'Exclusive VIP Driver',
+      badge: 'Exclusive VIP Driver',
       ratePerKm: 2.60,
       baseFloor: 45.0,
       maxPassengers: 8,
@@ -260,7 +260,7 @@ function calculatePetransQuote(input) {
     const hours = Math.max(4, parseInt(input.hourlyHours || input.hours || input.durationHours) || 4);
     const hourlyRate = PETRANS_PRICING.HOURLY_RATES[vehicleCategory] || PETRANS_PRICING.HOURLY_RATES.V_CLASS;
     baseFare = hours * hourlyRate;
-    appliedRules.push(`Hourly Chauffeur (${vehicleCategory}): ${hours} Hours @ €${hourlyRate.toFixed(2)}/hour (${hours * 25} km included)`);
+    appliedRules.push(`Hourly Driver (${vehicleCategory}): ${hours} Hours @ €${hourlyRate.toFixed(2)}/hour (${hours * 25} km included)`);
     grossTotal = baseFare;
   } else if (serviceType === 'TOUR') {
     const tourMeta = PETRANS_PRICING.TOUR_RATES[tourKey] || PETRANS_PRICING.TOUR_RATES['hallstatt'];

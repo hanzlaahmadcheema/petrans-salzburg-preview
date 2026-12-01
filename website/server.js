@@ -220,14 +220,14 @@ app.post('/api/bookings', async (req, res) => {
       },
       instructions: {
         meetingPoint: data.pickupAddress?.toLowerCase().includes('airport') || data.flightNumber
-          ? 'Salzburg Airport Arrival Hall, Chauffeur holding digital Name Board with your name.'
+          ? 'Salzburg Airport Arrival Hall, Driver holding digital Name Board with your name.'
           : 'Your driver will meet you directly at the pickup address at the confirmed time.',
         waitingPolicy: data.pickupAddress?.toLowerCase().includes('airport') || data.flightNumber
           ? '60 minutes complimentary flight delay buffer included from verified touchdown.'
           : '10 minutes complimentary waiting time at hotel or private address.',
         cancellationPolicy: 'Free cancellation up to 24 hours prior to scheduled pickup time.',
         ownerContact: {
-          name: 'Omer Farooq (CEO & Lead Chauffeur)',
+          name: 'Omer Farooq (CEO & Lead Driver)',
           phone: '+43 660 1640064',
           whatsapp: 'https://wa.me/436601640064',
           email: 'info@petranstaxisalzburg.com'
@@ -290,7 +290,7 @@ app.get('/api/flight-status', (req, res) => {
     delayMinutes: 20,
     complimentaryBufferMinutes: 60,
     terminal: 'Arrival Hall Terminal 1',
-    driverBufferNote: 'Chauffeur pickup time automatically shifted. 60 minutes free waiting active from 14:35 CET.'
+    driverBufferNote: 'Driver pickup time automatically shifted. 60 minutes free waiting active from 14:35 CET.'
   });
 });
 
@@ -580,7 +580,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
   return { ok: false, error: 'Unknown tool' };
 }
 
-const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead chauffeur: Omer Farooq, address: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead driver: Omer Farooq, address: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
 Respond concisely, warmly, and clearly in the user's language (English, German, Hindi, or Urdu).
 
 Formatting Rules (CRITICAL - compact chat bubble):
@@ -611,7 +611,7 @@ Strict Rules:
 async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   if (lang === 'de') {
     if (text.includes('abhol') || text.includes('flughafen') || text.includes('treffpunkt')) {
-      return { reply: 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Chauffeur direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!' };
+      return { reply: 'Am Flughafen Salzburg (SZG) erwartet Sie Ihr Driver direkt in der Ankunftshalle mit einem digitalen Namensschild. 60 Minuten Wartezeit ab Landung sind inklusive!' };
     }
     if (text.includes('preis') || text.includes('kosten') || text.includes('rabatt')) {
       return { reply: 'Unsere Fahrten außerhalb von Salzburg werden mit fairen Festpreisen berechnet (Mindestpreis €45,00 inkl. 20% MwSt. und Maut). Tagestouren (z.B. Hallstatt) kosten pauschal €450 für 8 Stunden (bis zu 8 Personen).' };
@@ -630,7 +630,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   }
   if (lang === 'ur' || lang === 'hi') {
     if (text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
-      return { reply: 'Salzburg Airport par hamara chauffeur arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.' };
+      return { reply: 'Salzburg Airport par hamara driver arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.' };
     }
     if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
       return { reply: 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.' };
@@ -730,7 +730,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
 
   if (text.includes('meeting') || text.includes('where') || (text.includes('airport') && !text.includes('pickup') && !text.includes('book') && !text.includes('passengers'))) {
     return {
-      reply: 'At Salzburg Airport (SZG), your personal chauffeur greets you inside the Arrival Hall with a digital Name Board and 60 minutes free waiting after touchdown! Would you like to book an airport pickup now?',
+      reply: 'At Salzburg Airport (SZG), your personal driver greets you inside the Arrival Hall with a digital Name Board and 60 minutes free waiting after touchdown! Would you like to book an airport pickup now?',
       quickReplies: [
         { label: 'Book Airport Pickup', value: 'I want to book a pickup from Salzburg Airport' },
         { label: 'View Mercedes Fleet', value: 'Show me your Mercedes vehicles with photos' }
@@ -749,7 +749,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   }
   if (text.includes('tour') || text.includes('included')) {
     return {
-      reply: 'Here are our most popular 8-hour private Alpine day tours (up to 8 guests, chauffeur & all tolls/VAT included). Which destination would you like?',
+      reply: 'Here are our most popular 8-hour private Alpine day tours (up to 8 guests, driver & all tolls/VAT included). Which destination would you like?',
       cards: AI_TOUR_CARDS,
       quickReplies: [
         { label: 'Hallstatt (€450)', value: 'I want to book the Hallstatt 8-hour day tour' },
