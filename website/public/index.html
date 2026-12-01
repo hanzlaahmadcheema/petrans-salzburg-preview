@@ -262,19 +262,105 @@
         </p>
       </div>
 
-      <!-- Triple Anchor Navigation Pills -->
-      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-8">
-        <a href="#destinations" class="hero-pathway-pill hero-action-pill flex items-center gap-2 px-5 py-3 rounded-full bg-surface/80 hover:bg-gold hover:text-midnight border border-gold/40 text-gold text-xs sm:text-sm font-bold backdrop-blur-md transition-all duration-300 min-h-[44px]">
-          <iconify-icon icon="lucide:map-pin" width="16" height="16"></iconify-icon>
-          <span>1. Book by Place</span>
+      <!-- Hero Instant Trip Bar (Direct Pre-Filled Booking Entry) -->
+      <div class="max-w-4xl mx-auto mt-7 bg-surface/85 backdrop-blur-xl border border-gold/40 rounded-2xl p-3.5 sm:p-5 shadow-2xl text-left">
+        <!-- Service Mode Tabs -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
+          <div class="inline-flex items-center gap-1.5 bg-midnight/80 p-1 rounded-xl border border-slate-800">
+            <button type="button" id="hero-mode-transfer" onclick="setHeroTripMode('ONE_WAY')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]">
+              Airport / Transfer
+            </button>
+            <button type="button" id="hero-mode-tour" onclick="setHeroTripMode('TOUR')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]">
+              8-Hour Day Tour
+            </button>
+          </div>
+          <div class="text-xs font-mono text-gold font-bold flex items-center gap-1.5">
+            <span class="text-slate-400 font-sans font-normal">Estimated Fixed Fare:</span>
+            <span id="hero-live-price" class="text-sm sm:text-base font-extrabold">€45.00</span>
+          </div>
+        </div>
+
+        <!-- Transfer Inputs -->
+        <div id="hero-transfer-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+          <div>
+            <label for="hero-pickup" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pickup</label>
+            <select id="hero-pickup" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+              <option value="Salzburg Airport (SZG)" selected>Salzburg Airport (SZG)</option>
+              <option value="Salzburg Old Town">Salzburg Old Town / Hotel</option>
+              <option value="Salzburg Hbf">Salzburg Central Station (Hbf)</option>
+            </select>
+          </div>
+          <div>
+            <label for="hero-dropoff" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Drop-Off Destination</label>
+            <select id="hero-dropoff" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+              <option value="Salzburg Old Town" data-km="5.5" selected>Salzburg Old Town (€45)</option>
+              <option value="Hallstatt Lahn Terminal" data-km="73">Hallstatt Lahn</option>
+              <option value="Zell am See / Kaprun" data-km="85">Zell am See / Kaprun</option>
+              <option value="Bad Gastein" data-km="100">Bad Gastein</option>
+              <option value="Munich Airport (MUC)" data-km="175">Munich Airport (MUC)</option>
+              <option value="Innsbruck" data-km="185">Innsbruck</option>
+              <option value="Vienna City Center" data-km="300">Vienna City Center</option>
+              <option value="Prague" data-km="375">Prague</option>
+            </select>
+          </div>
+          <div>
+            <label for="hero-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Passengers &amp; Car</label>
+            <select id="hero-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+              <option value="2|e-class">1–3 Guests (E-Class)</option>
+              <option value="5|v-class" selected>1–8 Guests (V-Class)</option>
+              <option value="6|vito">1–8 Guests (Vito 4MATIC)</option>
+            </select>
+          </div>
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+            <span>Book Now</span>
+            <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
+          </button>
+        </div>
+
+        <!-- Tour Inputs (Hidden by default) -->
+        <div id="hero-tour-row" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
+          <div>
+            <label for="hero-tour-select" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Select 8-Hour Alpine Tour</label>
+            <select id="hero-tour-select" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+              <option value="hallstatt" selected>Hallstatt &amp; Lakes (€450)</option>
+              <option value="eagles-nest">Eagle's Nest &amp; Alps (€450)</option>
+              <option value="sound-of-music">Sound of Music Tour (€450)</option>
+              <option value="werfen-ice-caves">Werfen Ice Caves (€450)</option>
+              <option value="bad-gastein">Bad Gastein Thermal (€450)</option>
+              <option value="kaprun-zell-am-see">Zell am See &amp; Kaprun (€500)</option>
+              <option value="swarovski-crystal-worlds">Swarovski Crystal Worlds (€550)</option>
+              <option value="grossglockner">Grossglockner Glacier (€550)</option>
+              <option value="innsbruck">Innsbruck &amp; Tyrol (€650)</option>
+            </select>
+          </div>
+          <div>
+            <label for="hero-tour-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Guests &amp; Vehicle</label>
+            <select id="hero-tour-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+              <option value="2|e-class">1–3 Guests (E-Class)</option>
+              <option value="5|v-class" selected>4–8 Guests (V-Class)</option>
+              <option value="6|vito">4–8 Guests (Vito 4MATIC)</option>
+            </select>
+          </div>
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+            <span>Book This Tour</span>
+            <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Subtle Section Jump Links -->
+      <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-5">
+        <a href="#destinations" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+          <iconify-icon icon="lucide:map-pin" width="14" height="14"></iconify-icon>
+          <span>Browse Places</span>
         </a>
-        <a href="#fleet" class="hero-pathway-pill hero-action-pill flex items-center gap-2 px-5 py-3 rounded-full bg-surface/80 hover:bg-gold hover:text-midnight border border-gold/40 text-gold text-xs sm:text-sm font-bold backdrop-blur-md transition-all duration-300 min-h-[44px]">
-          <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
-          <span>2. Book by Car</span>
+        <a href="#fleet" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+          <iconify-icon icon="lucide:car" width="14" height="14"></iconify-icon>
+          <span>Mercedes Fleet</span>
         </a>
-        <a href="#tours" class="hero-pathway-pill hero-action-pill flex items-center gap-2 px-5 py-3 rounded-full bg-surface/80 hover:bg-gold hover:text-midnight border border-gold/40 text-gold text-xs sm:text-sm font-bold backdrop-blur-md transition-all duration-300 min-h-[44px]">
-          <iconify-icon icon="lucide:compass" width="16" height="16"></iconify-icon>
-          <span>3. Book by Tour</span>
+        <a href="#tours" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+          <iconify-icon icon="lucide:compass" width="14" height="14"></iconify-icon>
+          <span>Explore Tours</span>
         </a>
       </div>
     </div>

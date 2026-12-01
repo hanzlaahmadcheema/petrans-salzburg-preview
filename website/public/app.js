@@ -530,9 +530,88 @@ function selectTour(tourKey) {
   window.location.href = `/booking.html?service=tour&tour=${tourKey}`;
 }
 
+// Hero Instant Trip Bar Controller
+let heroTripMode = 'ONE_WAY';
+
+function setHeroTripMode(mode) {
+  heroTripMode = mode === 'TOUR' ? 'TOUR' : 'ONE_WAY';
+  const transferRow = document.getElementById('hero-transfer-row');
+  const tourRow = document.getElementById('hero-tour-row');
+  const btnTransfer = document.getElementById('hero-mode-transfer');
+  const btnTour = document.getElementById('hero-mode-tour');
+
+  if (heroTripMode === 'TOUR') {
+    if (transferRow) transferRow.classList.add('hidden');
+    if (tourRow) tourRow.classList.remove('hidden');
+    if (btnTour) {
+      btnTour.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]';
+    }
+    if (btnTransfer) {
+      btnTransfer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]';
+    }
+  } else {
+    if (transferRow) transferRow.classList.remove('hidden');
+    if (tourRow) tourRow.classList.add('hidden');
+    if (btnTransfer) {
+      btnTransfer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]';
+    }
+    if (btnTour) {
+      btnTour.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]';
+    }
+  }
+  updateHeroLivePrice();
+}
+
+function updateHeroLivePrice() {
+  const priceEl = document.getElementById('hero-live-price');
+  if (!priceEl || typeof window.calculatePetransQuote !== 'function') return;
+
+  if (heroTripMode === 'TOUR') {
+    const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
+    const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
+    const vehSlug = paxVal.split('|')[1] || 'v-class';
+    const vehCat = vehSlug.toUpperCase().replace('-', '_');
+    const q = window.calculatePetransQuote({
+      serviceType: 'TOUR',
+      tourKey,
+      vehicleCategory: vehCat,
+      tourHours: 8
+    });
+    priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
+  } else {
+    const dropSelect = document.getElementById('hero-dropoff');
+    const selectedOpt = dropSelect?.options[dropSelect.selectedIndex];
+    const km = parseFloat(selectedOpt?.getAttribute('data-km')) || 5.5;
+    const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
+    const vehSlug = paxVal.split('|')[1] || 'v-class';
+    const vehCat = vehSlug.toUpperCase().replace('-', '_');
+    const q = window.calculatePetransQuote({
+      serviceType: 'ONE_WAY',
+      distanceKm: km,
+      vehicleCategory: vehCat
+    });
+    priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
+  }
+}
+
+function launchHeroBooking() {
+  if (heroTripMode === 'TOUR') {
+    const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
+    const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
+    const [pax, veh] = paxVal.split('|');
+    window.location.href = `/booking.html?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
+  } else {
+    const pickup = document.getElementById('hero-pickup')?.value || 'Salzburg Airport (SZG)';
+    const dropoff = document.getElementById('hero-dropoff')?.value || 'Salzburg Old Town';
+    const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
+    const [pax, veh] = paxVal.split('|');
+    window.location.href = `/booking.html?service=one-way&pickup=${encodeURIComponent(pickup)}&dropoff=${encodeURIComponent(dropoff)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
+  }
+}
+
 // Multi-Entry Point Trigger 3: Book by Place (Hero Calculator Submit)
 function selectHeroBooking() {
-  window.location.href = '/booking.html';
+  launchHeroBooking();
 }
 
 // Event Listeners setup
