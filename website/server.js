@@ -361,7 +361,7 @@ const AI_VEHICLE_CARDS = [
     title: 'Renault (or similar van)',
     subtitle: 'Standard Van • Up to 8 guests • 8 large + 8 cabin bags',
     priceLabel: '€2.50 / km',
-    image: '/images/mercedes-vito-updated.png',
+    image: '/images/renault-traffic-updated.png',
     actionLabel: 'Choose Renault',
     actionValue: 'I choose Renault (or similar van)'
   }

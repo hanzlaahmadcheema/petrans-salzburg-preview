@@ -89,8 +89,8 @@ const VEHICLES_DB = {
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8,
-    image: '/images/mercedes-vito-updated.png',
-    peek: '/images/mercedes-vito-updated.png',
+    image: '/images/renault-traffic-updated.png',
+    peek: '/images/renault-traffic-updated.png',
     description: 'Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.'
   }
 };

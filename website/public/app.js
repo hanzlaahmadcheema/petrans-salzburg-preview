@@ -360,8 +360,8 @@ const FLEET_VEHICLES = [
     amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
     amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
     amenity6: { icon: 'lucide:users', text: 'Up to 8 Guests' },
-    poster: '/images/mercedes-vito-updated.png',
-    pngFallback: '/images/mercedes-vito-updated.png',
+    poster: '/images/renault-traffic-updated.png',
+    pngFallback: '/images/renault-traffic-updated.png',
     indicator: '04 / 04 • Renault or similar van (€2.50/km)'
   }
 ];
