@@ -147,7 +147,8 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     intermediateStopsCount: data.intermediateStopsCount,
     vehicleCategory,
     tourKey: data.tourKey,
-    tourHours: data.tourHours
+    tourHours: data.tourHours,
+    paymentMethod: data.paymentMethod
   });
 
   const newBooking = {
@@ -453,7 +454,8 @@ const AI_TOOLS = [
           tourKey: { type: 'string' },
           distanceKm: { type: 'number' },
           tourHours: { type: 'number' },
-          intermediateStopsCount: { type: 'number' }
+          intermediateStopsCount: { type: 'number' },
+          paymentMethod: { type: 'string', enum: ['PAY_TO_DRIVER_CARD', 'PAY_TO_DRIVER_CASH'] }
         },
         required: ['serviceType', 'vehicleCategory']
       }
@@ -478,6 +480,7 @@ const AI_TOOLS = [
           flightNumber: { type: 'string' },
           childSeatsCount: { type: 'number' },
           skiEquipmentCount: { type: 'number' },
+          paymentMethod: { type: 'string', enum: ['PAY_TO_DRIVER_CARD', 'PAY_TO_DRIVER_CASH'] },
           fullName: { type: 'string' },
           phoneNumber: { type: 'string' },
           email: { type: 'string' },
@@ -531,7 +534,8 @@ async function executeAiTool(name, args, uiState, context = {}) {
       intermediateStopsCount: args.intermediateStopsCount || 0,
       vehicleCategory: args.vehicleCategory,
       tourKey: args.tourKey,
-      tourHours: args.tourHours || 8
+      tourHours: args.tourHours || 8,
+      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CARD'
     });
     return { ok: true, quote };
   }
@@ -551,7 +555,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
       childSeatsCount: args.childSeatsCount || 0,
       skiEquipmentCount: args.skiEquipmentCount || 0,
       specialRequests: args.specialRequests || '',
-      paymentMethod: 'DIRECT_AI_CONFIRMATION',
+      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CARD',
       customer: {
         fullName: args.fullName,
         phoneNumber: args.phoneNumber,
@@ -598,10 +602,11 @@ Key Facts:
 - Fleet: E-Class Sedan (max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km), V-Class VIP Van & Vito Tourer 4MATIC (max 8 pax, 8 large + 8 cabin bags, EUR 2.60/km).
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
+- Payment Options: We accept Visa, Mastercard, and Debit Card (online payment gateway coming soon; every vehicle carries a card terminal), OR Cash paid directly to the driver with an automatic 5% Cash Discount! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CARD or PAY_TO_DRIVER_CASH).
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:
-1. NEVER promise custom discounts, coupons, or lower prices. Fares are fixed; custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
+1. NEVER promise custom/arbitrary discounts or coupons (only the official 5% Return Leg discount and official 5% Cash-to-Driver discount exist). Custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
 
 async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   if (lang === 'de') {
@@ -800,8 +805,8 @@ app.post('/api/chat', async (req, res) => {
   const uiState = { cards: [], quickReplies: [], bookingConfirmation: null };
   const unauthorizedPromisesDetected = false;
 
-  // Strict Mandate: AI assistant must never promise unauthorized discounts
-  if (text.includes('discount') || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
+  // Strict Mandate: AI assistant must never promise unauthorized discounts (official 5% cash discount is allowed)
+  if ((text.includes('discount') && !text.includes('cash')) || text.includes('cheaper') || text.includes('deal') || text.includes('bargain')) {
     reply = 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 1640064).';
   } else if (process.env.GROQ_API_KEY && cleanMessage) {
     try {

@@ -29,6 +29,9 @@ const PETRANS_PRICING = {
   // Return Journey Incentive Discount (applied to return leg)
   RETURN_DISCOUNT_PERCENT: 5.0,
 
+  // Cash Payment Discount (applied when paying driver by cash)
+  CASH_DISCOUNT_PERCENT: 5.0,
+
   // Extra Stop Fee
   FEE_PER_INTERMEDIATE_STOP: 20.0,
 
@@ -308,6 +311,15 @@ function calculatePetransQuote(input) {
     } else {
       grossTotal = Math.round((baseFare + stopsFee) * 100) / 100;
     }
+  }
+
+  // Optional 5% Cash Payment Discount
+  const payMethod = String(input.paymentMethod || '').toUpperCase();
+  if (payMethod === 'PAY_TO_DRIVER_CASH' || payMethod === 'CASH') {
+    const cashDiscount = Math.round((grossTotal * (PETRANS_PRICING.CASH_DISCOUNT_PERCENT / 100)) * 100) / 100;
+    discountAmount = Math.round((discountAmount + cashDiscount) * 100) / 100;
+    grossTotal = Math.round((grossTotal - cashDiscount) * 100) / 100;
+    appliedRules.push(`5% Cash Payment Discount (-€${cashDiscount.toFixed(2)})`);
   }
 
   // 20% Austrian VAT Breakdown (Gross / 1.20 = Net)

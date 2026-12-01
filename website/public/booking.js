@@ -340,7 +340,7 @@ function dismissPreselectionBanner() {
 }
 
 // Pricing Formula Calculation (Calibrated Centralized Fleet Engine)
-function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCategory, tourKey, tourHours) {
+function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCategory, tourKey, tourHours, paymentMethod) {
   if (typeof window !== 'undefined' && typeof window.calculatePetransQuote === 'function') {
     const q = window.calculatePetransQuote({
       serviceType,
@@ -348,7 +348,8 @@ function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCatego
       intermediateStopsCount: stopsCount,
       vehicleCategory,
       tourKey,
-      tourHours
+      tourHours,
+      paymentMethod: paymentMethod || appState.paymentMethod
     });
     return {
       grossTotal: q.grossTotal,
@@ -541,6 +542,7 @@ function setupBookingEventListeners() {
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
+        if (appState.currentStep === 5) updateStep5Summary();
       }
     });
   });
@@ -991,7 +993,8 @@ function updateStep5Summary() {
     appState.intermediateStops,
     appState.vehicleCategory,
     appState.tourKey,
-    appState.tourHours
+    appState.tourHours,
+    appState.paymentMethod
   );
 
   appState.currentQuote = quote;
@@ -1045,6 +1048,22 @@ function updateStep5Summary() {
   if (sumBase) sumBase.textContent = `€${quote.baseFare.toFixed(2)}`;
   if (sumVat) sumVat.textContent = `€${quote.vatAmount.toFixed(2)}`;
   if (sumGross) sumGross.textContent = `€${quote.grossTotal.toFixed(2)}`;
+  const sumDiscountRow = document.getElementById('sum-discount-row');
+  const sumDiscountLabel = document.getElementById('sum-discount-label');
+  const sumDiscountAmount = document.getElementById('sum-discount-amount');
+  if (sumDiscountRow) {
+    if (quote.discountAmount > 0) {
+      sumDiscountRow.classList.remove('hidden');
+      if (sumDiscountLabel) {
+        sumDiscountLabel.textContent = appState.paymentMethod === 'PAY_TO_DRIVER_CASH'
+          ? 'Cash Payment Discount (5%)'
+          : 'Applied Discount';
+      }
+      if (sumDiscountAmount) sumDiscountAmount.textContent = `-€${quote.discountAmount.toFixed(2)}`;
+    } else {
+      sumDiscountRow.classList.add('hidden');
+    }
+  }
   if (sumRateNote) {
     sumRateNote.textContent = appState.serviceType === 'TOUR'
       ? 'Fixed 8h Private Tour'
@@ -1154,7 +1173,8 @@ async function submitBooking() {
     appState.intermediateStops,
     appState.vehicleCategory,
     appState.tourKey,
-    appState.tourHours
+    appState.tourHours,
+    appState.paymentMethod
   );
 
   const payload = {
