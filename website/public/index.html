@@ -709,24 +709,24 @@
           Immaculate Obsidian Black Mercedes-Benz fleet with licensed Austrian drivers.
         </p>
 
-        <!-- Model Selector Tabs (Symmetrical 4-Tab Bar, No Outer Box Borders) -->
+        <!-- Model Selector Tabs (Symmetrical 4-Tab Bar: V-Class, Vito, E-Class, Renault) -->
         <div class="flex items-center gap-1 sm:gap-1.5 mt-6 p-1 bg-surface/80 backdrop-blur-md rounded-2xl border border-slate-800/80 max-w-2xl shadow-xl" role="tablist" aria-label="Select Fleet Vehicle">
-          <button type="button" class="fleet-tab active flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold font-outfit transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="true" data-index="0" data-vehicle="e-class" onclick="switchFleetVehicle(0)">
-            <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
-            <span class="hidden sm:inline">E-Class</span>
-            <span class="sm:hidden">E-Class</span>
-          </button>
-
-          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="1" data-vehicle="v-class" onclick="switchFleetVehicle(1)">
+          <button type="button" class="fleet-tab active flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold font-outfit transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="true" data-index="0" data-vehicle="v-class" onclick="switchFleetVehicle(0)">
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
             <span class="hidden sm:inline">V-Class</span>
             <span class="sm:hidden">V-Class</span>
           </button>
 
-          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="2" data-vehicle="vito" onclick="switchFleetVehicle(2)">
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="1" data-vehicle="vito" onclick="switchFleetVehicle(1)">
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
             <span class="hidden sm:inline">Vito Van</span>
             <span class="sm:hidden">Vito</span>
+          </button>
+
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="2" data-vehicle="e-class" onclick="switchFleetVehicle(2)">
+            <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
+            <span class="hidden sm:inline">E-Class</span>
+            <span class="sm:hidden">E-Class</span>
           </button>
 
           <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="3" data-vehicle="renault" onclick="switchFleetVehicle(3)">
@@ -745,13 +745,13 @@
           <!-- Category, Name & Subtitle -->
           <div class="mb-3 sm:mb-4">
             <span class="inline-block px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-gold/15 text-gold border border-gold/30 text-[10px] sm:text-[11px] font-bold uppercase tracking-wider mb-1.5 sm:mb-2" id="carousel-category">
-              Executive Driver Sedan
+              Luxury Van
             </span>
             <h3 class="text-xl sm:text-3xl xl:text-5xl font-extrabold font-outfit text-snow leading-tight tracking-tight" id="carousel-name">
-              Mercedes-Benz E-Class
+              Mercedes-Benz V-Class
             </h3>
             <p class="text-[11px] sm:text-sm text-slate-400 mt-0.5 sm:mt-1 font-sans" id="carousel-subtitle">
-              Obsidian Black Metallic • W214 Series
+              Obsidian Black Metallic • €2.80 / km
             </p>
           </div>
 
@@ -776,8 +776,8 @@
           <div class="fleet-vehicle-peek-wrapper">
             <img 
               id="fallback-img" 
-              src="/images/mercedes-e-class-updated.png" 
-              alt="Mercedes-Benz E-Class Executive Sedan" 
+              src="/images/mercedes-v-class-updated.png" 
+              alt="Mercedes-Benz V-Class Luxury Van" 
               class="fleet-peek-image"
               loading="eager"
             />
@@ -789,7 +789,7 @@
           <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 sm:gap-3 text-[11px] sm:text-xs font-medium text-slate-300">
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon icon="lucide:users" width="16" height="16" class="text-gold flex-shrink-0"></iconify-icon>
-              <span id="carousel-pax">Max 3 Passengers</span>
+              <span id="carousel-pax">Max 6 Passengers</span>
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon icon="lucide:briefcase" width="16" height="16" class="text-gold flex-shrink-0"></iconify-icon>
