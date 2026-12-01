@@ -311,7 +311,7 @@
               }
             },
             {
-              "id": 9,
+              "id": 10,
               "kind": {
                 "type": "group",
                 "children": [
@@ -393,8 +393,8 @@
                           "style": {
                             "font_family": "Outfit",
                             "font_style": "ExtraBold",
-                            "size": 3.7177525,
-                            "tracking": 193.54838709677418,
+                            "size": 3.5978250000000003,
+                            "tracking": 186.66666666666666,
                             "baseline_shift": 0.0,
                             "h_scale": 100.0,
                             "v_scale": 100.0,
@@ -428,18 +428,75 @@
                         "hyphenate": false
                       }
                     }
+                  },
+                  {
+                    "id": 9,
+                    "kind": {
+                      "type": "text",
+                      "kind": {
+                        "kind": "point"
+                      },
+                      "xf": [
+                        0.999998504341025,
+                        0.0,
+                        0.0,
+                        0.999998504341025,
+                        11.0987279266119,
+                        30.22168479859829
+                      ],
+                      "runs": [
+                        {
+                          "text": "SAFE • COMFORTABLE • RELIABLE",
+                          "style": {
+                            "font_family": "Outfit",
+                            "font_style": "ExtraBold",
+                            "size": 3.2380425,
+                            "tracking": 148.14814814814815,
+                            "baseline_shift": 0.0,
+                            "h_scale": 100.0,
+                            "v_scale": 100.0,
+                            "rotation": 0.0,
+                            "fill": {
+                              "type": "solid",
+                              "color": {
+                                "model": "rgb",
+                                "r": 0.8745098,
+                                "g": 0.7490196,
+                                "b": 0.46666667
+                              }
+                            },
+                            "stroke": {
+                              "type": "none"
+                            },
+                            "stroke_width": 0.0,
+                            "underline": false,
+                            "strikethrough": false,
+                            "all_caps": false
+                          }
+                        }
+                      ],
+                      "para": {
+                        "justify": "Left",
+                        "left_indent": 0.0,
+                        "right_indent": 0.0,
+                        "first_line_indent": 0.0,
+                        "space_before": 0.0,
+                        "space_after": 0.0,
+                        "hyphenate": false
+                      }
+                    }
                   }
                 ],
                 "clip": false
               }
             },
             {
-              "id": 34,
+              "id": 36,
               "kind": {
                 "type": "group",
                 "children": [
                   {
-                    "id": 10,
+                    "id": 11,
                     "kind": {
                       "type": "text",
                       "kind": {
@@ -496,7 +553,7 @@
                     }
                   },
                   {
-                    "id": 11,
+                    "id": 12,
                     "kind": {
                       "type": "text",
                       "kind": {
@@ -553,12 +610,12 @@
                     }
                   },
                   {
-                    "id": 15,
+                    "id": 16,
                     "kind": {
                       "type": "group",
                       "children": [
                         {
-                          "id": 12,
+                          "id": 13,
                           "appearance": {
                             "items": [
                               {
@@ -713,7 +770,7 @@
                           }
                         },
                         {
-                          "id": 13,
+                          "id": 14,
                           "appearance": {
                             "items": [
                               {
@@ -970,7 +1027,7 @@
                           }
                         },
                         {
-                          "id": 14,
+                          "id": 15,
                           "kind": {
                             "type": "text",
                             "kind": {
@@ -986,7 +1043,7 @@
                             ],
                             "runs": [
                               {
-                                "text": "+43 660 6416464",
+                                "text": "+43 660 1640064",
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "Black",
@@ -1031,22 +1088,22 @@
                     }
                   },
                   {
-                    "id": 33,
+                    "id": 35,
                     "kind": {
                       "type": "group",
                       "children": [
                         {
-                          "id": 20,
+                          "id": 21,
                           "kind": {
                             "type": "group",
                             "children": [
                               {
-                                "id": 18,
+                                "id": 19,
                                 "kind": {
                                   "type": "group",
                                   "children": [
                                     {
-                                      "id": 16,
+                                      "id": 17,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1159,7 +1216,7 @@
                                       }
                                     },
                                     {
-                                      "id": 17,
+                                      "id": 18,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1230,7 +1287,7 @@
                                 }
                               },
                               {
-                                "id": 19,
+                                "id": 20,
                                 "kind": {
                                   "type": "text",
                                   "kind": {
@@ -1246,7 +1303,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "farooqcheema64164@gmail.com",
+                                      "text": "info@petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
@@ -1291,17 +1348,17 @@
                           }
                         },
                         {
-                          "id": 27,
+                          "id": 28,
                           "kind": {
                             "type": "group",
                             "children": [
                               {
-                                "id": 25,
+                                "id": 26,
                                 "kind": {
                                   "type": "group",
                                   "children": [
                                     {
-                                      "id": 21,
+                                      "id": 22,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1394,7 +1451,7 @@
                                       }
                                     },
                                     {
-                                      "id": 24,
+                                      "id": 25,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1417,7 +1474,7 @@
                                         "type": "compound",
                                         "children": [
                                           {
-                                            "id": 22,
+                                            "id": 23,
                                             "appearance": {
                                               "items": [
                                                 {
@@ -1484,7 +1541,7 @@
                                             }
                                           },
                                           {
-                                            "id": 23,
+                                            "id": 24,
                                             "appearance": {
                                               "items": [
                                                 {
@@ -1537,7 +1594,7 @@
                                 }
                               },
                               {
-                                "id": 26,
+                                "id": 27,
                                 "kind": {
                                   "type": "text",
                                   "kind": {
@@ -1553,7 +1610,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "www.petrans-salzburg.at",
+                                      "text": "www.petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "Black",
@@ -1598,17 +1655,17 @@
                           }
                         },
                         {
-                          "id": 32,
+                          "id": 34,
                           "kind": {
                             "type": "group",
                             "children": [
                               {
-                                "id": 30,
+                                "id": 31,
                                 "kind": {
                                   "type": "group",
                                   "children": [
                                     {
-                                      "id": 28,
+                                      "id": 29,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1692,7 +1749,7 @@
                                       }
                                     },
                                     {
-                                      "id": 29,
+                                      "id": 30,
                                       "appearance": {
                                         "items": [
                                           {
@@ -1789,7 +1846,7 @@
                                 }
                               },
                               {
-                                "id": 31,
+                                "id": 32,
                                 "kind": {
                                   "type": "text",
                                   "kind": {
@@ -1801,15 +1858,72 @@
                                     0.0,
                                     0.999998504341025,
                                     19.733495011925697,
-                                    115.6099370867014
+                                    115.37008244544268
                                   ],
                                   "runs": [
                                     {
-                                      "text": "Salzburg City Centre • 5020 AT",
+                                      "text": "Ignaz Harrer Strasse 45 / Top 8",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
-                                        "size": 4.7971,
+                                        "size": 4.3173900000000005,
+                                        "tracking": 0.0,
+                                        "baseline_shift": 0.0,
+                                        "h_scale": 100.0,
+                                        "v_scale": 100.0,
+                                        "rotation": 0.0,
+                                        "fill": {
+                                          "type": "solid",
+                                          "color": {
+                                            "model": "rgb",
+                                            "r": 1.0,
+                                            "g": 1.0,
+                                            "b": 1.0
+                                          }
+                                        },
+                                        "stroke": {
+                                          "type": "none"
+                                        },
+                                        "stroke_width": 0.0,
+                                        "underline": false,
+                                        "strikethrough": false,
+                                        "all_caps": false
+                                      }
+                                    }
+                                  ],
+                                  "para": {
+                                    "justify": "Left",
+                                    "left_indent": 0.0,
+                                    "right_indent": 0.0,
+                                    "first_line_indent": 0.0,
+                                    "space_before": 0.0,
+                                    "space_after": 0.0,
+                                    "hyphenate": false
+                                  }
+                                }
+                              },
+                              {
+                                "id": 33,
+                                "kind": {
+                                  "type": "text",
+                                  "kind": {
+                                    "kind": "point"
+                                  },
+                                  "xf": [
+                                    0.999998504341025,
+                                    0.0,
+                                    0.0,
+                                    0.999998504341025,
+                                    19.733495011925697,
+                                    121.60630311816931
+                                  ],
+                                  "runs": [
+                                    {
+                                      "text": "5020 Salzburg",
+                                      "style": {
+                                        "font_family": "Plus Jakarta Sans",
+                                        "font_style": "ExtraBold",
+                                        "size": 4.3173900000000005,
                                         "tracking": 0.0,
                                         "baseline_shift": 0.0,
                                         "h_scale": 100.0,
@@ -1858,7 +1972,7 @@
               }
             },
             {
-              "id": 35,
+              "id": 37,
               "kind": {
                 "type": "image",
                 "key": "img-d575e62499346d77",
@@ -1875,7 +1989,7 @@
               }
             },
             {
-              "id": 36,
+              "id": 38,
               "opacity": 0.85,
               "appearance": {
                 "items": [
@@ -1987,7 +2101,7 @@
               }
             },
             {
-              "id": 37,
+              "id": 39,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -2979,7 +3093,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 38
+    "next_id": 40
   },
   "images": {
     "img-825b330b7e1eba0a": {

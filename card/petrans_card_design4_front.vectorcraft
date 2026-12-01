@@ -1066,7 +1066,7 @@
                             ],
                             "runs": [
                               {
-                                "text": "+43 660 6416464",
+                                "text": "+43 660 1640064",
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "Black",
@@ -1326,7 +1326,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "farooqcheema64164@gmail.com",
+                                      "text": "info@petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
@@ -1633,7 +1633,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "www.petrans-salzburg.at",
+                                      "text": "www.petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "Black",
@@ -1881,15 +1881,15 @@
                                     0.0,
                                     0.999998504341025,
                                     17.33494859933853,
-                                    146.79104045033455
+                                    146.31133116781712
                                   ],
                                   "runs": [
                                     {
-                                      "text": "5020 Salzburg, Austria",
+                                      "text": "Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
-                                        "size": 4.9170275000000006,
+                                        "size": 4.1974625,
                                         "tracking": 0.0,
                                         "baseline_shift": 0.0,
                                         "h_scale": 100.0,
@@ -1967,7 +1967,7 @@
                   0.0,
                   0.999998504341025,
                   176.35857575386763,
-                  133.1193258985877
+                  132.39976197481155
                 ],
                 "runs": [
                   {
@@ -1988,6 +1988,63 @@
                           "r": 0.8745098,
                           "g": 0.7490196,
                           "b": 0.46666667
+                        }
+                      },
+                      "stroke": {
+                        "type": "none"
+                      },
+                      "stroke_width": 0.0,
+                      "underline": false,
+                      "strikethrough": false,
+                      "all_caps": false
+                    }
+                  }
+                ],
+                "para": {
+                  "justify": "Center",
+                  "left_indent": 0.0,
+                  "right_indent": 0.0,
+                  "first_line_indent": 0.0,
+                  "space_before": 0.0,
+                  "space_after": 0.0,
+                  "hyphenate": false
+                }
+              }
+            },
+            {
+              "id": 41,
+              "kind": {
+                "type": "text",
+                "kind": {
+                  "kind": "point"
+                },
+                "xf": [
+                  0.999998504341025,
+                  0.0,
+                  0.0,
+                  0.999998504341025,
+                  176.35857575386763,
+                  138.63598264753819
+                ],
+                "runs": [
+                  {
+                    "text": "SAFE • COMFORTABLE • RELIABLE",
+                    "style": {
+                      "font_family": "Outfit",
+                      "font_style": "ExtraBold",
+                      "size": 3.2380425,
+                      "tracking": 148.14814814814815,
+                      "baseline_shift": 0.0,
+                      "h_scale": 100.0,
+                      "v_scale": 100.0,
+                      "rotation": 0.0,
+                      "fill": {
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.79607844,
+                          "g": 0.8352941,
+                          "b": 0.88235295
                         }
                       },
                       "stroke": {
@@ -2947,7 +3004,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 41
+    "next_id": 42
   },
   "images": {
     "img-281bcd7315461343": {

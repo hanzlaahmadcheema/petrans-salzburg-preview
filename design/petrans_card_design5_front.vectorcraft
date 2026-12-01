@@ -297,7 +297,7 @@
               }
             },
             {
-              "id": 41,
+              "id": 42,
               "kind": {
                 "type": "group",
                 "children": [
@@ -986,7 +986,7 @@
                             ],
                             "runs": [
                               {
-                                "text": "+43 660 6416464",
+                                "text": "+43 660 1640064",
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "Black",
@@ -1031,7 +1031,7 @@
                     }
                   },
                   {
-                    "id": 40,
+                    "id": 41,
                     "kind": {
                       "type": "group",
                       "children": [
@@ -1246,7 +1246,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "farooqcheema64164@gmail.com",
+                                      "text": "info@petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
@@ -1553,7 +1553,7 @@
                                   ],
                                   "runs": [
                                     {
-                                      "text": "www.petrans-salzburg.at",
+                                      "text": "www.petranstaxisalzburg.com",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "Black",
@@ -1598,7 +1598,7 @@
                           }
                         },
                         {
-                          "id": 36,
+                          "id": 37,
                           "kind": {
                             "type": "group",
                             "children": [
@@ -1801,15 +1801,72 @@
                                     0.0,
                                     0.999998504341025,
                                     16.8552393168211,
-                                    107.93458856642246
+                                    107.69473392516375
                                   ],
                                   "runs": [
                                     {
-                                      "text": "Salzburg City Centre, AT",
+                                      "text": "Ignaz Harrer Strasse 45 / Top 8",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
-                                        "size": 4.557245,
+                                        "size": 4.1974625,
+                                        "tracking": 0.0,
+                                        "baseline_shift": 0.0,
+                                        "h_scale": 100.0,
+                                        "v_scale": 100.0,
+                                        "rotation": 0.0,
+                                        "fill": {
+                                          "type": "solid",
+                                          "color": {
+                                            "model": "rgb",
+                                            "r": 0.05882353,
+                                            "g": 0.09019608,
+                                            "b": 0.16470589
+                                          }
+                                        },
+                                        "stroke": {
+                                          "type": "none"
+                                        },
+                                        "stroke_width": 0.0,
+                                        "underline": false,
+                                        "strikethrough": false,
+                                        "all_caps": false
+                                      }
+                                    }
+                                  ],
+                                  "para": {
+                                    "justify": "Left",
+                                    "left_indent": 0.0,
+                                    "right_indent": 0.0,
+                                    "first_line_indent": 0.0,
+                                    "space_before": 0.0,
+                                    "space_after": 0.0,
+                                    "hyphenate": false
+                                  }
+                                }
+                              },
+                              {
+                                "id": 36,
+                                "kind": {
+                                  "type": "text",
+                                  "kind": {
+                                    "kind": "point"
+                                  },
+                                  "xf": [
+                                    0.999998504341025,
+                                    0.0,
+                                    0.0,
+                                    0.999998504341025,
+                                    16.8552393168211,
+                                    113.45124531537294
+                                  ],
+                                  "runs": [
+                                    {
+                                      "text": "5020 Salzburg",
+                                      "style": {
+                                        "font_family": "Plus Jakarta Sans",
+                                        "font_style": "ExtraBold",
+                                        "size": 4.1974625,
                                         "tracking": 0.0,
                                         "baseline_shift": 0.0,
                                         "h_scale": 100.0,
@@ -1850,12 +1907,12 @@
                           }
                         },
                         {
-                          "id": 39,
+                          "id": 40,
                           "kind": {
                             "type": "group",
                             "children": [
                               {
-                                "id": 37,
+                                "id": 38,
                                 "appearance": {
                                   "items": [
                                     {
@@ -1885,45 +1942,45 @@
                                           {
                                             "p": [
                                               11.722349856638637,
-                                              119.4715965593492
+                                              123.30927081948866
                                             ]
                                           },
                                           {
                                             "p": [
                                               13.737128751714572,
-                                              116.95312294050427
+                                              120.79079720064374
                                             ],
                                             "in": [
                                               13.737128751714572,
-                                              118.46420711181123
+                                              122.3018813719507
                                             ]
                                           },
                                           {
                                             "p": [
                                               13.737128751714572,
-                                              115.19019140731284
+                                              119.0278656674523
                                             ]
                                           },
                                           {
                                             "p": [
                                               11.722349856638637,
-                                              114.43464932165936
+                                              118.27232358179883
                                             ]
                                           },
                                           {
                                             "p": [
                                               9.707570961562702,
-                                              115.19019140731284
+                                              119.0278656674523
                                             ]
                                           },
                                           {
                                             "p": [
                                               9.707570961562702,
-                                              116.95312294050427
+                                              120.79079720064374
                                             ],
                                             "out": [
                                               9.707570961562702,
-                                              118.46420711181123
+                                              122.3018813719507
                                             ]
                                           }
                                         ],
@@ -1934,7 +1991,7 @@
                                 }
                               },
                               {
-                                "id": 38,
+                                "id": 39,
                                 "kind": {
                                   "type": "text",
                                   "kind": {
@@ -1946,11 +2003,11 @@
                                     0.0,
                                     0.999998504341025,
                                     16.8552393168211,
-                                    118.48819278180599
+                                    122.32586704194546
                                   ],
                                   "runs": [
                                     {
-                                      "text": "WKO Salzburg Licensed",
+                                      "text": "Safe • Comfortable • Reliable",
                                       "style": {
                                         "font_family": "Plus Jakarta Sans",
                                         "font_style": "ExtraBold",
@@ -2003,7 +2060,7 @@
               }
             },
             {
-              "id": 42,
+              "id": 43,
               "kind": {
                 "type": "image",
                 "key": "img-97dd8c730ae21b27",
@@ -2020,7 +2077,7 @@
               }
             },
             {
-              "id": 43,
+              "id": 44,
               "opacity": 0.85,
               "appearance": {
                 "items": [
@@ -2132,7 +2189,7 @@
               }
             },
             {
-              "id": 44,
+              "id": 45,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -3124,7 +3181,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 45
+    "next_id": 46
   },
   "images": {
     "img-97dd8c730ae21b27": {

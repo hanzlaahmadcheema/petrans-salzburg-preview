@@ -76,8 +76,8 @@ salzburg_right_panel = get_salzburg_cropped_b64(size=(620, 650))
 salzburg_full_orig   = get_salzburg_cropped_b64(size=(1004, 650))
 salzburg_faded_back  = get_salzburg_cropped_b64(size=(1004, 240))
 
-qr_wa = get_qr_b64("https://wa.me/436606416464")
-qr_web = get_qr_b64("https://petrans-salzburg.at")
+qr_wa = get_qr_b64("https://wa.me/436601640064")
+qr_web = get_qr_b64("https://petranstaxisalzburg.com")
 
 # Crisp Vector SVG Icons (24x24 viewBox, ZERO emojis)
 ICON_PHONE = '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" fill="none" stroke="COLOR" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>'
@@ -144,15 +144,15 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(0, 132)" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" fill="#FFFFFF">
       <g transform="translate(0, 0)">
         {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.08)}
-        <text x="38" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
+        <text x="38" y="19" font-weight="800">info@petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 48)">
         {icon(ICON_PIN, "#DFBF77", 0, -2, 1.08)}
-        <text x="38" y="19" font-weight="800">Salzburg Airport &amp; City Centre, AT</text>
+        <text x="38" y="19" font-weight="800">Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg</text>
       </g>
       <g transform="translate(0, 96)">
         {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.08)}
-        <text x="38" y="19" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
+        <text x="38" y="19" font-weight="900" fill="#DFBF77">www.petranstaxisalzburg.com</text>
       </g>
     </g>
   </g>
@@ -162,7 +162,7 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <circle cx="32" cy="32" r="28" fill="#0B0F19" />
     {icon(ICON_PHONE, "#DFBF77", 18, 18, 1.15)}
     <text x="72" y="18" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#0B0F19" letter-spacing="1.5">24/7 CHAUFFEUR SERVICE</text>
-    <text x="72" y="56" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.5">+43 660 6416464</text>
+    <text x="72" y="56" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.5">+43 660 1640064</text>
   </g>
 
   <!-- Tight 2-Car Echelon Fleet -->
@@ -186,7 +186,7 @@ c1_front = f'''<?xml version="1.0" encoding="UTF-8"?>
       </g>
       <text x="40" y="26" font-family="'Cinzel', serif" font-size="34" font-weight="900" fill="#0B0F19" letter-spacing="3">PETRANS</text>
       <text x="40" y="50" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" letter-spacing="1.8">TAXI &amp; TOUR SALZBURG</text>
-      <text x="40" y="70" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="800" fill="#1E293B" letter-spacing="1">WKO CERTIFIED CHAUFFEUR</text>
+      <text x="40" y="70" font-family="'Plus Jakarta Sans', sans-serif" font-size="11.5" font-weight="800" fill="#1E293B" letter-spacing="1">SAFE • COMFORTABLE • RELIABLE</text>
     </g>
   </g>
 </svg>
@@ -224,7 +224,8 @@ c1_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <g transform="translate(270, 32)">
     <path d="M 0 0 L 420 0 C 435 0, 445 12, 445 28 L 445 72 C 445 92, 415 96, 385 96 L 0 96 Z" fill="url(#c1GoldBack)" />
     <text x="24" y="42" font-family="'Cinzel', serif" font-size="36" font-weight="900" fill="#0B0F19" letter-spacing="3.5">PETRANS</text>
-    <text x="24" y="72" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#0B0F19" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
+    <text x="24" y="68" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" letter-spacing="2">TAXI &amp; TOUR SALZBURG</text>
+    <text x="24" y="86" font-family="'Outfit', sans-serif" font-size="11" font-weight="800" fill="#1E293B" letter-spacing="1.5">SAFE • COMFORTABLE • RELIABLE</text>
 
     <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
@@ -256,7 +257,7 @@ c1_back = f'''<?xml version="1.0" encoding="UTF-8"?>
     <circle cx="38" cy="38" r="34" fill="#0B0F19" />
     {icon(ICON_PHONE, "#DFBF77", 21, 21, 1.4)}
     <text x="88" y="24" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#0B0F19" letter-spacing="1.5">OMER FAROOQ • 24/7 VIP DISPATCH</text>
-    <text x="88" y="68" font-family="'Outfit', sans-serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="1">+43 660 6416464</text>
+    <text x="88" y="68" font-family="'Outfit', sans-serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="1">+43 660 1640064</text>
   </g>
 </svg>
 '''
@@ -297,7 +298,7 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <text x="66" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#DFBF77" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
   </g>
 
-  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" text-anchor="end" letter-spacing="2">WKO LICENSED CHAUFFEUR</text>
+  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#DFBF77" text-anchor="end" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
 
   <!-- Left Profile (Large & Bold) -->
   <g transform="translate(46, 148)">
@@ -333,7 +334,7 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(20, 26)">
       {icon(ICON_PHONE, "#DFBF77", 0, 8, 1.2)}
       <text x="38" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">24/7 DISPATCH</text>
-      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">+43 660 6416464</text>
+      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">+43 660 1640064</text>
     </g>
 
     <line x1="300" y1="16" x2="300" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
@@ -341,7 +342,7 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(316, 26)">
       {icon(ICON_MAIL, "#DFBF77", 0, 8, 1.05)}
       <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">EMAIL</text>
-      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#FFFFFF">farooqcheema64164@gmail.com</text>
+      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#FFFFFF">info@petranstaxisalzburg.com</text>
     </g>
 
     <line x1="665" y1="16" x2="665" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
@@ -349,7 +350,7 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(680, 26)">
       {icon(ICON_GLOBE, "#DFBF77", 0, 8, 1.05)}
       <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">WEBSITE</text>
-      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="900" fill="#DFBF77">petrans-salzburg.at</text>
+      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77">petranstaxisalzburg.com</text>
     </g>
   </g>
 </svg>
@@ -378,8 +379,9 @@ c2_back = f'''<?xml version="1.0" encoding="UTF-8"?>
     <text x="0" y="24" font-family="'Cinzel', serif" font-size="70" font-weight="800" fill="#DFBF77" text-anchor="middle">P</text>
     <text x="0" y="132" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="4">PETRANS</text>
     <text x="0" y="164" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
-    <text x="0" y="210" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
-    <text x="0" y="250" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 6416464</text>
+    <text x="0" y="186" font-family="'Outfit', sans-serif" font-size="12" font-weight="700" fill="#94A3B8" text-anchor="middle" letter-spacing="1.8">SAFE • COMFORTABLE • RELIABLE</text>
+    <text x="0" y="222" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF" text-anchor="middle">OMER FAROOQ</text>
+    <text x="0" y="260" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#DFBF77" text-anchor="middle">+43 660 1640064</text>
   </g>
 
   <line x1="435" y1="75" x2="435" y2="{H - 75}" stroke="url(#c2GoldB)" stroke-width="1.5" opacity="0.4" />
@@ -395,7 +397,7 @@ c2_back = f'''<?xml version="1.0" encoding="UTF-8"?>
       <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">WHATSAPP</text>
       <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
       <image xlink:href="data:image/png;base64,{qr_wa}" x="25" y="61" width="145" height="145" />
-      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">+43 660 6416464</text>
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16.5" font-weight="900" fill="#FFFFFF" text-anchor="middle">+43 660 1640064</text>
     </g>
 
     <g transform="translate(225, 82)">
@@ -405,7 +407,7 @@ c2_back = f'''<?xml version="1.0" encoding="UTF-8"?>
       <text x="97.5" y="29" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="1">BOOK ONLINE</text>
       <rect x="22" y="58" width="151" height="151" rx="6" fill="#FFFFFF" />
       <image xlink:href="data:image/png;base64,{qr_web}" x="25" y="61" width="145" height="145" />
-      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle">petrans-salzburg.at</text>
+      <text x="97.5" y="238" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
     </g>
 
     <text x="0" y="395" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="800" fill="#DFBF77">Salzburg • Hallstatt • Zell am See • Munich • Vienna</text>
@@ -442,7 +444,7 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <text x="60" y="48" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="800" fill="#9A7B38" letter-spacing="2.5">TAXI &amp; TOUR SALZBURG</text>
   </g>
 
-  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#334155" text-anchor="end" letter-spacing="1.5">WKO SALZBURG CERTIFIED</text>
+  <text x="{W - 46}" y="76" font-family="'Outfit', sans-serif" font-size="14" font-weight="800" fill="#334155" text-anchor="end" letter-spacing="1.5">SAFE • COMFORTABLE • RELIABLE</text>
 
   <!-- Left Executive Info (Large & Bold) -->
   <g transform="translate(48, 148)">
@@ -478,7 +480,7 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(20, 26)">
       {icon(ICON_PHONE, "#0F172A", 0, 8, 1.2)}
       <text x="38" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">24/7 PHONE &amp; WHATSAPP</text>
-      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A">+43 660 6416464</text>
+      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A">+43 660 1640064</text>
     </g>
 
     <line x1="300" y1="16" x2="300" y2="88" stroke="#CBD5E1" stroke-width="1.5" />
@@ -486,7 +488,7 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(316, 26)">
       {icon(ICON_MAIL, "#0F172A", 0, 8, 1.05)}
       <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">EMAIL</text>
-      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#0F172A">farooqcheema64164@gmail.com</text>
+      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#0F172A">info@petranstaxisalzburg.com</text>
     </g>
 
     <line x1="665" y1="16" x2="665" y2="88" stroke="#CBD5E1" stroke-width="1.5" />
@@ -494,7 +496,7 @@ c3_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(680, 26)">
       {icon(ICON_GLOBE, "#0F172A", 0, 8, 1.05)}
       <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#475569" letter-spacing="1">WEBSITE</text>
-      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="18.5" font-weight="900" fill="#9A7B38">petrans-salzburg.at</text>
+      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#9A7B38">petranstaxisalzburg.com</text>
     </g>
   </g>
 </svg>
@@ -509,6 +511,7 @@ c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <g transform="translate(55, 76)">
     <text x="0" y="38" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
     <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17" font-weight="800" fill="#DFBF77" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="96" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="700" fill="#CBD5E1" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
 
     <g transform="translate(0, 122)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
@@ -530,7 +533,7 @@ c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
     </g>
 
     <text x="0" y="395" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">OMER FAROOQ</text>
-    <text x="0" y="438" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
+    <text x="0" y="438" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
   </g>
 
   <g transform="translate(555, 55)">
@@ -544,7 +547,7 @@ c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
       <rect y="20" width="158" height="20" fill="#0F172A" />
       <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle">WHATSAPP</text>
       <image xlink:href="data:image/png;base64,{qr_wa}" x="11" y="50" width="136" height="136" />
-      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="14" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
+      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="14" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 1640064</text>
     </g>
 
     <g transform="translate(206, 95)">
@@ -553,10 +556,10 @@ c3_back = f'''<?xml version="1.0" encoding="UTF-8"?>
       <rect y="20" width="158" height="20" fill="#C5A059" />
       <text x="79" y="26" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#0B0F19" text-anchor="middle">BOOK ONLINE</text>
       <image xlink:href="data:image/png;base64,{qr_web}" x="11" y="50" width="136" height="136" />
-      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#9A7B38" text-anchor="middle">petrans-salzburg.at</text>
+      <text x="79" y="218" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#9A7B38" text-anchor="middle">petranstaxisalzburg.com</text>
     </g>
 
-    <text x="195" y="418" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 6416464</text>
+    <text x="195" y="418" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#0F172A" text-anchor="middle">+43 660 1640064</text>
     <text x="195" y="448" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#9A7B38" text-anchor="middle">24/7 Priority Chauffeur Hotline</text>
   </g>
 </svg>
@@ -603,21 +606,21 @@ c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 
     <g transform="translate(0, 98)">
       {icon(ICON_PHONE, "#DFBF77", 0, 5, 1.3)}
-      <text x="40" y="34" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">+43 660 6416464</text>
+      <text x="40" y="34" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#FFFFFF" letter-spacing="0.8">+43 660 1640064</text>
     </g>
 
     <g transform="translate(0, 158)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#FFFFFF">
       <g transform="translate(0, 0)">
         {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.05)}
-        <text x="34" y="18" font-weight="800">farooqcheema64164@gmail.com</text>
+        <text x="34" y="18" font-weight="800">info@petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 42)">
         {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.05)}
-        <text x="34" y="18" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
+        <text x="34" y="18" font-weight="900" fill="#DFBF77">www.petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 84)">
         {icon(ICON_PIN, "#DFBF77", 0, -2, 1.05)}
-        <text x="34" y="18" font-weight="800">5020 Salzburg, Austria</text>
+        <text x="34" y="16" font-weight="800" font-size="17.5">Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg</text>
       </g>
     </g>
   </g>
@@ -626,7 +629,8 @@ c4_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   <g transform="translate(490, 320)">
     <image xlink:href="data:image/png;base64,{fleet_left}" width="485" height="202" />
   </g>
-  <text x="735" y="555" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">MERCEDES V-CLASS &amp; E-CLASS</text>
+  <text x="735" y="552" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">MERCEDES V-CLASS &amp; E-CLASS</text>
+  <text x="735" y="578" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#CBD5E1" text-anchor="middle" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
 </svg>
 '''
 
@@ -646,7 +650,7 @@ c4_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 
   <g transform="translate({W/2}, 92)">
     <text x="0" y="0" font-family="'Cinzel', serif" font-size="42" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="5">PETRANS</text>
-    <text x="0" y="34" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3.5">TAXI &amp; TOUR SALZBURG • AUSTRIA</text>
+    <text x="0" y="34" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="3">SAFE • COMFORTABLE • RELIABLE</text>
     <line x1="-180" y1="54" x2="180" y2="54" stroke="url(#c4BackGold)" stroke-width="2" opacity="0.7" />
   </g>
 
@@ -672,7 +676,7 @@ c4_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 
     <g transform="translate(0, 268)">
       <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="26" font-weight="900" fill="#FFFFFF">Omer Farooq</text>
-      <text x="195" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#DFBF77">+43 660 6416464</text>
+      <text x="195" y="0" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#DFBF77">+43 660 1640064</text>
     </g>
   </g>
 
@@ -688,11 +692,11 @@ c4_back = f'''<?xml version="1.0" encoding="UTF-8"?>
       <rect width="155" height="155" fill="#FFFFFF" />
       <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
       <text x="77.5" y="188" font-family="'Outfit', sans-serif" font-size="18" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1">WEBSITE</text>
-      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">petrans-salzburg.at</text>
+      <text x="77.5" y="210" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="700" fill="#FFFFFF" text-anchor="middle">petranstaxisalzburg.com</text>
     </g>
   </g>
 
-  <text x="{W/2}" y="{H - 52}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="1.5">SALZBURG CITY CENTRE  •  5020 SALZBURG, AUSTRIA  •  24/7 CHAUFFEUR</text>
+  <text x="{W/2}" y="{H - 52}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15" font-weight="800" fill="#E2E8F0" text-anchor="middle" letter-spacing="1.5">IGNAZ HARRER STRASSE 45 / TOP 8  •  5020 SALZBURG  •  24/7 CHAUFFEUR</text>
 </svg>
 '''
 
@@ -732,25 +736,26 @@ c5_front = f'''<?xml version="1.0" encoding="UTF-8"?>
 
     <g transform="translate(0, 230)">
       {icon(ICON_PHONE, "#9A7B38", 0, 5, 1.3)}
-      <text x="38" y="34" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#0F172A" letter-spacing="0.5">+43 660 6416464</text>
+      <text x="38" y="34" font-family="'Outfit', sans-serif" font-size="36" font-weight="900" fill="#0F172A" letter-spacing="0.5">+43 660 1640064</text>
     </g>
 
     <g transform="translate(0, 305)" font-family="'Plus Jakarta Sans', sans-serif" font-size="19" fill="#0F172A">
       <g transform="translate(0, 0)">
         {icon(ICON_MAIL, "#9A7B38", 0, 0, 1.05)}
-        <text x="34" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
+        <text x="34" y="19" font-weight="800">info@petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 44)">
         {icon(ICON_GLOBE, "#9A7B38", 0, 0, 1.05)}
-        <text x="34" y="19" font-weight="900" fill="#0F172A">www.petrans-salzburg.at</text>
+        <text x="34" y="19" font-weight="900" fill="#0F172A">www.petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 88)">
         {icon(ICON_PIN, "#9A7B38", 0, 0, 1.05)}
-        <text x="34" y="19" font-weight="800">Salzburg City Centre, AT</text>
+        <text x="34" y="18" font-weight="800" font-size="17.5">Ignaz Harrer Strasse 45 / Top 8</text>
+        <text x="34" y="42" font-weight="800" font-size="17.5">5020 Salzburg</text>
       </g>
-      <g transform="translate(0, 132)">
+      <g transform="translate(0, 148)">
         {icon(ICON_SHIELD, "#9A7B38", 0, 0, 1.05)}
-        <text x="34" y="19" font-weight="800" fill="#334155">WKO Salzburg Licensed</text>
+        <text x="34" y="19" font-weight="800" fill="#334155">Safe • Comfortable • Reliable</text>
       </g>
     </g>
   </g>
@@ -772,8 +777,8 @@ c5_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   <line x1="0" y1="170" x2="{W}" y2="170" stroke="#C5A059" stroke-width="4" />
 
   <text x="48" y="78" font-family="'Cinzel', serif" font-size="40" font-weight="900" fill="#FFFFFF" letter-spacing="4">PETRANS</text>
-  <text x="48" y="114" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.8">CHAUFFEUR &amp; ALPINE TOURS • SALZBURG</text>
-  <text x="{W - 48}" y="98" font-family="'Outfit', sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 6416464</text>
+  <text x="48" y="114" font-family="'Outfit', sans-serif" font-size="16" font-weight="800" fill="#DFBF77" letter-spacing="2.8">SAFE • COMFORTABLE • RELIABLE</text>
+  <text x="{W - 48}" y="98" font-family="'Outfit', sans-serif" font-size="32" font-weight="900" fill="#FFFFFF" text-anchor="end">+43 660 1640064</text>
 
   <g transform="translate(48, 218)" font-family="'Plus Jakarta Sans', sans-serif" fill="#0F172A">
     <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="17" font-weight="900" fill="#9A7B38" letter-spacing="2">OUR SIGNATURE SERVICES</text>
@@ -814,7 +819,7 @@ c5_back = f'''<?xml version="1.0" encoding="UTF-8"?>
   </g>
 
   <rect x="0" y="{H - 48}" width="{W}" height="48" fill="#0F172A" />
-  <text x="{W/2}" y="{H - 17}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">OMER FAROOQ  •  FAROOQCHEEMA64164@GMAIL.COM  •  PETRANS-SALZBURG.AT</text>
+  <text x="{W/2}" y="{H - 17}" font-family="'Plus Jakarta Sans', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">OMER FAROOQ  •  INFO@PETRANSTAXISALZBURG.COM  •  PETRANSTAXISALZBURG.COM</text>
 </svg>
 '''
 
@@ -844,7 +849,8 @@ c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
   <!-- Brand Lockup -->
   <g transform="translate(46, 42)">
     <text x="0" y="34" font-family="'Cinzel', serif" font-size="38" font-weight="900" fill="#DFBF77" letter-spacing="4.5">PETRANS</text>
-    <text x="0" y="60" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#FFFFFF" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="60" font-family="'Outfit', sans-serif" font-size="15" font-weight="800" fill="#FFFFFF" letter-spacing="2.8">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="84" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="800" fill="#DFBF77" letter-spacing="2">SAFE • COMFORTABLE • RELIABLE</text>
   </g>
 
   <!-- Extra-Large & Senior-Friendly Lead Name + Phone Hero Stack -->
@@ -855,21 +861,22 @@ c6_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(0, 108)">
       <rect width="420" height="68" rx="4" fill="url(#c6GoldSpine)" />
       {icon(ICON_PHONE, "#0B0F19", 18, 19, 1.25)}
-      <text x="62" y="47" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.8">+43 660 6416464</text>
+      <text x="62" y="47" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19" letter-spacing="0.8">+43 660 1640064</text>
     </g>
 
     <g transform="translate(0, 212)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" fill="#FFFFFF">
       <g transform="translate(0, 0)">
         {icon(ICON_MAIL, "#DFBF77", 0, -2, 1.08)}
-        <text x="36" y="19" font-weight="800">farooqcheema64164@gmail.com</text>
+        <text x="36" y="19" font-weight="800">info@petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 48)">
         {icon(ICON_GLOBE, "#DFBF77", 0, -2, 1.08)}
-        <text x="36" y="19" font-weight="900" fill="#DFBF77">www.petrans-salzburg.at</text>
+        <text x="36" y="19" font-weight="900" fill="#DFBF77">www.petranstaxisalzburg.com</text>
       </g>
       <g transform="translate(0, 96)">
         {icon(ICON_PIN, "#DFBF77", 0, -2, 1.08)}
-        <text x="36" y="19" font-weight="800">Salzburg City Centre • 5020 AT</text>
+        <text x="36" y="18" font-weight="800" font-size="18">Ignaz Harrer Strasse 45 / Top 8</text>
+        <text x="36" y="44" font-weight="800" font-size="18">5020 Salzburg</text>
       </g>
     </g>
   </g>
@@ -899,7 +906,7 @@ c6_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 
   <g transform="translate(55, 75)">
     <text x="0" y="38" font-family="'Cinzel', serif" font-size="44" font-weight="900" fill="#0B0F19" letter-spacing="4">PETRANS</text>
-    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0B0F19" letter-spacing="3">TAXI &amp; TOUR SALZBURG</text>
+    <text x="0" y="72" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="900" fill="#0B0F19" letter-spacing="3">SAFE • COMFORTABLE • RELIABLE</text>
     <line x1="0" y1="94" x2="430" y2="94" stroke="#0B0F19" stroke-width="2.5" />
 
     <g transform="translate(0, 134)" font-family="'Plus Jakarta Sans', sans-serif" font-size="20.5" fill="#0B0F19">
@@ -923,7 +930,7 @@ c6_back = f'''<?xml version="1.0" encoding="UTF-8"?>
 
     <g transform="translate(0, 380)">
       <text x="0" y="0" font-family="'Outfit', sans-serif" font-size="30" font-weight="900" fill="#0B0F19">OMER FAROOQ</text>
-      <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19">+43 660 6416464</text>
+      <text x="0" y="42" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#0B0F19">+43 660 1640064</text>
     </g>
   </g>
 
@@ -940,7 +947,7 @@ c6_back = f'''<?xml version="1.0" encoding="UTF-8"?>
     <g transform="translate(68, 255)">
       <rect width="155" height="155" fill="#FFFFFF" />
       <image xlink:href="data:image/png;base64,{qr_web}" x="5" y="5" width="145" height="145" />
-      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">PETRANS-SALZBURG.AT</text>
+      <text x="77.5" y="186" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="1.5">PETRANSTAXISALZBURG.COM</text>
     </g>
   </g>
 </svg>
@@ -1006,7 +1013,7 @@ for num, prefix, title, f_svg, b_svg in all_concepts:
     c.rect(x - 1*mm, y_back - 1*mm, card_w + 2*mm, card_h + 2*mm, stroke=1, fill=0)
 
     c.setFont("Helvetica", 9)
-    c.drawString(x, 40 * mm, f"PETRANS Taxi & Tour Salzburg • Concept {num} • Omer Farooq (+43 660 6416464)")
+    c.drawString(x, 40 * mm, f"PETRANS Taxi & Tour Salzburg • Concept {num} • Omer Farooq (+43 660 1640064)")
     c.save()
 
     for suffix in ["front.svg", "back.svg", "front.vectorcraft", "back.vectorcraft", "front.pdf", "back.pdf", "front.png", "back.png", "complete.pdf", "single_sheet.pdf"]:
