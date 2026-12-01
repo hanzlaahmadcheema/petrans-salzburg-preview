@@ -9,17 +9,17 @@
 const PETRANS_PRICING = {
   // Vehicle Distance Rates (€/km)
   VEHICLE_RATES: {
-    'E_CLASS': 2.40,
-    'V_CLASS': 2.70,
-    'VITO':    2.50,
-    'RENAULT': 2.40
+    'V_CLASS': 2.80,
+    'VITO':    2.60,
+    'E_CLASS': 2.50,
+    'RENAULT': 2.50
   },
 
   // Mandatory Minimum Fare Floor for short journeys (< 16-18 km)
   MIN_FARE_FLOOR: 45.0,
 
   // Default Distance Rate (V-Class baseline)
-  DEFAULT_RATE_PER_KM: 2.70,
+  DEFAULT_RATE_PER_KM: 2.80,
 
   // Degressive Distance Threshold & Rate (for long-distance transfers > 150 km)
   LONG_DISTANCE_THRESHOLD_KM: 150.0,
@@ -51,24 +51,13 @@ const PETRANS_PRICING = {
   // Statutory Austrian Passenger Transport VAT Rate
   AUSTRIAN_PASSENGER_VAT_RATE: 0.20,
 
-  // Maximum Capacities per Vehicle Category
+  // Maximum Capacities per Vehicle Category (Ordered: V-Class, Vito, E-Class, Renault)
   CAPACITIES: {
-    'E_CLASS': {
-      name: 'Mercedes-Benz E-Class',
-      subtitle: 'Executive Driver Sedan',
-      badge: 'Executive Driver Sedan',
-      ratePerKm: 2.40,
-      baseFloor: 45.0,
-      maxPassengers: 3,
-      maxLargeLuggage: 2,
-      maxCabinBags: 2,
-      slug: 'e-class'
-    },
     'V_CLASS': {
       name: 'Mercedes-Benz V-Class',
-      subtitle: 'Exclusive VIP Minivan',
-      badge: 'Exclusive VIP Minivan',
-      ratePerKm: 2.70,
+      subtitle: 'Luxury Van',
+      badge: 'Luxury Van',
+      ratePerKm: 2.80,
       baseFloor: 45.0,
       maxPassengers: 6,
       maxLargeLuggage: 6,
@@ -77,20 +66,31 @@ const PETRANS_PRICING = {
     },
     'VITO': {
       name: 'Mercedes-Benz Vito (or similar van)',
-      subtitle: '4MATIC Alpine Specialist',
-      badge: 'Alpine 4MATIC Specialist',
-      ratePerKm: 2.50,
+      subtitle: 'Premium Van',
+      badge: 'Premium Van',
+      ratePerKm: 2.60,
       baseFloor: 45.0,
       maxPassengers: 8,
       maxLargeLuggage: 8,
       maxCabinBags: 8,
       slug: 'vito'
     },
+    'E_CLASS': {
+      name: 'Mercedes-Benz E-Class',
+      subtitle: 'Premium Car',
+      badge: 'Premium Car',
+      ratePerKm: 2.50,
+      baseFloor: 45.0,
+      maxPassengers: 3,
+      maxLargeLuggage: 2,
+      maxCabinBags: 2,
+      slug: 'e-class'
+    },
     'RENAULT': {
       name: 'Renault (or similar van)',
-      subtitle: 'Spacious 8-Passenger Group Van',
-      badge: 'Group Van',
-      ratePerKm: 2.40,
+      subtitle: 'Standard Van',
+      badge: 'Standard Van',
+      ratePerKm: 2.50,
       baseFloor: 45.0,
       maxPassengers: 8,
       maxLargeLuggage: 8,

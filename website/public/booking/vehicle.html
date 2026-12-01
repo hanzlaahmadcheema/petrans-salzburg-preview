@@ -155,14 +155,72 @@
         <p class="text-xs sm:text-sm text-slate-300 mt-2">All vehicles are pristine, climate-controlled Obsidian Black Metallic Mercedes-Benz models driven by licensed Austrian drivers.</p>
       </div>
 
-      <!-- Vehicle Cards Grid -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" id="vehicle-grid">
+      <!-- Vehicle Cards Grid (Ordered: V-Class, Vito, E-Class, Renault) -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8" id="vehicle-grid">
         
-        <!-- E-Class -->
+        <!-- V-Class (Luxury Van) -->
+        <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-vclass" onclick="chooseVehicle('V_CLASS')">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-gold">Luxury Van</span>
+              <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-vclass"></iconify-icon>
+            </div>
+            
+            <div class="h-32 flex items-center justify-center my-2">
+              <img src="/images/mercedes-v-class-updated.png" alt="Mercedes V-Class" class="max-h-28 w-auto object-contain">
+            </div>
+
+            <h3 class="font-outfit font-bold text-xl text-snow">Mercedes-Benz V-Class</h3>
+            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • €2.80 / km</p>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.</p>
+
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers</div>
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 6 Large Suitcases</div>
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:shield-check" width="14" height="14" class="text-emerald-400"></iconify-icon> Vignette & VAT Included</div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Rate</span>
+            <span class="text-xs font-bold text-gold font-mono">€2.80 / km</span>
+          </div>
+        </div>
+
+        <!-- Vito (or similar van) (Premium Van) -->
+        <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-vito" onclick="chooseVehicle('VITO')">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Premium Van</span>
+              <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-vito"></iconify-icon>
+            </div>
+            
+            <div class="h-32 flex items-center justify-center my-2">
+              <img src="/images/mercedes-vito-updated.png" alt="Mercedes Vito" class="max-h-28 w-auto object-contain">
+            </div>
+
+            <h3 class="font-outfit font-bold text-xl text-snow">Mercedes-Benz Vito (or similar van)</h3>
+            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • €2.60 / km</p>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.</p>
+
+            <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:mountain" width="14" height="14" class="text-gold"></iconify-icon> 4MATIC All-Wheel Drive</div>
+              <div class="flex items-center gap-2"><iconify-icon icon="lucide:shield-check" width="14" height="14" class="text-emerald-400"></iconify-icon> Vignette & VAT Included</div>
+            </div>
+          </div>
+
+          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
+            <span class="text-xs text-slate-400">Rate</span>
+            <span class="text-xs font-bold text-gold font-mono">€2.60 / km</span>
+          </div>
+        </div>
+
+        <!-- E-Class (Premium Car) -->
         <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-eclass" onclick="chooseVehicle('E_CLASS')">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Executive Sedan</span>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Premium Car</span>
               <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-eclass"></iconify-icon>
             </div>
             
@@ -171,7 +229,7 @@
             </div>
 
             <h3 class="font-outfit font-bold text-xl text-snow">Mercedes-Benz E-Class</h3>
-            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • W214 Series</p>
+            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • €2.50 / km</p>
             <p class="text-xs text-slate-300 mt-2 leading-relaxed">Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.</p>
 
             <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
@@ -182,26 +240,26 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-400">Fare Type</span>
-            <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Fixed Fare Calculated Next Step</span>
+            <span class="text-xs text-slate-400">Rate</span>
+            <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
           </div>
         </div>
 
-        <!-- V-Class -->
-        <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-vclass" onclick="chooseVehicle('V_CLASS')">
+        <!-- Renault (or similar van) (Standard Van) -->
+        <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-renault" onclick="chooseVehicle('RENAULT')">
           <div>
             <div class="flex items-center justify-between mb-3">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-gold">VIP Flagship Minivan</span>
-              <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-vclass"></iconify-icon>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Standard Van</span>
+              <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-renault"></iconify-icon>
             </div>
             
             <div class="h-32 flex items-center justify-center my-2">
-              <img src="/images/mercedes-v-class-updated.png" alt="Mercedes V-Class" class="max-h-28 w-auto object-contain">
+              <img src="/images/mercedes-vito-updated.png" alt="Renault or similar van" class="max-h-28 w-auto object-contain">
             </div>
 
-            <h3 class="font-outfit font-bold text-xl text-snow">Mercedes-Benz V-Class</h3>
-            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • W447 Exclusive</p>
-            <p class="text-xs text-slate-300 mt-2 leading-relaxed">VIP flagship luxury minivan in Obsidian Black Metallic with nappa leather seating.</p>
+            <h3 class="font-outfit font-bold text-xl text-snow">Renault (or similar van)</h3>
+            <p class="text-xs text-slate-400 mt-1">Spacious Group Van • €2.50 / km</p>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.</p>
 
             <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
               <div class="flex items-center gap-2"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
@@ -211,37 +269,8 @@
           </div>
 
           <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-400">Fare Type</span>
-            <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Fixed Fare Calculated Next Step</span>
-          </div>
-        </div>
-
-        <!-- Vito Tourer -->
-        <div class="veh-select-card p-6 rounded-2xl border transition flex flex-col justify-between cursor-pointer bg-surface/90 backdrop-blur-md hover:border-gold/60" id="card-vito" onclick="chooseVehicle('VITO')">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Alpine 4MATIC Specialist</span>
-              <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-slate-600 veh-check-icon" id="check-vito"></iconify-icon>
-            </div>
-            
-            <div class="h-32 flex items-center justify-center my-2">
-              <img src="/images/mercedes-vito-updated.png" alt="Mercedes Vito Tourer" class="max-h-28 w-auto object-contain">
-            </div>
-
-            <h3 class="font-outfit font-bold text-xl text-snow">Mercedes-Benz Vito</h3>
-            <p class="text-xs text-slate-400 mt-1">Obsidian Black Metallic • 4MATIC All-Wheel</p>
-            <p class="text-xs text-slate-300 mt-2 leading-relaxed">Obsidian Black 4MATIC all-wheel drive minivan for alpine ski transport and large groups.</p>
-
-            <div class="mt-4 pt-4 border-t border-slate-800 space-y-1.5 text-xs text-slate-300">
-              <div class="flex items-center gap-2"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-              <div class="flex items-center gap-2"><iconify-icon icon="lucide:mountain" width="14" height="14" class="text-gold"></iconify-icon> 4MATIC All-Wheel Drive</div>
-              <div class="flex items-center gap-2"><iconify-icon icon="lucide:shield-check" width="14" height="14" class="text-emerald-400"></iconify-icon> Vignette & VAT Included</div>
-            </div>
-          </div>
-
-          <div class="mt-6 pt-4 border-t border-slate-800 flex items-center justify-between">
-            <span class="text-xs text-slate-400">Fare Type</span>
-            <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Fixed Fare Calculated Next Step</span>
+            <span class="text-xs text-slate-400">Rate</span>
+            <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
           </div>
         </div>
 
@@ -298,9 +327,10 @@
 
     function highlightSelectedVehicle(cat) {
       const map = {
-        'E_CLASS': { card: 'card-eclass', check: 'check-eclass' },
         'V_CLASS': { card: 'card-vclass', check: 'check-vclass' },
-        'VITO': { card: 'card-vito', check: 'check-vito' }
+        'VITO': { card: 'card-vito', check: 'check-vito' },
+        'E_CLASS': { card: 'card-eclass', check: 'check-eclass' },
+        'RENAULT': { card: 'card-renault', check: 'check-renault' }
       };
 
       for (const [k, v] of Object.entries(map)) {

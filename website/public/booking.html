@@ -419,14 +419,54 @@
             <span>Party size exceeds single-vehicle max (8 passengers). Please contact dispatch for multi-van convoy scheduling.</span>
           </div>
 
-          <!-- Vehicle Cards Grid -->
+          <!-- Vehicle Cards Grid (Ordered: V-Class, Vito, E-Class, Renault) -->
           <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             
-            <!-- E-Class -->
+            <!-- V-Class (Luxury Van) -->
+            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold">Luxury Van</span>
+                  <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-gold veh-check"></iconify-icon>
+                </div>
+                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes V-Class</h4>
+                <p class="text-xs text-slate-300 mt-1">VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.</p>
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 6 Large Suitcases</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.80 / km</span>
+              </div>
+            </div>
+
+            <!-- Vito (or similar van) (Premium Van) -->
+            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Premium Van</span>
+                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
+                </div>
+                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes Vito (or similar van)</h4>
+                <p class="text-xs text-slate-300 mt-1">Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.</p>
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:mountain" width="14" height="14" class="text-gold"></iconify-icon> 4MATIC All-Wheel</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.60 / km</span>
+              </div>
+            </div>
+
+            <!-- E-Class (Premium Car) -->
             <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="E_CLASS">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Executive Sedan</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Premium Car</span>
                   <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
                 </div>
                 <h4 class="font-outfit font-bold text-lg text-snow">Mercedes E-Class</h4>
@@ -438,42 +478,22 @@
               </div>
               <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
                 <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.40 / km</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
               </div>
             </div>
 
-            <!-- V-Class -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
+            <!-- Renault (or similar van) (Standard Van) -->
+            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-gold">VIP Minivan</span>
-                  <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-gold veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes V-Class</h4>
-                <p class="text-xs text-slate-300 mt-1">VIP flagship luxury minivan in Obsidian Black Metallic with nappa leather seating.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 6 Large Suitcases</div>
-                </div>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.70 / km</span>
-              </div>
-            </div>
-
-            <!-- Vito (or similar van) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alpine 4MATIC</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Standard Van</span>
                   <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
                 </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes Vito (or similar van)</h4>
-                <p class="text-xs text-slate-300 mt-1">Obsidian Black 4MATIC all-wheel drive minivan for alpine ski transport and large groups.</p>
+                <h4 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h4>
+                <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.</p>
                 <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
                   <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:mountain" width="14" height="14" class="text-gold"></iconify-icon> 4MATIC All-Wheel</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Large Suitcases</div>
                 </div>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
@@ -482,54 +502,34 @@
               </div>
             </div>
 
-            <!-- Renault (or similar van) -->
-            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
-              <div>
-                <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Group Van</span>
-                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
-                </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h4>
-                <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger group van ideal for families, airport luggage, and ski gear.</p>
-                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Large Suitcases</div>
-                </div>
-              </div>
-              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Rate</span>
-                <span class="text-xs font-bold text-gold font-mono">€2.40 / km</span>
-              </div>
-            </div>
-
           </div>
 
           <!-- Passenger and Luggage Stepper Counters -->
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-surface/50 border border-slate-800">
             <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-xs text-slate-300 font-medium">Adult Passengers</span>
+              <span class="text-sm sm:text-xs text-slate-200 font-medium">Adult Passengers</span>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustPax(-1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Decrease passengers">-</button>
-                <span id="step2-pax-count" class="font-mono font-bold text-base text-snow w-4 text-center">4</span>
-                <button type="button" onclick="adjustPax(1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Increase passengers">+</button>
+                <button type="button" onclick="adjustPax(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease passengers">-</button>
+                <span id="step2-pax-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                <button type="button" onclick="adjustPax(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase passengers">+</button>
               </div>
             </div>
 
             <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-xs text-slate-300 font-medium">Large Suitcases</span>
+              <span class="text-sm sm:text-xs text-slate-200 font-medium">Large Suitcases</span>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustLuggage(-1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Decrease suitcases">-</button>
-                <span id="step2-luggage-count" class="font-mono font-bold text-base text-snow w-4 text-center">4</span>
-                <button type="button" onclick="adjustLuggage(1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Increase suitcases">+</button>
+                <button type="button" onclick="adjustLuggage(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease suitcases">-</button>
+                <span id="step2-luggage-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                <button type="button" onclick="adjustLuggage(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase suitcases">+</button>
               </div>
             </div>
 
             <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
-              <span class="text-xs text-slate-300 font-medium">Cabin Bags / Hand Luggage</span>
+              <span class="text-sm sm:text-xs text-slate-200 font-medium">Cabin Bags / Hand Luggage</span>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="adjustCabin(-1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Decrease cabin bags">-</button>
-                <span id="step2-cabin-count" class="font-mono font-bold text-base text-snow w-4 text-center">2</span>
-                <button type="button" onclick="adjustCabin(1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-lg hover:bg-slate-700 min-h-[44px] min-w-[44px]" aria-label="Increase cabin bags">+</button>
+                <button type="button" onclick="adjustCabin(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Decrease cabin bags">-</button>
+                <span id="step2-cabin-count" class="font-mono font-bold text-lg text-snow w-6 text-center">2</span>
+                <button type="button" onclick="adjustCabin(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Increase cabin bags">+</button>
               </div>
             </div>
           </div>
@@ -559,56 +559,56 @@
               </div>
 
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-                <div class="flex items-center justify-between p-2.5 rounded bg-midnight border border-slate-800">
-                  <span class="text-xs text-slate-300">Baby Capsule (0–13 kg)</span>
+                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                  <span class="text-sm sm:text-xs text-slate-200">Baby Capsule (0–13 kg)</span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('baby', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
-                    <span id="addon-baby-count" class="font-mono text-xs text-snow w-4 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('baby', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
+                    <button type="button" onclick="adjustAddon('baby', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease baby capsule">-</button>
+                    <span id="addon-baby-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                    <button type="button" onclick="adjustAddon('baby', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase baby capsule">+</button>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between p-2.5 rounded bg-midnight border border-slate-800">
-                  <span class="text-xs text-slate-300">Child Seat (9–18 kg)</span>
+                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                  <span class="text-sm sm:text-xs text-slate-200">Child Seat (9–18 kg)</span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('child', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
-                    <span id="addon-child-count" class="font-mono text-xs text-snow w-4 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('child', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
+                    <button type="button" onclick="adjustAddon('child', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease child seat">-</button>
+                    <span id="addon-child-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                    <button type="button" onclick="adjustAddon('child', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase child seat">+</button>
                   </div>
                 </div>
 
-                <div class="flex items-center justify-between p-2.5 rounded bg-midnight border border-slate-800">
-                  <span class="text-xs text-slate-300">Booster (15–36 kg)</span>
+                <div class="flex items-center justify-between p-3 rounded bg-midnight border border-slate-800">
+                  <span class="text-sm sm:text-xs text-slate-200">Booster (15–36 kg)</span>
                   <div class="flex items-center gap-2">
-                    <button type="button" onclick="adjustAddon('booster', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
-                    <span id="addon-booster-count" class="font-mono text-xs text-snow w-4 text-center">0</span>
-                    <button type="button" onclick="adjustAddon('booster', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
+                    <button type="button" onclick="adjustAddon('booster', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease booster">-</button>
+                    <span id="addon-booster-count" class="font-mono text-sm text-snow w-5 text-center">0</span>
+                    <button type="button" onclick="adjustAddon('booster', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase booster">+</button>
                   </div>
                 </div>
               </div>
             </div>
 
             <!-- Ski & Snowboard Equipment -->
-            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between">
+            <div class="p-4 rounded-xl bg-surface/50 border border-slate-800 flex items-center justify-between gap-3">
               <div>
                 <span class="text-sm font-bold text-snow block">Ski & Snowboard Equipment</span>
                 <span class="text-xs text-emerald-400">Free transport in Mercedes V-Class / Vito</span>
               </div>
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="adjustAddon('ski', -1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">-</button>
-                <span id="addon-ski-count" class="font-mono text-sm text-snow w-4 text-center">0</span>
-                <button type="button" onclick="adjustAddon('ski', 1)" class="w-11 h-11 rounded-lg bg-slate-800 text-gold font-bold text-lg min-h-[44px] min-w-[44px] flex items-center justify-center">+</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="adjustAddon('ski', -1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Decrease ski equipment">-</button>
+                <span id="addon-ski-count" class="font-mono text-base text-snow w-5 text-center">0</span>
+                <button type="button" onclick="adjustAddon('ski', 1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold font-bold text-xl min-h-[48px] min-w-[48px] flex items-center justify-center" aria-label="Increase ski equipment">+</button>
               </div>
             </div>
 
             <!-- Water Preference (Exclusive to Day Tours) -->
             <div id="water-preference-block" class="p-4 rounded-xl bg-surface/50 border border-slate-800 hidden">
               <span class="text-xs font-semibold text-slate-300 block mb-2">Complimentary Austrian Mineral Water (Day Tour Exclusive)</span>
-              <div class="grid grid-cols-2 gap-3">
-                <button type="button" class="water-opt-btn active p-2.5 rounded-lg border border-gold bg-gold/15 text-gold text-xs font-bold min-h-[44px]" data-water="STILL">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <button type="button" class="water-opt-btn active p-3 rounded-lg border border-gold bg-gold/15 text-gold text-sm sm:text-xs font-bold min-h-[48px]" data-water="STILL">
                   Still Natural Alpine Water
                 </button>
-                <button type="button" class="water-opt-btn p-2.5 rounded-lg border border-slate-700 bg-midnight text-slate-300 text-xs font-semibold hover:border-gold min-h-[44px]" data-water="SPARKLING">
+                <button type="button" class="water-opt-btn p-3 rounded-lg border border-slate-700 bg-midnight text-slate-300 text-sm sm:text-xs font-semibold hover:border-gold min-h-[48px]" data-water="SPARKLING">
                   Sparkling Mineral Water
                 </button>
               </div>

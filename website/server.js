@@ -327,40 +327,40 @@ function checkChatRateLimit(ip) {
 const AI_VEHICLE_CARDS = [
   {
     type: 'vehicle',
-    id: 'E_CLASS',
-    title: 'Mercedes-Benz E-Class',
-    subtitle: 'Up to 3 guests • 2 large + 2 cabin bags',
-    priceLabel: '€2.40 / km',
-    image: '/images/mercedes-e-class-updated.png',
-    actionLabel: 'Choose E-Class',
-    actionValue: 'I choose Mercedes-Benz E-Class Sedan'
-  },
-  {
-    type: 'vehicle',
     id: 'V_CLASS',
-    title: 'Mercedes-Benz V-Class VIP',
-    subtitle: 'Up to 6 guests • 6 large + 6 cabin bags',
-    priceLabel: '€2.70 / km',
+    title: 'Mercedes-Benz V-Class',
+    subtitle: 'Luxury Van • Up to 6 guests • 6 large + 6 cabin bags',
+    priceLabel: '€2.80 / km',
     image: '/images/mercedes-v-class-updated.png',
     actionLabel: 'Choose V-Class',
-    actionValue: 'I choose Mercedes-Benz V-Class VIP'
+    actionValue: 'I choose Mercedes-Benz V-Class'
   },
   {
     type: 'vehicle',
     id: 'VITO',
     title: 'Mercedes-Benz Vito (or similar van)',
-    subtitle: 'Up to 8 guests • Alpine All-Wheel Drive',
-    priceLabel: '€2.50 / km',
+    subtitle: 'Premium Van • Up to 8 guests • Alpine All-Wheel Drive',
+    priceLabel: '€2.60 / km',
     image: '/images/mercedes-vito-updated.png',
     actionLabel: 'Choose Vito',
     actionValue: 'I choose Mercedes-Benz Vito (or similar van)'
   },
   {
     type: 'vehicle',
+    id: 'E_CLASS',
+    title: 'Mercedes-Benz E-Class',
+    subtitle: 'Premium Car • Up to 3 guests • 2 large + 2 cabin bags',
+    priceLabel: '€2.50 / km',
+    image: '/images/mercedes-e-class-updated.png',
+    actionLabel: 'Choose E-Class',
+    actionValue: 'I choose Mercedes-Benz E-Class'
+  },
+  {
+    type: 'vehicle',
     id: 'RENAULT',
     title: 'Renault (or similar van)',
-    subtitle: 'Up to 8 guests • 8 large + 8 cabin bags',
-    priceLabel: '€2.40 / km',
+    subtitle: 'Standard Van • Up to 8 guests • 8 large + 8 cabin bags',
+    priceLabel: '€2.50 / km',
     image: '/images/mercedes-vito-updated.png',
     actionLabel: 'Choose Renault',
     actionValue: 'I choose Renault (or similar van)'
@@ -524,7 +524,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
       { label: 'Select V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
       { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
     ];
-    return { ok: true, shown: ['E_CLASS', 'V_CLASS', 'VITO'] };
+    return { ok: true, shown: ['V_CLASS', 'VITO', 'E_CLASS', 'RENAULT'] };
   }
   if (name === 'show_destination_suggestions') {
     uiState.quickReplies = [
@@ -620,10 +620,10 @@ Interactive Walkthrough & Direct Booking (NO Checkout Required):
 
 Key Facts:
 - Fleet:
-  1) Mercedes-Benz E-Class Sedan: max 3 pax, 2 large + 2 cabin bags, EUR 2.40/km.
-  2) Mercedes-Benz V-Class VIP: max 6 pax, 6 large + 6 cabin bags, EUR 2.70/km.
-  3) Mercedes-Benz Vito (or similar van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
-  4) Renault (or similar van): max 8 pax, 8 large + 8 cabin bags, EUR 2.40/km.
+  1) Mercedes-Benz V-Class (Luxury Van): max 6 pax, 6 large + 6 cabin bags, EUR 2.80/km.
+  2) Mercedes-Benz Vito (or similar van) (Premium Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.60/km.
+  3) Mercedes-Benz E-Class (Premium Car): max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km.
+  4) Renault (or similar van) (Standard Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
 - Payment Options: We accept Visa, Mastercard, and Debit Card (online payment gateway coming soon; every vehicle carries a card terminal), OR Cash paid directly to the driver with an automatic 5% Cash Discount! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CARD or PAY_TO_DRIVER_CASH).

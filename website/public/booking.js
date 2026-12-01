@@ -101,34 +101,34 @@ window.selectQuickDropoff = function(address, distance, duration) {
 };
 
 const VEHICLE_META = {
-  'E_CLASS': {
-    name: 'Mercedes-Benz E-Class',
-    subtitle: 'Executive Driver Sedan (€2.40/km)',
-    ratePerKm: 2.40,
-    maxPax: 3,
-    maxLuggage: 2,
-    maxCabin: 2
-  },
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'VIP Driver Minivan (€2.70/km)',
-    ratePerKm: 2.70,
+    subtitle: 'Luxury Van (€2.80/km)',
+    ratePerKm: 2.80,
     maxPax: 6,
     maxLuggage: 6,
     maxCabin: 6
   },
   'VITO': {
     name: 'Mercedes-Benz Vito (or similar van)',
-    subtitle: '4MATIC Winter Specialist (€2.50/km)',
-    ratePerKm: 2.50,
+    subtitle: 'Premium Van (€2.60/km)',
+    ratePerKm: 2.60,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
   },
+  'E_CLASS': {
+    name: 'Mercedes-Benz E-Class',
+    subtitle: 'Premium Car (€2.50/km)',
+    ratePerKm: 2.50,
+    maxPax: 3,
+    maxLuggage: 2,
+    maxCabin: 2
+  },
   'RENAULT': {
     name: 'Renault (or similar van)',
-    subtitle: '8-Passenger Group Van (€2.40/km)',
-    ratePerKm: 2.40,
+    subtitle: 'Standard Van (€2.50/km)',
+    ratePerKm: 2.50,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8

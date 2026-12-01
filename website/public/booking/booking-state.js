@@ -37,10 +37,38 @@ const TOURS_DB = {
 };
 
 const VEHICLES_DB = {
+  'V_CLASS': {
+    slug: 'v-class',
+    name: 'Mercedes-Benz V-Class',
+    badge: 'Luxury Van',
+    subtitle: 'Obsidian Black Metallic • W447 Exclusive',
+    ratePerKm: 2.80,
+    baseFloor: 45.00,
+    maxPax: 6,
+    maxLuggage: 6,
+    maxCabin: 6,
+    image: '/images/mercedes-v-class-updated.png',
+    peek: '/images/mercedes-v-class-updated.png',
+    description: 'VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.'
+  },
+  'VITO': {
+    slug: 'vito',
+    name: 'Mercedes-Benz Vito (or similar van)',
+    badge: 'Premium Van',
+    subtitle: 'Obsidian Black Metallic • 4MATIC All-Wheel',
+    ratePerKm: 2.60,
+    baseFloor: 45.00,
+    maxPax: 8,
+    maxLuggage: 8,
+    maxCabin: 8,
+    image: '/images/mercedes-vito-updated.png',
+    peek: '/images/mercedes-vito-updated.png',
+    description: 'Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.'
+  },
   'E_CLASS': {
     slug: 'e-class',
     name: 'Mercedes-Benz E-Class',
-    badge: 'Executive Driver Sedan',
+    badge: 'Premium Car',
     subtitle: 'Obsidian Black Metallic • W214 Series',
     ratePerKm: 2.50,
     baseFloor: 45.00,
@@ -51,33 +79,19 @@ const VEHICLES_DB = {
     peek: '/images/mercedes-e-class-updated.png',
     description: 'Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.'
   },
-  'V_CLASS': {
-    slug: 'v-class',
-    name: 'Mercedes-Benz V-Class',
-    badge: 'Exclusive VIP Driver',
-    subtitle: 'Obsidian Black Metallic • W447 Exclusive',
-    ratePerKm: 2.60,
-    baseFloor: 45.00,
-    maxPax: 8,
-    maxLuggage: 8,
-    maxCabin: 8,
-    image: '/images/mercedes-v-class-updated.png',
-    peek: '/images/mercedes-v-class-updated.png',
-    description: 'VIP flagship luxury minivan in Obsidian Black Metallic with nappa leather seating.'
-  },
-  'VITO': {
-    slug: 'vito',
-    name: 'Mercedes-Benz Vito Tourer',
-    badge: 'Alpine 4MATIC Specialist',
-    subtitle: 'Obsidian Black Metallic • 4MATIC All-Wheel',
-    ratePerKm: 2.60,
+  'RENAULT': {
+    slug: 'renault',
+    name: 'Renault (or similar van)',
+    badge: 'Standard Van',
+    subtitle: 'Spacious 8-Passenger Group Van',
+    ratePerKm: 2.50,
     baseFloor: 45.00,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8,
     image: '/images/mercedes-vito-updated.png',
     peek: '/images/mercedes-vito-updated.png',
-    description: 'Obsidian Black 4MATIC all-wheel drive minivan for alpine ski transport and large groups.'
+    description: 'Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.'
   }
 };
 
@@ -162,9 +176,10 @@ class BookingStateManager {
     const vParam = params.get('vehicle') || params.get('car');
     if (vParam) {
       const clean = vParam.toLowerCase().replace('-', '_');
-      if (clean === 'e_class' || clean === 'eclass') this.state.vehicleCategory = 'E_CLASS';
-      else if (clean === 'v_class' || clean === 'vclass') this.state.vehicleCategory = 'V_CLASS';
+      if (clean === 'v_class' || clean === 'vclass') this.state.vehicleCategory = 'V_CLASS';
       else if (clean === 'vito' || clean === 'vito_tourer') this.state.vehicleCategory = 'VITO';
+      else if (clean === 'e_class' || clean === 'eclass') this.state.vehicleCategory = 'E_CLASS';
+      else if (clean === 'renault') this.state.vehicleCategory = 'RENAULT';
     }
 
     // Service Type

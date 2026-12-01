@@ -21,15 +21,21 @@ def get_tight_fleet_composite_b64(flip_to_left=True, max_width=560):
     v = load_tight("website/public/images/mercedes-v-class-updated.png")
     e = load_tight("website/public/images/mercedes-e-class-updated.png")
 
+    # Normalize V-Class to 600px wide and E-Class to 560px wide so proportions stay exact regardless of source resolution
     v_r = v.transpose(Image.FLIP_LEFT_RIGHT)
-    e_r = e.transpose(Image.FLIP_LEFT_RIGHT)
-    e_r_scaled = e_r.resize((int(e_r.width * 0.82), int(e_r.height * 0.82)), Image.Resampling.LANCZOS)
+    v_r = v_r.resize((600, int(600 * v_r.height / v_r.width)), Image.Resampling.LANCZOS)
 
-    cw = max(v_r.width, 195 + e_r_scaled.width)
-    ch = max(v_r.height + 20, 10 + e_r_scaled.height)
+    e_r = e.transpose(Image.FLIP_LEFT_RIGHT)
+    e_r_scaled = e_r.resize((560, int(560 * e_r.height / e_r.width)), Image.Resampling.LANCZOS)
+
+    offset_x = 235
+    offset_y_e = 12
+    offset_y_v = 24
+    cw = max(v_r.width, offset_x + e_r_scaled.width)
+    ch = max(v_r.height + offset_y_v, offset_y_e + e_r_scaled.height)
     comp = Image.new("RGBA", (cw, ch), (0, 0, 0, 0))
-    comp.paste(e_r_scaled, (195, 10), e_r_scaled)
-    comp.paste(v_r, (0, 20), v_r)
+    comp.paste(e_r_scaled, (offset_x, offset_y_e), e_r_scaled)
+    comp.paste(v_r, (0, offset_y_v), v_r)
 
     alpha = comp.split()[-1]
     bbox = alpha.point(lambda x: 255 if x > 10 else 0).getbbox()

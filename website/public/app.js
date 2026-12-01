@@ -73,34 +73,34 @@ function resolveRouteInfo(pickup, dropoff) {
 }
 
 const VEHICLE_META = {
-  'E_CLASS': {
-    name: 'Mercedes-Benz E-Class',
-    subtitle: 'Executive Driver Sedan',
-    ratePerKm: 2.40,
-    maxPax: 3,
-    maxLuggage: 2,
-    maxCabin: 2
-  },
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'VIP Driver Minivan',
-    ratePerKm: 2.70,
+    subtitle: 'Luxury Van',
+    ratePerKm: 2.80,
     maxPax: 6,
     maxLuggage: 6,
     maxCabin: 6
   },
   'VITO': {
     name: 'Mercedes-Benz Vito (or similar van)',
-    subtitle: '4MATIC Winter Specialist',
-    ratePerKm: 2.50,
+    subtitle: 'Premium Van',
+    ratePerKm: 2.60,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
   },
+  'E_CLASS': {
+    name: 'Mercedes-Benz E-Class',
+    subtitle: 'Premium Car',
+    ratePerKm: 2.50,
+    maxPax: 3,
+    maxLuggage: 2,
+    maxCabin: 2
+  },
   'RENAULT': {
     name: 'Renault (or similar van)',
-    subtitle: '8-Passenger Group Van',
-    ratePerKm: 2.40,
+    subtitle: 'Standard Van',
+    ratePerKm: 2.50,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
@@ -293,30 +293,12 @@ function dismissPreselectionBanner() {
 // ============================================================
 const FLEET_VEHICLES = [
   {
-    category: 'E_CLASS',
-    slug: 'e-class',
-    badge: 'Executive Driver Sedan',
-    name: 'Mercedes-Benz E-Class',
-    subtitle: 'Obsidian Black Metallic • €2.40 / km',
-    ratePerKm: 2.40,
-    baseFloor: 45.00,
-    pax: 'Max 3 Passengers',
-    luggage: '2 Large + 2 Cabin Bags',
-    amenity3: { icon: 'lucide:shield-check', text: 'Free Child Seats' },
-    amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
-    amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
-    amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
-    poster: '/images/mercedes-e-class-updated.png',
-    pngFallback: '/images/mercedes-e-class-updated.png',
-    indicator: '01 / 04 • Mercedes-Benz E-Class (€2.40/km)'
-  },
-  {
     category: 'V_CLASS',
     slug: 'v-class',
-    badge: 'Exclusive VIP Minivan',
+    badge: 'Luxury Van',
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'Obsidian Black Metallic • €2.70 / km',
-    ratePerKm: 2.70,
+    subtitle: 'Obsidian Black Metallic • €2.80 / km',
+    ratePerKm: 2.80,
     baseFloor: 45.00,
     pax: 'Max 6 Passengers',
     luggage: '6 Large Suitcases',
@@ -326,15 +308,15 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
     poster: '/images/mercedes-v-class-updated.png',
     pngFallback: '/images/mercedes-v-class-updated.png',
-    indicator: '02 / 04 • Mercedes-Benz V-Class (€2.70/km)'
+    indicator: '01 / 04 • Mercedes-Benz V-Class (€2.80/km)'
   },
   {
     category: 'VITO',
     slug: 'vito',
-    badge: 'Alpine 4MATIC Specialist',
+    badge: 'Premium Van',
     name: 'Mercedes-Benz Vito (or similar van)',
-    subtitle: 'Obsidian Black Metallic • €2.50 / km',
-    ratePerKm: 2.50,
+    subtitle: 'Obsidian Black Metallic • €2.60 / km',
+    ratePerKm: 2.60,
     baseFloor: 45.00,
     pax: 'Max 8 Passengers',
     luggage: '8 Large Suitcases',
@@ -344,15 +326,33 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:users', text: 'Group Expedition' },
     poster: '/images/mercedes-vito-updated.png',
     pngFallback: '/images/mercedes-vito-updated.png',
-    indicator: '03 / 04 • Mercedes-Benz Vito or similar (€2.50/km)'
+    indicator: '02 / 04 • Mercedes-Benz Vito or similar (€2.60/km)'
+  },
+  {
+    category: 'E_CLASS',
+    slug: 'e-class',
+    badge: 'Premium Car',
+    name: 'Mercedes-Benz E-Class',
+    subtitle: 'Obsidian Black Metallic • €2.50 / km',
+    ratePerKm: 2.50,
+    baseFloor: 45.00,
+    pax: 'Max 3 Passengers',
+    luggage: '2 Large + 2 Cabin Bags',
+    amenity3: { icon: 'lucide:shield-check', text: 'Free Child Seats' },
+    amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
+    amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
+    amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
+    poster: '/images/mercedes-e-class-updated.png',
+    pngFallback: '/images/mercedes-e-class-updated.png',
+    indicator: '03 / 04 • Mercedes-Benz E-Class (€2.50/km)'
   },
   {
     category: 'RENAULT',
     slug: 'renault',
-    badge: 'Spacious Group Van',
+    badge: 'Standard Van',
     name: 'Renault (or similar van)',
-    subtitle: 'Comfortable 8-Passenger Group Van • €2.40 / km',
-    ratePerKm: 2.40,
+    subtitle: 'Comfortable 8-Passenger Group Van • €2.50 / km',
+    ratePerKm: 2.50,
     baseFloor: 45.00,
     pax: 'Max 8 Passengers',
     luggage: '8 Large Suitcases',
@@ -362,7 +362,7 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:users', text: 'Up to 8 Guests' },
     poster: '/images/mercedes-vito-updated.png',
     pngFallback: '/images/mercedes-vito-updated.png',
-    indicator: '04 / 04 • Renault or similar van (€2.40/km)'
+    indicator: '04 / 04 • Renault or similar van (€2.50/km)'
   }
 ];
 
@@ -1051,12 +1051,13 @@ function setupEventListeners() {
 function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCategory, tourKey, tourHours) {
   const MIN_FARE = 45.0; // Mandatory base floor
   const VEHICLE_RATES = {
-    'E_CLASS': 2.50, // Mercedes E-Class Sedan
-    'V_CLASS': 2.60, // Mercedes V-Class VIP Van
-    'VITO':    2.60  // Mercedes Vito Tourer 4MATIC
+    'V_CLASS': 2.80, // Mercedes V-Class (Luxury Van)
+    'VITO':    2.60, // Mercedes Vito or similar van (Premium Van)
+    'E_CLASS': 2.50, // Mercedes E-Class (Premium Car)
+    'RENAULT': 2.50  // Renault or similar van (Standard Van)
   };
 
-  const ratePerKm = VEHICLE_RATES[vehicleCategory] || 2.60;
+  const ratePerKm = VEHICLE_RATES[vehicleCategory] || 2.80;
   let baseFare = 0;
   let stopsFee = (stopsCount || 0) * 20.0;
   let overtimeFee = 0;
