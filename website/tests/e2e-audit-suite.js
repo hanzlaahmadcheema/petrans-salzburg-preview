@@ -203,10 +203,10 @@ async function runAll() {
       distanceKm: 73,
       vehicleCategory: 'E_CLASS'
     });
-    // 73 * 2.50 = 182.50
-    assert.strictEqual(quote.grossTotal, 182.50);
-    assert.strictEqual(quote.vatAmount, 30.42);
-    assert.strictEqual(quote.netTotal, 152.08);
+    // 73 * 2.40 = 175.20
+    assert.strictEqual(quote.grossTotal, 175.20);
+    assert.strictEqual(quote.vatAmount, 29.20);
+    assert.strictEqual(quote.netTotal, 146.00);
   });
 
   runTest('Distance rate: V-Class standard 73 km (Hallstatt)', () => {
@@ -215,8 +215,8 @@ async function runAll() {
       distanceKm: 73,
       vehicleCategory: 'V_CLASS'
     });
-    // 73 * 2.60 = 189.80
-    assert.strictEqual(quote.grossTotal, 189.80);
+    // 73 * 2.70 = 197.10
+    assert.strictEqual(quote.grossTotal, 197.10);
   });
 
   runTest('Distance rate: Vito Tourer 73 km (Hallstatt)', () => {
@@ -225,8 +225,8 @@ async function runAll() {
       distanceKm: 73,
       vehicleCategory: 'VITO'
     });
-    // 73 * 2.60 = 189.80
-    assert.strictEqual(quote.grossTotal, 189.80);
+    // 73 * 2.50 = 182.50
+    assert.strictEqual(quote.grossTotal, 182.50);
   });
 
   runTest('Minimum Base Floor: 5.5 km trip enforces €45.00 floor', () => {
@@ -246,8 +246,8 @@ async function runAll() {
       distanceKm: 300,
       vehicleCategory: 'V_CLASS'
     });
-    // 150 * 2.60 = 390.00; 150 * 2.20 = 330.00 -> total 720.00
-    assert.strictEqual(quote.grossTotal, 720.00);
+    // 150 * 2.70 = 405.00; 150 * 2.20 = 330.00 -> total 735.00
+    assert.strictEqual(quote.grossTotal, 735.00);
     assert.strictEqual(quote.appliedRules.some(r => r.includes('Long Distance Degressive Rate')), true);
   });
 
@@ -257,9 +257,9 @@ async function runAll() {
       distanceKm: 73,
       vehicleCategory: 'VITO'
     });
-    // One way: 189.80; Return leg: 189.80 * 0.95 = 180.31; Gross: 370.11; Discount: 9.49
-    assert.strictEqual(quote.grossTotal, 370.11);
-    assert.strictEqual(quote.discountAmount, 9.49);
+    // One way: 182.50; Return leg: 182.50 * 0.95 = 173.375; Gross: 355.88; Discount: 9.13
+    assert.strictEqual(quote.grossTotal, 355.88);
+    assert.strictEqual(quote.discountAmount, 9.13);
   });
 
   runTest('Tour Pricing: Hallstatt flat €450.00', () => {
@@ -366,8 +366,8 @@ async function runAll() {
     assert.strictEqual(res.status, 200);
     const json = JSON.parse(res.body);
     assert.strictEqual(json.success, true);
-    // 85 * 2.60 = 221.00
-    assert.strictEqual(json.quote.grossTotal, 221.00);
+    // 85 * 2.70 = 229.50
+    assert.strictEqual(json.quote.grossTotal, 229.50);
   });
 
   await runAsyncTest('GET /api/flight-status returns simulated tracking data', async () => {

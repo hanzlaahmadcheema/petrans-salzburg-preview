@@ -412,7 +412,7 @@
           </div>
 
           <!-- Vehicle Cards Grid -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
             
             <!-- E-Class -->
             <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="E_CLASS">
@@ -422,15 +422,15 @@
                   <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
                 </div>
                 <h4 class="font-outfit font-bold text-lg text-snow">Mercedes E-Class</h4>
-                <p class="text-xs text-slate-300 mt-1">Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.</p>
+                <p class="text-xs text-slate-300 mt-1">Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate guests.</p>
                 <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
                   <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 3 Passengers</div>
                   <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 2 Large + 2 Cabin Bags</div>
                 </div>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Fare Type</span>
-                <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Guaranteed Fixed Fare</span>
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.40 / km</span>
               </div>
             </div>
 
@@ -438,30 +438,30 @@
             <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-gold">VIP Driver Flagship</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-gold">VIP Minivan</span>
                   <iconify-icon icon="lucide:check-circle" width="18" height="18" class="text-gold veh-check"></iconify-icon>
                 </div>
                 <h4 class="font-outfit font-bold text-lg text-snow">Mercedes V-Class</h4>
                 <p class="text-xs text-slate-300 mt-1">VIP flagship luxury minivan in Obsidian Black Metallic with nappa leather seating.</p>
                 <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
-                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Large Suitcases</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 6 Passengers</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 6 Large Suitcases</div>
                 </div>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Fare Type</span>
-                <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Guaranteed Fixed Fare</span>
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.70 / km</span>
               </div>
             </div>
 
-            <!-- Vito Tourer -->
+            <!-- Vito (or similar van) -->
             <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
               <div>
                 <div class="flex items-center justify-between mb-2">
-                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alpine 4MATIC Specialist</span>
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Alpine 4MATIC</span>
                   <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
                 </div>
-                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes Vito Tourer</h4>
+                <h4 class="font-outfit font-bold text-lg text-snow">Mercedes Vito (or similar van)</h4>
                 <p class="text-xs text-slate-300 mt-1">Obsidian Black 4MATIC all-wheel drive minivan for alpine ski transport and large groups.</p>
                 <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
                   <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
@@ -469,8 +469,28 @@
                 </div>
               </div>
               <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
-                <span class="text-xs text-slate-400">Fare Type</span>
-                <span class="text-xs font-bold text-gold flex items-center gap-1.5"><iconify-icon icon="lucide:check-circle" class="text-emerald-400" width="14" height="14"></iconify-icon> Guaranteed Fixed Fare</span>
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.50 / km</span>
+              </div>
+            </div>
+
+            <!-- Renault (or similar van) -->
+            <div class="vehicle-card spotlight-card card-tilt-3d p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Group Van</span>
+                  <iconify-icon icon="lucide:circle" width="18" height="18" class="text-slate-500 veh-check"></iconify-icon>
+                </div>
+                <h4 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h4>
+                <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger group van ideal for families, airport luggage, and ski gear.</p>
+                <div class="mt-3 pt-3 border-t border-slate-800 space-y-1 text-xs text-slate-400">
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Max 8 Passengers</div>
+                  <div class="flex items-center gap-1.5"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Large Suitcases</div>
+                </div>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-800 flex items-center justify-between">
+                <span class="text-xs text-slate-400">Rate</span>
+                <span class="text-xs font-bold text-gold font-mono">€2.40 / km</span>
               </div>
             </div>
 

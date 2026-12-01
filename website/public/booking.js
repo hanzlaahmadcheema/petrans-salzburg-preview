@@ -103,24 +103,32 @@ window.selectQuickDropoff = function(address, distance, duration) {
 const VEHICLE_META = {
   'E_CLASS': {
     name: 'Mercedes-Benz E-Class',
-    subtitle: 'Executive Driver Sedan',
-    ratePerKm: 2.50,
+    subtitle: 'Executive Driver Sedan (€2.40/km)',
+    ratePerKm: 2.40,
     maxPax: 3,
     maxLuggage: 2,
     maxCabin: 2
   },
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'VIP Driver Minivan',
-    ratePerKm: 2.60,
+    subtitle: 'VIP Driver Minivan (€2.70/km)',
+    ratePerKm: 2.70,
+    maxPax: 6,
+    maxLuggage: 6,
+    maxCabin: 6
+  },
+  'VITO': {
+    name: 'Mercedes-Benz Vito (or similar van)',
+    subtitle: '4MATIC Winter Specialist (€2.50/km)',
+    ratePerKm: 2.50,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
   },
-  'VITO': {
-    name: 'Mercedes-Benz Vito Tourer',
-    subtitle: '4MATIC Winter Specialist',
-    ratePerKm: 2.60,
+  'RENAULT': {
+    name: 'Renault (or similar van)',
+    subtitle: '8-Passenger Group Van (€2.40/km)',
+    ratePerKm: 2.40,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
@@ -857,7 +865,8 @@ function checkCapacityWarning() {
     if (eclassWarn) eclassWarn.classList.add('hidden');
   }
 
-  if (appState.passengerCount > 8 || appState.largeLuggageCount > 8) {
+  const maxForCurrent = appState.vehicleCategory === 'V_CLASS' ? 6 : 8;
+  if (appState.passengerCount > maxForCurrent || appState.largeLuggageCount > maxForCurrent) {
     if (fleetMaxWarn) fleetMaxWarn.classList.remove('hidden');
   } else {
     if (fleetMaxWarn) fleetMaxWarn.classList.add('hidden');

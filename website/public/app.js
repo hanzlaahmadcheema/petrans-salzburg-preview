@@ -76,7 +76,7 @@ const VEHICLE_META = {
   'E_CLASS': {
     name: 'Mercedes-Benz E-Class',
     subtitle: 'Executive Driver Sedan',
-    ratePerKm: 2.50,
+    ratePerKm: 2.40,
     maxPax: 3,
     maxLuggage: 2,
     maxCabin: 2
@@ -84,15 +84,23 @@ const VEHICLE_META = {
   'V_CLASS': {
     name: 'Mercedes-Benz V-Class',
     subtitle: 'VIP Driver Minivan',
-    ratePerKm: 2.60,
+    ratePerKm: 2.70,
+    maxPax: 6,
+    maxLuggage: 6,
+    maxCabin: 6
+  },
+  'VITO': {
+    name: 'Mercedes-Benz Vito (or similar van)',
+    subtitle: '4MATIC Winter Specialist',
+    ratePerKm: 2.50,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
   },
-  'VITO': {
-    name: 'Mercedes-Benz Vito Tourer',
-    subtitle: '4MATIC Winter Specialist',
-    ratePerKm: 2.60,
+  'RENAULT': {
+    name: 'Renault (or similar van)',
+    subtitle: '8-Passenger Group Van',
+    ratePerKm: 2.40,
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
@@ -289,8 +297,8 @@ const FLEET_VEHICLES = [
     slug: 'e-class',
     badge: 'Executive Driver Sedan',
     name: 'Mercedes-Benz E-Class',
-    subtitle: 'Obsidian Black Metallic • W214 Series',
-    ratePerKm: 2.50,
+    subtitle: 'Obsidian Black Metallic • €2.40 / km',
+    ratePerKm: 2.40,
     baseFloor: 45.00,
     pax: 'Max 3 Passengers',
     luggage: '2 Large + 2 Cabin Bags',
@@ -300,33 +308,33 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
     poster: '/images/mercedes-e-class-updated.png',
     pngFallback: '/images/mercedes-e-class-updated.png',
-    indicator: '01 / 03 • Mercedes-Benz E-Class Sedan'
+    indicator: '01 / 04 • Mercedes-Benz E-Class (€2.40/km)'
   },
   {
     category: 'V_CLASS',
     slug: 'v-class',
-    badge: 'Exclusive VIP Driver',
+    badge: 'Exclusive VIP Minivan',
     name: 'Mercedes-Benz V-Class',
-    subtitle: 'Obsidian Black Metallic • W447 Exclusive',
-    ratePerKm: 2.60,
+    subtitle: 'Obsidian Black Metallic • €2.70 / km',
+    ratePerKm: 2.70,
     baseFloor: 45.00,
-    pax: 'Max 8 Passengers',
-    luggage: '8 Large Suitcases',
+    pax: 'Max 6 Passengers',
+    luggage: '6 Large Suitcases',
     amenity3: { icon: 'lucide:shield-check', text: 'Free Child Seats' },
     amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
     amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
     amenity6: { icon: 'lucide:coffee', text: 'Bottled Water' },
     poster: '/images/mercedes-v-class-updated.png',
     pngFallback: '/images/mercedes-v-class-updated.png',
-    indicator: '02 / 03 • Mercedes-Benz V-Class VIP'
+    indicator: '02 / 04 • Mercedes-Benz V-Class (€2.70/km)'
   },
   {
     category: 'VITO',
     slug: 'vito',
     badge: 'Alpine 4MATIC Specialist',
-    name: 'Mercedes-Benz Vito Tourer',
-    subtitle: 'Obsidian Black Metallic • 4MATIC All-Wheel',
-    ratePerKm: 2.60,
+    name: 'Mercedes-Benz Vito (or similar van)',
+    subtitle: 'Obsidian Black Metallic • €2.50 / km',
+    ratePerKm: 2.50,
     baseFloor: 45.00,
     pax: 'Max 8 Passengers',
     luggage: '8 Large Suitcases',
@@ -336,7 +344,25 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:users', text: 'Group Expedition' },
     poster: '/images/mercedes-vito-updated.png',
     pngFallback: '/images/mercedes-vito-updated.png',
-    indicator: '03 / 03 • Mercedes-Benz Vito Tourer 4MATIC'
+    indicator: '03 / 04 • Mercedes-Benz Vito or similar (€2.50/km)'
+  },
+  {
+    category: 'RENAULT',
+    slug: 'renault',
+    badge: 'Spacious Group Van',
+    name: 'Renault (or similar van)',
+    subtitle: 'Comfortable 8-Passenger Group Van • €2.40 / km',
+    ratePerKm: 2.40,
+    baseFloor: 45.00,
+    pax: 'Max 8 Passengers',
+    luggage: '8 Large Suitcases',
+    amenity3: { icon: 'lucide:shield-check', text: 'Free Child Seats' },
+    amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
+    amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
+    amenity6: { icon: 'lucide:users', text: 'Up to 8 Guests' },
+    poster: '/images/mercedes-vito-updated.png',
+    pngFallback: '/images/mercedes-vito-updated.png',
+    indicator: '04 / 04 • Renault or similar van (€2.40/km)'
   }
 ];
 

@@ -116,18 +116,29 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
 
   if (vehicleCategory === 'E_CLASS') {
     if (passengers > 3) {
-      const err = new Error('Capacity exceeded: Maximum 3 passengers allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.');
+      const err = new Error('Capacity exceeded: Maximum 3 passengers allowed in Mercedes-Benz E-Class Sedan. Please select V-Class, Vito, or Renault van.');
       err.statusCode = 422;
       throw err;
     }
     if (luggage > 2) {
-      const err = new Error('Luggage limit exceeded: Maximum 2 large suitcases allowed in Mercedes-Benz E-Class Sedan. Please select V-Class or Vito.');
+      const err = new Error('Luggage limit exceeded: Maximum 2 large suitcases allowed in Mercedes-Benz E-Class Sedan. Please select V-Class, Vito, or Renault van.');
+      err.statusCode = 422;
+      throw err;
+    }
+  } else if (vehicleCategory === 'V_CLASS') {
+    if (passengers > 6) {
+      const err = new Error('Capacity exceeded: Maximum 6 passengers allowed in Mercedes-Benz V-Class. Please select Vito or Renault van for 7-8 passengers.');
+      err.statusCode = 422;
+      throw err;
+    }
+    if (luggage > 6) {
+      const err = new Error('Luggage limit exceeded: Maximum 6 large suitcases allowed in Mercedes-Benz V-Class.');
       err.statusCode = 422;
       throw err;
     }
   } else {
     if (passengers > 8) {
-      const err = new Error('Capacity exceeded: Maximum 8 passengers allowed per Mercedes V-Class or Vito.');
+      const err = new Error('Capacity exceeded: Maximum 8 passengers allowed per Vito or Renault van.');
       err.statusCode = 422;
       throw err;
     }
@@ -319,7 +330,7 @@ const AI_VEHICLE_CARDS = [
     id: 'E_CLASS',
     title: 'Mercedes-Benz E-Class',
     subtitle: 'Up to 3 guests • 2 large + 2 cabin bags',
-    priceLabel: '€2.50 / km',
+    priceLabel: '€2.40 / km',
     image: '/images/mercedes-e-class-updated.png',
     actionLabel: 'Choose E-Class',
     actionValue: 'I choose Mercedes-Benz E-Class Sedan'
@@ -328,8 +339,8 @@ const AI_VEHICLE_CARDS = [
     type: 'vehicle',
     id: 'V_CLASS',
     title: 'Mercedes-Benz V-Class VIP',
-    subtitle: 'Up to 8 guests • 8 large + 8 cabin bags',
-    priceLabel: '€2.60 / km',
+    subtitle: 'Up to 6 guests • 6 large + 6 cabin bags',
+    priceLabel: '€2.70 / km',
     image: '/images/mercedes-v-class-updated.png',
     actionLabel: 'Choose V-Class',
     actionValue: 'I choose Mercedes-Benz V-Class VIP'
@@ -337,12 +348,22 @@ const AI_VEHICLE_CARDS = [
   {
     type: 'vehicle',
     id: 'VITO',
-    title: 'Mercedes-Benz Vito 4MATIC',
+    title: 'Mercedes-Benz Vito (or similar van)',
     subtitle: 'Up to 8 guests • Alpine All-Wheel Drive',
-    priceLabel: '€2.60 / km',
+    priceLabel: '€2.50 / km',
     image: '/images/mercedes-vito-updated.png',
     actionLabel: 'Choose Vito',
-    actionValue: 'I choose Mercedes-Benz Vito Tourer 4MATIC'
+    actionValue: 'I choose Mercedes-Benz Vito (or similar van)'
+  },
+  {
+    type: 'vehicle',
+    id: 'RENAULT',
+    title: 'Renault (or similar van)',
+    subtitle: 'Up to 8 guests • 8 large + 8 cabin bags',
+    priceLabel: '€2.40 / km',
+    image: '/images/mercedes-vito-updated.png',
+    actionLabel: 'Choose Renault',
+    actionValue: 'I choose Renault (or similar van)'
   }
 ];
 
@@ -447,7 +468,7 @@ const AI_TOOLS = [
         type: 'object',
         properties: {
           serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
-          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT'] },
           pickupAddress: { type: 'string' },
           dropoffAddress: { type: 'string' },
           tourKey: { type: 'string' },
@@ -469,7 +490,7 @@ const AI_TOOLS = [
         type: 'object',
         properties: {
           serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
-          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT'] },
           pickupAddress: { type: 'string' },
           dropoffAddress: { type: 'string' },
           tourKey: { type: 'string' },
@@ -598,7 +619,11 @@ Interactive Walkthrough & Direct Booking (NO Checkout Required):
 - Once confirm_direct_booking succeeds, congratulate them and share their booking reference (PET-2026-XXXX) and exact EUR total.
 
 Key Facts:
-- Fleet: E-Class Sedan (max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km), V-Class VIP Van & Vito Tourer 4MATIC (max 8 pax, 8 large + 8 cabin bags, EUR 2.60/km).
+- Fleet:
+  1) Mercedes-Benz E-Class Sedan: max 3 pax, 2 large + 2 cabin bags, EUR 2.40/km.
+  2) Mercedes-Benz V-Class VIP: max 6 pax, 6 large + 6 cabin bags, EUR 2.70/km.
+  3) Mercedes-Benz Vito (or similar van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
+  4) Renault (or similar van): max 8 pax, 8 large + 8 cabin bags, EUR 2.40/km.
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
 - Payment Options: We accept Visa, Mastercard, and Debit Card (online payment gateway coming soon; every vehicle carries a card terminal), OR Cash paid directly to the driver with an automatic 5% Cash Discount! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CARD or PAY_TO_DRIVER_CASH).
@@ -648,6 +673,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
     let vehicleCategory = 'V_CLASS';
     if (userAllText.includes('v-class') || userAllText.includes('v class')) vehicleCategory = 'V_CLASS';
     else if (userAllText.includes('e-class') || userAllText.includes('e class')) vehicleCategory = 'E_CLASS';
+    else if (userAllText.includes('renault')) vehicleCategory = 'RENAULT';
     else if (userAllText.includes('vito')) vehicleCategory = 'VITO';
 
     let serviceType = 'ONE_WAY';
@@ -707,8 +733,14 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   }
 
   // Vehicle explicitly chosen -> move forward to trip details & contact
-  if (text.includes('i choose mercedes-benz')) {
-    const chosen = text.includes('e-class') ? 'Mercedes-Benz E-Class Sedan' : text.includes('vito') ? 'Mercedes-Benz Vito 4MATIC' : 'Mercedes-Benz V-Class VIP';
+  if (text.includes('i choose mercedes-benz') || text.includes('i choose renault')) {
+    const chosen = text.includes('e-class')
+      ? 'Mercedes-Benz E-Class Sedan'
+      : text.includes('vito')
+      ? 'Mercedes-Benz Vito (or similar van)'
+      : text.includes('renault')
+      ? 'Renault (or similar van)'
+      : 'Mercedes-Benz V-Class VIP';
     return {
       reply: `Great, ${chosen} selected! Please share your pickup location, date/time, number of passengers, plus your Full Name and Phone/WhatsApp so I can confirm your booking immediately.`
     };
@@ -757,7 +789,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
       ]
     };
   }
-  if (text.includes('v-class') || text.includes('e-class') || text.includes('vito') || text.includes('fleet') || text.includes('vehicle') || text.includes('car') || text.includes('guest') || text.includes('passenger') || text.includes('fit') || text.includes('luggage')) {
+  if (text.includes('v-class') || text.includes('e-class') || text.includes('vito') || text.includes('renault') || text.includes('fleet') || text.includes('vehicle') || text.includes('car') || text.includes('guest') || text.includes('passenger') || text.includes('fit') || text.includes('luggage')) {
     return {
       reply: 'Here is our Obsidian Black Mercedes-Benz fleet. Which vehicle suits your group?',
       cards: AI_VEHICLE_CARDS,

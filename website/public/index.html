@@ -307,8 +307,9 @@
             <label for="hero-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Passengers &amp; Car</label>
             <select id="hero-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
               <option value="2|e-class">1–3 Guests (E-Class)</option>
-              <option value="5|v-class" selected>1–8 Guests (V-Class)</option>
-              <option value="6|vito">1–8 Guests (Vito 4MATIC)</option>
+              <option value="5|v-class" selected>1–6 Guests (V-Class)</option>
+              <option value="6|vito">1–8 Guests (Vito or similar)</option>
+              <option value="6|renault">1–8 Guests (Renault or similar)</option>
             </select>
           </div>
           <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
@@ -337,8 +338,9 @@
             <label for="hero-tour-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Guests &amp; Vehicle</label>
             <select id="hero-tour-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
               <option value="2|e-class">1–3 Guests (E-Class)</option>
-              <option value="5|v-class" selected>4–8 Guests (V-Class)</option>
-              <option value="6|vito">4–8 Guests (Vito 4MATIC)</option>
+              <option value="5|v-class" selected>1–6 Guests (V-Class)</option>
+              <option value="6|vito">1–8 Guests (Vito or similar)</option>
+              <option value="6|renault">1–8 Guests (Renault or similar)</option>
             </select>
           </div>
           <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
@@ -707,24 +709,30 @@
           Immaculate Obsidian Black Mercedes-Benz fleet with licensed Austrian drivers.
         </p>
 
-        <!-- Model Selector Tabs (Symmetrical 3-Tab Bar, No Outer Box Borders) -->
-        <div class="flex items-center gap-1.5 sm:gap-2 mt-6 p-1 bg-surface/80 backdrop-blur-md rounded-2xl border border-slate-800/80 max-w-lg shadow-xl" role="tablist" aria-label="Select Mercedes-Benz Vehicle">
-          <button type="button" class="fleet-tab active flex-1 py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-bold font-outfit transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 min-h-[44px]" role="tab" aria-selected="true" data-index="0" data-vehicle="e-class" onclick="switchFleetVehicle(0)">
+        <!-- Model Selector Tabs (Symmetrical 4-Tab Bar, No Outer Box Borders) -->
+        <div class="flex items-center gap-1 sm:gap-1.5 mt-6 p-1 bg-surface/80 backdrop-blur-md rounded-2xl border border-slate-800/80 max-w-2xl shadow-xl" role="tablist" aria-label="Select Fleet Vehicle">
+          <button type="button" class="fleet-tab active flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold font-outfit transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="true" data-index="0" data-vehicle="e-class" onclick="switchFleetVehicle(0)">
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
-            <span class="hidden sm:inline">E-Class Sedan</span>
+            <span class="hidden sm:inline">E-Class</span>
             <span class="sm:hidden">E-Class</span>
           </button>
 
-          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 min-h-[44px]" role="tab" aria-selected="false" data-index="1" data-vehicle="v-class" onclick="switchFleetVehicle(1)">
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="1" data-vehicle="v-class" onclick="switchFleetVehicle(1)">
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
-            <span class="hidden sm:inline">V-Class Van</span>
+            <span class="hidden sm:inline">V-Class</span>
             <span class="sm:hidden">V-Class</span>
           </button>
 
-          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-4 rounded-xl text-xs sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-2 min-h-[44px]" role="tab" aria-selected="false" data-index="2" data-vehicle="vito" onclick="switchFleetVehicle(2)">
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="2" data-vehicle="vito" onclick="switchFleetVehicle(2)">
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
-            <span class="hidden sm:inline">Vito 4MATIC</span>
+            <span class="hidden sm:inline">Vito Van</span>
             <span class="sm:hidden">Vito</span>
+          </button>
+
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="3" data-vehicle="renault" onclick="switchFleetVehicle(3)">
+            <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
+            <span class="hidden sm:inline">Renault Van</span>
+            <span class="sm:hidden">Renault</span>
           </button>
         </div>
       </div>
