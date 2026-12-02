@@ -983,6 +983,7 @@ app.get('/booking/confirmation', (req, res) => res.sendFile(path.join(__dirname,
 // 8. Client Review & Visiting Card Showcase Routes
 app.get('/card-preview', (req, res) => res.sendFile(path.join(__dirname, 'public', 'card-preview.html')));
 app.get('/visiting-card', (req, res) => res.sendFile(path.join(__dirname, 'public', 'card-preview.html')));
+app.get('/logo', (req, res) => res.sendFile(path.join(__dirname, 'public', 'logo.html')));
 
 // Start Server if executed directly
 if (require.main === module) {

@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PETRANS Brand Logo Concepts — Taxi &amp; Tour Salzburg</title>
+  <meta name="description" content="Three distinct vector logo concepts for PETRANS Taxi & Tour Salzburg combining Alpine mountains, chauffeur road motifs, and luxury gold-midnight aesthetics.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Outfit:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <style>
+    :root {
+      --bg-midnight: #0B0F19;
+      --bg-surface: #141B2D;
+      --bg-card: #1A2338;
+      --gold-primary: #C5A059;
+      --gold-light: #DFBF77;
+      --gold-gradient: linear-gradient(135deg, #DFBF77 0%, #C5A059 50%, #9A7B38 100%);
+      --text-snow: #F8FAFC;
+      --text-muted: #94A3B8;
+      --border-gold: rgba(197, 160, 89, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #06090E;
+      color: var(--text-snow);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 20px 80px;
+    }
+
+    .container {
+      max-width: 1140px;
+      width: 100%;
+    }
+
+    .page-header {
+      background: linear-gradient(180deg, rgba(20, 27, 45, 0.92) 0%, rgba(11, 15, 25, 0.96) 100%);
+      border: 1px solid var(--border-gold);
+      border-radius: 20px;
+      padding: 32px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8), 0 0 40px rgba(197, 160, 89, 0.08);
+      margin-bottom: 28px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(197, 160, 89, 0.12);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-light);
+      padding: 6px 16px;
+      border-radius: 30px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .page-header h1 {
+      font-family: 'Cinzel', serif;
+      font-size: 32px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      color: var(--gold-primary);
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 760px;
+      margin: 0 auto 20px;
+      line-height: 1.6;
+    }
+
+    .nav-actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 13px;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .btn-outline {
+      background: rgba(11, 15, 25, 0.85);
+      color: var(--gold-light);
+      border: 1px solid var(--border-gold);
+    }
+
+    .btn-outline:hover {
+      background: var(--bg-card);
+      border-color: var(--gold-primary);
+      transform: translateY(-2px);
+    }
+
+    .filter-bar {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 11px 20px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      background: var(--bg-surface);
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      color: var(--text-snow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active {
+      background: var(--gold-gradient);
+      color: #0B0F19;
+      border-color: transparent;
+      box-shadow: 0 4px 20px rgba(197, 160, 89, 0.35);
+    }
+
+    .drafts-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+
+    .draft-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .draft-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .draft-info h2 {
+      font-family: 'Outfit', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-snow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .draft-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 6px;
+      background: rgba(197, 160, 89, 0.15);
+      border: 1px solid var(--gold-primary);
+      color: var(--gold-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .draft-info p {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .download-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill-link {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 8px;
+      background: rgba(11, 15, 25, 0.85);
+      border: 1px solid rgba(197, 160, 89, 0.35);
+      color: var(--gold-light);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+    }
+
+    .pill-link:hover {
+      background: var(--gold-primary);
+      color: #0B0F19;
+      border-color: var(--gold-primary);
+    }
+
+    .preview-frame {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(197, 160, 89, 0.3);
+      background: #0B0F19;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .preview-frame img {
+      max-width: 100%;
+      max-height: 520px;
+      width: auto;
+      height: auto;
+      display: block;
+      border-radius: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="page-header">
+      <div class="badge">
+        <iconify-icon icon="lucide:compass"></iconify-icon> 3 Vector Logo Drafts • Mountain &amp; Road Identity
+      </div>
+      <h1>PETRANS Brand Logo Concepts</h1>
+      <p>
+        Three distinct vector logo concepts built in the PETRANS Alpine Midnight Slate &amp; Champagne Gold theme—each combining Alpine mountain peaks for tours with a winding or perspective highway for taxi &amp; chauffeur booking.
+      </p>
+      <div class="nav-actions">
+        <a href="/card-preview" class="btn btn-outline">
+          <iconify-icon icon="lucide:credit-card"></iconify-icon> View Final Visiting Card
+        </a>
+        <a href="/" class="btn btn-outline">
+          <iconify-icon icon="lucide:arrow-left"></iconify-icon> Back to Website
+        </a>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <button type="button" class="filter-btn active" id="btn-all" onclick="filterDrafts('all')">
+        <iconify-icon icon="lucide:layers"></iconify-icon> All 3 Logo Drafts
+      </button>
+      <button type="button" class="filter-btn" id="btn-1" onclick="filterDrafts('1')">
+        <iconify-icon icon="lucide:shield"></iconify-icon> Draft 1: Alpine Crest Shield
+      </button>
+      <button type="button" class="filter-btn" id="btn-2" onclick="filterDrafts('2')">
+        <iconify-icon icon="lucide:square"></iconify-icon> Draft 2: Horizon Monolith Lockup
+      </button>
+      <button type="button" class="filter-btn" id="btn-3" onclick="filterDrafts('3')">
+        <iconify-icon icon="lucide:circle-dot"></iconify-icon> Draft 3: Golden Seal Medallion
+      </button>
+    </div>
+
+    <div class="drafts-stack">
+
+      <!-- DRAFT 1 -->
+      <div class="draft-card" id="draft-1">
+        <div class="draft-top">
+          <div class="draft-info">
+            <h2>
+              Draft 1: Alpine Crest &amp; Winding Highway Shield
+              <span class="draft-tag">Heraldic Emblem</span>
+            </h2>
+            <p>Classic European chauffeur shield framing snow-capped Austrian Alps, a winding S-curve highway with dashed lane markings, and an alpine north star.</p>
+          </div>
+          <div class="download-pills">
+            <a href="/logo/petrans_logo_draft1.svg" download class="pill-link"><iconify-icon icon="lucide:code"></iconify-icon> SVG</a>
+            <a href="/logo/petrans_logo_draft1.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
+            <a href="/logo/petrans_logo_draft1.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
+            <a href="/logo/petrans_logo_draft1.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <img src="/logo/petrans_logo_draft1.png" alt="PETRANS Logo Draft 1 - Alpine Crest Shield">
+        </div>
+      </div>
+
+      <!-- DRAFT 2 -->
+      <div class="draft-card" id="draft-2">
+        <div class="draft-top">
+          <div class="draft-info">
+            <h2>
+              Draft 2: Horizon Monolith &amp; Perspective Road
+              <span class="draft-tag">Modern App &amp; Wordmark</span>
+            </h2>
+            <p>Horizontal brand lockup pairing an app-ready rounded square monolith—featuring twin peaks, rising sun, and 3-point perspective highway—with bold PETRANS typography.</p>
+          </div>
+          <div class="download-pills">
+            <a href="/logo/petrans_logo_draft2.svg" download class="pill-link"><iconify-icon icon="lucide:code"></iconify-icon> SVG</a>
+            <a href="/logo/petrans_logo_draft2.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
+            <a href="/logo/petrans_logo_draft2.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
+            <a href="/logo/petrans_logo_draft2.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <img src="/logo/petrans_logo_draft2.png" alt="PETRANS Logo Draft 2 - Horizon Monolith">
+        </div>
+      </div>
+
+      <!-- DRAFT 3 -->
+      <div class="draft-card" id="draft-3">
+        <div class="draft-top">
+          <div class="draft-info">
+            <h2>
+              Draft 3: Golden Seal &amp; Panoramic Summit
+              <span class="draft-tag">Circular Medallion</span>
+            </h2>
+            <p>Circular luxury foil seal with curved PETRANS / Salzburg lettering, 3-peak mountain range, valley road leading to the summit, and subtle taxi checkered accent.</p>
+          </div>
+          <div class="download-pills">
+            <a href="/logo/petrans_logo_draft3.svg" download class="pill-link"><iconify-icon icon="lucide:code"></iconify-icon> SVG</a>
+            <a href="/logo/petrans_logo_draft3.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
+            <a href="/logo/petrans_logo_draft3.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
+            <a href="/logo/petrans_logo_draft3.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <img src="/logo/petrans_logo_draft3.png" alt="PETRANS Logo Draft 3 - Golden Seal Medallion">
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    function filterDrafts(choice) {
+      ['all', '1', '2', '3'].forEach(id => {
+        document.getElementById('btn-' + id).classList.remove('active');
+      });
+      document.getElementById('btn-' + choice).classList.add('active');
+
+      ['1', '2', '3'].forEach(id => {
+        const el = document.getElementById('draft-' + id);
+        el.style.display = (choice === 'all' || choice === id) ? 'block' : 'none';
+      });
+    }
+  </script>
+
+</body>
+</html>
