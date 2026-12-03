@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620">
+  <defs>
+    <linearGradient id="l8Gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E5B2" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#8A671F" />
+    </linearGradient>
+    <radialGradient id="l8SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF9E2" stop-opacity="0.98" />
+      <stop offset="35%" stop-color="#DFBF77" stop-opacity="0.6" />
+      <stop offset="70%" stop-color="#C5A059" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l8SunDisc" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFBE8" />
+      <stop offset="55%" stop-color="#F6E5B2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
+  </defs>
+
+  <rect width="1200" height="620" fill="#0B0F19" />
+
+  <!-- LEFT BESPOKE "P" + MOUNTAIN CROWN + ROAD-RIBBON MONOGRAM -->
+  <g transform="translate(65, 70)">
+    <!-- Radiant Sun behind Mountain Crown -->
+    <circle cx="290" cy="120" r="85" fill="url(#l8SunGlow)" />
+    <g transform="translate(290, 120)" opacity="0.55">
+      <line x1="-52" y1="0" x2="52" y2="0" stroke="#FFF3C4" stroke-width="2" />
+      <line x1="0" y1="-52" x2="0" y2="52" stroke="#FFF3C4" stroke-width="2" />
+      <line x1="-38" y1="-38" x2="38" y2="38" stroke="#F6E5B2" stroke-width="1.5" />
+      <line x1="-38" y1="38" x2="38" y2="-38" stroke="#F6E5B2" stroke-width="1.5" />
+    </g>
+    <circle cx="290" cy="120" r="24" fill="url(#l8SunDisc)" />
+
+    <!-- Alpine Mountain Crown Sitting Above the "P" -->
+    <polygon points="75,180 175,62 275,180" fill="#1C2944" stroke="url(#l8Gold)" stroke-width="3" />
+    <polygon points="175,62 275,180 185,180 175,120" fill="url(#l8Gold)" opacity="0.9" />
+    <polygon points="175,62 148,96 168,92 175,104 182,92 202,96" fill="#FFFFFF" />
+
+    <polygon points="195,180 265,98 335,180" fill="#152036" stroke="url(#l8Gold)" stroke-width="2.5" />
+    <polygon points="265,98 335,180 272,180 265,138" fill="#DFBF77" opacity="0.75" />
+
+    <!-- Bold Geometric "P" Formed as a Luxury Highway -->
+    <!-- Vertical Stem Road -->
+    <path d="M 85 180 L 145 180 L 145 450 L 70 450 Z" fill="#141F33" stroke="url(#l8Gold)" stroke-width="5" />
+    <line x1="112" y1="196" x2="112" y2="438" stroke="#FFF3C4" stroke-width="4.5" stroke-dasharray="18 14" stroke-linecap="round" />
+
+    <!-- Curved "P" Loop Road -->
+    <path d="M 145 180 L 255 180 C 335 180 375 225 375 278 C 375 332 335 375 255 375 L 145 375 L 145 322 L 245 322 C 292 322 318 302 318 278 C 318 254 292 232 245 232 L 145 232 Z" fill="#141F33" stroke="url(#l8Gold)" stroke-width="5" />
+    <!-- Dashed Center Lane Along the Curved "P" Loop -->
+    <path d="M 155 206 L 250 206 C 312 206 346 238 346 278 C 346 318 312 348 250 348 L 155 348" fill="none" stroke="#FFF3C4" stroke-width="4" stroke-dasharray="16 12" stroke-linecap="round" />
+  </g>
+
+  <!-- RIGHT TYPOGRAPHY LOCKUP -->
+  <g transform="translate(475, 195)">
+    <text x="0" y="96" font-family="'Cinzel', serif" font-size="122" font-weight="900" fill="#FFFFFF" letter-spacing="8">PETRANS</text>
+    <rect x="4" y="124" width="655" height="5" fill="url(#l8Gold)" />
+    <text x="4" y="180" font-family="'Outfit', sans-serif" font-size="40" font-weight="900" fill="#DFBF77" letter-spacing="6">TAXI &amp; TOUR SALZBURG</text>
+    <text x="4" y="236" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#F8FAFC" letter-spacing="4">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+  </g>
+</svg>

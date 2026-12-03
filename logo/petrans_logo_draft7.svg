@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="900" viewBox="0 0 1000 900">
+  <defs>
+    <linearGradient id="l7Gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F6E5B2" />
+      <stop offset="50%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#8A671F" />
+    </linearGradient>
+    <radialGradient id="l7SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF9E2" stop-opacity="0.98" />
+      <stop offset="35%" stop-color="#DFBF77" stop-opacity="0.6" />
+      <stop offset="70%" stop-color="#C5A059" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l7SunDisc" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFFBE8" />
+      <stop offset="55%" stop-color="#F6E5B2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
+    <clipPath id="l7DiamondClip">
+      <polygon points="500,58 752,310 500,562 248,310" />
+    </clipPath>
+  </defs>
+
+  <rect width="1000" height="900" fill="#0B0F19" />
+
+  <!-- Outer Diamond Frame -->
+  <polygon points="500,42 768,310 500,578 232,310" fill="#11192B" stroke="url(#l7Gold)" stroke-width="6" />
+  <polygon points="500,58 752,310 500,562 248,310" fill="none" stroke="#DFBF77" stroke-width="1.5" opacity="0.5" />
+
+  <g clip-path="url(#l7DiamondClip)">
+    <!-- Radiant Sun Rising Right -->
+    <circle cx="595" cy="215" r="95" fill="url(#l7SunGlow)" />
+    <g transform="translate(595, 215)" opacity="0.55">
+      <line x1="-60" y1="0" x2="60" y2="0" stroke="#FFF3C4" stroke-width="2" />
+      <line x1="0" y1="-60" x2="0" y2="60" stroke="#FFF3C4" stroke-width="2" />
+      <line x1="-42" y1="-42" x2="42" y2="42" stroke="#F6E5B2" stroke-width="1.5" />
+      <line x1="-42" y1="42" x2="42" y2="-42" stroke="#F6E5B2" stroke-width="1.5" />
+    </g>
+    <circle cx="595" cy="215" r="28" fill="url(#l7SunDisc)" />
+
+    <!-- Twin Flanking Peaks + Center Snow Peak -->
+    <polygon points="240,340 375,215 480,340" fill="#1C2944" />
+    <polygon points="530,340 645,235 760,340" fill="#1C2944" />
+    <polygon points="645,235 760,340 660,340 645,280" fill="#C5A059" opacity="0.55" />
+
+    <polygon points="340,350 500,145 660,350" fill="#121B2E" />
+    <polygon points="500,145 660,350 515,350 500,245" fill="url(#l7Gold)" opacity="0.92" />
+    <polygon points="500,145 462,195 486,190 500,206 514,190 538,195" fill="#FFFFFF" />
+
+    <!-- Lower Valley -->
+    <rect x="230" y="340" width="540" height="240" fill="#080C15" />
+
+    <!-- Bold Perspective Road from Bottom Diamond Vertex to Mountain Base -->
+    <polygon points="484,340 516,340 620,570 380,570" fill="#162136" />
+    <polygon points="484,340 490,340 398,570 380,570" fill="url(#l7Gold)" />
+    <polygon points="510,340 516,340 620,570 602,570" fill="url(#l7Gold)" />
+    <polygon points="498,354 502,354 504,376 496,376" fill="#FFF3C4" />
+    <polygon points="495,394 505,394 508,426 492,426" fill="#FFF3C4" />
+    <polygon points="491,448 509,448 514,492 486,492" fill="#FFF3C4" />
+    <polygon points="485,514 515,514 520,562 480,562" fill="#FFF3C4" />
+  </g>
+
+  <!-- Corner Stars on Left & Right Diamond Points -->
+  <path d="M 190 296 L 194 306 L 204 310 L 194 314 L 190 324 L 186 314 L 176 310 L 186 306 Z" fill="url(#l7Gold)" />
+  <path d="M 810 296 L 814 306 L 824 310 L 814 314 L 810 324 L 806 314 L 796 310 L 806 306 Z" fill="url(#l7Gold)" />
+
+  <!-- Large & Bold Typography -->
+  <text x="500" y="680" font-family="'Cinzel', serif" font-size="96" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="14">PETRANS</text>
+  <text x="500" y="738" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="7">TAXI &amp; TOUR SALZBURG</text>
+  <line x1="260" y1="768" x2="740" y2="768" stroke="url(#l7Gold)" stroke-width="2.5" opacity="0.7" />
+  <text x="500" y="812" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="4.5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+</svg>
