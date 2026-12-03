@@ -6,6 +6,9 @@
   <title>Book Driver & Alpine Tours | PETRANS Salzburg</title>
   <meta name="description" content="Reserve your private Mercedes driver or private Alpine day tour from Salzburg. Fixed rates, zero deposit, free cancellation.">
   <link rel="canonical" href="https://petranstaxisalzburg.com/booking.html">
+  <link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/booking.html" />
+  <link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/booking.html" />
+  <link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/booking.html" />
   
   <!-- OpenGraph -->
   <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
@@ -91,7 +94,7 @@
       <div class="flex items-center gap-2">
         <div class="inline-flex items-center rounded-xl border border-slate-700 bg-surface p-0.5 shrink-0 min-h-[48px]" role="group" aria-label="Language toggle">
           <button type="button" data-lang-btn="en" onclick="setSiteLanguage('en')" class="lang-toggle-btn px-3 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[44px] flex items-center justify-center" aria-pressed="true">EN</button>
-          <button type="button" data-lang-btn="nl" onclick="setSiteLanguage('nl')" class="lang-toggle-btn px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[44px] flex items-center justify-center" aria-pressed="false">NL</button>
+          <button type="button" data-lang-btn="de" onclick="setSiteLanguage('de')" class="lang-toggle-btn px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[44px] flex items-center justify-center" aria-pressed="false">DE</button>
         </div>
         <button type="button" id="mobile-menu-btn" class="w-12 h-12 flex items-center justify-center rounded-lg border border-slate-700 bg-surface text-gold hover:border-gold focus:outline-none min-h-[48px] min-w-[48px]" aria-label="Open Navigation Menu">
           <iconify-icon icon="lucide:menu" width="22" height="22" id="menu-icon-open"></iconify-icon>
@@ -979,6 +982,7 @@
   </footer>
 
   <script src="/pricing-config.js"></script>
+  <script src="/i18n.js"></script>
   <script src="/locations.js"></script>
   <script src="/booking.js"></script>
   <!-- Bottom Floating App Bar (Desktop Only on Booking Page to prevent 390px overlap with Sticky Summary Bar) -->

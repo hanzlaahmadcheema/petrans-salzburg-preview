@@ -21,27 +21,29 @@ const ROUTES_DB = {
   'salzburg-old-town': { name: 'Salzburg City Center / Old Town', distance: 5.5, duration: '18m', hero: '/images/salzburg-hero.jpg' }
 };
 
+const IS_DE_PAGE = typeof window !== 'undefined' && (window.location.pathname.startsWith('/de') || document.documentElement.lang === 'de');
+
 const TOURS_DB = {
-  'hallstatt': { title: 'Hallstatt & Salzkammergut Lakes (8 Hours)', price: 450.0, hero: '/images/destinations/hallstatt-hero.webp', distance: 160 },
-  'sound-of-music': { title: 'Sound of Music & Salzburg Lakes (8 Hours)', price: 450.0, hero: '/images/salzburg-hero.webp', distance: 140 },
-  'salzburg-city': { title: 'Salzburg City Tour (From €70/hr • Min 3h)', price: 210.0, hero: '/images/salzburg-hero.webp', distance: 25 },
-  'innsbruck-swarovski': { title: 'Innsbruck and Swarovski Day Tour (8-9 Hours)', price: 600.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 },
-  'kaprun-zell-am-see': { title: 'Kaprun and Zell am See Day Tour (8 Hours)', price: 500.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 180 },
-  'eagles-nest': { title: 'Eagles Nest & Berchtesgaden (6-8 Hours)', price: 450.0, hero: '/images/destinations/eagles-nest-hero.webp', distance: 80 },
-  'grossglockner': { title: 'Grossglockner High Alpine Glacier Road (8-9 Hours)', price: 550.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 260 },
-  'werfen-ice-caves': { title: 'Werfen Ice Caves & Fortress (8 Hours)', price: 450.0, hero: '/images/destinations/werfen-ice-caves-hero.webp', distance: 110 },
-  'zell-am-see': { title: 'Zell am See & Kaprun Alpine Glacier (8 Hours)', price: 500.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 190 },
-  'bad-gastein': { title: 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 500.0, hero: '/images/destinations/bad-gastein-hero.webp', distance: 210 },
-  'swarovski-crystal-worlds': { title: 'Swarovski Crystal Worlds & Hall in Tirol (8 Hours)', price: 550.0, hero: '/images/destinations/swarovski-crystal-worlds-hero.webp', distance: 340 },
-  'innsbruck': { title: 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 600.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 }
+  'hallstatt': { title: IS_DE_PAGE ? 'Hallstatt & Salzkammergut-Seen (8 Std.)' : 'Hallstatt & Salzkammergut Lakes (8 Hours)', price: 450.0, hero: '/images/destinations/hallstatt-hero.webp', distance: 160 },
+  'sound-of-music': { title: IS_DE_PAGE ? 'Sound of Music & Salzburger Seen (8 Std.)' : 'Sound of Music & Salzburg Lakes (8 Hours)', price: 450.0, hero: '/images/salzburg-hero.webp', distance: 140 },
+  'salzburg-city': { title: IS_DE_PAGE ? 'Salzburg Stadtrundfahrt (Ab €70/Std. • Min. 3 Std.)' : 'Salzburg City Tour (From €70/hr • Min 3h)', price: 210.0, hero: '/images/salzburg-hero.webp', distance: 25 },
+  'innsbruck-swarovski': { title: IS_DE_PAGE ? 'Innsbruck & Swarovski Tagestour (8–9 Std.)' : 'Innsbruck and Swarovski Day Tour (8-9 Hours)', price: 600.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 },
+  'kaprun-zell-am-see': { title: IS_DE_PAGE ? 'Kaprun & Zell am See Tagestour (8 Std.)' : 'Kaprun and Zell am See Day Tour (8 Hours)', price: 500.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 180 },
+  'eagles-nest': { title: IS_DE_PAGE ? 'Kehlsteinhaus & Berchtesgaden (6–8 Std.)' : 'Eagles Nest & Berchtesgaden (6-8 Hours)', price: 450.0, hero: '/images/destinations/eagles-nest-hero.webp', distance: 80 },
+  'grossglockner': { title: IS_DE_PAGE ? 'Großglockner Hochalpenstraße (8–9 Std.)' : 'Grossglockner High Alpine Glacier Road (8-9 Hours)', price: 550.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 260 },
+  'werfen-ice-caves': { title: IS_DE_PAGE ? 'Eisriesenwelt Werfen & Burg Hohenwerfen (8 Std.)' : 'Werfen Ice Caves & Fortress (8 Hours)', price: 450.0, hero: '/images/destinations/werfen-ice-caves-hero.webp', distance: 110 },
+  'zell-am-see': { title: IS_DE_PAGE ? 'Zell am See & Kaprun Gletscher (8 Std.)' : 'Zell am See & Kaprun Alpine Glacier (8 Hours)', price: 500.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 190 },
+  'bad-gastein': { title: IS_DE_PAGE ? 'Bad Gastein Therme & Wasserfall (8 Std.)' : 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 500.0, hero: '/images/destinations/bad-gastein-hero.webp', distance: 210 },
+  'swarovski-crystal-worlds': { title: IS_DE_PAGE ? 'Swarovski Kristallwelten & Hall in Tirol (8 Std.)' : 'Swarovski Crystal Worlds & Hall in Tirol (8 Hours)', price: 550.0, hero: '/images/destinations/swarovski-crystal-worlds-hero.webp', distance: 340 },
+  'innsbruck': { title: IS_DE_PAGE ? 'Innsbruck & Tiroler Alpen Highlights (8–9 Std.)' : 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 600.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 }
 };
 
 const VEHICLES_DB = {
   'V_CLASS': {
     slug: 'v-class',
     name: 'Mercedes-Benz V-Class',
-    badge: 'Luxury Van',
-    subtitle: 'Obsidian Black Metallic • W447 Exclusive',
+    badge: IS_DE_PAGE ? 'Luxus-Van' : 'Luxury Van',
+    subtitle: IS_DE_PAGE ? 'Obsidianschwarz Metallic • W447 Exklusiv' : 'Obsidian Black Metallic • W447 Exclusive',
     ratePerKm: 2.80,
     baseFloor: 45.00,
     maxPax: 6,
@@ -49,13 +51,13 @@ const VEHICLES_DB = {
     maxCabin: 6,
     image: '/images/mercedes-v-class-updated.png',
     peek: '/images/mercedes-v-class-updated.png',
-    description: 'VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.'
+    description: IS_DE_PAGE ? 'VIP-Flaggschiff-Van in Obsidianschwarz mit Nappaledersitzen.' : 'VIP flagship luxury van in Obsidian Black Metallic with nappa leather seating.'
   },
   'VITO': {
     slug: 'vito',
-    name: 'Mercedes-Benz Vito (or similar van)',
-    badge: 'Premium Van',
-    subtitle: 'Obsidian Black Metallic • 4MATIC All-Wheel',
+    name: IS_DE_PAGE ? 'Mercedes-Benz Vito (oder ähnlicher Van)' : 'Mercedes-Benz Vito (or similar van)',
+    badge: IS_DE_PAGE ? 'Premium-Van' : 'Premium Van',
+    subtitle: IS_DE_PAGE ? 'Obsidianschwarz Metallic • 4MATIC Allrad' : 'Obsidian Black Metallic • 4MATIC All-Wheel',
     ratePerKm: 2.60,
     baseFloor: 45.00,
     maxPax: 8,
@@ -63,13 +65,13 @@ const VEHICLES_DB = {
     maxCabin: 8,
     image: '/images/mercedes-vito-updated.png',
     peek: '/images/mercedes-vito-updated.png',
-    description: 'Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.'
+    description: IS_DE_PAGE ? 'Obsidianschwarzer 4MATIC-Allrad-Van für Skitransporte und Gruppen.' : 'Obsidian Black 4MATIC all-wheel drive van for alpine ski transport and large groups.'
   },
   'E_CLASS': {
     slug: 'e-class',
     name: 'Mercedes-Benz E-Class',
-    badge: 'Premium Car',
-    subtitle: 'Obsidian Black Metallic • W214 Series',
+    badge: IS_DE_PAGE ? 'Premium-Limousine' : 'Premium Car',
+    subtitle: IS_DE_PAGE ? 'Obsidianschwarz Metallic • Baureihe W214' : 'Obsidian Black Metallic • W214 Series',
     ratePerKm: 2.50,
     baseFloor: 45.00,
     maxPax: 3,
@@ -77,13 +79,13 @@ const VEHICLES_DB = {
     maxCabin: 2,
     image: '/images/mercedes-e-class-updated.png',
     peek: '/images/mercedes-e-class-updated.png',
-    description: 'Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.'
+    description: IS_DE_PAGE ? 'Business-Limousine in Obsidianschwarz für Alleinreisende, Paare und Geschäftsreisende.' : 'Executive sedan in Obsidian Black Metallic for solo travelers, couples & corporate executives.'
   },
   'RENAULT': {
     slug: 'renault',
-    name: 'Renault (or similar van)',
-    badge: 'Standard Van',
-    subtitle: 'Spacious 8-Passenger Group Van',
+    name: IS_DE_PAGE ? 'Renault (oder ähnlicher Van)' : 'Renault (or similar van)',
+    badge: IS_DE_PAGE ? 'Standard-Van' : 'Standard Van',
+    subtitle: IS_DE_PAGE ? 'Geräumiger 8-Sitzer Gruppen-Van' : 'Spacious 8-Passenger Group Van',
     ratePerKm: 2.50,
     baseFloor: 45.00,
     maxPax: 8,
@@ -91,7 +93,7 @@ const VEHICLES_DB = {
     maxCabin: 8,
     image: '/images/renault-traffic-updated.png',
     peek: '/images/renault-traffic-updated.png',
-    description: 'Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.'
+    description: IS_DE_PAGE ? 'Geräumiger 8-Sitzer-Van für Familien, Urlaubsgepäck und Skiausrüstung.' : 'Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.'
   }
 };
 

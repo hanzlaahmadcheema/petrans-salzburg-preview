@@ -486,66 +486,73 @@ function renderFleetCarousel() {
     peekImg.classList.add('fleet-glide-in');
   }
 
+  const isDe = !!(window.PETRANS_I18N && window.PETRANS_I18N.getLang() === 'de');
+  const deVeh = isDe ? window.PETRANS_I18N.FLEET_DE[v.category] : null;
+  const floorLabel = (window.PETRANS_I18N && window.PETRANS_I18N.t('mandFloorPrefix')) || 'Mandatory Base Floor: €';
+  const fixedWord = (window.PETRANS_I18N && window.PETRANS_I18N.t('fixedFareWord')) || 'Fixed Fare';
+  const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
+
   // 3. Update Indicator Text
   const indText = document.getElementById('carousel-indicator-text');
   if (indText) {
-    indText.textContent = v.indicator;
+    indText.textContent = deVeh ? deVeh.indicator : v.indicator;
   }
 
   // 4. Update Vehicle Metadata & Typography
   const catEl = document.getElementById('carousel-category');
-  if (catEl) catEl.textContent = v.badge;
+  if (catEl) catEl.textContent = deVeh ? deVeh.badge : v.badge;
 
   const nameEl = document.getElementById('carousel-name');
-  if (nameEl) nameEl.textContent = v.name;
+  if (nameEl) nameEl.textContent = deVeh ? deVeh.name : v.name;
 
   const subEl = document.getElementById('carousel-subtitle');
-  if (subEl) subEl.textContent = v.subtitle;
+  if (subEl) subEl.textContent = deVeh ? deVeh.subtitle : v.subtitle;
 
   const rateEl = document.getElementById('carousel-rate');
-  if (rateEl) rateEl.textContent = 'Fixed Fare';
+  if (rateEl) rateEl.textContent = fixedWord;
 
   const floorEl = document.getElementById('carousel-floor');
-  if (floorEl) floorEl.textContent = `Mandatory Base Floor: €${v.baseFloor.toFixed(2)}`;
+  if (floorEl) floorEl.textContent = `${floorLabel}${v.baseFloor.toFixed(2)}`;
 
   // 5. Update Amenities
   const paxEl = document.getElementById('carousel-pax');
-  if (paxEl) paxEl.textContent = v.pax;
+  if (paxEl) paxEl.textContent = deVeh ? deVeh.pax : v.pax;
 
   const lugEl = document.getElementById('carousel-luggage');
-  if (lugEl) lugEl.textContent = v.luggage;
+  if (lugEl) lugEl.textContent = deVeh ? deVeh.luggage : v.luggage;
 
   const a3Icon = document.getElementById('carousel-amenity-3-icon');
   const a3Text = document.getElementById('carousel-amenity-3-text');
   if (a3Icon && v.amenity3) a3Icon.setAttribute('icon', v.amenity3.icon);
-  if (a3Text && v.amenity3) a3Text.textContent = v.amenity3.text;
+  if (a3Text && v.amenity3) a3Text.textContent = deVeh ? deVeh.am3 : v.amenity3.text;
 
   const a4Icon = document.getElementById('carousel-amenity-4-icon');
   const a4Text = document.getElementById('carousel-amenity-4-text');
   if (a4Icon && v.amenity4) a4Icon.setAttribute('icon', v.amenity4.icon);
-  if (a4Text && v.amenity4) a4Text.textContent = v.amenity4.text;
+  if (a4Text && v.amenity4) a4Text.textContent = deVeh ? deVeh.am4 : v.amenity4.text;
 
   const a5Icon = document.getElementById('carousel-amenity-5-icon');
   const a5Text = document.getElementById('carousel-amenity-5-text');
   if (a5Icon && v.amenity5) a5Icon.setAttribute('icon', v.amenity5.icon);
-  if (a5Text && v.amenity5) a5Text.textContent = v.amenity5.text;
+  if (a5Text && v.amenity5) a5Text.textContent = deVeh ? deVeh.am5 : v.amenity5.text;
 
   const a6Icon = document.getElementById('carousel-amenity-6-icon');
   const a6Text = document.getElementById('carousel-amenity-6-text');
   if (a6Icon && v.amenity6) a6Icon.setAttribute('icon', v.amenity6.icon);
-  if (a6Text && v.amenity6) a6Text.textContent = v.amenity6.text;
+  if (a6Text && v.amenity6) a6Text.textContent = deVeh ? deVeh.am6 : v.amenity6.text;
 
   // 6. Update CTA Button Deep Link
   const bookCta = document.getElementById('carousel-book-cta');
   if (bookCta && bookCta.tagName.toLowerCase() === 'a') {
-    bookCta.href = `/booking.html?vehicle=${v.slug}`;
+    bookCta.href = `${bookUrl}?vehicle=${v.slug}`;
   }
 }
 
 function bookCurrentFleetVehicle() {
   const v = FLEET_VEHICLES[fleetActiveIndex];
+  const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
   if (v) {
-    window.location.href = `/booking.html?vehicle=${v.slug}`;
+    window.location.href = `${bookUrl}?vehicle=${v.slug}`;
   }
 }
 
@@ -553,12 +560,14 @@ function bookCurrentFleetVehicle() {
 function selectFleetVehicle(category) {
   if (!VEHICLE_META[category]) return;
   const slug = category.toLowerCase().replace('_', '-');
-  window.location.href = `/booking.html?vehicle=${slug}`;
+  const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
+  window.location.href = `${bookUrl}?vehicle=${slug}`;
 }
 
 // Multi-Entry Point Trigger 2: Book by Tour (Homepage Tour Cards)
 function selectTour(tourKey) {
-  window.location.href = `/booking.html?service=tour&tour=${tourKey}`;
+  const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
+  window.location.href = `${bookUrl}?service=tour&tour=${tourKey}`;
 }
 
 // Hero Instant Trip Bar Controller
@@ -575,19 +584,19 @@ function setHeroTripMode(mode) {
     if (transferRow) transferRow.classList.add('hidden');
     if (tourRow) tourRow.classList.remove('hidden');
     if (btnTour) {
-      btnTour.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]';
+      btnTour.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[48px]';
     }
     if (btnTransfer) {
-      btnTransfer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]';
+      btnTransfer.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[48px]';
     }
   } else {
     if (transferRow) transferRow.classList.remove('hidden');
     if (tourRow) tourRow.classList.add('hidden');
     if (btnTransfer) {
-      btnTransfer.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]';
+      btnTransfer.className = 'px-3.5 py-2 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[48px]';
     }
     if (btnTour) {
-      btnTour.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]';
+      btnTour.className = 'px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[48px]';
     }
   }
   updateHeroLivePrice();
@@ -611,7 +620,7 @@ window.openHeroMapPin = function(which) {
   if (!window.PETRANS_LOCATIONS) return;
   const isPickup = which === 'pickup';
   window.PETRANS_LOCATIONS.openLocationMapModal({
-    title: isPickup ? 'Pin Pickup Location' : 'Pin Destination Location',
+    title: window.PETRANS_I18N ? window.PETRANS_I18N.t(isPickup ? 'pinPickupTitle' : 'pinDropoffTitle') : (isPickup ? 'Pin Pickup Location' : 'Pin Destination Location'),
     initialLoc: isPickup ? heroPickupLoc : heroDropoffLoc,
     pickupLoc: heroPickupLoc,
     dropoffLoc: heroDropoffLoc,
@@ -680,11 +689,12 @@ function updateHeroLivePrice() {
 }
 
 async function launchHeroBooking() {
+  const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
   if (heroTripMode === 'TOUR') {
     const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
     const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
     const [pax, veh] = paxVal.split('|');
-    window.location.href = `/booking.html?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
+    window.location.href = `${bookUrl}?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
   } else {
     const pickup = document.getElementById('hero-pickup')?.value.trim() || 'Salzburg Airport W. A. Mozart (SZG)';
     const dropoff = document.getElementById('hero-dropoff')?.value.trim() || 'Salzburg City Center / Old Town';
@@ -717,7 +727,7 @@ async function launchHeroBooking() {
       qParams.set('dlat', String(heroDropoffLoc.lat));
       qParams.set('dlng', String(heroDropoffLoc.lng));
     }
-    window.location.href = `/booking.html?${qParams.toString()}`;
+    window.location.href = `${bookUrl}?${qParams.toString()}`;
   }
 }
 
@@ -766,38 +776,10 @@ function setupEventListeners() {
     link.addEventListener('click', closeDrawer);
   });
 
-// Global EN / NL Header Language Toggle
-function setSiteLanguage(lang) {
-  const clean = lang === 'nl' ? 'nl' : 'en';
-  try {
-    localStorage.setItem('petrans_lang', clean);
-  } catch (e) {}
-  document.documentElement.lang = clean;
-  document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
-    const active = btn.getAttribute('data-lang-btn') === clean;
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    if (active) {
-      btn.classList.add('bg-gold', 'text-midnight', 'font-bold');
-      btn.classList.remove('text-slate-300', 'font-semibold');
-    } else {
-      btn.classList.remove('bg-gold', 'text-midnight', 'font-bold');
-      btn.classList.add('text-slate-300', 'font-semibold');
-    }
-  });
-}
-
-function initSiteLanguage() {
-  let saved = 'en';
-  try {
-    saved = localStorage.getItem('petrans_lang') || 'en';
-  } catch (e) {}
-  setSiteLanguage(saved);
-}
-
-window.setSiteLanguage = setSiteLanguage;
-
-  // Header Language Toggle (English / Dutch)
-  initSiteLanguage();
+  // Sync active header EN | DE pill visual state on load
+  if (window.PETRANS_I18N && window.setSiteLanguage) {
+    window.setSiteLanguage(window.PETRANS_I18N.getLang());
+  }
 
   // 3-Option Quick Booking Module (Homepage Hero)
   let quickSelectedCar = 'v-class';
@@ -2136,8 +2118,7 @@ async function sendAiMessage(customText) {
   msgContainer.appendChild(typingDiv);
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
-  let currentLang = 'en';
-  try { currentLang = localStorage.getItem('petrans_lang') || 'en'; } catch (e) {}
+  const currentLang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
   const historyPayload = aiChatHistory.slice(-10);
 
   try {

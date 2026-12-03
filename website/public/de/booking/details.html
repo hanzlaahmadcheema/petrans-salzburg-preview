@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+  <script>
+    // Unified Booking Flow Redirection: All booking paths consolidate to /booking.html
+    window.location.replace('/de/booking.html' + window.location.search);
+  </script>
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Reisedetails &amp; Wünsche | PETRANS Salzburg</title>
+  <meta name="description" content="Wählen Sie Datum, Passagiere, Gepäck und kostenlose Extras für Ihren privaten Mercedes-Transfer.">
+  <link rel="canonical" href="https://petranstaxisalzburg.com/de/booking/details.html">
+
+  <!-- OpenGraph -->
+  <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://petranstaxisalzburg.com/de/booking/details.html">
+  <meta property="og:title" content="Reisedetails &amp; Wünsche | PETRANS Salzburg">
+  <meta property="og:description" content="Wählen Sie Datum, Passagiere, Gepäck und kostenlose Extras für Ihren privaten Mercedes-Transfer.">
+  <meta property="og:image" content="https://petranstaxisalzburg.com/images/salzburg-hero.jpg">
+  <meta property="og:locale" content="de_AT">
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json">
+  {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Startseite",
+      "item": "https://petranstaxisalzburg.com/de/"
+    },
+    {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Reisedetails",
+      "item": "https://petranstaxisalzburg.com/de/booking/details.html"
+    }
+  ]
+}
+  </script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            midnight: '#0B0F19',
+            surface: '#161F30',
+            elevated: '#1E293B',
+            gold: '#C5A059',
+            goldHover: '#D4AF37',
+            goldSubtle: 'rgba(197, 160, 89, 0.15)',
+            snow: '#F8FAFC'
+          },
+          fontFamily: {
+            cinzel: ['Cinzel', 'serif'],
+            outfit: ['Outfit', 'sans-serif'],
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['Space Grotesk', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+  
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+
+  <style>
+    /* Dual Background: Destination Backdrop + Vehicle Showcase */
+    .dest-backdrop {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 0;
+      background-size: cover;
+      background-position: center;
+      filter: brightness(0.18) contrast(1.15) blur(1px);
+      transition: background-image 0.5s ease;
+    }
+    .vehicle-ambient-layer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1;
+      overflow: hidden;
+    }
+    .vehicle-ambient-img {
+      position: absolute;
+      right: -8%;
+      bottom: 4%;
+      width: 60vw;
+      max-width: 750px;
+      opacity: 0.20;
+      filter: drop-shadow(0 0 35px rgba(197, 160, 89, 0.2));
+      transition: all 0.5s ease-in-out;
+    }
+    @media (max-width: 768px) {
+      .vehicle-ambient-img {
+        right: -25%;
+        bottom: 2%;
+        width: 105vw;
+        opacity: 0.14;
+      }
+    }
+    .stepper-btn {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 0.75rem;
+      background: #1E293B;
+      color: #C5A059;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.125rem;
+      transition: all 0.15s ease;
+    }
+    .stepper-btn:hover {
+      background: #334155;
+      color: #F8FAFC;
+    }
+  </style>
+</head>
+<body class="bg-midnight text-snow antialiased min-h-screen flex flex-col justify-between relative overflow-x-hidden">
+
+  <!-- Layer 1: Selected Destination Background -->
+  <div id="dest-backdrop-layer" class="dest-backdrop" style="background-image: url('/images/salzburg-hero.jpg');"></div>
+
+  <!-- Layer 2: Selected Vehicle Ambient Stage -->
+  <div class="vehicle-ambient-layer">
+    <img id="vehicle-ambient-img" src="/images/mercedes-e-class-updated.png" alt="Ausgewählter Mercedes" class="vehicle-ambient-img">
+  </div>
+
+  <!-- Header -->
+  <header class="bg-surface/90 backdrop-blur-md border-b border-gold/20 py-4 px-4 sticky top-0 z-40">
+    <div class="max-w-5xl mx-auto flex items-center justify-between">
+      <a href="/de/" class="flex items-center group min-h-[44px]">
+        <div>
+          <span class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-snow block leading-none">PETRANS</span>
+          <span class="text-[9px] font-sans font-semibold tracking-widest text-gold uppercase block mt-1">Salzburg Fahrer</span>
+        </div>
+      </a>
+
+      <!-- Selected Trip & Vehicle Summary Pill -->
+      <div class="hidden sm:flex items-center gap-3 bg-midnight/90 border border-gold/40 px-3.5 py-1.5 rounded-full text-xs">
+        <div class="flex items-center gap-1.5 text-snow">
+          <iconify-icon icon="lucide:map-pin" width="13" height="13" class="text-gold"></iconify-icon>
+          <span id="header-dest-text" class="font-semibold truncate max-w-[150px]">Hallstatt Lahn</span>
+        </div>
+        <span class="text-slate-600">•</span>
+        <div class="flex items-center gap-1.5 text-snow">
+          <iconify-icon icon="lucide:car" width="13" height="13" class="text-gold"></iconify-icon>
+          <span id="header-veh-text" class="font-bold text-gold">Mercedes E-Class</span>
+        </div>
+      </div>
+
+      <!-- Driver Hotline -->
+      <a href="tel:+436601640064" class="text-xs text-gold font-bold flex items-center gap-1.5 bg-gold/10 border border-gold/30 hover:border-gold px-3 py-2 rounded-lg min-h-[44px]">
+        <iconify-icon icon="lucide:phone-call" width="14" height="14"></iconify-icon>
+        <span class="hidden md:inline">+43 660 1640064</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Stepper Progress Bar -->
+  <div class="bg-surface/60 border-b border-slate-800 py-3 px-4 relative z-20">
+    <div class="max-w-3xl mx-auto flex items-center justify-between text-xs">
+      <a href="/de/booking/vehicle.html" class="flex items-center gap-2 text-slate-400 hover:text-gold transition">
+        <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs">1</span>
+        <span class="hidden sm:inline">Fahrzeug</span>
+      </a>
+      <iconify-icon icon="lucide:chevron-right" class="text-slate-600" width="16" height="16"></iconify-icon>
+      <a href="/de/booking/place.html" class="flex items-center gap-2 text-slate-400 hover:text-gold transition">
+        <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-300 font-bold flex items-center justify-center text-xs">2</span>
+        <span class="hidden sm:inline">Strecke &amp; Ort</span>
+      </a>
+      <iconify-icon icon="lucide:chevron-right" class="text-slate-600" width="16" height="16"></iconify-icon>
+      <div class="flex items-center gap-2 text-gold font-bold">
+        <span class="w-6 h-6 rounded-full bg-gold text-midnight font-bold flex items-center justify-center text-xs">3</span>
+        <span>Reisedetails</span>
+      </div>
+      <iconify-icon icon="lucide:chevron-right" class="text-slate-600" width="16" height="16"></iconify-icon>
+      <div class="flex items-center gap-2 text-slate-500">
+        <span class="w-6 h-6 rounded-full bg-slate-800 text-slate-500 font-bold flex items-center justify-center text-xs">4</span>
+        <span class="hidden sm:inline">Prüfen &amp; Buchen</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content Card -->
+  <main class="flex-1 py-8 sm:py-12 px-4 sm:px-6 relative z-10">
+    <div class="max-w-3xl mx-auto">
+
+      <!-- Dual Preview Summary Banner (Car + Place) -->
+      <div class="mb-6 p-4 rounded-2xl bg-surface/85 border border-gold/30 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <img id="banner-vehicle-img" src="/images/mercedes-e-class-updated.png" alt="Mercedes E-Class" class="w-16 h-auto object-contain">
+          <div>
+            <div class="text-[10px] uppercase font-bold tracking-wider text-gold" id="banner-service-type">Einfacher Privattransfer</div>
+            <h2 class="text-base font-bold text-snow font-outfit" id="banner-route-title">Salzburg → Hallstatt Lahn</h2>
+            <div class="text-xs text-slate-400 mt-0.5" id="banner-route-meta">73 km • ca. 1 Std. 15 Min. • Mercedes E-Class</div>
+          </div>
+        </div>
+        <div class="text-right flex items-center sm:flex-col justify-between w-full sm:w-auto gap-1">
+          <span class="text-xs text-slate-400">Garantierter Fixpreis</span>
+          <span class="text-xl font-mono font-bold text-gold" id="banner-price">€182.50</span>
+        </div>
+      </div>
+
+      <!-- Capacity Warning for E-Class -->
+      <div id="eclass-capacity-alert" class="hidden mb-6 p-4 rounded-xl border border-amber-500/40 bg-amber-500/10 text-xs text-amber-200 flex items-start justify-between gap-3">
+        <div class="flex items-start gap-2.5">
+          <iconify-icon icon="lucide:alert-triangle" width="18" height="18" class="text-amber-400 flex-shrink-0 mt-0.5"></iconify-icon>
+          <div>
+            <strong class="font-bold text-snow">Kapazitätsgrenze der Mercedes E-Class erreicht</strong>
+            <p class="mt-0.5">Die E-Class bietet Platz für max. 3 Passagiere und 2 große Koffer. Wechseln Sie zur V-Class oder Vito für größere Gruppen.</p>
+          </div>
+        </div>
+        <button type="button" onclick="upgradeToVClass()" class="btn-gold text-xs py-2 px-3 whitespace-nowrap min-h-[44px]">Auf V-Class wechseln</button>
+      </div>
+
+      <!-- Form Container -->
+      <div class="glass-card p-6 sm:p-8 rounded-2xl border border-slate-800 bg-surface/90 backdrop-blur-md shadow-2xl space-y-6">
+        <div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold font-outfit text-snow">Reisedetails &amp; Wünsche</h1>
+          <p class="text-xs sm:text-sm text-slate-300 mt-1">Geben Sie Ihre Zeiten und Gruppengröße an. Skiausrüstung und Kindersitze sind kostenlos inklusive.</p>
+        </div>
+
+        <!-- Date & Time Row -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Abholdatum</label>
+            <input type="date" id="pickup-date-input" class="w-full px-4 py-3 rounded-xl bg-midnight border border-slate-700 text-snow text-sm focus:border-gold focus:outline-none min-h-[48px]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Abholzeit</label>
+            <input type="time" id="pickup-time-input" class="w-full px-4 py-3 rounded-xl bg-midnight border border-slate-700 text-snow text-sm focus:border-gold focus:outline-none min-h-[48px]" value="14:30">
+          </div>
+        </div>
+
+        <!-- Return Date Row (if Return service) -->
+        <div id="return-datetime-row" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-xl bg-midnight/70 border border-gold/20">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gold mb-1.5">Datum Rückfahrt (5 % Rabatt)</label>
+            <input type="date" id="return-date-input" class="w-full px-4 py-3 rounded-xl bg-midnight border border-slate-700 text-snow text-sm focus:border-gold focus:outline-none min-h-[48px]">
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-gold mb-1.5">Uhrzeit der Rückfahrt</label>
+            <input type="time" id="return-time-input" class="w-full px-4 py-3 rounded-xl bg-midnight border border-slate-700 text-snow text-sm focus:border-gold focus:outline-none min-h-[48px]" value="10:00">
+          </div>
+        </div>
+
+        <!-- Flight Number (Optional) -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-bold uppercase tracking-wider text-slate-400">Flugnummer (Optional)</label>
+            <span class="text-[11px] text-emerald-400 font-semibold flex items-center gap-1">
+              <iconify-icon icon="lucide:plane-landing" width="13" height="13"></iconify-icon>
+              <span>60 Min. kostenlose Wartezeit</span>
+            </span>
+          </div>
+          <input type="text" id="flight-input" placeholder="z. B. OS265, LH1104, BA682" class="w-full px-4 py-3 rounded-xl bg-midnight border border-slate-700 text-snow text-sm focus:border-gold focus:outline-none min-h-[48px]">
+        </div>
+
+        <!-- Stepper Controls (Pax & Luggage) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-midnight/80 border border-slate-800">
+          
+          <!-- Adults -->
+          <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+            <span class="text-xs text-slate-300 font-medium">Erwachsene Passagiere</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="adjustPax(-1)" class="stepper-btn" aria-label="Passagiere verringern">-</button>
+              <span id="pax-count" class="font-mono font-bold text-base text-snow w-4 text-center">2</span>
+              <button type="button" onclick="adjustPax(1)" class="stepper-btn" aria-label="Passagiere erhöhen">+</button>
+            </div>
+            <span class="text-[10px] text-slate-500" id="pax-max-label">Max. 3</span>
+          </div>
+
+          <!-- Large Suitcases -->
+          <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+            <span class="text-xs text-slate-300 font-medium">Große Koffer</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="adjustLuggage(-1)" class="stepper-btn" aria-label="Koffer verringern">-</button>
+              <span id="luggage-count" class="font-mono font-bold text-base text-snow w-4 text-center">2</span>
+              <button type="button" onclick="adjustLuggage(1)" class="stepper-btn" aria-label="Koffer erhöhen">+</button>
+            </div>
+            <span class="text-[10px] text-slate-500" id="luggage-max-label">Max. 2</span>
+          </div>
+
+          <!-- Cabin Bags -->
+          <div class="flex items-center justify-between sm:flex-col sm:items-center sm:text-center gap-2">
+            <span class="text-xs text-slate-300 font-medium">Handgepäck</span>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="adjustCabin(-1)" class="stepper-btn" aria-label="Handgepäck verringern">-</button>
+              <span id="cabin-count" class="font-mono font-bold text-base text-snow w-4 text-center">2</span>
+              <button type="button" onclick="adjustCabin(1)" class="stepper-btn" aria-label="Handgepäck erhöhen">+</button>
+            </div>
+            <span class="text-[10px] text-slate-500">Handgepäck</span>
+          </div>
+
+        </div>
+
+        <!-- Complimentary Inclusions -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Kostenlose Extras inklusive</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-midnight/70 border border-slate-700/80 cursor-pointer hover:border-gold/40 transition">
+              <input type="checkbox" id="check-childseat" onchange="toggleExtra('childSeats')" class="w-4 h-4 rounded border-slate-700 text-gold focus:ring-gold bg-midnight">
+              <div class="text-xs">
+                <div class="font-semibold text-snow flex items-center gap-1.5">
+                  <iconify-icon icon="lucide:shield-check" class="text-gold" width="14" height="14"></iconify-icon>
+                  <span>Kindersitz / Sitzerhöhung</span>
+                  <span class="text-[10px] text-emerald-400 font-bold uppercase">Gratis</span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">ECE R44/04 geprüfte Kindersitze</div>
+              </div>
+            </label>
+
+            <label class="flex items-center gap-3 p-3 rounded-xl bg-midnight/70 border border-slate-700/80 cursor-pointer hover:border-gold/40 transition">
+              <input type="checkbox" id="check-skigear" onchange="toggleExtra('skiEquipment')" class="w-4 h-4 rounded border-slate-700 text-gold focus:ring-gold bg-midnight">
+              <div class="text-xs">
+                <div class="font-semibold text-snow flex items-center gap-1.5">
+                  <iconify-icon icon="lucide:snowflake" class="text-sky-400" width="14" height="14"></iconify-icon>
+                  <span>Ski- &amp; Snowboardausrüstung</span>
+                  <span class="text-[10px] text-emerald-400 font-bold uppercase">Gratis</span>
+                </div>
+                <div class="text-[10px] text-slate-400 mt-0.5">Transport von Ski-/Snowboardtaschen ohne Aufpreis</div>
+              </div>
+            </label>
+
+          </div>
+        </div>
+
+        <!-- Action Navigation Buttons -->
+        <div class="pt-4 border-t border-slate-800 flex items-center justify-between gap-4">
+          <a href="/de/booking/place.html" class="btn-outline-gold text-xs py-3 px-4 min-h-[48px] inline-flex items-center gap-1.5">
+            <iconify-icon icon="lucide:arrow-left" width="16" height="16"></iconify-icon>
+            <span class="hidden sm:inline">Zurück zur Strecke</span>
+          </a>
+          <button type="button" onclick="proceedToReview()" class="btn-gold flex-1 py-3 px-6 text-sm font-bold min-h-[48px] inline-flex items-center justify-center gap-2 shadow-lg shadow-gold/25">
+            <span>Weiter zur Zusammenfassung</span>
+            <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-surface/90 border-t border-slate-800 py-6 px-4 text-center text-xs text-slate-500 relative z-10">
+    <div class="max-w-4xl mx-auto space-y-2">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div>PETRANS Taxi &amp; Tour Salzburg e.U. • WKO-konzessionierter Fahrer</div>
+        <div class="text-slate-400">FAGG § 8 konform • Keine Vorauszahlung heute</div>
+      </div>
+      <div class="pt-2 border-t border-slate-800/60 text-[10px] text-slate-500 leading-normal max-w-2xl mx-auto">
+        Mercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG. PETRANS Taxi &amp; Tour Salzburg ist ein unabhängiges konzessioniertes österreichisches Personenbeförderungsunternehmen (Gewerbeberechtigung für das Mietwagen-Gewerbe) und steht in keiner Verbindung zu der Mercedes-Benz Group AG.
+      </div>
+    </div>
+  </footer>
+
+  <script src="/booking/booking-state.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      syncDualBackdrop();
+      syncFormFields();
+      updateBannerQuote();
+      checkCapacityLimit();
+    });
+
+    function syncDualBackdrop() {
+      // 1. Destination backdrop
+      const destHero = bookingManager.getDestinationHero();
+      document.getElementById('dest-backdrop-layer').style.backgroundImage = `url('${destHero}')`;
+
+      // 2. Vehicle ambient image
+      const v = bookingManager.getVehicleAsset();
+      document.getElementById('vehicle-ambient-img').src = v.image;
+      document.getElementById('banner-vehicle-img').src = v.image;
+
+      // Header summary
+      document.getElementById('header-dest-text').textContent = bookingManager.state.dropoffAddress || 'Salzburg';
+      document.getElementById('header-veh-text').textContent = v.name;
+
+      // Max labels
+      document.getElementById('pax-max-label').textContent = `Max ${v.maxPax}`;
+      document.getElementById('luggage-max-label').textContent = `Max ${v.maxLuggage}`;
+    }
+
+    function syncFormFields() {
+      const s = bookingManager.state;
+      document.getElementById('pickup-date-input').value = s.pickupDate || new Date().toISOString().split('T')[0];
+      document.getElementById('pickup-time-input').value = s.pickupTime || '14:30';
+
+      if (s.serviceType === 'RETURN') {
+        document.getElementById('return-datetime-row').classList.remove('hidden');
+        document.getElementById('return-date-input').value = s.returnDate || new Date().toISOString().split('T')[0];
+        document.getElementById('return-time-input').value = s.returnTime || '10:00';
+      }
+
+      document.getElementById('flight-input').value = s.flightNumber || '';
+      document.getElementById('pax-count').textContent = s.passengerCount || 2;
+      document.getElementById('luggage-count').textContent = s.largeLuggageCount || 2;
+      document.getElementById('cabin-count').textContent = s.cabinBagsCount || 2;
+
+      document.getElementById('check-childseat').checked = (s.childSeats > 0);
+      document.getElementById('check-skigear').checked = (s.skiEquipment > 0);
+
+      document.getElementById('banner-service-type').textContent = s.serviceType === 'TOUR' ? '8-Stunden-Tagestour' : (s.serviceType === 'RETURN' ? 'Rückfahrt-Transfer (5 % Rabatt)' : 'Einfacher Privattransfer');
+      document.getElementById('banner-route-title').textContent = `${s.pickupAddress} → ${s.dropoffAddress}`;
+      document.getElementById('banner-route-meta').textContent = `${s.distanceKm} km • ~${s.durationText} • ${bookingManager.getVehicleAsset().name}`;
+    }
+
+    function updateBannerQuote() {
+      const q = bookingManager.calculateQuote();
+      document.getElementById('banner-price').textContent = q.formattedTotal;
+    }
+
+    function adjustPax(delta) {
+      const v = bookingManager.getVehicleAsset();
+      let current = parseInt(document.getElementById('pax-count').textContent) || 2;
+      current += delta;
+      if (current < 1) current = 1;
+      if (current > v.maxPax) {
+        checkCapacityLimit(true);
+        return;
+      }
+      document.getElementById('pax-count').textContent = current;
+      bookingManager.state.passengerCount = current;
+      bookingManager.save();
+      checkCapacityLimit();
+    }
+
+    function adjustLuggage(delta) {
+      const v = bookingManager.getVehicleAsset();
+      let current = parseInt(document.getElementById('luggage-count').textContent) || 2;
+      current += delta;
+      if (current < 0) current = 0;
+      if (current > v.maxLuggage) {
+        checkCapacityLimit(true);
+        return;
+      }
+      document.getElementById('luggage-count').textContent = current;
+      bookingManager.state.largeLuggageCount = current;
+      bookingManager.save();
+      checkCapacityLimit();
+    }
+
+    function adjustCabin(delta) {
+      const v = bookingManager.getVehicleAsset();
+      let current = parseInt(document.getElementById('cabin-count').textContent) || 2;
+      current += delta;
+      if (current < 0) current = 0;
+      if (current > v.maxCabin) current = v.maxCabin;
+      document.getElementById('cabin-count').textContent = current;
+      bookingManager.state.cabinBagsCount = current;
+      bookingManager.save();
+    }
+
+    function toggleExtra(type) {
+      if (type === 'childSeats') {
+        bookingManager.state.childSeats = document.getElementById('check-childseat').checked ? 1 : 0;
+      } else if (type === 'skiEquipment') {
+        bookingManager.state.skiEquipment = document.getElementById('check-skigear').checked ? 1 : 0;
+      }
+      bookingManager.save();
+    }
+
+    function checkCapacityLimit(triggerWarning = false) {
+      const v = bookingManager.getVehicleAsset();
+      const pax = parseInt(document.getElementById('pax-count').textContent) || 2;
+      const lug = parseInt(document.getElementById('luggage-count').textContent) || 2;
+      const alertEl = document.getElementById('eclass-capacity-alert');
+
+      if (v.slug === 'e-class' && (pax >= 3 || lug >= 2 || triggerWarning)) {
+        alertEl.classList.remove('hidden');
+      } else {
+        alertEl.classList.add('hidden');
+      }
+    }
+
+    function upgradeToVClass() {
+      bookingManager.setVehicle('V_CLASS');
+      syncDualBackdrop();
+      updateBannerQuote();
+      checkCapacityLimit();
+    }
+
+    function proceedToReview() {
+      bookingManager.state.pickupDate = document.getElementById('pickup-date-input').value;
+      bookingManager.state.pickupTime = document.getElementById('pickup-time-input').value;
+      if (bookingManager.state.serviceType === 'RETURN') {
+        bookingManager.state.returnDate = document.getElementById('return-date-input').value;
+        bookingManager.state.returnTime = document.getElementById('return-time-input').value;
+      }
+      bookingManager.state.flightNumber = document.getElementById('flight-input').value.trim();
+      bookingManager.save();
+
+      window.location.href = `/de/booking/review.html?${bookingManager.getUrlParams()}`;
+    }
+  </script>
+</body>
+</html>

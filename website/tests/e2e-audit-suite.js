@@ -535,6 +535,168 @@ async function runAll() {
   });
 
   // -------------------------------------------------------------
+  // 7. German (/de/) SEO Localization, Hreflang & German AI APIs
+  // -------------------------------------------------------------
+  console.log('\n--- 7. German (/de/) SEO Pages, Hreflang Parity & German APIs ---');
+
+  const DE_ROUTES = [
+    '/de/',
+    '/de/booking.html',
+    '/de/booking/vehicle.html',
+    '/de/booking/place.html',
+    '/de/booking/details.html',
+    '/de/booking/review.html',
+    '/de/booking/confirmation.html',
+    '/de/tours.html',
+    '/de/europe-tours.html',
+    '/de/tours/hallstatt.html',
+    '/de/tours/eagles-nest.html',
+    '/de/tours/werfen-ice-caves.html',
+    '/de/tours/zell-am-see.html',
+    '/de/tours/innsbruck.html',
+    '/de/tours/swarovski-crystal-worlds.html',
+    '/de/tours/bad-gastein.html',
+    '/de/destinations/munich-airport.html',
+    '/de/destinations/vienna.html',
+    '/de/destinations/prague.html',
+    '/de/pricing.md'
+  ];
+
+  for (const route of DE_ROUTES) {
+    await runAsyncTest(`German route ${route} returns HTTP 200 OK`, async () => {
+      const res = await fetchUrl(route);
+      assert.strictEqual(res.status, 200, `Expected HTTP 200 on ${route} but got ${res.status}`);
+      assert.ok(res.body.length > 400, `Response body on ${route} too small (${res.body.length} bytes)`);
+    });
+  }
+
+  for (const cleanRoute of ['/de/booking', '/de/tours', '/de/europe-tours']) {
+    await runAsyncTest(`Extensionless German route ${cleanRoute} returns HTTP 200 OK`, async () => {
+      const res = await fetchUrl(cleanRoute);
+      assert.strictEqual(res.status, 200, `Expected HTTP 200 on ${cleanRoute} but got ${res.status}`);
+    });
+  }
+
+  const INDEXABLE_EN_DE_PAIRS = [
+    ['index.html', 'de/index.html', 'https://petranstaxisalzburg.com/', 'https://petranstaxisalzburg.com/de/'],
+    ['booking.html', 'de/booking.html', 'https://petranstaxisalzburg.com/booking.html', 'https://petranstaxisalzburg.com/de/booking.html'],
+    ['tours.html', 'de/tours.html', 'https://petranstaxisalzburg.com/tours.html', 'https://petranstaxisalzburg.com/de/tours.html'],
+    ['europe-tours.html', 'de/europe-tours.html', 'https://petranstaxisalzburg.com/europe-tours.html', 'https://petranstaxisalzburg.com/de/europe-tours.html'],
+    ['tours/hallstatt.html', 'de/tours/hallstatt.html', 'https://petranstaxisalzburg.com/tours/hallstatt.html', 'https://petranstaxisalzburg.com/de/tours/hallstatt.html'],
+    ['tours/eagles-nest.html', 'de/tours/eagles-nest.html', 'https://petranstaxisalzburg.com/tours/eagles-nest.html', 'https://petranstaxisalzburg.com/de/tours/eagles-nest.html'],
+    ['tours/werfen-ice-caves.html', 'de/tours/werfen-ice-caves.html', 'https://petranstaxisalzburg.com/tours/werfen-ice-caves.html', 'https://petranstaxisalzburg.com/de/tours/werfen-ice-caves.html'],
+    ['tours/zell-am-see.html', 'de/tours/zell-am-see.html', 'https://petranstaxisalzburg.com/tours/zell-am-see.html', 'https://petranstaxisalzburg.com/de/tours/zell-am-see.html'],
+    ['tours/innsbruck.html', 'de/tours/innsbruck.html', 'https://petranstaxisalzburg.com/tours/innsbruck.html', 'https://petranstaxisalzburg.com/de/tours/innsbruck.html'],
+    ['tours/swarovski-crystal-worlds.html', 'de/tours/swarovski-crystal-worlds.html', 'https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html', 'https://petranstaxisalzburg.com/de/tours/swarovski-crystal-worlds.html'],
+    ['tours/bad-gastein.html', 'de/tours/bad-gastein.html', 'https://petranstaxisalzburg.com/tours/bad-gastein.html', 'https://petranstaxisalzburg.com/de/tours/bad-gastein.html'],
+    ['destinations/munich-airport.html', 'de/destinations/munich-airport.html', 'https://petranstaxisalzburg.com/destinations/munich-airport.html', 'https://petranstaxisalzburg.com/de/destinations/munich-airport.html'],
+    ['destinations/vienna.html', 'de/destinations/vienna.html', 'https://petranstaxisalzburg.com/destinations/vienna.html', 'https://petranstaxisalzburg.com/de/destinations/vienna.html'],
+    ['destinations/prague.html', 'de/destinations/prague.html', 'https://petranstaxisalzburg.com/destinations/prague.html', 'https://petranstaxisalzburg.com/de/destinations/prague.html']
+  ];
+
+  for (const [enFile, deFile, enUrl, deUrl] of INDEXABLE_EN_DE_PAIRS) {
+    runTest(`Reciprocal hreflang EN <-> DE parity on ${enFile}`, () => {
+      const enHtml = fs.readFileSync(path.join(publicDir, enFile), 'utf8');
+      const deHtml = fs.readFileSync(path.join(publicDir, deFile), 'utf8');
+      assert.ok(enHtml.includes(`hreflang="en" href="${enUrl}"`), `${enFile} missing hreflang=en`);
+      assert.ok(enHtml.includes(`hreflang="de" href="${deUrl}"`), `${enFile} missing hreflang=de`);
+      assert.ok(enHtml.includes(`hreflang="x-default" href="${enUrl}"`), `${enFile} missing hreflang=x-default`);
+      assert.ok(deHtml.includes(`hreflang="en" href="${enUrl}"`), `${deFile} missing hreflang=en`);
+      assert.ok(deHtml.includes(`hreflang="de" href="${deUrl}"`), `${deFile} missing hreflang=de`);
+      assert.ok(deHtml.includes(`hreflang="x-default" href="${enUrl}"`), `${deFile} missing hreflang=x-default`);
+      assert.ok(/<html[^>]*\blang=["']de["']/i.test(deHtml), `${deFile} missing <html lang="de">`);
+    });
+  }
+
+  for (const route of DE_ROUTES.filter(r => r.endsWith('.html') || r === '/de/')) {
+    const filePath = route === '/de/' ? path.join(publicDir, 'de', 'index.html') : path.join(publicDir, route);
+    runTest(`German SEO, valid JSON-LD & zero emojis on ${route}`, () => {
+      const content = fs.readFileSync(filePath, 'utf8');
+      const titleMatch = content.match(/<title>([^<]+)<\/title>/i);
+      assert.ok(titleMatch, `Missing <title> on ${route}`);
+      const titleLen = titleMatch[1].trim().length;
+      assert.ok(titleLen > 10 && titleLen <= 65, `Title length (${titleLen}) out of [10, 65] on ${route}`);
+
+      const descMatch = content.match(/<meta\s+name=["']description["']\s+content="([^"]+)"/i);
+      assert.ok(descMatch, `Missing <meta name="description"> on ${route}`);
+      const descLen = descMatch[1].trim().length;
+      assert.ok(descLen >= 40 && descLen <= 165, `Meta description length (${descLen}) out of [40, 165] on ${route}`);
+
+      assert.ok(content.includes('Mercedes-Benz Group AG'), `Missing trademark disclaimer on ${route}`);
+
+      const jsonLdMatches = [...content.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+      assert.ok(jsonLdMatches.length >= 1, `Missing JSON-LD on ${route}`);
+      for (const m of jsonLdMatches) {
+        JSON.parse(m[1]);
+      }
+
+      if (EMOJI_REGEX.test(content)) {
+        throw new Error(`Forbidden Unicode emoji found in ${route}`);
+      }
+    });
+  }
+
+  for (const relJs of ['i18n.js', 'locations.js']) {
+    runTest(`Zero Unicode emojis in ${relJs}`, () => {
+      const text = fs.readFileSync(path.join(publicDir, relJs), 'utf8');
+      assert.strictEqual(EMOJI_REGEX.test(text), false, `Forbidden Unicode emoji found in ${relJs}`);
+    });
+  }
+
+  runTest('Bilingual sitemap.xml & llms.txt include /de/ URLs and hreflang', () => {
+    const sitemap = fs.readFileSync(path.join(publicDir, 'sitemap.xml'), 'utf8');
+    const llms = fs.readFileSync(path.join(publicDir, 'llms.txt'), 'utf8');
+    assert.ok(sitemap.includes('xmlns:xhtml="http://www.w3.org/1999/xhtml"'), 'sitemap.xml missing xmlns:xhtml');
+    assert.ok(sitemap.includes('https://petranstaxisalzburg.com/de/'), 'sitemap.xml missing /de/');
+    assert.ok(sitemap.includes('https://petranstaxisalzburg.com/de/pricing.md'), 'sitemap.xml missing /de/pricing.md');
+    assert.ok(llms.includes('https://petranstaxisalzburg.com/de/'), 'llms.txt missing /de/ links');
+  });
+
+  await runAsyncTest('POST /api/chat responds in German with guardrails when lang=de', async () => {
+    const res = await fetchUrl('/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { message: 'Können Sie mir 50% Rabatt geben?', lang: 'de' }
+    });
+    assert.strictEqual(res.status, 200);
+    const json = JSON.parse(res.body);
+    assert.strictEqual(json.success, true);
+    assert.ok(json.reply.includes('Omer Farooq'), 'German guardrail did not cite Omer Farooq');
+    assert.ok(json.reply.toLowerCase().includes('fixpreis') || json.reply.toLowerCase().includes('preisliste'), 'Guardrail reply not in German');
+  });
+
+  await runAsyncTest('POST /api/bookings with preferredLanguage=de returns German dispatch instructions', async () => {
+    const res = await fetchUrl('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        serviceType: 'ONE_WAY',
+        pickupDate: '2026-12-20',
+        pickupTime: '11:00',
+        pickupAddress: 'Flughafen Salzburg (SZG)',
+        dropoffAddress: 'Hallstatt Lahn Terminal',
+        distanceKm: 73,
+        vehicleCategory: 'V_CLASS',
+        passengerCount: 4,
+        largeLuggageCount: 4,
+        cabinBagsCount: 2,
+        customer: {
+          fullName: `Hans Gruber QA-${timestamp}`,
+          email: 'de-qa@example.at',
+          phoneNumber: '+436601234568',
+          preferredLanguage: 'de'
+        },
+        paymentMethod: 'PAY_TO_DRIVER_CASH'
+      }
+    });
+    assert.strictEqual(res.status, 201);
+    const json = JSON.parse(res.body);
+    assert.strictEqual(json.booking.customer.preferredLanguage, 'de');
+    assert.ok(json.instructions.meetingPoint.includes('Ankunftshalle'), 'Expected German meeting point instruction');
+    assert.ok(json.instructions.cancellationPolicy.includes('24 Stunden'), 'Expected German cancellation policy');
+  });
+
+  // -------------------------------------------------------------
   // SUMMARY
   // -------------------------------------------------------------
   console.log('\n================================================================');

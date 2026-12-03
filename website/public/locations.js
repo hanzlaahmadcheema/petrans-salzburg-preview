@@ -85,7 +85,7 @@
         q
       });
       const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
-        headers: { 'Accept-Language': 'en,de' }
+        headers: { 'Accept-Language': (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de,en' : 'en,de' }
       });
       if (!res.ok) return [];
       const data = await res.json();
@@ -117,7 +117,7 @@
         addressdetails: '1'
       });
       const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
-        headers: { 'Accept-Language': 'en,de' }
+        headers: { 'Accept-Language': (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de,en' : 'en,de' }
       });
       if (!res.ok) {
         return { label: fallbackLabel, lat, lng, source: 'pin' };
@@ -217,10 +217,11 @@
     }
 
     function renderLoading() {
+      const msg = (global.PETRANS_I18N && global.PETRANS_I18N.t('searchingAddr')) || 'Searching addresses...';
       listEl.innerHTML = `
         <div class="px-3.5 py-3 text-xs text-slate-400 flex items-center gap-2">
           <iconify-icon icon="lucide:loader-2" width="14" height="14" class="text-gold animate-spin"></iconify-icon>
-          <span>Searching addresses...</span>
+          <span>${msg}</span>
         </div>`;
       listEl.classList.remove('hidden');
     }
@@ -229,9 +230,10 @@
       currentItems = items;
       activeIndex = -1;
       if (!items.length) {
+        const noMatch = (global.PETRANS_I18N && global.PETRANS_I18N.t('noSuggestMatch')) || 'No exact match found. Keep typing or use <strong>Pin on map</strong>.';
         listEl.innerHTML = `
           <div class="px-3.5 py-3 text-xs text-slate-400">
-            No exact match found. Keep typing or use <strong>Pin on map</strong>.
+            ${noMatch}
           </div>`;
         listEl.classList.remove('hidden');
         return;
@@ -349,10 +351,11 @@
   // Interactive Map Pin Modal (Full-screen on mobile, centered on desktop)
   async function openLocationMapModal({ title, initialLoc, pickupLoc, dropoffLoc, routeGeom, onConfirm }) {
     let L;
+    const t = (k) => (global.PETRANS_I18N ? global.PETRANS_I18N.t(k) : null);
     try {
       L = await ensureLeaflet();
     } catch {
-      alert('Map could not be loaded right now. Please type your address or select a quick destination.');
+      alert(t('pinMapModalErr') || 'Map could not be loaded right now. Please type your address or select a quick destination.');
       return;
     }
 
@@ -366,15 +369,15 @@
       <div class="w-full h-full sm:h-[85vh] sm:max-w-3xl bg-surface sm:rounded-2xl border border-gold/40 shadow-2xl flex flex-col overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-midnight/90 shrink-0 gap-3">
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-bold font-outfit text-snow truncate">${escapeHtml(title || 'Pin Location on Map')}</h3>
-            <p class="text-[11px] text-slate-400">Tap anywhere on the map or drag the pin to set exact spot</p>
+            <h3 class="text-sm sm:text-base font-bold font-outfit text-snow truncate">${escapeHtml(title || t('pinModalDefaultTitle') || 'Pin Location on Map')}</h3>
+            <p class="text-[11px] text-slate-400">${escapeHtml(t('pinModalSub') || 'Tap anywhere on the map or drag the pin to set exact spot')}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="map-my-loc-btn" class="px-3 py-2 rounded-lg border border-gold/40 bg-surface text-gold text-xs font-semibold flex items-center gap-1.5 min-h-[44px] hover:bg-gold hover:text-midnight transition">
+            <button type="button" id="map-my-loc-btn" class="px-3 py-2 rounded-lg border border-gold/40 bg-surface text-gold text-xs font-semibold flex items-center gap-1.5 min-h-[48px] hover:bg-gold hover:text-midnight transition">
               <iconify-icon icon="lucide:crosshair" width="15" height="15"></iconify-icon>
-              <span class="hidden sm:inline">My Location</span>
+              <span class="hidden sm:inline">${escapeHtml(t('myLocation') || 'My Location')}</span>
             </button>
-            <button type="button" id="map-close-btn" class="w-11 h-11 rounded-lg border border-slate-700 text-slate-300 hover:text-gold flex items-center justify-center min-h-[44px] min-w-[44px]" aria-label="Close Map">
+            <button type="button" id="map-close-btn" class="w-12 h-12 rounded-lg border border-slate-700 text-slate-300 hover:text-gold flex items-center justify-center min-h-[48px] min-w-[48px]" aria-label="${escapeHtml(t('closeMap') || 'Close Map')}">
               <iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon>
             </button>
           </div>
@@ -384,12 +387,12 @@
 
         <div class="p-4 border-t border-slate-800 bg-midnight/95 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 shrink-0">
           <div class="text-xs text-slate-300 min-w-0">
-            <span class="text-slate-400 block text-[10px] uppercase tracking-wider">Selected Coordinates</span>
+            <span class="text-slate-400 block text-[10px] uppercase tracking-wider">${escapeHtml(t('selectedCoords') || 'Selected Coordinates')}</span>
             <span id="map-coord-readout" class="font-mono text-gold font-semibold">${startLat.toFixed(4)}, ${startLng.toFixed(4)}</span>
           </div>
           <button type="button" id="map-confirm-btn" class="btn-gold py-3 px-6 text-sm font-bold min-h-[48px] flex items-center justify-center gap-2">
             <iconify-icon icon="lucide:check" width="18" height="18"></iconify-icon>
-            <span>Use This Location</span>
+            <span>${escapeHtml(t('useThisLocation') || 'Use This Location')}</span>
           </button>
         </div>
       </div>
@@ -458,7 +461,7 @@
     const confirmBtn = modal.querySelector('#map-confirm-btn');
     confirmBtn.addEventListener('click', async () => {
       confirmBtn.disabled = true;
-      confirmBtn.innerHTML = '<span>Finding address...</span>';
+      confirmBtn.innerHTML = `<span>${escapeHtml(t('findingAddress') || 'Finding address...')}</span>`;
       const loc = await reverseGeocode(chosenLat, chosenLng);
       cleanup();
       if (onConfirm) onConfirm(loc);

@@ -1,7 +1,7 @@
 # PETRANS Taxi & Tour Salzburg
 
-> Official website for PETRANS Taxi & Tour Salzburg e.U. — licensed private airport transfers, ski shuttles, and 8-hour private Alpine day tours departing Salzburg, Austria.
-> Tagline: Safe Comfortable Reliable
+> Official website for PETRANS Taxi & Tour Salzburg e.U. — licensed private airport transfers, ski shuttles, and 8-hour private Alpine day tours departing Salzburg, Austria (English & Deutsch / German).
+> Tagline: Safe Comfortable Reliable • Sicher Komfortabel Zuverlässig
 
 ## Business Details
 - Legal Name: PETRANS Taxi & Tour Salzburg e.U. (Licensed Austrian Mietwagen- & Taxigewerbe, WKO Salzburg)
@@ -10,12 +10,12 @@
 - Phone / WhatsApp: +43 660 1640064
 - Email: info@petranstaxisalzburg.com
 - Operating Hours: 24/7 (00:00–23:59 CET)
-- Website: https://petranstaxisalzburg.com
+- Website: https://petranstaxisalzburg.com (EN) • https://petranstaxisalzburg.com/de/ (DE)
 
 ## Fleet & Distance Rates
-- Mercedes-Benz V-Class (Luxury Van): €2.80 / km — max 6 passengers, 6 large suitcases
+- Mercedes-Benz V-Class (Luxury Van / Luxus-Van): €2.80 / km — max 6 passengers, 6 large suitcases
 - Mercedes-Benz Vito or similar van (Premium Van): €2.60 / km — max 8 passengers, 8 large suitcases, 4MATIC AWD
-- Mercedes-Benz E-Class (Premium Car): €2.50 / km — max 3 passengers, 2 large + 2 cabin bags
+- Mercedes-Benz E-Class (Premium Car / Premium-Limousine): €2.50 / km — max 3 passengers, 2 large + 2 cabin bags
 - Renault or similar van (Standard Van): €2.50 / km — max 8 passengers, 8 large suitcases
 
 ## Key Pricing & Policies
@@ -28,7 +28,7 @@
 - Child seats, booster cushions, and ski/snowboard transport are 100% free
 - Free cancellation up to 24 hours before scheduled pickup
 
-## Key Pages
+## Key Pages (English)
 - [Home & Instant Estimator](https://petranstaxisalzburg.com/): Airport transfers, fleet comparison, popular routes, and FAQs
 - [Interactive 3-Step Booking & Map](https://petranstaxisalzburg.com/booking.html): Custom address search, map pin, live distance calculation, and vehicle selection
 - [Transparent Fleet & Tour Pricing (Markdown)](https://petranstaxisalzburg.com/pricing.md): Complete machine-readable fare schedule
@@ -39,6 +39,25 @@
 - [Zell am See & Kaprun Tour (€500)](https://petranstaxisalzburg.com/tours/zell-am-see.html)
 - [Bad Gastein & Hofgastein Valley Tour (€500)](https://petranstaxisalzburg.com/tours/bad-gastein.html)
 - [Innsbruck & Tyrolean Alps Tour (€600)](https://petranstaxisalzburg.com/tours/innsbruck.html)
+- [Werfen Ice Caves & Fortress Tour (€450)](https://petranstaxisalzburg.com/tours/werfen-ice-caves.html)
+- [Swarovski Crystal Worlds Tour (€550)](https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html)
 - [Munich Airport (MUC) Transfer (€490)](https://petranstaxisalzburg.com/destinations/munich-airport.html)
 - [Vienna Transfer (€660)](https://petranstaxisalzburg.com/destinations/vienna.html)
 - [Prague Transfer (€650)](https://petranstaxisalzburg.com/destinations/prague.html)
+
+## Deutsche Seiten / German Edition (DE)
+- [Startseite & Preisrechner (DE)](https://petranstaxisalzburg.com/de/): Flughafentransfers, Mercedes-Flotte, beliebte Ziele & FAQ
+- [Online-Buchung in 3 Schritten (DE)](https://petranstaxisalzburg.com/de/booking.html): Adresssuche, Karten-Pin, Live-Berechnung & Fahrzeugwahl
+- [Transparente Preise auf Deutsch (Markdown)](https://petranstaxisalzburg.com/de/pricing.md): Vollständige Flotten- und Tourenpreisliste
+- [Private 8-Stunden-Alpentouren (DE)](https://petranstaxisalzburg.com/de/tours.html): Alle Fixpreis-Tagestouren ab Salzburg
+- [Europatouren durch 10 Länder (DE)](https://petranstaxisalzburg.com/de/europe-tours.html): Grenzüberschreitender Privatfahrer-Service
+- [Hallstatt Privat-Tagestour (€450)](https://petranstaxisalzburg.com/de/tours/hallstatt.html)
+- [Kehlsteinhaus Privattour (€450)](https://petranstaxisalzburg.com/de/tours/eagles-nest.html)
+- [Zell am See & Kaprun Alpentour (€500)](https://petranstaxisalzburg.com/de/tours/zell-am-see.html)
+- [Bad Gastein & Gasteinertal Tour (€500)](https://petranstaxisalzburg.com/de/tours/bad-gastein.html)
+- [Innsbruck & Tiroler Alpen Tour (€600)](https://petranstaxisalzburg.com/de/tours/innsbruck.html)
+- [Eisriesenwelt Werfen & Hohenwerfen Tour (€450)](https://petranstaxisalzburg.com/de/tours/werfen-ice-caves.html)
+- [Swarovski Kristallwelten Wattens Tour (€550)](https://petranstaxisalzburg.com/de/tours/swarovski-crystal-worlds.html)
+- [Flughafen München (MUC) Transfer (€490)](https://petranstaxisalzburg.com/de/destinations/munich-airport.html)
+- [Wien VIP-Transfer (€660)](https://petranstaxisalzburg.com/de/destinations/vienna.html)
+- [Prag Grenzüberschreitender Transfer (€650)](https://petranstaxisalzburg.com/de/destinations/prague.html)

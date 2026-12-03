@@ -1,91 +1,293 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <!-- Homepage EN & DE -->
   <url>
     <loc>https://petranstaxisalzburg.com/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
   <url>
+    <loc>https://petranstaxisalzburg.com/de/</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+
+  <!-- Booking EN & DE -->
+  <url>
     <loc>https://petranstaxisalzburg.com/booking.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/booking.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/booking.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/booking.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/booking.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/booking.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/booking.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/booking.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Tours Index EN & DE -->
   <url>
     <loc>https://petranstaxisalzburg.com/tours.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
   <url>
+    <loc>https://petranstaxisalzburg.com/de/tours.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
+
+  <!-- Europe Tours EN & DE -->
+  <url>
     <loc>https://petranstaxisalzburg.com/europe-tours.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/europe-tours.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/europe-tours.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/europe-tours.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/europe-tours.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/europe-tours.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/europe-tours.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/europe-tours.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Tour Detail Pages EN & DE -->
   <url>
     <loc>https://petranstaxisalzburg.com/tours/hallstatt.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/hallstatt.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/hallstatt.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/hallstatt.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/hallstatt.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/hallstatt.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/hallstatt.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/hallstatt.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/tours/eagles-nest.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/eagles-nest.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/eagles-nest.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/eagles-nest.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/eagles-nest.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/eagles-nest.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/eagles-nest.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/eagles-nest.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/tours/zell-am-see.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/zell-am-see.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/zell-am-see.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/zell-am-see.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/zell-am-see.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/zell-am-see.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/zell-am-see.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/zell-am-see.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/tours/innsbruck.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/innsbruck.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/innsbruck.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/innsbruck.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/innsbruck.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/innsbruck.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/innsbruck.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/innsbruck.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/tours/werfen-ice-caves.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/werfen-ice-caves.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/werfen-ice-caves.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/werfen-ice-caves.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/werfen-ice-caves.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/werfen-ice-caves.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/werfen-ice-caves.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/werfen-ice-caves.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/swarovski-crystal-worlds.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/swarovski-crystal-worlds.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/swarovski-crystal-worlds.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/swarovski-crystal-worlds.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
     <loc>https://petranstaxisalzburg.com/tours/bad-gastein.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/bad-gastein.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/bad-gastein.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/bad-gastein.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/tours/bad-gastein.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/tours/bad-gastein.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/tours/bad-gastein.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/tours/bad-gastein.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Destination Pages EN & DE -->
   <url>
     <loc>https://petranstaxisalzburg.com/destinations/munich-airport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/munich-airport.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/munich-airport.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/munich-airport.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/destinations/munich-airport.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/munich-airport.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/munich-airport.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/munich-airport.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/destinations/vienna.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/vienna.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/vienna.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/vienna.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/destinations/vienna.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/vienna.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/vienna.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/vienna.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
   <url>
     <loc>https://petranstaxisalzburg.com/destinations/prague.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/prague.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/prague.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/prague.html" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://petranstaxisalzburg.com/de/destinations/prague.html</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/destinations/prague.html" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/destinations/prague.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/destinations/prague.html" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- Machine-readable Markdown Pricing Guides -->
+  <url>
     <loc>https://petranstaxisalzburg.com/pricing.md</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/pricing.md" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/pricing.md" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/pricing.md" />
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://petranstaxisalzburg.com/de/pricing.md</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://petranstaxisalzburg.com/pricing.md" />
+    <xhtml:link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/pricing.md" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/pricing.md" />
     <lastmod>2026-12-03</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.6</priority>

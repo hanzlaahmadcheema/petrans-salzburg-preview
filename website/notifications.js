@@ -38,9 +38,10 @@ function saveOutbox(outbox) {
  * Generate luxury responsive HTML customer confirmation email
  */
 function buildCustomerEmail(booking) {
+  const isDe = booking.customer?.preferredLanguage === 'de';
   const isTour = booking.serviceType === 'TOUR';
   const routeText = isTour
-    ? (booking.pricing?.appliedRules?.[0] || '8-Hour Private Day Tour')
+    ? (booking.pricing?.appliedRules?.[0] || (isDe ? '8-Stunden-Privattagestour' : '8-Hour Private Day Tour'))
     : `${booking.pickupAddress} → ${booking.dropoffAddress}`;
 
   const grossTotal = Number(booking.pricing?.grossTotal || 0).toFixed(2);
@@ -54,7 +55,7 @@ function buildCustomerEmail(booking) {
         month: 'short',
         day: 'numeric'
       })
-    : 'Scheduled Date';
+    : (isDe ? 'Gewähltes Datum' : 'Scheduled Date');
 
   const pickupTimeFormatted = booking.pickupDateTime
     ? new Date(booking.pickupDateTime).toLocaleTimeString('de-AT', {
@@ -63,12 +64,18 @@ function buildCustomerEmail(booking) {
       })
     : '14:30';
 
+  const isAirportPickup = Boolean(
+    booking.pickupAddress?.toLowerCase().includes('airport') ||
+    booking.pickupAddress?.toLowerCase().includes('flughafen') ||
+    booking.flightNumber
+  );
+
   const html = `<!DOCTYPE html>
-<html lang="en">
+<html lang="${isDe ? 'de' : 'en'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Booking Request Received — PETRANS Salzburg</title>
+  <title>${isDe ? 'Buchungsanfrage erhalten — PETRANS Salzburg' : 'Booking Request Received — PETRANS Salzburg'}</title>
 </head>
 <body style="margin: 0; padding: 0; background-color: #0B0F19; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; color: #F8FAFC;">
   <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0B0F19; padding: 32px 16px;">
@@ -79,7 +86,7 @@ function buildCustomerEmail(booking) {
           <tr>
             <td style="background-color: #0B0F19; padding: 28px 32px; border-bottom: 1px solid rgba(197, 160, 89, 0.25); text-align: center;">
               <h1 style="margin: 0; font-size: 24px; letter-spacing: 2px; color: #C5A059; text-transform: uppercase; font-family: Georgia, serif;">PETRANS</h1>
-              <p style="margin: 4px 0 0 0; font-size: 11px; letter-spacing: 1.5px; color: #94A3B8; text-transform: uppercase;">Taxi &amp; Tour Salzburg • Driver Service</p>
+              <p style="margin: 4px 0 0 0; font-size: 11px; letter-spacing: 1.5px; color: #94A3B8; text-transform: uppercase;">${isDe ? 'Taxi &amp; Tour Salzburg • Privatfahrservice' : 'Taxi &amp; Tour Salzburg • Driver Service'}</p>
             </td>
           </tr>
 
@@ -87,14 +94,13 @@ function buildCustomerEmail(booking) {
           <tr>
             <td style="padding: 24px 32px 8px 32px; text-align: center;">
               <span style="display: inline-block; padding: 6px 16px; border-radius: 9999px; background-color: rgba(197, 160, 89, 0.15); border: 1px solid #C5A059; color: #C5A059; font-size: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">
-                Booking Request Received — Pending Operator Confirmation
+                ${isDe ? 'Buchungsanfrage eingegangen — Wartet auf Bestätigung' : 'Booking Request Received — Pending Operator Confirmation'}
               </span>
               <p style="margin: 16px 0 0 0; font-size: 14px; color: #E2E8F0; line-height: 1.6;">
-                Dear <strong>${escapeHtml(booking.customer?.fullName || 'Valued Guest')}</strong>,<br>
-                Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, <strong>Omer Farooq</strong>.
+                ${isDe ? `Guten Tag <strong>${escapeHtml(booking.customer?.fullName || 'Geschätzter Gast')}</strong>,<br>vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Geschäftsführer und Fahrer <strong>Omer Farooq</strong> übermittelt.` : `Dear <strong>${escapeHtml(booking.customer?.fullName || 'Valued Guest')}</strong>,<br>Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, <strong>Omer Farooq</strong>.`}
               </p>
               <div style="margin-top: 12px; font-size: 13px; color: #94A3B8;">
-                Booking Reference: <strong style="color: #F8FAFC; font-family: monospace; font-size: 15px;">${escapeHtml(booking.reference)}</strong>
+                ${isDe ? 'Buchungsreferenz' : 'Booking Reference'}: <strong style="color: #F8FAFC; font-family: monospace; font-size: 15px;">${escapeHtml(booking.reference)}</strong>
               </div>
             </td>
           </tr>
@@ -105,25 +111,25 @@ function buildCustomerEmail(booking) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: #0B0F19; border-radius: 12px; border: 1px solid #334155; padding: 20px;">
                 <tr>
                   <td style="padding-bottom: 12px; border-bottom: 1px solid #1E293B;">
-                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Service / Route</div>
+                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Leistung / Strecke' : 'Service / Route'}</div>
                     <div style="font-size: 15px; font-weight: 700; color: #F8FAFC; margin-top: 2px;">${escapeHtml(routeText)}</div>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 12px 0; border-bottom: 1px solid #1E293B;">
-                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Pickup Date &amp; Time</div>
+                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Abholdatum &amp; Uhrzeit' : 'Pickup Date &amp; Time'}</div>
                     <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-top: 2px;">
-                      ${escapeHtml(pickupDateFormatted)} at ${escapeHtml(pickupTimeFormatted)} CET
-                      ${booking.flightNumber ? `<span style="color: #34D399; margin-left: 8px;">(Flight: ${escapeHtml(booking.flightNumber)})</span>` : ''}
+                      ${escapeHtml(pickupDateFormatted)} ${isDe ? 'um' : 'at'} ${escapeHtml(pickupTimeFormatted)} CET
+                      ${booking.flightNumber ? `<span style="color: #34D399; margin-left: 8px;">(${isDe ? 'Flug' : 'Flight'}: ${escapeHtml(booking.flightNumber)})</span>` : ''}
                     </div>
                   </td>
                 </tr>
                 <tr>
                   <td style="padding: 12px 0; border-bottom: 1px solid #1E293B;">
-                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">Fleet &amp; Capacity</div>
+                    <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Fahrzeug &amp; Personen' : 'Fleet &amp; Capacity'}</div>
                     <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-top: 2px;">
                       ${escapeHtml(booking.vehicleCategory?.replace('_', ' ') || 'Mercedes-Benz V-Class')} • 
-                      ${booking.passengerCount} Passengers • ${booking.largeLuggageCount} Suitcases
+                      ${booking.passengerCount} ${isDe ? 'Passagiere' : 'Passengers'} • ${booking.largeLuggageCount} ${isDe ? 'Koffer' : 'Suitcases'}
                     </div>
                   </td>
                 </tr>
@@ -131,8 +137,8 @@ function buildCustomerEmail(booking) {
                   <td style="padding-top: 14px;">
                     <div style="display: flex; justify-content: space-between; align-items: baseline;">
                       <div>
-                        <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase;">Total Fixed Price (Incl. 20% VAT &amp; Tolls)</div>
-                        <div style="font-size: 11px; color: #64748B;">Net: €${netTotal} + VAT (20%): €${vatAmount}</div>
+                        <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase;">${isDe ? 'Garantierter Fixpreis (inkl. 20 % MwSt. &amp; Maut)' : 'Total Fixed Price (Incl. 20% VAT &amp; Tolls)'}</div>
+                        <div style="font-size: 11px; color: #64748B;">${isDe ? 'Netto' : 'Net'}: €${netTotal} + ${isDe ? 'MwSt. (20 %)' : 'VAT (20%)'}: €${vatAmount}</div>
                       </div>
                       <div style="font-size: 22px; font-weight: 700; color: #C5A059; font-family: monospace;">€${grossTotal}</div>
                     </div>
@@ -148,14 +154,14 @@ function buildCustomerEmail(booking) {
               <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color: rgba(197, 160, 89, 0.08); border-left: 3px solid #C5A059; padding: 14px 16px; border-radius: 4px;">
                 <tr>
                   <td>
-                    <div style="font-size: 12px; font-weight: 700; color: #C5A059; text-transform: uppercase; letter-spacing: 0.5px;">Driver Meet &amp; Greet Policy</div>
+                    <div style="font-size: 12px; font-weight: 700; color: #C5A059; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Treffpunkt &amp; Wartezeit' : 'Driver Meet &amp; Greet Policy'}</div>
                     <p style="margin: 4px 0 0 0; font-size: 12px; color: #CBD5E1; line-height: 1.5;">
-                      ${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumber
-                        ? '<strong>Salzburg Airport Arrival Hall:</strong> Your personal driver will greet you inside the Arrival Hall holding a digital Name Board with your name. We monitor your flight live—<strong>60 minutes complimentary waiting time</strong> is included from actual touchdown.'
-                        : '<strong>Direct Hotel / Address Pickup:</strong> Your driver will meet you in the hotel lobby or at your doorstep at the confirmed time, with 10 minutes complimentary waiting included.'}
+                      ${isAirportPickup
+                        ? (isDe ? '<strong>Flughafen Salzburg Ankunftshalle:</strong> Ihr Fahrer erwartet Sie persönlich in der Ankunftshalle mit einem digitalen Namensschild. Wir verfolgen Ihren Flug in Echtzeit — <strong>60 Minuten kostenlose Wartezeit</strong> ab tatsächlicher Landung sind inklusive.' : '<strong>Salzburg Airport Arrival Hall:</strong> Your personal driver will greet you inside the Arrival Hall holding a digital Name Board with your name. We monitor your flight live—<strong>60 minutes complimentary waiting time</strong> is included from actual touchdown.')
+                        : (isDe ? '<strong>Direkte Hotel-/Adressabholung:</strong> Ihr Fahrer erwartet Sie zur vereinbarten Zeit in der Hotellobby bzw. an Ihrer Haustür (10 Minuten kostenlose Wartezeit inklusive).' : '<strong>Direct Hotel / Address Pickup:</strong> Your driver will meet you in the hotel lobby or at your doorstep at the confirmed time, with 10 minutes complimentary waiting included.')}
                     </p>
                     <p style="margin: 6px 0 0 0; font-size: 11px; color: #94A3B8;">
-                      Free cancellation or schedule adjustment is permitted up to 24 hours prior to scheduled pickup.
+                      ${isDe ? 'Kostenlose Stornierung oder Änderung bis 24 Stunden vor der vereinbarten Abholung.' : 'Free cancellation or schedule adjustment is permitted up to 24 hours prior to scheduled pickup.'}
                     </p>
                   </td>
                 </tr>
@@ -166,12 +172,12 @@ function buildCustomerEmail(booking) {
           <!-- Direct WhatsApp Action Button -->
           <tr>
             <td style="padding: 12px 32px 28px 32px; text-align: center;">
-              <a href="https://wa.me/436601640064?text=${encodeURIComponent(`Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
+              <a href="https://wa.me/436601640064?text=${encodeURIComponent(isDe ? `Hallo Omer, ich habe die Bestätigung für meine Buchungsanfrage ${booking.reference} erhalten. Können Sie die Fahrt bitte bestätigen?` : `Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
                  style="display: inline-block; background-color: #25D366; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 28px; border-radius: 8px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-                Chat Directly with Driver Omer on WhatsApp
+                ${isDe ? 'Direkt per WhatsApp mit Fahrer Omer chatten' : 'Chat Directly with Driver Omer on WhatsApp'}
               </a>
               <div style="margin-top: 10px; font-size: 12px; color: #94A3B8;">
-                Phone Dispatch: <a href="tel:+436601640064" style="color: #C5A059; text-decoration: none;">+43 660 1640064</a> • Available 24/7
+                ${isDe ? 'Telefon-Dispo' : 'Phone Dispatch'}: <a href="tel:+436601640064" style="color: #C5A059; text-decoration: none;">+43 660 1640064</a> • ${isDe ? '24/7 erreichbar' : 'Available 24/7'}
               </div>
             </td>
           </tr>
@@ -179,8 +185,7 @@ function buildCustomerEmail(booking) {
           <!-- Sub-Footer Legal -->
           <tr>
             <td style="background-color: #0B0F19; padding: 20px 32px; border-top: 1px solid #1E293B; text-align: center; font-size: 11px; color: #64748B; line-height: 1.5;">
-              PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Driver &amp; Passenger Transport.<br>
-              In full compliance with Austrian FAGG § 8. Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG.
+              ${isDe ? 'PETRANS Taxi &amp; Tour Salzburg e.U. • Konzessioniertes österreichisches Personenbeförderungsunternehmen.<br>Gemäß FAGG § 8. Mercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG.' : 'PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Driver &amp; Passenger Transport.<br>In full compliance with Austrian FAGG § 8. Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG.'}
             </td>
           </tr>
         </table>
@@ -190,7 +195,34 @@ function buildCustomerEmail(booking) {
 </body>
 </html>`;
 
-  const text = `PETRANS Taxi & Tour Salzburg
+  const text = isDe
+    ? `PETRANS Taxi & Tour Salzburg
+Buchungsanfrage erhalten [Referenz: ${booking.reference}]
+Status: WARTET AUF BESTÄTIGUNG
+
+Guten Tag ${booking.customer?.fullName || 'Geschätzter Gast'},
+
+vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Fahrer Omer Farooq weitergeleitet.
+
+BUCHUNGSDETAILS:
+- Leistung / Strecke: ${routeText}
+- Datum & Uhrzeit: ${pickupDateFormatted} um ${pickupTimeFormatted} CET ${booking.flightNumber ? `(Flug: ${booking.flightNumber})` : ''}
+- Fahrzeug: ${booking.vehicleCategory}
+- Passagiere: ${booking.passengerCount} | Koffer: ${booking.largeLuggageCount}
+- Gesamtpreis: €${grossTotal} (inkl. 20 % MwSt., Vignette & Maut)
+- Zahlung: ${booking.paymentMethod}
+
+TREFFPUNKT:
+${isAirportPickup
+  ? 'Flughafen Salzburg Ankunftshalle mit digitalem Namensschild. 60 Minuten kostenlose Wartezeit ab Landung inklusive.'
+  : 'Ihr Fahrer erwartet Sie direkt an der Abholadresse (10 Minuten kostenlose Wartezeit inklusive).'}
+
+Kostenlose Stornierung bis 24 Stunden vor der Abholung.
+
+WhatsApp Direktkontakt: https://wa.me/436601640064
+Telefon: +43 660 1640064
+`
+    : `PETRANS Taxi & Tour Salzburg
 Booking Request Received [Reference: ${booking.reference}]
 Status: PENDING OPERATOR CONFIRMATION
 
@@ -207,7 +239,7 @@ RESERVATION DETAILS:
 • Payment: ${booking.paymentMethod} (Pay upon driver approval)
 
 MEET & GREET:
-${booking.pickupAddress?.toLowerCase().includes('airport') || booking.flightNumber
+${isAirportPickup
   ? 'Salzburg Airport Arrival Hall with digital Name Board. 60 minutes free flight delay buffer included from verified touchdown.'
   : 'Your driver will meet you directly at the pickup address with 10 minutes free waiting.'}
 
@@ -278,7 +310,9 @@ async function dispatchBookingNotifications(booking) {
     channels: {
       customerEmail: {
         to: booking.customer?.email,
-        subject: `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`,
+        subject: booking.customer?.preferredLanguage === 'de'
+          ? `Buchungsanfrage eingegangen: ${booking.reference} [Wartet auf Bestätigung] — PETRANS Salzburg`
+          : `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`,
         dispatched: true,
         previewText: customerEmail.text.substring(0, 250)
       },

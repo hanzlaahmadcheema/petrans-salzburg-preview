@@ -200,8 +200,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initSpotlightCards();
   checkAndApplySavedCustomer();
   setupCustomerLookup();
-  initAccessibilityMode();
-  initSiteLanguage();
+  appState.customer.language = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
   setupFloatingBarAndDrawer();
   recalculateCustomRoute();
   updateAllSummaries();
@@ -564,7 +563,7 @@ function setupBookingEventListeners() {
   if (notesEl && notesCounter) {
     const syncNotesCount = () => {
       const rem = Math.max(0, 500 - (notesEl.value || '').length);
-      notesCounter.textContent = `${rem} characters left`;
+      notesCounter.textContent = window.PETRANS_I18N ? window.PETRANS_I18N.t('charsLeft', rem) : `${rem} characters left`;
       appState.customer.specialRequests = notesEl.value;
       saveBookingDraft();
     };
@@ -705,11 +704,11 @@ async function goToStep(step, pushHistory = true) {
       const pickup = document.getElementById('step1-pickup')?.value.trim();
       const dropoff = document.getElementById('step1-dropoff')?.value.trim();
       if (!pickup || pickup.length < 3) {
-        showStep1Err('Please enter a valid pickup location.');
+        showStep1Err(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidPickup') : 'Please enter a valid pickup location.');
         return;
       }
       if (!dropoff || dropoff.length < 3) {
-        showStep1Err('Please enter a valid destination.');
+        showStep1Err(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidDropoff') : 'Please enter a valid destination.');
         return;
       }
       appState.pickupAddress = pickup;
@@ -743,12 +742,12 @@ async function goToStep(step, pushHistory = true) {
 
     const date = document.getElementById('step1-date')?.value;
     if (!date) {
-      showStep1Err('Please select a pickup date.');
+      showStep1Err(window.PETRANS_I18N ? window.PETRANS_I18N.t('errSelectDate') : 'Please select a pickup date.');
       return;
     }
     const today = new Date().toISOString().split('T')[0];
     if (date < today) {
-      showStep1Err('Pickup date cannot be in the past.');
+      showStep1Err(window.PETRANS_I18N ? window.PETRANS_I18N.t('errPastDate') : 'Pickup date cannot be in the past.');
       return;
     }
     appState.pickupDate = date;
@@ -816,14 +815,14 @@ async function goToStep(step, pushHistory = true) {
   const progressBar = document.getElementById('step-progress-bar');
   if (progressBar) progressBar.style.width = `${((displayStep - 1) / 2) * 100}%`;
 
-  const stepNames = { 1: 'Your Trip', 2: 'Choose Vehicle', 3: 'Details & Review', 4: 'Confirmation' };
+  const stepNames = (window.PETRANS_I18N && window.PETRANS_I18N.t('stepNames')) || { 1: 'Your Trip', 2: 'Choose Vehicle', 3: 'Details & Review', 4: 'Confirmation' };
   const mobStepNum = document.getElementById('mobile-step-num');
   const mobStepName = document.getElementById('mobile-step-name');
   const mobStepInd = document.getElementById('mobile-step-indicator');
   const mobStickyProgress = document.getElementById('mobile-sticky-progress-bar');
   if (mobStepNum) mobStepNum.textContent = displayStep;
   if (mobStepName) mobStepName.textContent = stepNames[step] || '';
-  if (mobStepInd) mobStepInd.textContent = step === 4 ? 'Confirmed' : `Step ${displayStep} of 3`;
+  if (mobStepInd) mobStepInd.textContent = step === 4 ? (window.PETRANS_I18N ? window.PETRANS_I18N.t('confirmed') : 'Confirmed') : (window.PETRANS_I18N ? window.PETRANS_I18N.t('stepOf3', displayStep) : `Step ${displayStep} of 3`);
   if (mobStickyProgress) mobStickyProgress.style.width = `${((displayStep - 1) / 2) * 100}%`;
 
   const prevBtn = document.getElementById('btn-step-prev');
@@ -837,13 +836,15 @@ async function goToStep(step, pushHistory = true) {
   const navFooter = document.getElementById('stepper-nav-footer');
   const mobStickyBar = document.getElementById('mobile-sticky-summary');
 
+  const confirmLbl = (window.PETRANS_I18N && window.PETRANS_I18N.t('confirmBooking')) || 'Confirm Booking';
+  const continueLbl = (window.PETRANS_I18N && window.PETRANS_I18N.t('continueBtn')) || 'Continue';
   if (nextBtn) {
     if (step === 3) {
-      nextBtn.innerHTML = `<span>Confirm Booking</span> <iconify-icon icon="lucide:shield-check" width="18" height="18"></iconify-icon>`;
-      if (mobNextLabel) mobNextLabel.textContent = 'Confirm Booking';
+      nextBtn.innerHTML = `<span>${confirmLbl}</span> <iconify-icon icon="lucide:shield-check" width="18" height="18"></iconify-icon>`;
+      if (mobNextLabel) mobNextLabel.textContent = confirmLbl;
     } else {
-      nextBtn.innerHTML = `<span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>`;
-      if (mobNextLabel) mobNextLabel.textContent = 'Continue';
+      nextBtn.innerHTML = `<span>${continueLbl}</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>`;
+      if (mobNextLabel) mobNextLabel.textContent = continueLbl;
     }
   }
 
@@ -887,16 +888,16 @@ function validateAndSubmitStep3() {
   const digits = fullPhone.replace(/\D/g, '');
 
   if (!name || name.length < 2) {
-    showErr('Please enter your full name (at least 2 characters).');
+    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errNameLen') : 'Please enter your full name (at least 2 characters).');
     return;
   }
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email || !emailRegex.test(email)) {
-    showErr('Please enter a valid email address.');
+    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidEmail') : 'Please enter a valid email address.');
     return;
   }
   if (digits.length < 7) {
-    showErr('Please enter a valid mobile number (at least 7 digits).');
+    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidPhone') : 'Please enter a valid mobile number (at least 7 digits).');
     return;
   }
 
@@ -1088,10 +1089,11 @@ function applyInlineContact() {
 
 // Update Stage 5 Summary Screen
 function formatFixedDateTime(dateStr, timeStr) {
-  if (!dateStr) return `Select Date, ${timeStr || '10:00'}`;
+  const selectLbl = (window.PETRANS_I18N && window.PETRANS_I18N.t('selectDate')) || 'Select Date';
+  if (!dateStr) return `${selectLbl}, ${timeStr || '10:00'}`;
   const parts = dateStr.split('-');
   if (parts.length !== 3) return `${dateStr}, ${timeStr || '10:00'}`;
-  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const months = (window.PETRANS_I18N && window.PETRANS_I18N.t('months')) || ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
   return `${parts[2]} ${months[mIdx]} ${parts[0]}, ${timeStr || '10:00'}`;
 }
@@ -1173,7 +1175,7 @@ async function recalculateCustomRoute() {
 window.openPickupMapPin = function() {
   if (!window.PETRANS_LOCATIONS) return;
   window.PETRANS_LOCATIONS.openLocationMapModal({
-    title: 'Pin Pickup Location',
+    title: window.PETRANS_I18N ? window.PETRANS_I18N.t('pinPickupTitle') : 'Pin Pickup Location',
     initialLoc: appState.pickupLoc,
     pickupLoc: appState.pickupLoc,
     dropoffLoc: appState.dropoffLoc,
@@ -1191,7 +1193,7 @@ window.openPickupMapPin = function() {
 window.openDropoffMapPin = function() {
   if (!window.PETRANS_LOCATIONS) return;
   window.PETRANS_LOCATIONS.openLocationMapModal({
-    title: 'Pin Destination Location',
+    title: window.PETRANS_I18N ? window.PETRANS_I18N.t('pinDropoffTitle') : 'Pin Destination Location',
     initialLoc: appState.dropoffLoc,
     pickupLoc: appState.pickupLoc,
     dropoffLoc: appState.dropoffLoc,
@@ -1226,24 +1228,27 @@ window.toggleMobileSummaryDrawer = function() {
 };
 
 function buildBreakdownHtml(quote) {
+  const t = window.PETRANS_I18N ? window.PETRANS_I18N.t : null;
   const lines = [];
   const baseLabel = appState.serviceType === 'TOUR'
-    ? (TOURS_DB[appState.tourKey]?.title || 'Private Day Tour')
-    : `Base Distance (${appState.distanceKm} km)`;
+    ? (TOURS_DB[appState.tourKey]?.title || (t ? t('tourLong') : 'Private Day Tour'))
+    : (t ? t('baseDistance', appState.distanceKm) : `Base Distance (${appState.distanceKm} km)`);
   lines.push(`<div class="flex justify-between"><span>${baseLabel}</span><span class="font-mono text-snow">€${quote.baseFare.toFixed(2)}</span></div>`);
   if (appState.intermediateStops > 0) {
-    lines.push(`<div class="flex justify-between"><span>Intermediate Stops (${appState.intermediateStops})</span><span class="font-mono text-snow">€${quote.stopsFee.toFixed(2)}</span></div>`);
+    lines.push(`<div class="flex justify-between"><span>${t ? t('stopsLabel', appState.intermediateStops) : `Intermediate Stops (${appState.intermediateStops})`}</span><span class="font-mono text-snow">€${quote.stopsFee.toFixed(2)}</span></div>`);
   }
   const seatCount = (appState.childSeats.baby || 0) + (appState.childSeats.child || 0) + (appState.childSeats.booster || 0);
   if (seatCount > 0) {
-    lines.push(`<div class="flex justify-between text-emerald-400"><span>Child / Booster Seats (${seatCount})</span><span class="font-semibold">Free</span></div>`);
+    lines.push(`<div class="flex justify-between text-emerald-400"><span>${t ? t('seatsLabel', seatCount) : `Child / Booster Seats (${seatCount})`}</span><span class="font-semibold">${t ? t('freeWord') : 'Free'}</span></div>`);
   }
   if (appState.skiEquipment > 0) {
-    lines.push(`<div class="flex justify-between text-emerald-400"><span>Ski / Snowboard Gear (${appState.skiEquipment})</span><span class="font-semibold">Free</span></div>`);
+    lines.push(`<div class="flex justify-between text-emerald-400"><span>${t ? t('skiLabel', appState.skiEquipment) : `Ski / Snowboard Gear (${appState.skiEquipment})`}</span><span class="font-semibold">${t ? t('freeWord') : 'Free'}</span></div>`);
   }
-  lines.push(`<div class="flex justify-between text-emerald-400"><span>Tolls, Vignette &amp; 20% VAT</span><span>Included</span></div>`);
+  lines.push(`<div class="flex justify-between text-emerald-400"><span>${t ? t('vatIncluded') : 'Tolls, Vignette &amp; 20% VAT'}</span><span>${t ? t('includedWord') : 'Included'}</span></div>`);
   if (quote.discountAmount > 0) {
-    const discLabel = appState.paymentMethod === 'PAY_TO_DRIVER_CASH' ? 'Cash Payment Discount (5%)' : 'Return Discount (5%)';
+    const discLabel = appState.paymentMethod === 'PAY_TO_DRIVER_CASH'
+      ? (t ? t('cashDiscLabel') : 'Cash Payment Discount (5%)')
+      : (t ? t('returnDiscLabel') : 'Return Discount (5%)');
     lines.push(`<div class="flex justify-between text-emerald-400 font-semibold"><span>${discLabel}</span><span class="font-mono">-€${quote.discountAmount.toFixed(2)}</span></div>`);
   }
   return lines.join('');
@@ -1261,12 +1266,15 @@ function updateAllSummaries() {
   );
   appState.currentQuote = quote;
 
+  const t = window.PETRANS_I18N ? window.PETRANS_I18N.t : null;
+  const isDe = !!(window.PETRANS_I18N && window.PETRANS_I18N.getLang() === 'de');
+  const deMeta = isDe ? window.PETRANS_I18N.FLEET_DE[appState.vehicleCategory] : null;
   const meta = VEHICLE_META[appState.vehicleCategory] || VEHICLE_META['V_CLASS'];
   const routeDisplay = appState.serviceType === 'TOUR'
-    ? (TOURS_DB[appState.tourKey]?.title || '8-Hour Day Tour')
+    ? (TOURS_DB[appState.tourKey]?.title || (t ? t('tourLong') : '8-Hour Day Tour'))
     : `${appState.pickupAddress} → ${appState.dropoffAddress}`;
   const dateDisplay = formatFixedDateTime(appState.pickupDate, appState.pickupTime);
-  const paxDisplay = `${appState.passengerCount} Passengers • ${appState.largeLuggageCount} Large • ${appState.cabinBagsCount} Cabin`;
+  const paxDisplay = `${appState.passengerCount} ${t ? t('paxWord') : 'Passengers'} • ${appState.largeLuggageCount} ${t ? t('largeWord') : 'Large'} • ${appState.cabinBagsCount} ${t ? t('cabinWord') : 'Cabin'}`;
   const breakdownHtml = buildBreakdownHtml(quote);
   const totalStr = `€${quote.grossTotal.toFixed(2)}`;
 
@@ -1274,8 +1282,9 @@ function updateAllSummaries() {
   const estLine = document.getElementById('step1-estimate-line');
   const estPrice = document.getElementById('step1-estimate-price');
   if (estLine) {
-    const prefix = appState.routeApprox ? 'approx. ' : '';
-    estLine.textContent = `${appState.dropoffAddress} • ${prefix}${appState.distanceKm} km · about ${appState.durationText}`;
+    const prefix = appState.routeApprox ? (t ? t('approxPrefix') : 'approx. ') : '';
+    const aboutW = t ? t('aboutWord') : 'about';
+    estLine.textContent = `${appState.dropoffAddress} • ${prefix}${appState.distanceKm} km · ${aboutW} ${appState.durationText}`;
   }
   if (estPrice) estPrice.textContent = totalStr;
 
@@ -1297,11 +1306,11 @@ function updateAllSummaries() {
   // Desktop Sticky Summary
   const setTxt = (id, val) => { const e = document.getElementById(id); if (e) e.textContent = val; };
   const setHtml = (id, val) => { const e = document.getElementById(id); if (e) e.innerHTML = val; };
-  setTxt('sticky-service-badge', appState.serviceType === 'TOUR' ? 'Day Tour' : appState.serviceType === 'RETURN' ? 'Return (-5%)' : 'One-Way');
+  setTxt('sticky-service-badge', appState.serviceType === 'TOUR' ? (t ? t('tourShort') : 'Day Tour') : appState.serviceType === 'RETURN' ? (t ? t('returnShort') : 'Return (-5%)') : (t ? t('oneWayShort') : 'One-Way'));
   setTxt('sticky-route', routeDisplay);
   setTxt('sticky-datetime', dateDisplay);
   setTxt('sticky-pax-bags', paxDisplay);
-  setTxt('sticky-vehicle', `${meta.name} (${meta.subtitle.split('(')[0].trim()})`);
+  setTxt('sticky-vehicle', deMeta ? `${deMeta.name} (${deMeta.badge})` : `${meta.name} (${meta.subtitle.split('(')[0].trim()})`);
   setHtml('sticky-breakdown-lines', breakdownHtml);
   setTxt('sticky-total-desktop', totalStr);
 
@@ -1312,8 +1321,8 @@ function updateAllSummaries() {
   setTxt('sticky-total-mobile', totalStr);
 
   // Step 3 Review Box (identical breakdown & total)
-  setTxt('sum-service-badge', appState.serviceType === 'TOUR' ? '8-Hour Private Day Tour' : appState.serviceType === 'RETURN' ? 'Return Journey (-5%)' : 'One-Way Driver Transfer');
-  setTxt('sum-vehicle-name', meta.name);
+  setTxt('sum-service-badge', appState.serviceType === 'TOUR' ? (t ? t('tourLong') : '8-Hour Private Day Tour') : appState.serviceType === 'RETURN' ? (t ? t('returnLong') : 'Return Journey (-5%)') : (t ? t('oneWayLong') : 'One-Way Driver Transfer'));
+  setTxt('sum-vehicle-name', deMeta ? deMeta.name : meta.name);
   setTxt('sum-route', routeDisplay);
   setTxt('sum-datetime', dateDisplay);
   setTxt('sum-capacity', paxDisplay);
@@ -1620,35 +1629,9 @@ function setupCustomerLookup() {
 }
 
 // Senior / Low Vision Accessibility Mode Toggle
-// Global EN / NL Header Language Toggle
-function setSiteLanguage(lang) {
-  const clean = lang === 'nl' ? 'nl' : 'en';
-  try {
-    localStorage.setItem('petrans_lang', clean);
-  } catch (e) {}
-  document.documentElement.lang = clean;
-  document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
-    const active = btn.getAttribute('data-lang-btn') === clean;
-    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    if (active) {
-      btn.classList.add('bg-gold', 'text-midnight', 'font-bold');
-      btn.classList.remove('text-slate-300', 'font-semibold');
-    } else {
-      btn.classList.remove('bg-gold', 'text-midnight', 'font-bold');
-      btn.classList.add('text-slate-300', 'font-semibold');
-    }
-  });
-}
-
-function initSiteLanguage() {
-  let saved = 'en';
-  try {
-    saved = localStorage.getItem('petrans_lang') || 'en';
-  } catch (e) {}
-  setSiteLanguage(saved);
-}
-
-window.setSiteLanguage = setSiteLanguage;
+  if (window.PETRANS_I18N && window.setSiteLanguage) {
+    window.setSiteLanguage(window.PETRANS_I18N.getLang());
+  }
 
 function toggleAccessibilityMode() {
   const isElderly = document.documentElement.classList.toggle('elderly-mode');
@@ -1679,8 +1662,7 @@ function initAccessibilityMode() {
 }
 
 if (typeof document !== 'undefined') {
-  initAccessibilityMode();
-  initSiteLanguage();
+  appState.customer.language = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
 }
 
 
@@ -1952,11 +1934,11 @@ async function sendAiMessage(customText) {
 
   const typingDiv = document.createElement("div");
   typingDiv.className = "bg-surface/70 p-2.5 rounded-xl border border-slate-800 text-slate-400 mr-4 text-xs italic";
-  typingDiv.textContent = "Concierge is typing...";
+  typingDiv.textContent = (window.PETRANS_I18N && window.PETRANS_I18N.t("aiThinking")) || "Concierge is typing...";
   msgContainer.appendChild(typingDiv);
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
-  const currentLang = (appState && appState.customer && appState.customer.language) || "en";
+  const currentLang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || (appState && appState.customer && appState.customer.language) || "en";
   const historyPayload = aiChatHistory.slice(-10);
 
   try {
