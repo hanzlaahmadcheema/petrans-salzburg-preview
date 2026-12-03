@@ -267,10 +267,10 @@
         <!-- Service Mode Tabs -->
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3 pb-2.5 border-b border-slate-800/80">
           <div class="inline-flex items-center gap-1.5 bg-midnight/80 p-1 rounded-xl border border-slate-800">
-            <button type="button" id="hero-mode-transfer" onclick="setHeroTripMode('ONE_WAY')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[36px]">
+            <button type="button" id="hero-mode-transfer" onclick="setHeroTripMode('ONE_WAY')" class="px-3.5 py-2 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[48px]">
               Airport / Transfer
             </button>
-            <button type="button" id="hero-mode-tour" onclick="setHeroTripMode('TOUR')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[36px]">
+            <button type="button" id="hero-mode-tour" onclick="setHeroTripMode('TOUR')" class="px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[48px]">
               8-Hour Day Tour
             </button>
           </div>
@@ -286,10 +286,10 @@
             <label for="hero-pickup" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Pickup Location</label>
             <div class="flex gap-1.5 items-stretch">
               <div class="relative flex-1 min-w-0">
-                <input type="text" id="hero-pickup" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Airport, hotel, or street" autocomplete="off" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+                <input type="text" id="hero-pickup" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Airport, hotel, or street" autocomplete="off" class="form-input text-sm py-2.5 min-h-[48px]">
                 <div id="hero-pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
               </div>
-              <button type="button" onclick="openHeroMapPin('pickup')" class="px-2.5 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 transition" title="Pin pickup on map" aria-label="Pin pickup on map">
+              <button type="button" onclick="openHeroMapPin('pickup')" class="px-3 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[48px] min-w-[48px] shrink-0 transition" title="Pin pickup on map" aria-label="Pin pickup on map">
                 <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
               </button>
             </div>
@@ -298,10 +298,10 @@
             <label for="hero-dropoff" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Drop-Off Destination</label>
             <div class="flex gap-1.5 items-stretch">
               <div class="relative flex-1 min-w-0">
-                <input type="text" id="hero-dropoff" value="Salzburg City Center / Old Town" placeholder="Any hotel, resort, or city" autocomplete="off" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
+                <input type="text" id="hero-dropoff" value="Salzburg City Center / Old Town" placeholder="Any hotel, resort, or city" autocomplete="off" class="form-input text-sm py-2.5 min-h-[48px]">
                 <div id="hero-dropoff-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-50 max-h-56 overflow-y-auto"></div>
               </div>
-              <button type="button" onclick="openHeroMapPin('dropoff')" class="px-2.5 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[44px] min-w-[44px] shrink-0 transition" title="Pin destination on map" aria-label="Pin destination on map">
+              <button type="button" onclick="openHeroMapPin('dropoff')" class="px-3 rounded-lg border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold flex items-center justify-center min-h-[48px] min-w-[48px] shrink-0 transition" title="Pin destination on map" aria-label="Pin destination on map">
                 <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
               </button>
             </div>
@@ -315,7 +315,7 @@
               <option value="6|renault">1–8 Guests (Renault or similar • Standard Van)</option>
             </select>
           </div>
-          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
             <span>Book Now</span>
             <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
           </button>
@@ -346,7 +346,7 @@
               <option value="6|renault">1–8 Guests (Renault or similar • Standard Van)</option>
             </select>
           </div>
-          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-2.5 px-4 text-xs sm:text-sm font-bold min-h-[44px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
             <span>Book This Tour</span>
             <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
           </button>
@@ -355,15 +355,15 @@
 
       <!-- Subtle Section Jump Links -->
       <div class="flex flex-wrap items-center justify-center gap-3 sm:gap-4 mt-5">
-        <a href="#destinations" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+        <a href="#destinations" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[48px]">
           <iconify-icon icon="lucide:map-pin" width="14" height="14"></iconify-icon>
           <span>Browse Places</span>
         </a>
-        <a href="#fleet" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+        <a href="#fleet" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[48px]">
           <iconify-icon icon="lucide:car" width="14" height="14"></iconify-icon>
           <span>Mercedes Fleet</span>
         </a>
-        <a href="#tours" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[40px]">
+        <a href="#tours" class="hero-pathway-pill hero-action-pill flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-surface/70 hover:bg-gold hover:text-midnight border border-gold/30 text-gold text-xs font-semibold backdrop-blur-md transition-all duration-300 min-h-[48px]">
           <iconify-icon icon="lucide:compass" width="14" height="14"></iconify-icon>
           <span>Explore Tours</span>
         </a>
@@ -482,7 +482,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €45.00</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg+City+Center&dest=Salzburg+Airport+SZG" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg+City+Center&dest=Salzburg+Airport+SZG" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -521,7 +521,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €182.50</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg&dest=Hallstatt+Lahn+Terminal" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg&dest=Hallstatt+Lahn+Terminal" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -560,7 +560,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €212.50</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg&dest=Zell+am+See" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg&dest=Zell+am+See" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -599,7 +599,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €417.50</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg&dest=Munich+Airport+MUC" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg&dest=Munich+Airport+MUC" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -638,7 +638,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €680.00</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg&dest=Vienna+City" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg&dest=Vienna+City" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -677,7 +677,7 @@
                 <span class="text-[10px] text-slate-400 uppercase tracking-wider block">Starting Fixed Rate</span>
                 <span class="text-xl font-mono font-bold text-gold">From €200.00</span>
               </div>
-              <a href="/booking.html?pickup=Salzburg&dest=Kitzbuehel" class="btn-gold text-xs font-bold py-2.5 px-4 rounded-lg min-h-[44px] flex items-center gap-1.5">
+              <a href="/booking.html?pickup=Salzburg&dest=Kitzbuehel" class="btn-gold text-xs font-bold py-3 px-4 rounded-lg min-h-[48px] flex items-center gap-1.5">
                 <span>Book Transfer</span>
                 <iconify-icon icon="lucide:arrow-right" width="14" height="14"></iconify-icon>
               </a>
@@ -1435,7 +1435,7 @@
 
       <!-- View All Europe Tours CTA Button -->
       <div class="mt-8 text-center">
-        <a href="/europe-tours.html" class="btn-gold px-4 py-2.5 text-xs sm:text-sm font-bold min-h-[42px] inline-flex items-center justify-center gap-1.5 shadow-lg rounded-xl">
+        <a href="/europe-tours.html" class="btn-gold px-5 py-3 text-xs sm:text-sm font-bold min-h-[48px] inline-flex items-center justify-center gap-1.5 shadow-lg rounded-xl">
           <iconify-icon icon="lucide:globe" width="16" height="16"></iconify-icon>
           <span>Europe Tours Guide</span>
         </a>
@@ -2005,12 +2005,12 @@
     <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-surface/95 backdrop-blur-xl border border-gold/40 shadow-[0_12px_40px_rgba(0,0,0,0.85)] shrink-0 w-max max-w-[calc(100vw-1.5rem)] overflow-hidden">
       
       <!-- Phone Call Button (Left) -->
-      <a href="tel:+436601640064" class="w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-midnight/90 border border-gold/40 text-gold shadow-md flex items-center justify-center hover:bg-gold hover:text-midnight hover:border-gold transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direct Phone: +43 660 1640064" aria-label="Call Omer Farooq">
-        <iconify-icon icon="lucide:phone-call" width="16" height="16" class="sm:w-[18px] sm:h-[18px]"></iconify-icon>
+      <a href="tel:+436601640064" class="w-12 h-12 rounded-full bg-midnight/90 border border-gold/40 text-gold shadow-md flex items-center justify-center hover:bg-gold hover:text-midnight hover:border-gold transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direct Phone: +43 660 1640064" aria-label="Call Omer Farooq">
+        <iconify-icon icon="lucide:phone-call" width="18" height="18"></iconify-icon>
       </a>
 
       <!-- AI Concierge Button (Bottom Center) -->
-      <button id="ai-chat-toggle" class="h-9 sm:h-11 px-3 sm:px-4 rounded-full bg-gradient-to-r from-gold via-goldHover to-gold text-midnight font-bold text-xs sm:text-sm shadow-md shadow-gold/20 flex items-center gap-1.5 sm:gap-2 hover:shadow-gold/40 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0 group" aria-label="Open AI Concierge chat">
+      <button id="ai-chat-toggle" class="h-12 min-h-[48px] px-4 rounded-full bg-gradient-to-r from-gold via-goldHover to-gold text-midnight font-bold text-xs sm:text-sm shadow-md shadow-gold/20 flex items-center gap-1.5 sm:gap-2 hover:shadow-gold/40 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0 group" aria-label="Open AI Concierge chat">
         <div class="relative flex items-center">
           <iconify-icon icon="lucide:sparkles" width="16" height="16" class="text-midnight ai-sparkle-spin group-hover:rotate-45 transition-transform"></iconify-icon>
           <span class="absolute -top-1 -right-1 w-2 h-2 bg-emerald-500 rounded-full border border-midnight"></span>
@@ -2019,8 +2019,8 @@
       </button>
 
       <!-- WhatsApp Button (Right) -->
-      <a href="https://wa.me/436601640064?text=Hello%20PETRANS,%20I%20would%20like%20to%20inquire%20about%20a%20transfer" target="_blank" rel="noopener noreferrer" class="pulse-wa w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-500 text-white shadow-md flex items-center justify-center hover:bg-emerald-600 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direct WhatsApp: +43 660 1640064" aria-label="WhatsApp with Omer Farooq">
-        <iconify-icon icon="lucide:message-circle" width="18" height="18" class="sm:w-[20px] sm:h-[20px]"></iconify-icon>
+      <a href="https://wa.me/436601640064?text=Hello%20PETRANS,%20I%20would%20like%20to%20inquire%20about%20a%20transfer" target="_blank" rel="noopener noreferrer" class="pulse-wa w-12 h-12 rounded-full bg-emerald-500 text-white shadow-md flex items-center justify-center hover:bg-emerald-600 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direct WhatsApp: +43 660 1640064" aria-label="WhatsApp with Omer Farooq">
+        <iconify-icon icon="lucide:message-circle" width="20" height="20"></iconify-icon>
       </a>
 
     </div>

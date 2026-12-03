@@ -292,7 +292,7 @@
                       <input type="text" id="step1-pickup" class="form-input text-base min-h-[48px] pr-3" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Search airport, hotel, street or city" autocomplete="off">
                       <div id="pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
                     </div>
-                    <button type="button" onclick="openPickupMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[48px] transition" title="Pin pickup on map" aria-label="Pin pickup location on map">
+                    <button type="button" onclick="openPickupMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin pickup on map" aria-label="Pin pickup location on map">
                       <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
                       <span class="hidden sm:inline">Pin on map</span>
                     </button>
@@ -306,7 +306,7 @@
 
                 <!-- Swap Locations Button -->
                 <div class="flex justify-end -my-1">
-                  <button type="button" onclick="swapLocations()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-surface/80 hover:border-gold text-xs font-semibold text-gold flex items-center gap-1.5 min-h-[44px] transition" aria-label="Swap pickup and destination">
+                  <button type="button" onclick="swapLocations()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-surface/80 hover:border-gold text-xs font-semibold text-gold flex items-center gap-1.5 min-h-[48px] min-w-[48px] transition" aria-label="Swap pickup and destination">
                     <iconify-icon icon="lucide:arrow-up-down" width="15" height="15"></iconify-icon>
                     <span>Swap</span>
                   </button>
@@ -320,7 +320,7 @@
                       <input type="text" id="step1-dropoff" class="form-input text-base min-h-[48px] pr-3" value="Hallstatt Lahn Terminal" placeholder="Enter any ski resort, airport, hotel or street" autocomplete="off">
                       <div id="dropoff-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
                     </div>
-                    <button type="button" onclick="openDropoffMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center gap-1.5 shrink-0 min-h-[48px] transition" title="Pin destination on map" aria-label="Pin destination on map">
+                    <button type="button" onclick="openDropoffMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin destination on map" aria-label="Pin destination on map">
                       <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
                       <span class="hidden sm:inline">Pin on map</span>
                     </button>
@@ -974,15 +974,15 @@
   <footer class="bg-midnight border-t border-slate-800/80 pt-8 pb-28 lg:pb-12 px-4 text-center text-xs text-slate-400">
     <div class="max-w-4xl mx-auto space-y-3">
       <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-slate-300">
-        <a href="/" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">Home</a>
+        <a href="/" class="hover:text-gold transition min-h-[48px] min-w-[48px] inline-flex items-center justify-center px-2">Home</a>
         <span class="text-slate-600">•</span>
-        <a href="/tours.html" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">Day Tours</a>
+        <a href="/tours.html" class="hover:text-gold transition min-h-[48px] inline-flex items-center px-2">Day Tours</a>
         <span class="text-slate-600">•</span>
-        <a href="/destinations/munich-airport.html" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">Munich Airport Transfer</a>
+        <a href="/destinations/munich-airport.html" class="hover:text-gold transition min-h-[48px] inline-flex items-center px-2">Munich Airport Transfer</a>
         <span class="text-slate-600">•</span>
-        <a href="/destinations/vienna.html" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">Vienna Transfer</a>
+        <a href="/destinations/vienna.html" class="hover:text-gold transition min-h-[48px] inline-flex items-center px-2">Vienna Transfer</a>
         <span class="text-slate-600">•</span>
-        <a href="tel:+436601640064" class="hover:text-gold transition min-h-[44px] inline-flex items-center px-1">+43 660 1640064</a>
+        <a href="tel:+436601640064" class="hover:text-gold transition min-h-[48px] inline-flex items-center px-2">+43 660 1640064</a>
       </div>
       <p class="text-[11px] text-slate-400 leading-relaxed max-w-2xl mx-auto">
         PETRANS Taxi &amp; Tour Salzburg e.U. • Official Austrian Licensed Driver &amp; Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.
