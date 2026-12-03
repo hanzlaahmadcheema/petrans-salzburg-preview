@@ -1,0 +1,38 @@
+# robots.txt for PETRANS Taxi & Tour Salzburg (petranstaxisalzburg.com)
+# Search engines and AI search discovery bots allowed on public pages
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /card-preview.html
+Disallow: /logo.html
+Disallow: /visiting-card.html
+Disallow: /booking/confirmation.html
+Disallow: /booking/review.html
+Disallow: /booking/details.html
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /api/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /api/
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /api/
+
+User-agent: Claude-User
+Allow: /
+Disallow: /api/
+
+Sitemap: https://petranstaxisalzburg.com/sitemap.xml

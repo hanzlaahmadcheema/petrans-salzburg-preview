@@ -6,6 +6,7 @@
   <title>PETRANS Taxi & Tour Salzburg | Luxury Mercedes Transfers</title>
   <meta name="description" content="Salzburg's premier Mercedes-Benz driver service. Airport transfers & private Alpine day tours across Austria and Bavaria. Fixed rates, zero hidden fees.">
   <link rel="canonical" href="https://petranstaxisalzburg.com/">
+  <link rel="alternate" type="text/markdown" href="https://petranstaxisalzburg.com/pricing.md" title="PETRANS Fleet and Tour Pricing">
   
   <!-- OpenGraph -->
   <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
@@ -60,7 +61,59 @@
       "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
       "opens": "00:00",
       "closes": "23:59"
+    },
+    "hasOfferCatalog": {
+      "@type": "OfferCatalog",
+      "name": "PETRANS Mercedes-Benz & Group Van Fleet",
+      "itemListElement": [
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz V-Class (Luxury Van, Max 6 Guests)" }, "price": "2.80", "priceCurrency": "EUR" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz Vito or similar van (Premium Van, Max 8 Guests)" }, "price": "2.60", "priceCurrency": "EUR" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz E-Class (Premium Car, Max 3 Guests)" }, "price": "2.50", "priceCurrency": "EUR" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Renault or similar van (Standard Van, Max 8 Guests)" }, "price": "2.50", "priceCurrency": "EUR" }
+      ]
     }
+  }
+  </script>
+
+  <!-- FAQPage JSON-LD for Answer Engines & Rich Results -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "What happens if my flight to Salzburg is delayed?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We track your flight number in real-time. If your arrival is delayed, your driver automatically adjusts the pickup schedule. Your 60 minutes of complimentary waiting time starts only after your plane touches down on the runway."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Are child seats and ski equipment really free of charge?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes, 100% free! We carry certified baby capsules, child seats, booster cushions, and ski/snowboard bags at zero additional fee. Just select the required quantities in Step 3 of the booking form so our driver can prepare the vehicle in advance."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I pay the driver in cash or by credit card upon arrival?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. You can pay the driver directly upon arrival by Visa, Mastercard, or Debit Card (online payment gateway coming soon), or pay EUR cash to your driver for an automatic 5% Cash Discount."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is your cancellation policy?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "We offer 100% free cancellation up to 24 hours prior to your scheduled pickup time. Simply notify us by WhatsApp (+43 660 1640064) or email (info@petranstaxisalzburg.com)."
+        }
+      }
+    ]
   }
   </script>
   
@@ -368,7 +421,7 @@
           <iconify-icon icon="lucide:plane-takeoff" width="22" height="22"></iconify-icon>
         </div>
         <div>
-          <h4 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Flight Monitoring</h4>
+          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Flight Monitoring</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
             Real-time flight touchdown sync with <strong>60 min complimentary airport waiting</strong>.
           </p>
@@ -381,7 +434,7 @@
           <iconify-icon icon="lucide:calculator" width="22" height="22"></iconify-icon>
         </div>
         <div>
-          <h4 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Fixed Distance Fares</h4>
+          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Fixed Distance Fares</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
             Transparent fixed fares calculated upfront with a €45 base floor. Tolls & VAT included.
           </p>
@@ -394,7 +447,7 @@
           <iconify-icon icon="lucide:shield-check" width="22" height="22" class="shield-pulse"></iconify-icon>
         </div>
         <div>
-          <h4 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Licensed Drivers</h4>
+          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Licensed Drivers</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
             WKO licensed Austrian drivers (Gewerbeberechtigung) with alpine mountain driving certification.
           </p>
@@ -407,7 +460,7 @@
           <iconify-icon icon="lucide:snowflake" width="22" height="22"></iconify-icon>
         </div>
         <div>
-          <h4 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Free Equipment Transport</h4>
+          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Free Equipment Transport</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
             <strong>€0 Child & Ski Gear</strong>: Certified baby/booster seats and ski/snowboard bags included free.
           </p>
@@ -1450,7 +1503,7 @@
                 <th class="py-3 px-3 sm:py-4 sm:px-6">Destination</th>
                 <th class="hidden sm:table-cell py-4 px-6">Distance</th>
                 <th class="hidden md:table-cell py-4 px-6">Typical Drive</th>
-                <th class="py-3 px-2 sm:py-4 sm:px-6 text-right sm:text-left">Fixed Rate</th>
+                <th class="py-3 px-2 sm:py-4 sm:px-6 text-right sm:text-left">Fixed Rate (Vito / Std)</th>
                 <th class="hidden lg:table-cell py-4 px-6">Inclusions</th>
                 <th class="py-3 px-3 sm:py-4 sm:px-6 text-right">Action</th>
               </tr>
@@ -1663,7 +1716,7 @@
                 <span class="font-bold">1</span>
               </div>
               <div>
-                <h4 class="font-bold text-snow text-base">Direct Meet & Greet in Arrival Hall</h4>
+                <h3 class="font-bold text-snow text-base">Direct Meet & Greet in Arrival Hall</h3>
                 <p class="text-xs text-slate-300 mt-1">
                   Once you clear customs and retrieve your luggage at Salzburg Airport (SZG), walk directly into the main Arrival Hall. Your driver will be waiting holding a personalized digital Name Board with your name.
                 </p>
@@ -1675,7 +1728,7 @@
                 <span class="font-bold">2</span>
               </div>
               <div>
-                <h4 class="font-bold text-snow text-base">60 Minutes Complimentary Waiting Time</h4>
+                <h3 class="font-bold text-snow text-base">60 Minutes Complimentary Waiting Time</h3>
                 <p class="text-xs text-slate-300 mt-1">
                   We understand baggage claim can take time. Your booking includes 60 minutes of free waiting time calculated from the <strong>actual aircraft touchdown</strong>, not scheduled time.
                 </p>
@@ -1687,7 +1740,7 @@
                 <span class="font-bold">3</span>
               </div>
               <div>
-                <h4 class="font-bold text-snow text-base">Luggage & Ski Equipment Handling</h4>
+                <h3 class="font-bold text-snow text-base">Luggage & Ski Equipment Handling</h3>
                 <p class="text-xs text-slate-300 mt-1">
                   Your driver assists with heavy bags and ski gear directly to the reserved Mercedes V-Class parked in the designated VIP pickup lane outside the terminal.
                 </p>
@@ -1765,7 +1818,7 @@
           </div>
           <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
             <div>
-              <h4 class="font-outfit font-bold text-snow text-sm">Lord &amp; Lady Hamilton</h4>
+              <h3 class="font-outfit font-bold text-snow text-sm">Lord &amp; Lady Hamilton</h3>
               <span class="text-xs text-slate-400">London, United Kingdom</span>
             </div>
             <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">MUC to Salzburg</span>
@@ -1794,7 +1847,7 @@
           </div>
           <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
             <div>
-              <h4 class="font-outfit font-bold text-snow text-sm">Markus &amp; Elena Lindqvist</h4>
+              <h3 class="font-outfit font-bold text-snow text-sm">Markus &amp; Elena Lindqvist</h3>
               <span class="text-xs text-slate-400">Stockholm, Sweden</span>
             </div>
             <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">Hallstatt Private Tour</span>
@@ -1823,7 +1876,7 @@
           </div>
           <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
             <div>
-              <h4 class="font-outfit font-bold text-snow text-sm">Dr. Alexander von Bern</h4>
+              <h3 class="font-outfit font-bold text-snow text-sm">Dr. Alexander von Bern</h3>
               <span class="text-xs text-slate-400">Zurich, Switzerland</span>
             </div>
             <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">Salzburg to Zell am See</span>
@@ -1865,7 +1918,7 @@
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              Yes, 100% free! We carry certified infant seats, child booster cushions, and ski/snowboard bags at zero additional fee. Just select the required quantities in Step 4 of the booking form so our driver can configure the vehicle in advance.
+              Yes, 100% free! We carry certified infant seats, child booster cushions, and ski/snowboard bags at zero additional fee. Just select the required quantities in Step 3 of the booking form so our driver can prepare the vehicle in advance.
             </p>
           </div>
         </div>
@@ -1877,7 +1930,7 @@
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              Yes. You can choose to pay the driver directly upon arrival at your destination. Our drivers carry mobile POS terminals accepting all major credit/debit cards (Visa, Mastercard, Maestro, Apple Pay) or cash in Euros. You can also choose to prepay online.
+              Yes. You can pay the driver directly upon arrival via Visa, Mastercard, or Debit Card (online payment gateway coming soon), or pay in Euros by cash directly to your driver to receive an instant <strong>5% Cash Discount</strong>.
             </p>
           </div>
         </div>
@@ -1923,7 +1976,7 @@
 
       <!-- Col 2: Services -->
       <div>
-        <h4 class="font-outfit font-bold text-snow text-xs sm:text-sm mb-2 sm:mb-3 uppercase tracking-wider text-gold">Our Services</h4>
+        <h3 class="font-outfit font-bold text-snow text-xs sm:text-sm mb-2 sm:mb-3 uppercase tracking-wider text-gold">Our Services</h3>
         <ul class="space-y-1 text-[11px] leading-snug">
           <li><a href="/booking.html?service=one-way" class="hover:text-gold transition">Salzburg Airport Transfers</a></li>
           <li><a href="/booking.html" class="hover:text-gold transition">Ski &amp; Snowboard Shuttles</a></li>
@@ -1936,7 +1989,7 @@
 
       <!-- Col 3: Popular Routes -->
       <div>
-        <h4 class="font-outfit font-bold text-snow text-xs sm:text-sm mb-2 sm:mb-3 uppercase tracking-wider text-gold">Popular Destinations</h4>
+        <h3 class="font-outfit font-bold text-snow text-xs sm:text-sm mb-2 sm:mb-3 uppercase tracking-wider text-gold">Popular Destinations</h3>
         <ul class="space-y-0.5 text-[11px] leading-tight">
           <li><a href="/tours/hallstatt.html" class="hover:text-gold transition">Hallstatt Day Tour (€450)</a></li>
           <li><a href="/tours/eagles-nest.html" class="hover:text-gold transition">Eagle's Nest Tour (€450)</a></li>
@@ -1952,7 +2005,7 @@
 
       <!-- Col 4: 24/7 Contact & Impressum -->
       <div>
-        <h4 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">24/7 Driver Contact</h4>
+        <h3 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">24/7 Driver Contact</h3>
         <div class="space-y-2">
           <a href="tel:+436601640064" class="flex items-center gap-2 text-snow hover:text-gold transition">
             <iconify-icon icon="lucide:phone" width="16" height="16" class="text-gold shrink-0"></iconify-icon> +43 660 1640064
@@ -2020,7 +2073,7 @@
             <iconify-icon icon="lucide:sparkles" width="16" height="16"></iconify-icon>
           </div>
           <div>
-            <h4 class="font-outfit font-bold text-snow text-sm">PETRANS AI Concierge</h4>
+            <h3 class="font-outfit font-bold text-snow text-sm">PETRANS AI Concierge</h3>
             <span class="text-[10px] text-emerald-400 font-medium flex items-center gap-1">
               <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Online (EN / DE / HI / UR)
             </span>

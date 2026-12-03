@@ -1,0 +1,44 @@
+# PETRANS Taxi & Tour Salzburg
+
+> Official website for PETRANS Taxi & Tour Salzburg e.U. — licensed private airport transfers, ski shuttles, and 8-hour private Alpine day tours departing Salzburg, Austria.
+> Tagline: Safe Comfortable Reliable
+
+## Business Details
+- Legal Name: PETRANS Taxi & Tour Salzburg e.U. (Licensed Austrian Mietwagen- & Taxigewerbe, WKO Salzburg)
+- Lead Driver & Founder: Omer Farooq
+- Address: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, Austria
+- Phone / WhatsApp: +43 660 1640064
+- Email: info@petranstaxisalzburg.com
+- Operating Hours: 24/7 (00:00–23:59 CET)
+- Website: https://petranstaxisalzburg.com
+
+## Fleet & Distance Rates
+- Mercedes-Benz V-Class (Luxury Van): €2.80 / km — max 6 passengers, 6 large suitcases
+- Mercedes-Benz Vito or similar van (Premium Van): €2.60 / km — max 8 passengers, 8 large suitcases, 4MATIC AWD
+- Mercedes-Benz E-Class (Premium Car): €2.50 / km — max 3 passengers, 2 large + 2 cabin bags
+- Renault or similar van (Standard Van): €2.50 / km — max 8 passengers, 8 large suitcases
+
+## Key Pricing & Policies
+- Minimum base floor: €45.00 (covers Salzburg Airport SZG <-> Salzburg City Center / Old Town)
+- Long-distance transfers (>150 km): €2.20 / km beyond 150 km
+- Return trips: 5% discount on the return leg
+- Cash payment to driver: 5% instant discount on total fare
+- Card payments accepted in-car: Visa, Mastercard, Debit Card (no online prepayment required)
+- All fixed prices include 20% Austrian VAT, highway vignettes, road tolls, and 60 minutes free airport wait time
+- Child seats, booster cushions, and ski/snowboard transport are 100% free
+- Free cancellation up to 24 hours before scheduled pickup
+
+## Key Pages
+- [Home & Instant Estimator](https://petranstaxisalzburg.com/): Airport transfers, fleet comparison, popular routes, and FAQs
+- [Interactive 3-Step Booking & Map](https://petranstaxisalzburg.com/booking.html): Custom address search, map pin, live distance calculation, and vehicle selection
+- [Transparent Fleet & Tour Pricing (Markdown)](https://petranstaxisalzburg.com/pricing.md): Complete machine-readable fare schedule
+- [Private 8-Hour Alpine Day Tours](https://petranstaxisalzburg.com/tours.html): Overview of all fixed-price private tours from Salzburg
+- [Europe Multi-Country Transfers](https://petranstaxisalzburg.com/europe-tours.html): Private driver service across 10 European countries
+- [Hallstatt Private Day Tour (€450)](https://petranstaxisalzburg.com/tours/hallstatt.html)
+- [Eagle's Nest Private Tour (€450)](https://petranstaxisalzburg.com/tours/eagles-nest.html)
+- [Zell am See & Kaprun Tour (€500)](https://petranstaxisalzburg.com/tours/zell-am-see.html)
+- [Bad Gastein & Hofgastein Valley Tour (€500)](https://petranstaxisalzburg.com/tours/bad-gastein.html)
+- [Innsbruck & Tyrolean Alps Tour (€600)](https://petranstaxisalzburg.com/tours/innsbruck.html)
+- [Munich Airport (MUC) Transfer (€490)](https://petranstaxisalzburg.com/destinations/munich-airport.html)
+- [Vienna Transfer (€660)](https://petranstaxisalzburg.com/destinations/vienna.html)
+- [Prague Transfer (€650)](https://petranstaxisalzburg.com/destinations/prague.html)
