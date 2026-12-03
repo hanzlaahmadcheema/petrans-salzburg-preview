@@ -61,18 +61,6 @@
     <path d="M 438 468 C 430 505 340 535 345 585 C 350 635 470 675 445 730 L 580 730 C 595 660 445 620 445 575 C 445 538 462 505 464 468 Z" fill="#162032" stroke="url(#l3Gold)" stroke-width="4" />
     <path d="M 450 472 C 444 508 394 536 396 580 C 398 625 520 662 512 725" fill="none" stroke="#F6E5B2" stroke-width="4.5" stroke-dasharray="14 10" stroke-linecap="round" />
 
-    <!-- Subtle Checkered Taxi Accent Band along inner lower arc -->
-    <g transform="translate(370, 682)">
-      <rect x="0"   y="0" width="16" height="10" fill="#F8FAFC" />
-      <rect x="16"  y="0" width="16" height="10" fill="#0B0F19" />
-      <rect x="32"  y="0" width="16" height="10" fill="#F8FAFC" />
-      <rect x="48"  y="0" width="16" height="10" fill="#0B0F19" />
-      <rect x="64"  y="0" width="16" height="10" fill="#F8FAFC" />
-      <rect x="80"  y="0" width="16" height="10" fill="#0B0F19" />
-      <rect x="96"  y="0" width="16" height="10" fill="#F8FAFC" />
-      <rect x="112" y="0" width="16" height="10" fill="#0B0F19" />
-      <rect x="128" y="0" width="16" height="10" fill="#F8FAFC" />
-      <rect x="144" y="0" width="16" height="10" fill="#0B0F19" />
-    </g>
+
   </g>
 </svg>
