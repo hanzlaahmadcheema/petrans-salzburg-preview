@@ -368,6 +368,16 @@ const FLEET_VEHICLES = [
 
 let fleetActiveIndex = 0;
 let hasInteractedWithStage = false;
+
+// Preload all fleet vehicle images so toggling is instant with zero delay
+(function preloadFleetImages() {
+  FLEET_VEHICLES.forEach((v) => {
+    if (v.poster) {
+      const img = new Image();
+      img.src = v.poster;
+    }
+  });
+})();
 window.fleetActiveIndex = 0;
 
 function initFleetCarousel() {
@@ -466,18 +476,14 @@ function renderFleetCarousel() {
     }
   });
 
-  // 2. Animate Vehicle Visual Transition (Automotive glide)
+  // 2. Immediate Vehicle Image Update (Zero delay, preloaded)
   const peekImg = document.getElementById('fallback-img');
   if (peekImg) {
-    peekImg.classList.remove('fleet-glide-in');
-    peekImg.classList.add('fleet-glide-out');
-
-    setTimeout(() => {
-      peekImg.src = v.poster;
-      peekImg.alt = v.name;
-      peekImg.classList.remove('fleet-glide-out');
-      peekImg.classList.add('fleet-glide-in');
-    }, 180);
+    peekImg.classList.remove('fleet-glide-out', 'fleet-glide-in');
+    peekImg.src = v.poster;
+    peekImg.alt = v.name;
+    void peekImg.offsetWidth;
+    peekImg.classList.add('fleet-glide-in');
   }
 
   // 3. Update Indicator Text
