@@ -1763,92 +1763,6 @@
             },
             {
               "id": 24,
-              "appearance": {
-                "items": [
-                  {
-                    "kind": "fill",
-                    "paint": {
-                      "type": "solid",
-                      "color": {
-                        "model": "rgb",
-                        "r": 0.0,
-                        "g": 0.0,
-                        "b": 0.0
-                      }
-                    }
-                  }
-                ]
-              },
-              "kind": {
-                "type": "path",
-                "path": {
-                  "subpaths": [
-                    {
-                      "anchors": [
-                        {
-                          "p": [
-                            210.0,
-                            560.0
-                          ]
-                        },
-                        {
-                          "p": [
-                            310.0,
-                            560.0
-                          ]
-                        }
-                      ],
-                      "closed": false
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": 25,
-              "appearance": {
-                "items": [
-                  {
-                    "kind": "fill",
-                    "paint": {
-                      "type": "solid",
-                      "color": {
-                        "model": "rgb",
-                        "r": 0.0,
-                        "g": 0.0,
-                        "b": 0.0
-                      }
-                    }
-                  }
-                ]
-              },
-              "kind": {
-                "type": "path",
-                "path": {
-                  "subpaths": [
-                    {
-                      "anchors": [
-                        {
-                          "p": [
-                            690.0,
-                            560.0
-                          ]
-                        },
-                        {
-                          "p": [
-                            790.0,
-                            560.0
-                          ]
-                        }
-                      ],
-                      "closed": false
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": 26,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -1860,7 +1774,7 @@
                   0.0,
                   1.0,
                   500.0,
-                  578.0
+                  588.0
                 ],
                 "runs": [
                   {
@@ -1868,8 +1782,8 @@
                     "style": {
                       "font_family": "Cinzel",
                       "font_style": "Black",
-                      "size": 72.0,
-                      "tracking": 194.44444444444446,
+                      "size": 94.0,
+                      "tracking": 127.6595744680851,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
@@ -1878,9 +1792,9 @@
                         "type": "solid",
                         "color": {
                           "model": "rgb",
-                          "r": 0.972549,
-                          "g": 0.98039216,
-                          "b": 0.9882353
+                          "r": 1.0,
+                          "g": 1.0,
+                          "b": 1.0
                         }
                       },
                       "stroke": {
@@ -1905,7 +1819,7 @@
               }
             },
             {
-              "id": 27,
+              "id": 25,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -1917,72 +1831,28 @@
                   0.0,
                   1.0,
                   500.0,
-                  625.0
+                  644.0
                 ],
                 "runs": [
                   {
                     "text": "TAXI & TOUR SALZBURG",
                     "style": {
                       "font_family": "Outfit",
-                      "font_style": "ExtraBold",
-                      "size": 24.0,
-                      "tracking": 333.3333333333333,
+                      "font_style": "Black",
+                      "size": 34.0,
+                      "tracking": 191.17647058823528,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
                       "rotation": 0.0,
                       "fill": {
-                        "type": "gradient",
-                        "gradient": {
-                          "kind": "Linear",
-                          "stops": [
-                            {
-                              "offset": 0.0,
-                              "color": {
-                                "model": "rgb",
-                                "r": 0.6039216,
-                                "g": 0.48235294,
-                                "b": 0.21960784
-                              },
-                              "opacity": 1.0,
-                              "midpoint": 0.5
-                            },
-                            {
-                              "offset": 0.5,
-                              "color": {
-                                "model": "rgb",
-                                "r": 0.9529412,
-                                "g": 0.8745098,
-                                "b": 0.63529414
-                              },
-                              "opacity": 1.0,
-                              "midpoint": 0.5
-                            },
-                            {
-                              "offset": 1.0,
-                              "color": {
-                                "model": "rgb",
-                                "r": 0.6039216,
-                                "g": 0.48235294,
-                                "b": 0.21960784
-                              },
-                              "opacity": 1.0,
-                              "midpoint": 0.5
-                            }
-                          ]
-                        },
-                        "geom": {
-                          "start": {
-                            "x": -218.97198486328125,
-                            "y": -24.0
-                          },
-                          "end": {
-                            "x": 218.97198486328125,
-                            "y": -24.0
-                          },
-                          "aspect": 1.0
-                        },
-                        "angle": -0.0
+                        "type": "solid",
+                        "color": {
+                          "model": "rgb",
+                          "r": 0.8745098,
+                          "g": 0.7490196,
+                          "b": 0.46666667
+                        }
                       },
                       "stroke": {
                         "type": "none"
@@ -2006,8 +1876,8 @@
               }
             },
             {
-              "id": 28,
-              "opacity": 0.5,
+              "id": 26,
+              "opacity": 0.75,
               "appearance": {
                 "items": [
                   {
@@ -2033,7 +1903,7 @@
                         "b": 0.34901962
                       }
                     },
-                    "width": 1.5,
+                    "width": 2.0,
                     "miter_limit": 4.0
                   }
                 ]
@@ -2046,14 +1916,14 @@
                       "anchors": [
                         {
                           "p": [
-                            330.0,
-                            654.0
+                            250.0,
+                            672.0
                           ]
                         },
                         {
                           "p": [
-                            670.0,
-                            654.0
+                            750.0,
+                            672.0
                           ]
                         }
                       ],
@@ -2064,7 +1934,7 @@
               }
             },
             {
-              "id": 29,
+              "id": 27,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -2076,16 +1946,16 @@
                   0.0,
                   1.0,
                   500.0,
-                  690.0
+                  712.0
                 ],
                 "runs": [
                   {
                     "text": "SAFE • COMFORTABLE • RELIABLE",
                     "style": {
                       "font_family": "Plus Jakarta Sans",
-                      "font_style": "Bold",
-                      "size": 16.0,
-                      "tracking": 312.5,
+                      "font_style": "ExtraBold",
+                      "size": 22.0,
+                      "tracking": 204.54545454545456,
                       "baseline_shift": 0.0,
                       "h_scale": 100.0,
                       "v_scale": 100.0,
@@ -2094,9 +1964,9 @@
                         "type": "solid",
                         "color": {
                           "model": "rgb",
-                          "r": 0.5803922,
-                          "g": 0.6392157,
-                          "b": 0.72156864
+                          "r": 0.972549,
+                          "g": 0.98039216,
+                          "b": 0.9882353
                         }
                       },
                       "stroke": {
@@ -3056,7 +2926,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 30
+    "next_id": 28
   },
   "images": {}
 }

@@ -78,15 +78,11 @@
   <!-- 4-Point Alpine North Star above Crest -->
   <path d="M 500 42 L 506 60 L 524 66 L 506 72 L 500 90 L 494 72 L 476 66 L 494 60 Z" fill="url(#l1Gold)" />
 
-  <!-- Decorative Side Laurel / Wing Lines -->
-  <line x1="210" y1="560" x2="310" y2="560" stroke="url(#l1GoldH)" stroke-width="2.5" />
-  <line x1="690" y1="560" x2="790" y2="560" stroke="url(#l1GoldH)" stroke-width="2.5" />
-
-  <!-- Wordmark -->
-  <text x="500" y="578" font-family="'Cinzel', serif" font-size="72" font-weight="900" fill="#F8FAFC" text-anchor="middle" letter-spacing="14">PETRANS</text>
-  <text x="500" y="625" font-family="'Outfit', sans-serif" font-size="24" font-weight="800" fill="url(#l1GoldH)" text-anchor="middle" letter-spacing="8">TAXI &amp; TOUR SALZBURG</text>
+  <!-- Wordmark (Large & High-Visibility) -->
+  <text x="500" y="588" font-family="'Cinzel', serif" font-size="94" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="12">PETRANS</text>
+  <text x="500" y="644" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="6.5">TAXI &amp; TOUR SALZBURG</text>
 
   <!-- Bottom Tagline Divider -->
-  <line x1="330" y1="654" x2="670" y2="654" stroke="#C5A059" stroke-width="1.5" opacity="0.5" />
-  <text x="500" y="690" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="700" fill="#94A3B8" text-anchor="middle" letter-spacing="5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+  <line x1="250" y1="672" x2="750" y2="672" stroke="#C5A059" stroke-width="2" opacity="0.75" />
+  <text x="500" y="712" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="4.5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
 </svg>

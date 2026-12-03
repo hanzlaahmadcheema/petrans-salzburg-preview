@@ -24,8 +24,8 @@
     <clipPath id="l3CircleClip">
       <circle cx="450" cy="450" r="265" />
     </clipPath>
-    <path id="l3TopArc" d="M 145,450 A 305,305 0 1,1 755,450" />
-    <path id="l3BotArc" d="M 132,465 A 318,318 0 0,0 768,465" />
+    <path id="l3TopArc" d="M 148,450 A 302,302 0 1,1 752,450" />
+    <path id="l3BotArc" d="M 122,465 A 328,328 0 0,0 778,465" />
   </defs>
 
   <rect width="900" height="900" fill="#0B0F19" />
@@ -36,10 +36,10 @@
   <circle cx="450" cy="450" r="275" fill="url(#l3Inner)" stroke="url(#l3Gold)" stroke-width="5" />
 
   <!-- Curved Top & Bottom Seal Typography -->
-  <text font-family="'Cinzel', serif" font-size="52" font-weight="900" fill="#F8FAFC" letter-spacing="14" text-anchor="middle">
+  <text font-family="'Cinzel', serif" font-size="66" font-weight="900" fill="#FFFFFF" letter-spacing="14" text-anchor="middle">
     <textPath href="#l3TopArc" startOffset="50%">PETRANS</textPath>
   </text>
-  <text font-family="'Outfit', sans-serif" font-size="26" font-weight="800" fill="#DFBF77" letter-spacing="7" text-anchor="middle">
+  <text font-family="'Outfit', sans-serif" font-size="35" font-weight="900" fill="#DFBF77" letter-spacing="6" text-anchor="middle">
     <textPath href="#l3BotArc" startOffset="50%">TAXI &amp; TOUR SALZBURG</textPath>
   </text>
 

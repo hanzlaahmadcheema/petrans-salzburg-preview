@@ -89,17 +89,13 @@ logo1_svg = '''<?xml version="1.0" encoding="UTF-8"?>
   <!-- 4-Point Alpine North Star above Crest -->
   <path d="M 500 42 L 506 60 L 524 66 L 506 72 L 500 90 L 494 72 L 476 66 L 494 60 Z" fill="url(#l1Gold)" />
 
-  <!-- Decorative Side Laurel / Wing Lines -->
-  <line x1="210" y1="560" x2="310" y2="560" stroke="url(#l1GoldH)" stroke-width="2.5" />
-  <line x1="690" y1="560" x2="790" y2="560" stroke="url(#l1GoldH)" stroke-width="2.5" />
-
-  <!-- Wordmark -->
-  <text x="500" y="578" font-family="'Cinzel', serif" font-size="72" font-weight="900" fill="#F8FAFC" text-anchor="middle" letter-spacing="14">PETRANS</text>
-  <text x="500" y="625" font-family="'Outfit', sans-serif" font-size="24" font-weight="800" fill="url(#l1GoldH)" text-anchor="middle" letter-spacing="8">TAXI &amp; TOUR SALZBURG</text>
+  <!-- Wordmark (Large & High-Visibility) -->
+  <text x="500" y="588" font-family="'Cinzel', serif" font-size="94" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="12">PETRANS</text>
+  <text x="500" y="644" font-family="'Outfit', sans-serif" font-size="34" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="6.5">TAXI &amp; TOUR SALZBURG</text>
 
   <!-- Bottom Tagline Divider -->
-  <line x1="330" y1="654" x2="670" y2="654" stroke="#C5A059" stroke-width="1.5" opacity="0.5" />
-  <text x="500" y="690" font-family="'Plus Jakarta Sans', sans-serif" font-size="16" font-weight="700" fill="#94A3B8" text-anchor="middle" letter-spacing="5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+  <line x1="250" y1="672" x2="750" y2="672" stroke="#C5A059" stroke-width="2" opacity="0.75" />
+  <text x="500" y="712" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#F8FAFC" text-anchor="middle" letter-spacing="4.5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
 </svg>
 '''
 
@@ -134,7 +130,7 @@ logo2_svg = '''<?xml version="1.0" encoding="UTF-8"?>
   <rect width="1200" height="600" fill="#0B0F19" />
 
   <!-- LEFT ARCHITECTURAL ICON MARK -->
-  <g transform="translate(85, 110)">
+  <g transform="translate(60, 110)">
     <!-- Outer Rounded Monolith Frame -->
     <rect x="0" y="0" width="360" height="360" rx="44" fill="#12192B" stroke="url(#l2Gold)" stroke-width="6" />
     <rect x="16" y="16" width="328" height="328" rx="32" fill="none" stroke="#DFBF77" stroke-width="1.2" opacity="0.35" />
@@ -169,12 +165,12 @@ logo2_svg = '''<?xml version="1.0" encoding="UTF-8"?>
     <polygon points="170,304 190,304 195,332 165,332" fill="#F3DFA2" />
   </g>
 
-  <!-- RIGHT TYPOGRAPHY LOCKUP -->
-  <g transform="translate(505, 195)">
-    <text x="0" y="88" font-family="'Cinzel', serif" font-size="108" font-weight="900" fill="#F8FAFC" letter-spacing="10">PETRANS</text>
-    <rect x="4" y="114" width="600" height="4" fill="url(#l2Gold)" />
-    <text x="4" y="164" font-family="'Outfit', sans-serif" font-size="32" font-weight="800" fill="#DFBF77" letter-spacing="8.5">TAXI &amp; TOUR SALZBURG</text>
-    <text x="4" y="216" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="700" fill="#94A3B8" letter-spacing="5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+  <!-- RIGHT TYPOGRAPHY LOCKUP (Large & High-Visibility) -->
+  <g transform="translate(460, 180)">
+    <text x="0" y="96" font-family="'Cinzel', serif" font-size="124" font-weight="900" fill="#FFFFFF" letter-spacing="8">PETRANS</text>
+    <rect x="4" y="124" width="670" height="5" fill="url(#l2Gold)" />
+    <text x="4" y="180" font-family="'Outfit', sans-serif" font-size="40" font-weight="900" fill="#DFBF77" letter-spacing="6">TAXI &amp; TOUR SALZBURG</text>
+    <text x="4" y="236" font-family="'Plus Jakarta Sans', sans-serif" font-size="24" font-weight="800" fill="#F8FAFC" letter-spacing="4">SAFE  •  COMFORTABLE  •  RELIABLE</text>
   </g>
 </svg>
 '''
@@ -208,8 +204,8 @@ logo3_svg = '''<?xml version="1.0" encoding="UTF-8"?>
     <clipPath id="l3CircleClip">
       <circle cx="450" cy="450" r="265" />
     </clipPath>
-    <path id="l3TopArc" d="M 145,450 A 305,305 0 1,1 755,450" />
-    <path id="l3BotArc" d="M 132,465 A 318,318 0 0,0 768,465" />
+    <path id="l3TopArc" d="M 148,450 A 302,302 0 1,1 752,450" />
+    <path id="l3BotArc" d="M 122,465 A 328,328 0 0,0 778,465" />
   </defs>
 
   <rect width="900" height="900" fill="#0B0F19" />
@@ -220,10 +216,10 @@ logo3_svg = '''<?xml version="1.0" encoding="UTF-8"?>
   <circle cx="450" cy="450" r="275" fill="url(#l3Inner)" stroke="url(#l3Gold)" stroke-width="5" />
 
   <!-- Curved Top & Bottom Seal Typography -->
-  <text font-family="'Cinzel', serif" font-size="52" font-weight="900" fill="#F8FAFC" letter-spacing="14" text-anchor="middle">
+  <text font-family="'Cinzel', serif" font-size="66" font-weight="900" fill="#FFFFFF" letter-spacing="14" text-anchor="middle">
     <textPath href="#l3TopArc" startOffset="50%">PETRANS</textPath>
   </text>
-  <text font-family="'Outfit', sans-serif" font-size="26" font-weight="800" fill="#DFBF77" letter-spacing="7" text-anchor="middle">
+  <text font-family="'Outfit', sans-serif" font-size="35" font-weight="900" fill="#DFBF77" letter-spacing="6" text-anchor="middle">
     <textPath href="#l3BotArc" startOffset="50%">TAXI &amp; TOUR SALZBURG</textPath>
   </text>
 
