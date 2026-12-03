@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="s9Gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D4AF63" />
+      <stop offset="100%" stop-color="#8F6E28" />
+    </linearGradient>
+    <radialGradient id="s9Sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#F6E5B2" />
+      <stop offset="55%" stop-color="#C5A059" />
+      <stop offset="100%" stop-color="#FAF8F4" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Crisp Platinum Ivory Square -->
+  <rect width="1000" height="1000" rx="64" fill="#FAF8F4" />
+  <rect x="34" y="34" width="932" height="932" rx="44" fill="none" stroke="#0F172A" stroke-width="5" />
+  <rect x="50" y="50" width="900" height="900" rx="34" fill="none" stroke="url(#s9Gold)" stroke-width="2" />
+
+  <!-- Warm Radiant Sun Halo Upper Right -->
+  <circle cx="715" cy="245" r="115" fill="url(#s9Sun)" opacity="0.55" />
+  <circle cx="715" cy="245" r="42" fill="#C5A059" />
+
+  <!-- Continuous Architectural Monoline Alpine Peaks -->
+  <path d="M 120 490 L 290 265 L 405 395 L 535 190 L 700 410 L 785 305 L 895 490" fill="none" stroke="#0F172A" stroke-width="18" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- Secondary Gold Contour Accent Line -->
+  <path d="M 165 490 L 290 325 L 405 445 L 535 250 L 700 455 L 785 360 L 855 490" fill="none" stroke="url(#s9Gold)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+
+  <!-- Clean Negative-Space Sweeping Road Carving Forward -->
+  <path d="M 480 485 C 460 535 310 565 260 665 L 445 665 C 485 575 520 535 525 485 Z" fill="#0F172A" />
+  <path d="M 502 492 C 486 540 390 572 352 658" fill="none" stroke="#FAF8F4" stroke-width="7" stroke-dasharray="18 14" stroke-linecap="round" />
+
+  <!-- Bold Swiss Ink Typography -->
+  <line x1="120" y1="688" x2="880" y2="688" stroke="#0F172A" stroke-width="4" />
+  <text x="500" y="795" font-family="'Cinzel', serif" font-size="112" font-weight="900" fill="#0F172A" text-anchor="middle" letter-spacing="12">PETRANS</text>
+  <text x="500" y="858" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#9A7B38" text-anchor="middle" letter-spacing="7">TAXI &amp; TOUR SALZBURG</text>
+  <text x="500" y="912" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#334155" text-anchor="middle" letter-spacing="5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+</svg>

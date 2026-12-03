@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1000" viewBox="0 0 1000 1000">
+  <defs>
+    <linearGradient id="s11Bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1E293B" />
+      <stop offset="55%" stop-color="#0F172A" />
+      <stop offset="100%" stop-color="#05080F" />
+    </linearGradient>
+    <linearGradient id="s11Ribbon1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF3C4" />
+      <stop offset="50%" stop-color="#DFBF77" />
+      <stop offset="100%" stop-color="#9A7B38" />
+    </linearGradient>
+    <linearGradient id="s11Ribbon2" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#8A671F" />
+      <stop offset="100%" stop-color="#F6E5B2" />
+    </linearGradient>
+    <radialGradient id="s11Sun" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFBE8" stop-opacity="0.95" />
+      <stop offset="45%" stop-color="#DFBF77" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+
+  <!-- Rounded App-Icon Square -->
+  <rect width="1000" height="1000" rx="140" fill="url(#s11Bg)" />
+  <rect x="28" y="28" width="944" height="944" rx="116" fill="none" stroke="url(#s11Ribbon1)" stroke-width="5" opacity="0.7" />
+
+  <!-- Glowing Sun Halo Behind Ribbon Peaks -->
+  <circle cx="500" cy="235" r="150" fill="url(#s11Sun)" />
+  <circle cx="500" cy="235" r="44" fill="#FFF6D6" />
+
+  <!-- Continuous Folded Ribbon Forming Twin Peaks -> Flowing Into Twin-Lane Highway -->
+  <!-- Left Peak Ascent -->
+  <path d="M 155 460 L 355 185 L 425 185 L 235 460 Z" fill="url(#s11Ribbon2)" />
+  <!-- Center Valley Dip & Right Peak Ascent -->
+  <path d="M 355 185 L 500 365 L 645 185 L 715 185 L 500 445 L 285 185 Z" fill="url(#s11Ribbon1)" />
+  <!-- Right Peak Descent Sweeping Into Highway -->
+  <path d="M 645 185 L 845 460 L 765 460 L 575 185 Z" fill="url(#s11Ribbon2)" />
+
+  <!-- Sleek Sweeping Dual-Lane Ribbon Road Below Peaks -->
+  <path d="M 155 460 C 260 560 445 545 435 660 L 565 660 C 555 545 740 560 845 460 L 765 460 C 680 530 535 510 500 615 C 465 510 320 530 235 460 Z" fill="url(#s11Ribbon1)" />
+  <!-- Center Road Divider -->
+  <line x1="500" y1="578" x2="500" y2="652" stroke="#0B0F19" stroke-width="8" stroke-dasharray="18 14" stroke-linecap="round" />
+
+  <!-- Large & Crisp Typography -->
+  <text x="500" y="778" font-family="'Cinzel', serif" font-size="110" font-weight="900" fill="#FFFFFF" text-anchor="middle" letter-spacing="12">PETRANS</text>
+  <text x="500" y="844" font-family="'Outfit', sans-serif" font-size="38" font-weight="900" fill="#DFBF77" text-anchor="middle" letter-spacing="7">TAXI &amp; TOUR SALZBURG</text>
+  <text x="500" y="898" font-family="'Plus Jakarta Sans', sans-serif" font-size="22" font-weight="800" fill="#CBD5E1" text-anchor="middle" letter-spacing="5">SAFE  •  COMFORTABLE  •  RELIABLE</text>
+</svg>
