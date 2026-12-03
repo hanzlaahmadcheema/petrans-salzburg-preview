@@ -181,7 +181,7 @@ const PETRANS_PRICING = {
     },
     'innsbruck': {
       title: 'Innsbruck & Tyrolean Alps Highlights Tour',
-      basePrice: 650.0,
+      basePrice: 600.0,
       durationHours: 8,
       distanceKm: 185,
       tier: 3,
@@ -197,7 +197,7 @@ const PETRANS_PRICING = {
     },
     'bad-gastein': {
       title: 'Bad Gastein & Bad Hofgastein Valley Tour',
-      basePrice: 450.0,
+      basePrice: 500.0,
       durationHours: 8,
       distanceKm: 100,
       tier: 2,

@@ -31,9 +31,9 @@ const TOURS_DB = {
   'grossglockner': { title: 'Grossglockner High Alpine Glacier Road (8-9 Hours)', price: 550.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 260 },
   'werfen-ice-caves': { title: 'Werfen Ice Caves & Fortress (8 Hours)', price: 450.0, hero: '/images/destinations/werfen-ice-caves-hero.webp', distance: 110 },
   'zell-am-see': { title: 'Zell am See & Kaprun Alpine Glacier (8 Hours)', price: 500.0, hero: '/images/destinations/zell-am-see-hero.webp', distance: 190 },
-  'bad-gastein': { title: 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 450.0, hero: '/images/destinations/bad-gastein-hero.webp', distance: 210 },
+  'bad-gastein': { title: 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 500.0, hero: '/images/destinations/bad-gastein-hero.webp', distance: 210 },
   'swarovski-crystal-worlds': { title: 'Swarovski Crystal Worlds & Hall in Tirol (8 Hours)', price: 550.0, hero: '/images/destinations/swarovski-crystal-worlds-hero.webp', distance: 340 },
-  'innsbruck': { title: 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 650.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 }
+  'innsbruck': { title: 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 600.0, hero: '/images/destinations/innsbruck-hero.webp', distance: 380 }
 };
 
 const VEHICLES_DB = {

@@ -64,9 +64,9 @@ Customers can start a booking from four places on the website:
      - Grossglockner High Alpine Glacier Road (8–9 Hours) — Flat `€550.00`
      - Werfen Ice Caves & Fortress (8 Hours) — Flat `€450.00`
      - Zell am See & Kaprun Alpine Glacier (8 Hours) — Flat `€500.00`
-     - Bad Gastein Thermal & Waterfall (8 Hours) — Flat `€450.00`
+     - Bad Gastein Thermal & Waterfall (8 Hours) — Flat `€500.00`
      - Swarovski Crystal Worlds & Hall in Tirol (8 Hours) — Flat `€550.00`
-     - Innsbruck & Tyrolean Alps Highlights (8–9 Hours) — Flat `€650.00`
+     - Innsbruck & Tyrolean Alps Highlights (8–9 Hours) — Flat `€600.00`
 4. **Date & Time:**
    - **Pickup Date** (`date` picker)
    - **Pickup Time (CET)** (`time` picker, default `14:30`)

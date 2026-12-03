@@ -403,7 +403,7 @@ const AI_TOUR_CARDS = [
     id: 'innsbruck',
     title: 'Innsbruck & Tyrol (8-9h)',
     subtitle: 'Up to 8 guests • Golden Roof & Alps',
-    priceLabel: '€650.00',
+    priceLabel: '€600.00',
     image: '/images/destinations/innsbruck-hero.webp',
     actionLabel: 'Select Innsbruck',
     actionValue: 'I want to book the Innsbruck 8-hour day tour'
@@ -625,7 +625,7 @@ Key Facts:
   3) Mercedes-Benz E-Class (Premium Car): max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km.
   4) Renault (or similar van) (Standard Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
-- 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 450), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 650), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
+- 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 500), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 600), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
 - Payment Options: We accept Visa, Mastercard, and Debit Card (online payment gateway coming soon; every vehicle carries a card terminal), OR Cash paid directly to the driver with an automatic 5% Cash Discount! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CARD or PAY_TO_DRIVER_CASH).
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 

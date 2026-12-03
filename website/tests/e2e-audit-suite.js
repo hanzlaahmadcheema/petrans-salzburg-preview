@@ -282,13 +282,13 @@ async function runAll() {
     assert.strictEqual(quote.grossTotal, 550.00);
   });
 
-  runTest('Tour Pricing: Innsbruck flat €650.00', () => {
+  runTest('Tour Pricing: Innsbruck flat €600.00', () => {
     const quote = PRICING.calculatePetransQuote({
       serviceType: 'TOUR',
       tourKey: 'innsbruck',
       tourHours: 8
     });
-    assert.strictEqual(quote.grossTotal, 650.00);
+    assert.strictEqual(quote.grossTotal, 600.00);
   });
 
   runTest('Tour Pricing: Salzburg City Tour @ €70/hr min 3 hours (€210.00)', () => {

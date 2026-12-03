@@ -28,9 +28,9 @@ const TOURS_DB = {
   'grossglockner': { title: 'Grossglockner High Alpine Glacier Road (8-9 Hours)', price: 550.0, tier: 2 },
   'werfen-ice-caves': { title: 'Werfen Ice Caves & Fortress (8 Hours)', price: 450.0, tier: 1 },
   'zell-am-see': { title: 'Zell am See & Kaprun Alpine Glacier (8 Hours)', price: 500.0, tier: 2 },
-  'bad-gastein': { title: 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 450.0, tier: 2 },
+  'bad-gastein': { title: 'Bad Gastein Thermal & Waterfall (8 Hours)', price: 500.0, tier: 2 },
   'swarovski-crystal-worlds': { title: 'Swarovski Crystal Worlds & Hall in Tirol (8 Hours)', price: 550.0, tier: 2 },
-  'innsbruck': { title: 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 650.0, tier: 3 }
+  'innsbruck': { title: 'Innsbruck & Tyrolean Alps Highlights (8-9 Hours)', price: 600.0, tier: 3 }
 };
 
 // Route Resolution Helper
@@ -927,7 +927,7 @@ function setupEventListeners() {
     heroTourSelect.addEventListener('change', () => {
       const val = heroTourSelect.value;
       const tourPrice = window.PETRANS_PRICING?.TOUR_RATES[val]?.basePrice 
-        || (val === 'innsbruck' ? 650.0 : (val === 'swarovski-crystal-worlds' ? 550.0 : 450.0));
+        || (val === 'innsbruck' ? 600.0 : (val === 'swarovski-crystal-worlds' ? 550.0 : (val === 'bad-gastein' ? 500.0 : 450.0)));
       if (heroTourPrice) heroTourPrice.textContent = `€${tourPrice.toFixed(2)}`;
       if (heroTourDetailsLink) {
         heroTourDetailsLink.href = `/tours/${val}.html`;
