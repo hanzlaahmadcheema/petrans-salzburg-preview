@@ -288,11 +288,11 @@
   <main class="container">
     <header class="page-header">
       <div class="badge">
-        <iconify-icon icon="lucide:compass"></iconify-icon> 3 Vector Logo Drafts • Mountain &amp; Road Identity
+        <iconify-icon icon="lucide:compass"></iconify-icon> 5 Logo Drafts • Mountain &amp; Road Identity
       </div>
       <h1>PETRANS Brand Logo Concepts</h1>
       <p>
-        Three distinct vector logo concepts built in the PETRANS Alpine Midnight Slate &amp; Champagne Gold theme—each combining Alpine mountain peaks for tours with a winding or perspective highway for taxi &amp; chauffeur booking.
+        Five distinct logo concepts built in the PETRANS Alpine Midnight Slate &amp; Champagne Gold theme—each combining Alpine mountain peaks for tours with a winding or perspective highway for taxi &amp; chauffeur booking.
       </p>
       <nav class="nav-actions" aria-label="Page navigation">
         <a href="/card-preview" class="btn btn-outline">
@@ -306,7 +306,7 @@
 
     <div class="filter-bar" role="tablist" aria-label="Filter logo concepts">
       <button type="button" class="filter-btn active" id="btn-all" onclick="filterDrafts('all')">
-        <iconify-icon icon="lucide:layers"></iconify-icon> All 3 Logo Drafts
+        <iconify-icon icon="lucide:layers"></iconify-icon> All 5 Logo Drafts
       </button>
       <button type="button" class="filter-btn" id="btn-1" onclick="filterDrafts('1')">
         <iconify-icon icon="lucide:shield"></iconify-icon> Draft 1: Alpine Crest Shield
@@ -316,6 +316,12 @@
       </button>
       <button type="button" class="filter-btn" id="btn-3" onclick="filterDrafts('3')">
         <iconify-icon icon="lucide:circle-dot"></iconify-icon> Draft 3: Golden Seal
+      </button>
+      <button type="button" class="filter-btn" id="btn-4" onclick="filterDrafts('4')">
+        <iconify-icon icon="lucide:castle"></iconify-icon> Draft 4: Salzburg Fortress Seal
+      </button>
+      <button type="button" class="filter-btn" id="btn-5" onclick="filterDrafts('5')">
+        <iconify-icon icon="lucide:compass"></iconify-icon> Draft 5: Topographic Line Seal
       </button>
     </div>
 
@@ -387,17 +393,60 @@
         </div>
       </article>
 
+      <!-- DRAFT 4 -->
+      <article class="draft-card" id="draft-4">
+        <div class="draft-top">
+          <div class="draft-info">
+            <h2>
+              Draft 4: Salzburg Fortress &amp; Alpine Highway Seal
+              <span class="draft-tag">Photorealistic Crest</span>
+            </h2>
+            <p>Gold-rimmed circular emblem showcasing Hohensalzburg Fortress, snow-dusted Alps, glowing sunrise, and a sweeping illuminated highway.</p>
+          </div>
+          <div class="download-pills">
+            <a href="/logo/petrans_logo_draft4.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
+            <a href="/logo/petrans_logo_draft4.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
+            <a href="/logo/petrans_logo_draft4.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <img src="/logo/petrans_logo_draft4.png" alt="PETRANS Logo Draft 4 - Salzburg Fortress Seal" loading="lazy">
+        </div>
+      </article>
+
+      <!-- DRAFT 5 -->
+      <article class="draft-card" id="draft-5">
+        <div class="draft-top">
+          <div class="draft-info">
+            <h2>
+              Draft 5: Topographic Line-Art &amp; Compass Seal
+              <span class="draft-tag">Fine Line Crest</span>
+            </h2>
+            <p>Intricate gold line-art medallion featuring topographic contour rings, geometric Alps, radiant sun, alpine pines, and a winding valley road.</p>
+          </div>
+          <div class="download-pills">
+            <a href="/logo/draft5.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
+            <a href="/logo/draft5.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
+            <a href="/logo/draft5.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
+            <a href="/logo/draft5.webp" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> WEBP</a>
+          </div>
+        </div>
+        <div class="preview-frame">
+          <img src="/logo/draft5.webp" alt="PETRANS Logo Draft 5 - Topographic Line Seal" loading="lazy">
+        </div>
+      </article>
+
     </section>
   </main>
 
   <script>
     function filterDrafts(choice) {
-      ['all', '1', '2', '3'].forEach(id => {
+      ['all', '1', '2', '3', '4', '5'].forEach(id => {
         document.getElementById('btn-' + id).classList.remove('active');
       });
       document.getElementById('btn-' + choice).classList.add('active');
 
-      ['1', '2', '3'].forEach(id => {
+      ['1', '2', '3', '4', '5'].forEach(id => {
         const el = document.getElementById('draft-' + id);
         el.style.display = (choice === 'all' || choice === id) ? 'block' : 'none';
       });
