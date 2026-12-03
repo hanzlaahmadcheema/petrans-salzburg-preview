@@ -26,6 +26,17 @@ logo1_svg = '''<?xml version="1.0" encoding="UTF-8"?>
       <stop offset="0%" stop-color="#17223B" />
       <stop offset="100%" stop-color="#090D16" />
     </linearGradient>
+    <radialGradient id="l1SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.95" />
+      <stop offset="35%" stop-color="#DFBF77" stop-opacity="0.55" />
+      <stop offset="70%" stop-color="#C5A059" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l1SunDisc" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFF9E6" />
+      <stop offset="55%" stop-color="#F3DFA2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
     <linearGradient id="l1Road" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#1E293B" />
       <stop offset="100%" stop-color="#06090F" />
@@ -44,9 +55,15 @@ logo1_svg = '''<?xml version="1.0" encoding="UTF-8"?>
 
   <!-- Shield Interior Artwork -->
   <g clip-path="url(#l1ShieldClip)">
-    <!-- Sky Glow -->
-    <circle cx="500" cy="195" r="140" fill="#DFBF77" opacity="0.12" />
-    <circle cx="500" cy="180" r="36" fill="url(#l1Gold)" opacity="0.92" />
+    <!-- Radiant Golden Sun & Shine -->
+    <circle cx="578" cy="168" r="95" fill="url(#l1SunGlow)" />
+    <g transform="translate(578, 168)" opacity="0.45">
+      <line x1="-58" y1="0" x2="58" y2="0" stroke="#F3DFA2" stroke-width="2" />
+      <line x1="0" y1="-58" x2="0" y2="58" stroke="#F3DFA2" stroke-width="2" />
+      <line x1="-42" y1="-42" x2="42" y2="42" stroke="#F3DFA2" stroke-width="1.5" />
+      <line x1="-42" y1="42" x2="42" y2="-42" stroke="#F3DFA2" stroke-width="1.5" />
+    </g>
+    <circle cx="578" cy="168" r="26" fill="url(#l1SunDisc)" />
 
     <!-- Back Mountain Ridge (Shadow & Light Facets) -->
     <polygon points="300,310 415,175 510,275 595,185 700,310" fill="#23314D" />
@@ -97,6 +114,17 @@ logo2_svg = '''<?xml version="1.0" encoding="UTF-8"?>
       <stop offset="50%" stop-color="#C5A059" />
       <stop offset="100%" stop-color="#8C6A23" />
     </linearGradient>
+    <radialGradient id="l2SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.95" />
+      <stop offset="40%" stop-color="#DFBF77" stop-opacity="0.5" />
+      <stop offset="75%" stop-color="#C5A059" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l2SunDisc" cx="40%" cy="40%" r="60%">
+      <stop offset="0%" stop-color="#FFF9E6" />
+      <stop offset="55%" stop-color="#F3DFA2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
     <linearGradient id="l2GoldV" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#F3DFA2" />
       <stop offset="100%" stop-color="#9A7B38" />
@@ -111,9 +139,15 @@ logo2_svg = '''<?xml version="1.0" encoding="UTF-8"?>
     <rect x="0" y="0" width="360" height="360" rx="44" fill="#12192B" stroke="url(#l2Gold)" stroke-width="6" />
     <rect x="16" y="16" width="328" height="328" rx="32" fill="none" stroke="#DFBF77" stroke-width="1.2" opacity="0.35" />
 
-    <!-- Rising Alpine Sun / Halo -->
-    <path d="M 110 190 A 70 70 0 0 1 250 190" fill="url(#l2Gold)" opacity="0.22" />
-    <circle cx="180" cy="155" r="24" fill="url(#l2Gold)" />
+    <!-- Radiant Rising Alpine Sun with Shine -->
+    <circle cx="180" cy="138" r="82" fill="url(#l2SunGlow)" />
+    <g transform="translate(180, 138)" opacity="0.5">
+      <line x1="-52" y1="0" x2="52" y2="0" stroke="#F3DFA2" stroke-width="2" />
+      <line x1="0" y1="-52" x2="0" y2="52" stroke="#F3DFA2" stroke-width="2" />
+      <line x1="-38" y1="-38" x2="38" y2="38" stroke="#F3DFA2" stroke-width="1.5" />
+      <line x1="-38" y1="38" x2="38" y2="-38" stroke="#F3DFA2" stroke-width="1.5" />
+    </g>
+    <circle cx="180" cy="138" r="24" fill="url(#l2SunDisc)" />
 
     <!-- Twin Geometric Alpine Peaks -->
     <polygon points="44,230 135,105 215,230" fill="#1F2B47" />
@@ -156,6 +190,17 @@ logo3_svg = '''<?xml version="1.0" encoding="UTF-8"?>
       <stop offset="48%" stop-color="#C5A059" />
       <stop offset="100%" stop-color="#8A671F" />
     </linearGradient>
+    <radialGradient id="l3SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.98" />
+      <stop offset="30%" stop-color="#F3DFA2" stop-opacity="0.65" />
+      <stop offset="65%" stop-color="#C5A059" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l3SunDisc" cx="38%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#FFFBE8" />
+      <stop offset="50%" stop-color="#F6E5B2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
     <radialGradient id="l3Inner" cx="50%" cy="45%" r="55%">
       <stop offset="0%" stop-color="#1B2640" />
       <stop offset="100%" stop-color="#070A12" />
@@ -188,9 +233,19 @@ logo3_svg = '''<?xml version="1.0" encoding="UTF-8"?>
 
   <!-- Inner Panoramic Alpine & Valley Road Scene -->
   <g clip-path="url(#l3CircleClip)">
-    <!-- Moon / Sun Halo -->
-    <circle cx="450" cy="315" r="54" fill="url(#l3Gold)" opacity="0.22" />
-    <circle cx="450" cy="315" r="32" fill="url(#l3Gold)" />
+    <!-- Radiant Golden Sun with Shine Rays -->
+    <circle cx="565" cy="268" r="105" fill="url(#l3SunGlow)" />
+    <g transform="translate(565, 268)" opacity="0.55">
+      <line x1="-68" y1="0" x2="68" y2="0" stroke="#FFF3C4" stroke-width="2.2" />
+      <line x1="0" y1="-68" x2="0" y2="68" stroke="#FFF3C4" stroke-width="2.2" />
+      <line x1="-48" y1="-48" x2="48" y2="48" stroke="#F6E5B2" stroke-width="1.8" />
+      <line x1="-48" y1="48" x2="48" y2="-48" stroke="#F6E5B2" stroke-width="1.8" />
+      <line x1="-62" y1="-26" x2="62" y2="26" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-26" y1="-62" x2="26" y2="62" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-62" y1="26" x2="62" y2="-26" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-26" y1="62" x2="26" y2="-62" stroke="#DFBF77" stroke-width="1.2" />
+    </g>
+    <circle cx="565" cy="268" r="32" fill="url(#l3SunDisc)" />
 
     <!-- 3-Peak Salzburg Alps -->
     <polygon points="180,480 320,305 450,480" fill="#1C2944" />

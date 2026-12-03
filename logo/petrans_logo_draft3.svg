@@ -6,6 +6,17 @@
       <stop offset="48%" stop-color="#C5A059" />
       <stop offset="100%" stop-color="#8A671F" />
     </linearGradient>
+    <radialGradient id="l3SunGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFF6D6" stop-opacity="0.98" />
+      <stop offset="30%" stop-color="#F3DFA2" stop-opacity="0.65" />
+      <stop offset="65%" stop-color="#C5A059" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#C5A059" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="l3SunDisc" cx="38%" cy="38%" r="62%">
+      <stop offset="0%" stop-color="#FFFBE8" />
+      <stop offset="50%" stop-color="#F6E5B2" />
+      <stop offset="100%" stop-color="#C5A059" />
+    </radialGradient>
     <radialGradient id="l3Inner" cx="50%" cy="45%" r="55%">
       <stop offset="0%" stop-color="#1B2640" />
       <stop offset="100%" stop-color="#070A12" />
@@ -38,9 +49,19 @@
 
   <!-- Inner Panoramic Alpine & Valley Road Scene -->
   <g clip-path="url(#l3CircleClip)">
-    <!-- Moon / Sun Halo -->
-    <circle cx="450" cy="315" r="54" fill="url(#l3Gold)" opacity="0.22" />
-    <circle cx="450" cy="315" r="32" fill="url(#l3Gold)" />
+    <!-- Radiant Golden Sun with Shine Rays -->
+    <circle cx="565" cy="268" r="105" fill="url(#l3SunGlow)" />
+    <g transform="translate(565, 268)" opacity="0.55">
+      <line x1="-68" y1="0" x2="68" y2="0" stroke="#FFF3C4" stroke-width="2.2" />
+      <line x1="0" y1="-68" x2="0" y2="68" stroke="#FFF3C4" stroke-width="2.2" />
+      <line x1="-48" y1="-48" x2="48" y2="48" stroke="#F6E5B2" stroke-width="1.8" />
+      <line x1="-48" y1="48" x2="48" y2="-48" stroke="#F6E5B2" stroke-width="1.8" />
+      <line x1="-62" y1="-26" x2="62" y2="26" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-26" y1="-62" x2="26" y2="62" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-62" y1="26" x2="62" y2="-26" stroke="#DFBF77" stroke-width="1.2" />
+      <line x1="-26" y1="62" x2="26" y2="-62" stroke="#DFBF77" stroke-width="1.2" />
+    </g>
+    <circle cx="565" cy="268" r="32" fill="url(#l3SunDisc)" />
 
     <!-- 3-Peak Salzburg Alps -->
     <polygon points="180,480 320,305 450,480" fill="#1C2944" />
