@@ -766,6 +766,36 @@ function setupEventListeners() {
     link.addEventListener('click', closeDrawer);
   });
 
+// Global EN / NL Header Language Toggle
+function setSiteLanguage(lang) {
+  const clean = lang === 'nl' ? 'nl' : 'en';
+  try {
+    localStorage.setItem('petrans_lang', clean);
+  } catch (e) {}
+  document.documentElement.lang = clean;
+  document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-lang-btn') === clean;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) {
+      btn.classList.add('bg-gold', 'text-midnight', 'font-bold');
+      btn.classList.remove('text-slate-300', 'font-semibold');
+    } else {
+      btn.classList.remove('bg-gold', 'text-midnight', 'font-bold');
+      btn.classList.add('text-slate-300', 'font-semibold');
+    }
+  });
+}
+
+function initSiteLanguage() {
+  let saved = 'en';
+  try {
+    saved = localStorage.getItem('petrans_lang') || 'en';
+  } catch (e) {}
+  setSiteLanguage(saved);
+}
+
+window.setSiteLanguage = setSiteLanguage;
+
   // Header Language Toggle (English / Dutch)
   initSiteLanguage();
 
@@ -2106,7 +2136,8 @@ async function sendAiMessage(customText) {
   msgContainer.appendChild(typingDiv);
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
-  const currentLang = document.getElementById('lang-select')?.value || 'en';
+  let currentLang = 'en';
+  try { currentLang = localStorage.getItem('petrans_lang') || 'en'; } catch (e) {}
   const historyPayload = aiChatHistory.slice(-10);
 
   try {

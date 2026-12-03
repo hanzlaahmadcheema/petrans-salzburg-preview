@@ -201,6 +201,7 @@ document.addEventListener('DOMContentLoaded', () => {
   checkAndApplySavedCustomer();
   setupCustomerLookup();
   initAccessibilityMode();
+  initSiteLanguage();
   setupFloatingBarAndDrawer();
   recalculateCustomRoute();
   updateAllSummaries();
@@ -1619,6 +1620,36 @@ function setupCustomerLookup() {
 }
 
 // Senior / Low Vision Accessibility Mode Toggle
+// Global EN / NL Header Language Toggle
+function setSiteLanguage(lang) {
+  const clean = lang === 'nl' ? 'nl' : 'en';
+  try {
+    localStorage.setItem('petrans_lang', clean);
+  } catch (e) {}
+  document.documentElement.lang = clean;
+  document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+    const active = btn.getAttribute('data-lang-btn') === clean;
+    btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    if (active) {
+      btn.classList.add('bg-gold', 'text-midnight', 'font-bold');
+      btn.classList.remove('text-slate-300', 'font-semibold');
+    } else {
+      btn.classList.remove('bg-gold', 'text-midnight', 'font-bold');
+      btn.classList.add('text-slate-300', 'font-semibold');
+    }
+  });
+}
+
+function initSiteLanguage() {
+  let saved = 'en';
+  try {
+    saved = localStorage.getItem('petrans_lang') || 'en';
+  } catch (e) {}
+  setSiteLanguage(saved);
+}
+
+window.setSiteLanguage = setSiteLanguage;
+
 function toggleAccessibilityMode() {
   const isElderly = document.documentElement.classList.toggle('elderly-mode');
   try {
@@ -1649,6 +1680,7 @@ function initAccessibilityMode() {
 
 if (typeof document !== 'undefined') {
   initAccessibilityMode();
+  initSiteLanguage();
 }
 
 
