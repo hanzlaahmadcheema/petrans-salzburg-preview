@@ -105,11 +105,13 @@ def build_p_vito_svg() -> str:
            C 396 608 348 654 334 720"
         fill="none" stroke="{gold_light}" stroke-width="3.5" stroke-linecap="round" />
 
-  <!-- Subtle Dashed Center Lane Markings along the upper & lower P road curve -->
-  <path d="M 310 317 L 538 317 C 640 317 696 368 696 445"
-        fill="none" stroke="{gold_main}" stroke-width="3" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.75" />
-  <path d="M 412 630 C 378 656 362 686 356 716"
-        fill="none" stroke="{gold_main}" stroke-width="3" stroke-dasharray="12 10" stroke-linecap="round" opacity="0.75" />
+  <!-- Continuous Dashed Center Lane Markings along the entire P road curve (underneath the Vito) -->
+  <path d="M 276 317
+           L 538 317
+           C 640 317 696 370 696 445
+           C 696 516 630 566 492 599
+           C 417 618 371 658 357 716"
+        fill="none" stroke="{gold_main}" stroke-width="3.2" stroke-dasharray="14 12" stroke-linecap="round" opacity="0.85" />
 
   <!-- MERCEDES-BENZ VITO TOURER DRIVING ON THE DIAGONAL CURVE ROAD OF P -->
   <!-- Positioned right ON the sweeping diagonal road of P, tilted along the road's angle -->

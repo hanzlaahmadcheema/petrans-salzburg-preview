@@ -1935,7 +1935,7 @@
             },
             {
               "id": 29,
-              "opacity": 0.75,
+              "opacity": 0.85,
               "appearance": {
                 "items": [
                   {
@@ -1949,7 +1949,7 @@
                         "b": 0.3882353
                       }
                     },
-                    "width": 3.0,
+                    "width": 3.200000047683716,
                     "cap": "Round",
                     "miter_limit": 4.0,
                     "dash": {
@@ -1971,7 +1971,7 @@
                       "anchors": [
                         {
                           "p": [
-                            310.0,
+                            276.0,
                             317.0
                           ]
                         },
@@ -1992,70 +1992,36 @@
                           ],
                           "in": [
                             696.0,
-                            368.0
-                          ]
-                        }
-                      ],
-                      "closed": false
-                    }
-                  ]
-                }
-              }
-            },
-            {
-              "id": 30,
-              "opacity": 0.75,
-              "appearance": {
-                "items": [
-                  {
-                    "kind": "stroke",
-                    "paint": {
-                      "type": "solid",
-                      "color": {
-                        "model": "rgb",
-                        "r": 0.83137256,
-                        "g": 0.6862745,
-                        "b": 0.3882353
-                      }
-                    },
-                    "width": 3.0,
-                    "cap": "Round",
-                    "miter_limit": 4.0,
-                    "dash": {
-                      "pattern": [
-                        12.0,
-                        10.0
-                      ],
-                      "offset": 0.0,
-                      "align_corners": false
-                    }
-                  }
-                ]
-              },
-              "kind": {
-                "type": "path",
-                "path": {
-                  "subpaths": [
-                    {
-                      "anchors": [
-                        {
-                          "p": [
-                            412.0,
-                            630.0
+                            370.0
                           ],
                           "out": [
-                            378.0,
-                            656.0
+                            696.0,
+                            516.0
+                          ],
+                          "kind": "Smooth"
+                        },
+                        {
+                          "p": [
+                            492.0,
+                            599.0
+                          ],
+                          "in": [
+                            630.0,
+                            566.0
+                          ],
+                          "out": [
+                            417.0,
+                            618.0
                           ]
                         },
                         {
                           "p": [
-                            356.0,
+                            357.0,
                             716.0
                           ],
                           "in": [
-                            362.0,
-                            686.0
+                            371.0,
+                            658.0
                           ]
                         }
                       ],
@@ -2066,12 +2032,12 @@
               }
             },
             {
-              "id": 44,
+              "id": 43,
               "kind": {
                 "type": "group",
                 "children": [
                   {
-                    "id": 31,
+                    "id": 30,
                     "appearance": {
                       "items": [
                         {
@@ -2129,7 +2095,7 @@
                     }
                   },
                   {
-                    "id": 32,
+                    "id": 31,
                     "appearance": {
                       "items": [
                         {
@@ -2187,7 +2153,7 @@
                     }
                   },
                   {
-                    "id": 33,
+                    "id": 32,
                     "appearance": {
                       "items": [
                         {
@@ -2242,7 +2208,7 @@
                     }
                   },
                   {
-                    "id": 34,
+                    "id": 33,
                     "appearance": {
                       "items": [
                         {
@@ -2457,7 +2423,7 @@
                     }
                   },
                   {
-                    "id": 35,
+                    "id": 34,
                     "appearance": {
                       "items": [
                         {
@@ -2512,7 +2478,7 @@
                     }
                   },
                   {
-                    "id": 36,
+                    "id": 35,
                     "appearance": {
                       "items": [
                         {
@@ -2567,7 +2533,7 @@
                     }
                   },
                   {
-                    "id": 37,
+                    "id": 36,
                     "appearance": {
                       "items": [
                         {
@@ -2630,7 +2596,7 @@
                     }
                   },
                   {
-                    "id": 38,
+                    "id": 37,
                     "appearance": {
                       "items": [
                         {
@@ -2687,7 +2653,7 @@
                     }
                   },
                   {
-                    "id": 39,
+                    "id": 38,
                     "appearance": {
                       "items": [
                         {
@@ -2744,7 +2710,7 @@
                     }
                   },
                   {
-                    "id": 40,
+                    "id": 39,
                     "appearance": {
                       "items": [
                         {
@@ -2849,7 +2815,7 @@
                     }
                   },
                   {
-                    "id": 41,
+                    "id": 40,
                     "appearance": {
                       "items": [
                         {
@@ -2940,7 +2906,7 @@
                     }
                   },
                   {
-                    "id": 42,
+                    "id": 41,
                     "appearance": {
                       "items": [
                         {
@@ -3045,7 +3011,7 @@
                     }
                   },
                   {
-                    "id": 43,
+                    "id": 42,
                     "appearance": {
                       "items": [
                         {
@@ -3140,7 +3106,7 @@
               }
             },
             {
-              "id": 45,
+              "id": 44,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -3197,7 +3163,7 @@
               }
             },
             {
-              "id": 46,
+              "id": 45,
               "kind": {
                 "type": "text",
                 "kind": {
@@ -4189,7 +4155,7 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 47
+    "next_id": 46
   },
   "images": {}
 }
