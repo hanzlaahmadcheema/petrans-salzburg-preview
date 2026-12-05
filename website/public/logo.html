@@ -289,11 +289,11 @@
   <main class="container">
     <header class="page-header">
       <div class="badge">
-        <iconify-icon icon="lucide:compass"></iconify-icon> 13 Logo Drafts • Mountain &amp; Road Identity
+        <iconify-icon icon="lucide:compass"></iconify-icon> 12 Logo Drafts • Mountain &amp; Road Identity
       </div>
       <h1>PETRANS Brand Logo Concepts</h1>
       <p>
-        Thirteen distinct logo concepts built for PETRANS Salzburg—including the new "P" Mountain &amp; Taxi Winding Road emblem in Alpine Teal &amp; Midnight Gold, plus 1:1 squares and Alpine crests.
+        Twelve distinct logo concepts built for PETRANS Salzburg—including the new "P" Mountain &amp; Mercedes-Benz Vito Winding Road emblem in Midnight Gold, plus 1:1 squares and Alpine crests.
       </p>
       <nav class="nav-actions" aria-label="Page navigation">
         <a href="/card-preview.html" class="btn btn-outline">
@@ -307,13 +307,10 @@
 
     <div class="filter-bar" role="tablist" aria-label="Filter logo concepts">
       <button type="button" class="filter-btn active" id="btn-all" onclick="filterDrafts('all')">
-        <iconify-icon icon="lucide:layers"></iconify-icon> All 13 Logo Drafts
-      </button>
-      <button type="button" class="filter-btn" id="btn-12" onclick="filterDrafts('12')">
-        <iconify-icon icon="lucide:car"></iconify-icon> Draft 12: "P" Taxi &amp; Alps (Teal)
+        <iconify-icon icon="lucide:layers"></iconify-icon> All 12 Logo Drafts
       </button>
       <button type="button" class="filter-btn" id="btn-13" onclick="filterDrafts('13')">
-        <iconify-icon icon="lucide:award"></iconify-icon> Draft 13: "P" Taxi &amp; Alps (Gold)
+        <iconify-icon icon="lucide:award"></iconify-icon> Draft 13: "P" Vito &amp; Alps (Gold)
       </button>
       <button type="button" class="filter-btn" id="btn-9" onclick="filterDrafts('9')">
         <iconify-icon icon="lucide:sun"></iconify-icon> Draft 9: Ivory Monoline Square
@@ -352,37 +349,15 @@
 
     <section class="drafts-stack" aria-label="Logo drafts">
 
-      <!-- DRAFT 12 -->
-      <article class="draft-card" id="draft-12">
-        <div class="draft-top">
-          <div class="draft-info">
-            <h2>
-              Draft 12: "P" Alpine Peaks, Winding Road &amp; Taxi (Teal)
-              <span class="draft-tag">1:1 Square • Clean White &amp; Teal</span>
-            </h2>
-            <p>Crisp vector "P" monogram merging faceted Alpine mountain peaks and a radiant sun into a winding S-curve highway with a classic sedan taxi silhouette on pure white.</p>
-          </div>
-          <div class="download-pills">
-            <a href="/logo/petrans_logo_draft12.svg" download class="pill-link"><iconify-icon icon="lucide:code"></iconify-icon> SVG</a>
-            <a href="/logo/petrans_logo_draft12.vectorcraft" download class="pill-link"><iconify-icon icon="lucide:file-code"></iconify-icon> .vectorcraft</a>
-            <a href="/logo/petrans_logo_draft12.pdf" target="_blank" download class="pill-link"><iconify-icon icon="lucide:file-text"></iconify-icon> PDF</a>
-            <a href="/logo/petrans_logo_draft12.png" target="_blank" download class="pill-link"><iconify-icon icon="lucide:image"></iconify-icon> PNG</a>
-          </div>
-        </div>
-        <div class="preview-frame">
-          <img src="/logo/petrans_logo_draft12.png" alt="PETRANS Logo Draft 12 - P Alpine Peaks and Taxi Teal" loading="eager">
-        </div>
-      </article>
-
       <!-- DRAFT 13 -->
       <article class="draft-card" id="draft-13">
         <div class="draft-top">
           <div class="draft-info">
             <h2>
-              Draft 13: "P" Alpine Peaks, Winding Road &amp; Taxi (Midnight Gold)
+              Draft 13: "P" Alpine Peaks, Winding Road &amp; Vito Taxi (Midnight Gold)
               <span class="draft-tag">1:1 Square • Brand Theme</span>
             </h2>
-            <p>The same "P" mountain-to-highway &amp; taxi emblem adapted into the PETRANS Alpine Midnight Slate &amp; Champagne Gold palette with a hairline gold frame.</p>
+            <p>Vector "P" monogram merging faceted Alpine mountain peaks and a radiant sun into a winding S-curve highway with a Mercedes-Benz Vito Tourer taxi silhouette in Alpine Midnight Slate &amp; Champagne Gold.</p>
           </div>
           <div class="download-pills">
             <a href="/logo/petrans_logo_draft13.svg" download class="pill-link"><iconify-icon icon="lucide:code"></iconify-icon> SVG</a>
@@ -392,7 +367,7 @@
           </div>
         </div>
         <div class="preview-frame">
-          <img src="/logo/petrans_logo_draft13.png" alt="PETRANS Logo Draft 13 - P Alpine Peaks and Taxi Midnight Gold" loading="eager">
+          <img src="/logo/petrans_logo_draft13.png" alt="PETRANS Logo Draft 13 - P Alpine Peaks and Mercedes Vito Midnight Gold" loading="eager">
         </div>
       </article>
 
@@ -642,12 +617,12 @@
 
   <script>
     function filterDrafts(choice) {
-      ['all', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'].forEach(id => {
+      ['all', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '13'].forEach(id => {
         document.getElementById('btn-' + id).classList.remove('active');
       });
       document.getElementById('btn-' + choice).classList.add('active');
 
-      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13'].forEach(id => {
+      ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '13'].forEach(id => {
         const el = document.getElementById('draft-' + id);
         el.style.display = (choice === 'all' || choice === id) ? 'block' : 'none';
       });

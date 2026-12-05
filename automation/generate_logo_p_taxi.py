@@ -99,40 +99,41 @@ def build_p_taxi_svg(
   <!-- Re-affirm lower-left tip of P stem cleanly in front of road tail -->
   <path d="M 378 676 C 378 638 402 614 452 606 L 452 676 Z" fill="{primary_teal}" />
 
-  <!-- Classic Sedan Taxi Silhouette facing right on the road -->
-  <g transform="translate(476, 486)">
-    <!-- Subtle speed lines behind taxi -->
-    <line x1="-18" y1="48" x2="-4" y2="48" stroke="{taxi_color}" stroke-width="3.5" stroke-linecap="round" />
-    <line x1="-26" y1="56" x2="-6" y2="56" stroke="{taxi_color}" stroke-width="3.5" stroke-linecap="round" />
+  <!-- Mercedes-Benz Vito Tourer MPV Silhouette facing right on the road -->
+  <g transform="translate(466, 480)">
+    <!-- Subtle speed lines behind Vito -->
+    <line x1="-18" y1="52" x2="-4" y2="52" stroke="{taxi_color}" stroke-width="3.5" stroke-linecap="round" />
+    <line x1="-26" y1="60" x2="-6" y2="60" stroke="{taxi_color}" stroke-width="3.5" stroke-linecap="round" />
     <!-- Taxi Roof Sign -->
-    <path d="M 68 8 L 86 8 L 90 15 L 64 15 Z" fill="{taxi_color}" />
-    <!-- Car Body -->
-    <path d="M 6 48
-             L 8 34
-             C 10 30 16 28 24 27
-             L 44 15
-             C 50 12 60 11 76 11
-             C 94 11 104 14 114 25
-             L 144 29
-             C 152 30 156 35 156 42
-             L 156 51
-             C 156 54 152 56 146 56
-             L 138 56
-             A 14 14 0 0 0 110 56
-             L 52 56
-             A 14 14 0 0 0 24 56
-             L 10 56
-             C 6 56 5 53 6 48 Z" fill="{taxi_color}" />
-    <!-- Windows -->
-    <path d="M 47 17 L 70 16 L 70 28 L 31 28 Z" fill="{road_cutout}" />
-    <path d="M 75 16 L 94 16 C 101 16 106 20 111 28 L 75 28 Z" fill="{road_cutout}" />
-    <!-- Door line & handle -->
-    <line x1="72" y1="30" x2="72" y2="50" stroke="{road_cutout}" stroke-width="2" />
+    <path d="M 90 4 L 108 4 L 112 11 L 86 11 Z" fill="{taxi_color}" />
+    <!-- Vito MPV Body (long flat roof, steep windshield, short nose, upright rear) -->
+    <path d="M 6 54
+             L 8 24
+             C 9 14 14 11 24 11
+             L 104 11
+             C 114 11 122 16 136 30
+             L 158 34
+             C 165 36 168 41 168 48
+             L 168 57
+             C 168 60 164 62 158 62
+             L 150 62
+             A 14 14 0 0 0 122 62
+             L 50 62
+             A 14 14 0 0 0 22 62
+             L 10 62
+             C 6 62 5 59 6 54 Z" fill="{taxi_color}" />
+    <!-- Vito Side Glass (rear quarter, sliding passenger window, front cab window) -->
+    <path d="M 16 18 L 48 18 L 48 33 L 15 33 Z" fill="{road_cutout}" />
+    <path d="M 54 18 L 88 18 L 88 33 L 54 33 Z" fill="{road_cutout}" />
+    <path d="M 94 18 L 111 18 C 118 18 125 24 132 33 L 94 33 Z" fill="{road_cutout}" />
+    <!-- Sliding door & front door seams -->
+    <line x1="51" y1="35" x2="51" y2="56" stroke="{road_cutout}" stroke-width="2" />
+    <line x1="91" y1="35" x2="91" y2="56" stroke="{road_cutout}" stroke-width="2" />
     <!-- Wheels -->
-    <circle cx="38" cy="56" r="11" fill="{taxi_color}" />
-    <circle cx="38" cy="56" r="5" fill="{road_cutout}" />
-    <circle cx="124" cy="56" r="11" fill="{taxi_color}" />
-    <circle cx="124" cy="56" r="5" fill="{road_cutout}" />
+    <circle cx="36" cy="62" r="11" fill="{taxi_color}" />
+    <circle cx="36" cy="62" r="5" fill="{road_cutout}" />
+    <circle cx="136" cy="62" r="11" fill="{taxi_color}" />
+    <circle cx="136" cy="62" r="5" fill="{road_cutout}" />
   </g>
 
   <!-- Bold Brand Typography -->
@@ -143,22 +144,6 @@ def build_p_taxi_svg(
 
 
 drafts = [
-    (
-        12,
-        "petrans_logo_draft12",
-        build_p_taxi_svg(
-            bg_color="#FFFFFF",
-            primary_teal="#0B7B9C",
-            light_facet="#42A6C4",
-            dark_facet="#075F7A",
-            sun_color="#9CD1E0",
-            road_cutout="#FFFFFF",
-            taxi_color="#075F7A",
-            wordmark_color="#0B7B9C",
-            sub_color="#2D3748",
-            border_stroke=None,
-        ),
-    ),
     (
         13,
         "petrans_logo_draft13",
