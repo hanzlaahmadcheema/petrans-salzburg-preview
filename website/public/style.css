@@ -9,8 +9,8 @@
   --accent-gold-hover: #D4AF37;
   --accent-gold-subtle: rgba(202, 163, 40, 0.15);
   --text-primary: #F8FAFC;
-  --text-secondary: #94A3B8;
-  --text-muted: #64748B;
+  --text-secondary: #A6B2C4;
+  --text-muted: #8190A5;
   --status-success: #10B981;
   --status-warning: #F59E0B;
   --status-danger: #EF4444;
@@ -30,12 +30,24 @@ html, body {
   background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: var(--font-body);
-  line-height: 1.6;
+  line-height: 1.68;
   overflow-x: hidden;
   max-width: 100vw;
   width: 100%;
   position: relative;
-  -webkit-font-smoothing: antialiased;
+}
+
+html {
+  font-size: 17px;
+}
+
+body {
+  font-weight: 450;
+}
+
+body.antialiased {
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
 }
 
 /* Iconify Web Component Optical Centering */
