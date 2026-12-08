@@ -336,30 +336,30 @@ c2_front = f'''<?xml version="1.0" encoding="UTF-8"?>
     <image xlink:href="data:image/png;base64,{fleet_left}" width="510" height="212" />
   </g>
 
-  <!-- Bottom Contact Strip (Extra Wide & Large Fonts for Easy Reading) -->
+  <!-- Bottom Contact Strip (Aligned Icons, Titles & Pure White Subtitles) -->
   <g transform="translate(40, 495)">
     <rect width="{W - 80}" height="104" rx="8" fill="#111827" stroke="rgba(197, 160, 89, 0.5)" stroke-width="1.5" />
 
-    <g transform="translate(20, 26)">
-      {icon(ICON_PHONE, "#DFBF77", 0, 8, 1.2)}
-      <text x="38" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">24/7 DISPATCH</text>
-      <text x="38" y="48" font-family="'Outfit', sans-serif" font-size="28" font-weight="900" fill="#FFFFFF">+43 660 1640064</text>
+    <g transform="translate(22, 26)">
+      {icon(ICON_PHONE, "#DFBF77", 0, 13, 1.1)}
+      <text x="36" y="18" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="800" fill="#DFBF77" letter-spacing="1.2">24/7 DISPATCH</text>
+      <text x="36" y="45" font-family="'Outfit', sans-serif" font-size="23" font-weight="800" fill="#FFFFFF">+43 660 1640064</text>
     </g>
 
-    <line x1="300" y1="16" x2="300" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
+    <line x1="282" y1="18" x2="282" y2="86" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
 
-    <g transform="translate(316, 26)">
-      {icon(ICON_MAIL, "#DFBF77", 0, 8, 1.05)}
-      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">EMAIL</text>
-      <text x="34" y="47" font-family="'Plus Jakarta Sans', sans-serif" font-size="18.5" font-weight="800" fill="#FFFFFF">info@petranstaxisalzburg.com</text>
+    <g transform="translate(302, 26)">
+      {icon(ICON_MAIL, "#DFBF77", 0, 13, 1.1)}
+      <text x="36" y="18" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="800" fill="#DFBF77" letter-spacing="1.2">EMAIL</text>
+      <text x="36" y="45" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="800" fill="#FFFFFF">info@petranstaxisalzburg.com</text>
     </g>
 
-    <line x1="665" y1="16" x2="665" y2="88" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
+    <line x1="654" y1="18" x2="654" y2="86" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.5" />
 
-    <g transform="translate(680, 26)">
-      {icon(ICON_GLOBE, "#DFBF77", 0, 8, 1.05)}
-      <text x="34" y="14" font-family="'Plus Jakarta Sans', sans-serif" font-size="13" font-weight="800" fill="#DFBF77" letter-spacing="1">WEBSITE</text>
-      <text x="34" y="47" font-family="'Outfit', sans-serif" font-size="16" font-weight="900" fill="#DFBF77">petranstaxisalzburg.com</text>
+    <g transform="translate(672, 26)">
+      {icon(ICON_GLOBE, "#DFBF77", 0, 13, 1.1)}
+      <text x="36" y="18" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="800" fill="#DFBF77" letter-spacing="1.2">WEBSITE</text>
+      <text x="36" y="45" font-family="'Outfit', sans-serif" font-size="17.5" font-weight="800" fill="#FFFFFF">petranstaxisalzburg.com</text>
     </g>
   </g>
 </svg>
