@@ -8,7 +8,56 @@ const { dispatchBookingNotifications, loadOutbox } = require('./notifications.js
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+function getStripeClient() {
+  const key = (process.env.STRIPE_SECRET_KEY || '').trim();
+  if (!key || key.includes('your_') || key.includes('placeholder')) return null;
+  try {
+    return require('stripe')(key);
+  } catch (err) {
+    console.warn('[Stripe] Failed to initialize client:', err.message);
+    return null;
+  }
+}
+
+function getStripeMode() {
+  const key = (process.env.STRIPE_SECRET_KEY || '').trim();
+  if (!key || key.includes('your_') || key.includes('placeholder')) return 'simulated_test';
+  return key.startsWith('sk_live_') ? 'live' : 'test';
+}
+
 app.use(cors());
+
+// Stripe webhook requires raw body BEFORE express.json()
+app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+  const stripe = getStripeClient();
+  let event;
+  try {
+    if (stripe && process.env.STRIPE_WEBHOOK_SECRET) {
+      const sig = req.headers['stripe-signature'];
+      event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
+    } else {
+      event = JSON.parse(req.body.toString('utf8'));
+    }
+  } catch (err) {
+    console.warn('[Stripe Webhook] Signature/payload verification failed:', err.message);
+    return res.status(400).send(`Webhook Error: ${err.message}`);
+  }
+
+  if (event && event.type === 'checkout.session.completed') {
+    const session = event.data?.object;
+    const ref = session?.metadata?.bookingReference || session?.client_reference_id;
+    const booking = bookingsStore.find(b => b.reference === ref);
+    if (booking) {
+      booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
+      booking.stripeSessionId = session.id || booking.stripeSessionId;
+      booking.stripePaymentIntentId = session.payment_intent || null;
+      persistBookings();
+    }
+  }
+
+  res.json({ received: true });
+});
+
 app.use(express.json());
 
 // Register German extensionless routes before express.static to prevent directory-slash redirects
@@ -203,7 +252,7 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     specialRequests: data.specialRequests || '',
     vehicleCategory,
     paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CARD',
-    paymentStatus: 'UNPAID',
+    paymentStatus: data.paymentMethod === 'STRIPE_ONLINE' ? 'PENDING_ONLINE_PAYMENT' : 'UNPAID',
     pricing: quote
   };
 
@@ -279,6 +328,125 @@ app.post('/api/bookings', async (req, res) => {
 // 3. List Recent Bookings (for Verification / Dashboard)
 app.get('/api/bookings', (req, res) => {
   res.json({ success: true, count: bookingsStore.length, bookings: bookingsStore });
+});
+
+// 3b. Stripe Checkout & Test-Mode Payment Endpoints
+app.get('/api/stripe/config', (req, res) => {
+  res.json({
+    success: true,
+    configured: Boolean(getStripeClient()),
+    mode: getStripeMode()
+  });
+});
+
+app.post('/api/stripe/create-checkout-session', async (req, res) => {
+  try {
+    const { bookingReference, lang = 'en' } = req.body || {};
+    const booking = bookingsStore.find(b => b.reference === bookingReference);
+    if (!booking) {
+      return res.status(404).json({ success: false, error: 'Booking not found.' });
+    }
+
+    const grossTotal = Number(booking.pricing?.grossTotal || 0);
+    const amountCents = Math.round(grossTotal * 100);
+    if (amountCents < 50) {
+      return res.status(400).json({ success: false, error: 'Invalid booking total amount.' });
+    }
+
+    const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
+    const targetLang = lang === 'de' || booking.customer?.preferredLanguage === 'de' ? 'de' : 'en';
+    const bookingPage = targetLang === 'de' ? '/de/booking.html' : '/booking.html';
+
+    const stripe = getStripeClient();
+    if (stripe) {
+      const routeTitle = booking.serviceType === 'TOUR'
+        ? (booking.pricing?.appliedRules?.[0] || 'PETRANS Private Alpine Tour')
+        : `${booking.pickupAddress} -> ${booking.dropoffAddress}`;
+
+      const session = await stripe.checkout.sessions.create({
+        mode: 'payment',
+        payment_method_types: ['card'],
+        locale: targetLang,
+        customer_email: booking.customer?.email || undefined,
+        client_reference_id: booking.reference,
+        metadata: { bookingReference: booking.reference },
+        line_items: [{
+          price_data: {
+            currency: 'eur',
+            unit_amount: amountCents,
+            product_data: {
+              name: `PETRANS Salzburg — ${booking.reference}`,
+              description: `${routeTitle} (${booking.pricing?.vehicleName || booking.vehicleCategory})`
+            }
+          },
+          quantity: 1
+        }],
+        success_url: `${origin}${bookingPage}?stripe_success=1&ref=${encodeURIComponent(booking.reference)}&session_id={CHECKOUT_SESSION_ID}`,
+        cancel_url: `${origin}${bookingPage}?stripe_canceled=1&ref=${encodeURIComponent(booking.reference)}`
+      });
+
+      booking.stripeSessionId = session.id;
+      persistBookings();
+      return res.json({
+        success: true,
+        mode: getStripeMode(),
+        sessionId: session.id,
+        url: session.url
+      });
+    }
+
+    // Simulated Test Mode when STRIPE_SECRET_KEY is not yet configured in .env
+    const simSessionId = `cs_test_sim_${booking.reference}`;
+    booking.stripeSessionId = simSessionId;
+    persistBookings();
+    return res.json({
+      success: true,
+      mode: 'simulated_test',
+      sessionId: simSessionId,
+      url: `${origin}/stripe-test-checkout.html?ref=${encodeURIComponent(booking.reference)}&lang=${targetLang}`
+    });
+  } catch (err) {
+    console.error('[Stripe Checkout Error]', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.post('/api/stripe/confirm-test-payment', (req, res) => {
+  if (getStripeMode() === 'live') {
+    return res.status(403).json({ success: false, error: 'Test payment confirmation disabled in live mode.' });
+  }
+  const { bookingReference } = req.body || {};
+  const booking = bookingsStore.find(b => b.reference === bookingReference);
+  if (!booking) {
+    return res.status(404).json({ success: false, error: 'Booking not found.' });
+  }
+  booking.paymentStatus = 'PAID_TEST_MODE';
+  persistBookings();
+  return res.json({ success: true, mode: getStripeMode(), booking });
+});
+
+app.get('/api/stripe/session-status', async (req, res) => {
+  const { ref, session_id } = req.query || {};
+  const booking = bookingsStore.find(b => b.reference === ref || (session_id && b.stripeSessionId === session_id));
+  if (!booking) {
+    return res.status(404).json({ success: false, error: 'Booking not found.' });
+  }
+
+  const stripe = getStripeClient();
+  if (stripe && session_id && !String(session_id).startsWith('cs_test_sim_')) {
+    try {
+      const session = await stripe.checkout.sessions.retrieve(String(session_id));
+      if (session.payment_status === 'paid') {
+        booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
+        booking.stripePaymentIntentId = session.payment_intent || null;
+        persistBookings();
+      }
+    } catch (err) {
+      console.warn('[Stripe Session Status]', err.message);
+    }
+  }
+
+  return res.json({ success: true, mode: getStripeMode(), booking });
 });
 
 // 3a. Customer Profile Database Endpoints (Autofill for Returning Clients)

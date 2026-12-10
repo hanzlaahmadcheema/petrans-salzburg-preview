@@ -67,6 +67,10 @@
       confirmed: 'Confirmed',
       confirmBooking: 'Confirm Booking',
       continueBtn: 'Continue',
+      payOnlineBtn: 'Pay Online (Stripe)',
+      stripePaidBadge: 'Paid Online (Stripe Test Mode)',
+      stripeLivePaidBadge: 'Paid Online (Stripe)',
+      stripeCanceledMsg: 'Online payment was canceled. You can retry Stripe or choose Card/Cash in vehicle.',
       charsLeft: (n) => `${n} characters left`,
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       selectDate: 'Select Date',
@@ -152,7 +156,11 @@
       aiThinking: 'Concierge schreibt...',
       aiErrFallback: 'Kurze Netzwerkunterbrechung. Bitte kontaktieren Sie uns direkt per WhatsApp unter +43 660 1640064.',
       bookHeroBtn: 'Transfer buchen',
-      tourHeroBtn: 'Tour buchen'
+      tourHeroBtn: 'Tour buchen',
+      payOnlineBtn: 'Online bezahlen (Stripe)',
+      stripePaidBadge: 'Online bezahlt (Stripe Testmodus)',
+      stripeLivePaidBadge: 'Online bezahlt (Stripe)',
+      stripeCanceledMsg: 'Die Online-Zahlung wurde abgebrochen. Sie können erneut per Stripe zahlen oder im Fahrzeug bezahlen.'
     }
   };
 

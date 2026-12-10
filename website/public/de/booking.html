@@ -775,12 +775,22 @@
                   <span class="text-xs font-bold text-snow uppercase tracking-wider">Zahlungsart wählen</span>
                   <span class="text-[11px] text-emerald-400 font-semibold">5 % Rabatt bei Barzahlung</span>
                 </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <label class="payment-option-card active p-3.5 rounded-xl border border-gold bg-gold/10 flex items-start gap-3 cursor-pointer transition min-h-[48px]">
                     <input type="radio" name="payment-method" value="PAY_TO_DRIVER_CARD" checked class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
                     <div>
-                      <span class="text-xs font-bold text-snow block">Kartenzahlung (Visa / Mastercard / Bankomatkarte)</span>
-                      <span class="text-[11px] text-slate-300 block mt-0.5">Zahlung direkt im Fahrzeug per Visa, Mastercard oder Bankomatkarte (Online-Zahlung folgt in Kürze).</span>
+                      <span class="text-xs font-bold text-snow block">Kartenzahlung im Fahrzeug</span>
+                      <span class="text-[11px] text-slate-300 block mt-0.5">Zahlung direkt im Fahrzeug per Visa, Mastercard oder Bankomatkarte. Keine Anzahlung nötig.</span>
+                    </div>
+                  </label>
+                  <label class="payment-option-card p-3.5 rounded-xl border border-slate-700 bg-midnight flex items-start gap-3 cursor-pointer hover:border-gold transition min-h-[48px]">
+                    <input type="radio" name="payment-method" value="STRIPE_ONLINE" class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
+                    <div>
+                      <span class="text-xs font-bold text-snow flex items-center gap-1.5 flex-wrap">
+                        <span>Online bezahlen (Stripe)</span>
+                        <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold">TESTMODUS</span>
+                      </span>
+                      <span class="text-[11px] text-slate-300 block mt-0.5">Sofortige Online-Kartenzahlung über Stripe Checkout (Testmodus aktiv).</span>
                     </div>
                   </label>
                   <label class="payment-option-card p-3.5 rounded-xl border border-slate-700 bg-midnight flex items-start gap-3 cursor-pointer hover:border-gold transition min-h-[48px]">
@@ -843,7 +853,11 @@
             <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Status:</span>
-                <span class="text-amber-400 font-bold uppercase tracking-wider">Wartet auf Bestätigung durch die Dispo</span>
+                <span id="conf-status-badge" class="text-amber-400 font-bold uppercase tracking-wider">Wartet auf Bestätigung durch die Dispo</span>
+              </div>
+              <div id="conf-payment-row" class="hidden flex justify-between border-b border-slate-800 pb-2">
+                <span class="text-slate-400">Zahlung:</span>
+                <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">Online bezahlt (Stripe Testmodus)</span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Rückmeldezeit:</span>

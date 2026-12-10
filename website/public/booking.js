@@ -204,6 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFloatingBarAndDrawer();
   recalculateCustomRoute();
   updateAllSummaries();
+  handleStripeReturnParams();
 });
 
 // Default dates
@@ -609,6 +610,7 @@ function setupBookingEventListeners() {
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
+        updateStep3CtaLabel();
         updateAllSummaries();
       }
     });
@@ -836,11 +838,29 @@ async function goToStep(step, pushHistory = true) {
   const navFooter = document.getElementById('stepper-nav-footer');
   const mobStickyBar = document.getElementById('mobile-sticky-summary');
 
-  const confirmLbl = (window.PETRANS_I18N && window.PETRANS_I18N.t('confirmBooking')) || 'Confirm Booking';
+function updateStep3CtaLabel() {
+  if (appState.currentStep !== 3) return;
+  const nextBtn = document.getElementById('btn-step-next');
+  const mobNextLabel = document.getElementById('mobile-sticky-btn-label');
+  const i18n = window.PETRANS_I18N;
+  const isStripe = appState.paymentMethod === 'STRIPE_ONLINE';
+  const lbl = isStripe
+    ? ((i18n && i18n.t('payOnlineBtn')) || 'Pay Online (Stripe)')
+    : ((i18n && i18n.t('confirmBooking')) || 'Confirm Booking');
+  if (nextBtn) {
+    nextBtn.innerHTML = `<span>${lbl}</span> <iconify-icon icon="${isStripe ? 'lucide:credit-card' : 'lucide:shield-check'}" width="18" height="18"></iconify-icon>`;
+  }
+  if (mobNextLabel) mobNextLabel.textContent = lbl;
+}
+
+  const confirmLbl = appState.paymentMethod === 'STRIPE_ONLINE'
+    ? ((window.PETRANS_I18N && window.PETRANS_I18N.t('payOnlineBtn')) || 'Pay Online (Stripe)')
+    : ((window.PETRANS_I18N && window.PETRANS_I18N.t('confirmBooking')) || 'Confirm Booking');
   const continueLbl = (window.PETRANS_I18N && window.PETRANS_I18N.t('continueBtn')) || 'Continue';
   if (nextBtn) {
     if (step === 3) {
-      nextBtn.innerHTML = `<span>${confirmLbl}</span> <iconify-icon icon="lucide:shield-check" width="18" height="18"></iconify-icon>`;
+      const iconName = appState.paymentMethod === 'STRIPE_ONLINE' ? 'lucide:credit-card' : 'lucide:shield-check';
+      nextBtn.innerHTML = `<span>${confirmLbl}</span> <iconify-icon icon="${iconName}" width="18" height="18"></iconify-icon>`;
       if (mobNextLabel) mobNextLabel.textContent = confirmLbl;
     } else {
       nextBtn.innerHTML = `<span>${continueLbl}</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>`;
@@ -1478,35 +1498,96 @@ async function submitBooking() {
 
     const data = await res.json();
     if (data.success) {
-      const confRef = document.getElementById('conf-ref');
-      const confRoute = document.getElementById('conf-route');
-      const confDateTime = document.getElementById('conf-datetime');
-      const confVehicle = document.getElementById('conf-vehicle');
-      const confTotal = document.getElementById('conf-total');
-      const confWaBtn = document.getElementById('conf-wa-btn');
+      if (appState.paymentMethod === 'STRIPE_ONLINE') {
+        const lang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
+        const checkoutRes = await fetch('/api/stripe/create-checkout-session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ bookingReference: data.booking.reference, lang })
+        });
+        const checkoutData = await checkoutRes.json();
+        if (checkoutData.success && checkoutData.url) {
+          window.location.href = checkoutData.url;
+          return;
+        }
+        alert(`Stripe Checkout Error: ${checkoutData.error || 'Could not start online checkout.'}`);
+        return;
+      }
 
-      const meta = VEHICLE_META[appState.vehicleCategory];
-      const routeDisplay = appState.serviceType === 'TOUR'
-        ? (TOURS_DB[appState.tourKey]?.title || '8-Hour Private Day Tour')
-        : `${appState.pickupAddress} → ${appState.dropoffAddress}`;
-
-      if (confRef) confRef.textContent = data.booking.reference;
-      if (confRoute) confRoute.textContent = routeDisplay;
-      if (confDateTime) confDateTime.textContent = formatFixedDateTime(appState.pickupDate, appState.pickupTime);
-      if (confVehicle) confVehicle.textContent = meta.name;
-      if (confTotal) confTotal.textContent = `€${quote.grossTotal.toFixed(2)}`;
-
-      const waText = encodeURIComponent(
-        `Hello Omer, I have submitted booking request ${data.booking.reference} for ${routeDisplay} on ${appState.pickupDate} at ${appState.pickupTime}. Vehicle: ${meta.name}. Total: €${quote.grossTotal.toFixed(2)}.`
-      );
-      if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
-
+      renderConfirmationView(data.booking, quote.grossTotal);
       goToStep(4);
     } else {
       alert(`Booking Submission Alert: ${data.error}`);
     }
   } catch (err) {
     alert(`Could not submit reservation. Please contact dispatch via WhatsApp at +43 660 1640064. Error: ${err.message}`);
+  }
+}
+
+function renderConfirmationView(booking, overrideTotal = null) {
+  const confRef = document.getElementById('conf-ref');
+  const confRoute = document.getElementById('conf-route');
+  const confDateTime = document.getElementById('conf-datetime');
+  const confVehicle = document.getElementById('conf-vehicle');
+  const confTotal = document.getElementById('conf-total');
+  const confWaBtn = document.getElementById('conf-wa-btn');
+  const confPayRow = document.getElementById('conf-payment-row');
+  const confPayBadge = document.getElementById('conf-payment-badge');
+
+  const meta = VEHICLE_META[booking.vehicleCategory || appState.vehicleCategory] || VEHICLE_META['V_CLASS'];
+  const routeDisplay = (booking.serviceType || appState.serviceType) === 'TOUR'
+    ? (TOURS_DB[appState.tourKey]?.title || booking.pricing?.appliedRules?.[0] || '8-Hour Private Day Tour')
+    : `${booking.pickupAddress || appState.pickupAddress} → ${booking.dropoffAddress || appState.dropoffAddress}`;
+  const totalAmount = overrideTotal != null ? overrideTotal : Number(booking.pricing?.grossTotal || 0);
+
+  if (confRef) confRef.textContent = booking.reference;
+  if (confRoute) confRoute.textContent = routeDisplay;
+  if (confDateTime) {
+    const dtParts = (booking.pickupDateTime || '').split('T');
+    confDateTime.textContent = formatFixedDateTime(dtParts[0] || appState.pickupDate, (dtParts[1] || '').slice(0, 5) || appState.pickupTime);
+  }
+  if (confVehicle) confVehicle.textContent = meta.name;
+  if (confTotal) confTotal.textContent = `€${totalAmount.toFixed(2)}`;
+
+  if (confPayRow && confPayBadge) {
+    if (booking.paymentStatus === 'PAID' || booking.paymentStatus === 'PAID_TEST_MODE') {
+      confPayRow.classList.remove('hidden');
+      const i18n = window.PETRANS_I18N;
+      confPayBadge.textContent = booking.paymentStatus === 'PAID'
+        ? ((i18n && i18n.t('stripeLivePaidBadge')) || 'Paid Online (Stripe)')
+        : ((i18n && i18n.t('stripePaidBadge')) || 'Paid Online (Stripe Test Mode)');
+    } else {
+      confPayRow.classList.add('hidden');
+    }
+  }
+
+  const waText = encodeURIComponent(
+    `Hello Omer, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: €${totalAmount.toFixed(2)}.`
+  );
+  if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
+}
+
+async function handleStripeReturnParams() {
+  const params = new URLSearchParams(window.location.search);
+  const ref = params.get('ref');
+  if (params.get('stripe_success') === '1' && ref) {
+    try {
+      const sid = params.get('session_id') || '';
+      const res = await fetch(`/api/stripe/session-status?ref=${encodeURIComponent(ref)}&session_id=${encodeURIComponent(sid)}`);
+      const data = await res.json();
+      if (data.success && data.booking) {
+        renderConfirmationView(data.booking);
+        goToStep(4, false);
+      }
+    } catch (e) {}
+  } else if (params.get('stripe_canceled') === '1') {
+    goToStep(3, false);
+    const errBox = document.getElementById('step3-error');
+    const errText = document.getElementById('step3-error-text');
+    if (errBox && errText) {
+      errText.textContent = (window.PETRANS_I18N && window.PETRANS_I18N.t('stripeCanceledMsg')) || 'Online payment was canceled. You can retry Stripe or choose Card/Cash in vehicle.';
+      errBox.classList.remove('hidden');
+    }
   }
 }
 

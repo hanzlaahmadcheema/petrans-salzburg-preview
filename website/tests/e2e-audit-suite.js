@@ -697,6 +697,79 @@ async function runAll() {
   });
 
   // -------------------------------------------------------------
+  // 8. Stripe Test-Mode Checkout Integration
+  // -------------------------------------------------------------
+  console.log('\n--- 8. Stripe Checkout (Test Mode) & Simulator Route ---');
+
+  await runAsyncTest('GET /stripe-test-checkout.html returns HTTP 200 OK with zero emojis', async () => {
+    const res = await fetchUrl('/stripe-test-checkout.html');
+    assert.strictEqual(res.status, 200, `Expected 200 on /stripe-test-checkout.html, got ${res.status}`);
+    assert.strictEqual(EMOJI_REGEX.test(res.body), false, 'Unicode emoji found in stripe-test-checkout.html');
+  });
+
+  await runAsyncTest('GET /api/stripe/config reports active Stripe mode', async () => {
+    const res = await fetchUrl('/api/stripe/config');
+    assert.strictEqual(res.status, 200);
+    const json = JSON.parse(res.body);
+    assert.strictEqual(json.success, true);
+    assert.ok(['simulated_test', 'test', 'live'].includes(json.mode), `Unexpected Stripe mode: ${json.mode}`);
+  });
+
+  await runAsyncTest('STRIPE_ONLINE booking -> Checkout session -> Test payment confirmation', async () => {
+    const bkRes = await fetchUrl('/api/bookings', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: {
+        serviceType: 'ONE_WAY',
+        pickupDate: '2026-12-22',
+        pickupTime: '12:00',
+        pickupAddress: 'Salzburg Airport (SZG)',
+        dropoffAddress: 'Hallstatt Lahn Terminal',
+        distanceKm: 73,
+        vehicleCategory: 'V_CLASS',
+        passengerCount: 2,
+        largeLuggageCount: 2,
+        cabinBagsCount: 1,
+        customer: {
+          fullName: `Stripe Test QA-${timestamp}`,
+          email: 'stripe-qa@example.at',
+          phoneNumber: '+436601234569',
+          preferredLanguage: 'de'
+        },
+        paymentMethod: 'STRIPE_ONLINE'
+      }
+    });
+    assert.strictEqual(bkRes.status, 201);
+    const bkJson = JSON.parse(bkRes.body);
+    assert.strictEqual(bkJson.booking.paymentStatus, 'PENDING_ONLINE_PAYMENT');
+    const stripeRef = bkJson.booking.reference;
+
+    const csRes = await fetchUrl('/api/stripe/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { bookingReference: stripeRef, lang: 'de' }
+    });
+    assert.strictEqual(csRes.status, 200);
+    const csJson = JSON.parse(csRes.body);
+    assert.strictEqual(csJson.success, true);
+    assert.ok(csJson.url && csJson.sessionId, 'Checkout session missing url or sessionId');
+
+    const payRes = await fetchUrl('/api/stripe/confirm-test-payment', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: { bookingReference: stripeRef }
+    });
+    assert.strictEqual(payRes.status, 200);
+    const payJson = JSON.parse(payRes.body);
+    assert.strictEqual(payJson.booking.paymentStatus, 'PAID_TEST_MODE');
+
+    const statusRes = await fetchUrl(`/api/stripe/session-status?ref=${encodeURIComponent(stripeRef)}`);
+    assert.strictEqual(statusRes.status, 200);
+    const statusJson = JSON.parse(statusRes.body);
+    assert.strictEqual(statusJson.booking.paymentStatus, 'PAID_TEST_MODE');
+  });
+
+  // -------------------------------------------------------------
   // SUMMARY
   // -------------------------------------------------------------
   console.log('\n================================================================');
