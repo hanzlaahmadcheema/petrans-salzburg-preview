@@ -48,27 +48,35 @@
     </g>
   </g>
 
-  <!-- Right Column: Dual QR Cards -->
-  <g transform="translate(650, 130)">
-    <g transform="translate(0, 0)">
-      <rect width="148" height="190" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
-      <rect width="148" height="36" rx="8" fill="url(#c2GoldB)" />
-      <rect y="18" width="148" height="18" fill="url(#c2GoldB)" />
-      <text x="74" y="24" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#0B0F19" text-anchor="middle">GOOGLE REVIEW</text>
-      <rect x="12" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPgAAAD4CAIAAABOs7xcAAAE3klEQVR4nO3dMY4cNxRAQa/h0IFj3f9sihU4H1/AFECBFNn9qkJp0NOz+8DgD5f99fl8/oC3+/P0DcDvIHQShE6C0EkQOglCJ0HoJPw1+o+///n2O+/jl/374/v//vvu+59939HrR2avM/t5V93PbUafy4pOgtBJEDoJQidB6CQInQShkzCco4/Mzl9XWTUnXjUPnr3O7vn6KU/pwYpOgtBJEDoJQidB6CQInQShkzA9Rx9ZNd/dPZfdvY98ZHT9VfvOT82zR27rwYpOgtBJEDoJQidB6CQInQShk7Bsjn6bU/vOZ+e+q+blb53Hr2JFJ0HoJAidBKGTIHQShE6C0El47Rx91tPPV5n11nn5iBWdBKGTIHQShE6C0EkQOglCJ2HZHP3pc9nd56/v3qc+cmrf+W09WNFJEDoJQidB6CQInQShkyB0Eqbn6G/dh33bOSq3vX7kKT1Y0UkQOglCJ0HoJAidBKGTIHQSvj6fz+l72OLUfHfVPvJV15l12z7yVazoJAidBKGTIHQShE6C0EkQOgnDOfru80BW7Z9e5env+/R95Kvuf3QdKzoJQidB6CQInQShkyB0EoROwrL96E+ZN+92233uPgfmNubopAmdBKGTIHQShE6C0EkQOgnD89Fvez7lqf3xI7fNm59yHsup35cVnQShkyB0EoROgtBJEDoJQidhOEefnXeuOpdj9z7pVZ9r9/uOrPq57XbbPngrOglCJ0HoJAidBKGTIHQShE7C9H70U07NrXdbNf/ePYe+7fuE2etY0UkQOglCJ0HoJAidBKGTIHQSps9Hv23f821OnQ+z++d/2/cqI85HJ03oJAidBKGTIHQShE6C0ElY9pzRWW99Lumq823e+r3E7u8ZzNFJEzoJQidB6CQInQShkyB0EoZz9Nv2Q4/svs+nPH/0ts912/NfregkCJ0EoZMgdBKEToLQSRA6CcPz0Vc5dR7I7rnyquucmruvcttzTEes6CQInQShkyB0EoROgtBJEDoJ2+fos3bvYz71nMuRVfc5e51T3zOM7P68VnQShE6C0EkQOglCJ0HoJAidhGPno896yhz3lN1z6FPn5zgfHSYInQShkyB0EoROgtBJEDoJy+boq+bKt81fZ+3eX77bqXPWd1/fik6C0EkQOglCJ0HoJAidBKGTsP05o0/fR/7Wuf5tnOsCCwidBKGTIHQShE6C0EkQOgnD89FvO0d81m3z6dvm6yO37ctfxYpOgtBJEDoJQidB6CQInQShkzCco791H/Ms58D8/Pq3/T3AiBWdBKGTIHQShE6C0EkQOglCJ2E4Rx+5bX/5yKp93quus2rOfep9T/19wqr5vRWdBKGTIHQShE6C0EkQOglCJ2F6jj5y27x297krq9731PcSI0/Z1z7Lik6C0EkQOglCJ0HoJAidBKGTsGyOfpvd546fmvfvvs/bzjVf9Xu0opMgdBKEToLQSRA6CUInQegkvHaOPnLb/u9VnnKe/an7tKKTIHQShE6C0EkQOglCJ0HoJCyboz99Pn3b+esjp+5z1u77nGVFJ0HoJAidBKGTIHQShE6C0EmYnqM/fd/z7nn/qXNUbpt/r3r9qutY0UkQOglCJ0HoJAidBKGTIHQSvj6fz+l7gO2s6CQInQShkyB0EoROgtBJEDoJ/wEYIxgXapf/2QAAAABJRU5ErkJggg==" x="14" y="48" width="120" height="120" />
-    </g>
+  <!-- Right Column: Widely Separated Diagonal QR Cards (Easy Single-QR Scanning) -->
+  <!-- QR 1: Google Review (Top-Right) -->
+  <g transform="translate(804, 126)">
+    <rect width="152" height="192" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.6)" stroke-width="1.5" />
+    <rect width="152" height="36" rx="8" fill="url(#c2GoldB)" />
+    <rect y="18" width="152" height="18" fill="url(#c2GoldB)" />
+    <text x="76" y="23" font-family="'Outfit', sans-serif" font-size="13.5" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="0.5">GOOGLE REVIEW</text>
+    <rect x="14" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
+    <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAPgAAAD4CAIAAABOs7xcAAAE3klEQVR4nO3dMY4cNxRAQa/h0IFj3f9sihU4H1/AFECBFNn9qkJp0NOz+8DgD5f99fl8/oC3+/P0DcDvIHQShE6C0EkQOglCJ0HoJPw1+o+///n2O+/jl/374/v//vvu+59939HrR2avM/t5V93PbUafy4pOgtBJEDoJQidB6CQInQShkzCco4/Mzl9XWTUnXjUPnr3O7vn6KU/pwYpOgtBJEDoJQidB6CQInQShkzA9Rx9ZNd/dPZfdvY98ZHT9VfvOT82zR27rwYpOgtBJEDoJQidB6CQInQShk7Bsjn6bU/vOZ+e+q+blb53Hr2JFJ0HoJAidBKGTIHQShE6C0El47Rx91tPPV5n11nn5iBWdBKGTIHQShE6C0EkQOglCJ2HZHP3pc9nd56/v3qc+cmrf+W09WNFJEDoJQidB6CQInQShkyB0Eqbn6G/dh33bOSq3vX7kKT1Y0UkQOglCJ0HoJAidBKGTIHQSvj6fz+l72OLUfHfVPvJV15l12z7yVazoJAidBKGTIHQShE6C0EkQOgnDOfru80BW7Z9e5env+/R95Kvuf3QdKzoJQidB6CQInQShkyB0EoROwrL96E+ZN+92233uPgfmNubopAmdBKGTIHQShE6C0EkQOgnD89Fvez7lqf3xI7fNm59yHsup35cVnQShkyB0EoROgtBJEDoJQidhOEefnXeuOpdj9z7pVZ9r9/uOrPq57XbbPngrOglCJ0HoJAidBKGTIHQShE7C9H70U07NrXdbNf/ePYe+7fuE2etY0UkQOglCJ0HoJAidBKGTIHQSps9Hv23f821OnQ+z++d/2/cqI85HJ03oJAidBKGTIHQShE6C0ElY9pzRWW99Lumq823e+r3E7u8ZzNFJEzoJQidB6CQInQShkyB0EoZz9Nv2Q4/svs+nPH/0ts912/NfregkCJ0EoZMgdBKEToLQSRA6CcPz0Vc5dR7I7rnyquucmruvcttzTEes6CQInQShkyB0EoROgtBJEDoJ2+fos3bvYz71nMuRVfc5e51T3zOM7P68VnQShE6C0EkQOglCJ0HoJAidhGPno896yhz3lN1z6FPn5zgfHSYInQShkyB0EoROgtBJEDoJy+boq+bKt81fZ+3eX77bqXPWd1/fik6C0EkQOglCJ0HoJAidBKGTsP05o0/fR/7Wuf5tnOsCCwidBKGTIHQShE6C0EkQOgnD89FvO0d81m3z6dvm6yO37ctfxYpOgtBJEDoJQidB6CQInQShkzCco791H/Ms58D8/Pq3/T3AiBWdBKGTIHQShE6C0EkQOglCJ2E4Rx+5bX/5yKp93quus2rOfep9T/19wqr5vRWdBKGTIHQShE6C0EkQOglCJ2F6jj5y27x297krq9731PcSI0/Z1z7Lik6C0EkQOglCJ0HoJAidBKGTsGyOfpvd546fmvfvvs/bzjVf9Xu0opMgdBKEToLQSRA6CUInQegkvHaOPnLb/u9VnnKe/an7tKKTIHQShE6C0EkQOglCJ0HoJCyboz99Pn3b+esjp+5z1u77nGVFJ0HoJAidBKGTIHQShE6C0EmYnqM/fd/z7nn/qXNUbpt/r3r9qutY0UkQOglCJ0HoJAidBKGTIHQSvj6fz+l7gO2s6CQInQShkyB0EoROgtBJEDoJ/wEYIxgXapf/2QAAAABJRU5ErkJggg==" x="16" y="48" width="120" height="120" />
+    <text x="76" y="184" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="0.8">SCAN TO RATE US</text>
+  </g>
 
-    <g transform="translate(164, 0)">
-      <rect width="148" height="190" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.55)" stroke-width="1.5" />
-      <rect width="148" height="36" rx="8" fill="url(#c2GoldB)" />
-      <rect y="18" width="148" height="18" fill="url(#c2GoldB)" />
-      <text x="74" y="24" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="900" fill="#0B0F19" text-anchor="middle">WEBSITE</text>
-      <rect x="12" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
-      <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALoAAAC6CAIAAACWbMCmAAAD6klEQVR4nO3dvY7UMBhAUUCUFNS8/7NRU9AvHU2m8LVsJ7M6p0Ts/MCVtZ+cOF8/Pj6+wJhvd38A3olcCORCIBcCuRB8v/7Rj5+/zn+O//7++T3xU9fPfH2dVd9r7hPOedr/hdWFQC4EciGQC4FcCF5MRlf7ZoGR3/xH/s7cJxz5qXs/4b7XuRr5FlYXArkQyIVALgRyIRiajK7m9jL2TQcje0Zzc9Dce83NU6v2y0bMvZfVhUAuBHIhkAuBXAgmJ6N7ndzHOTkrPZ/VhUAuBHIhkAuBXAjeYDJadc3bqp+6+qxz0JXVhUAuBHIhkAuBXAgmJ6OTpxCsMje/rJp6PseJEFYXArkQyIVALgRyIRiajO7dAZm7H+fkNW8n94zu/b+wuhDIhUAuBHIhkAvB1+c/z2huMrr3jIhVpys8jdWFQC4EciGQC4FcCF5MRid/q1+1j7Nvohl5r5OnzN07FVpdCORCIBcCuRDIhWBoMprzjvPUvqnw3ulp1cxldSGQC4FcCORCIBeCyT2jp92zs+r87ZNO7oWtYnUhkAuBXAjkQiAXgo2ndr/jnsi+69D2zZInJyyrC4FcCORCIBcCuRBsnIxW7T2NmJsynrZrM/fvc/J6P6sLgVwI5EIgFwK5ELyYjFb9pr3qGrxVez1Pe/rqvm+6b3fM6kIgFwK5EMiFQC4ENz/P6OREs29fad+7z73Ovr0wqwuBXAjkQiAXArkQvJiM9t0Rc7VvXljl5OkTc+++6qdcTcdiciGQC4FcCORCMHQ13aqTAe6dMubea9+3OHnV4tzrXFldCORCIBcCuRDIhWDjk17vfZ19V5SdnObm7JuVrC4EciGQC4FcCORCsPE+o33nAJw8heDkWXmrXnnfLGl1IZALgVwI5EIgF4JlT3odse986VXv9fzvNWLfXVdWFwK5EMiFQC4EciGYfJ7RvXcMjXyeq33PBnraeeBXrqbjBnIhkAuBXAjkQvBiz+hpTs4d+64AXPXuVyefV2t1IZALgVwI5EIgF4Khq+lOetqVaXP2nbZ975WNVhcCuRDIhUAuBHIhGLqabt99K/vOA191fd3cT917x9C+0yesLgRyIZALgVwI5EIweZ/RvScVnHxa0JxVz1qds++OKqsLgVwI5EIgFwK5EExORk/z/F2tq33z3cg53iOf58rqQiAXArkQyIVALgRvORmtup5t1VVwq+aOpz0x9srqQiAXArkQyIVALgTLTu0+6bO++8lpbm7HyupCIBcCuRDIhUAuBEOT0b07F3M7RCN/Z9Vez6pPOPfuq7iajsXkQiAXArkQyIXgDZ5nxHNYXQjkQiAXArkQyIXgH4ynBjdcW9HKAAAAAElFTkSuQmCC" x="14" y="48" width="120" height="120" />
-    </g>
+  <!-- QR 2: Website (Bottom-Center-Right, 350px Diagonal Separation from QR 1) -->
+  <g transform="translate(598, 404)">
+    <rect width="152" height="192" rx="8" fill="#141B2D" stroke="rgba(197, 160, 89, 0.6)" stroke-width="1.5" />
+    <rect width="152" height="36" rx="8" fill="url(#c2GoldB)" />
+    <rect y="18" width="152" height="18" fill="url(#c2GoldB)" />
+    <text x="76" y="23" font-family="'Outfit', sans-serif" font-size="14" font-weight="900" fill="#0B0F19" text-anchor="middle" letter-spacing="0.8">WEBSITE</text>
+    <rect x="14" y="46" width="124" height="124" rx="4" fill="#FFFFFF" />
+    <image xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALoAAAC6CAIAAACWbMCmAAAD6klEQVR4nO3dvY7UMBhAUUCUFNS8/7NRU9AvHU2m8LVsJ7M6p0Ts/MCVtZ+cOF8/Pj6+wJhvd38A3olcCORCIBcCuRB8v/7Rj5+/zn+O//7++T3xU9fPfH2dVd9r7hPOedr/hdWFQC4EciGQC4FcCF5MRlf7ZoGR3/xH/s7cJxz5qXs/4b7XuRr5FlYXArkQyIVALgRyIRiajK7m9jL2TQcje0Zzc9Dce83NU6v2y0bMvZfVhUAuBHIhkAuBXAgmJ6N7ndzHOTkrPZ/VhUAuBHIhkAuBXAjeYDJadc3bqp+6+qxz0JXVhUAuBHIhkAuBXAgmJ6OTpxCsMje/rJp6PseJEFYXArkQyIVALgRyIRiajO7dAZm7H+fkNW8n94zu/b+wuhDIhUAuBHIhkAvB1+c/z2huMrr3jIhVpys8jdWFQC4EciGQC4FcCF5MRid/q1+1j7Nvohl5r5OnzN07FVpdCORCIBcCuRDIhWBoMprzjvPUvqnw3ulp1cxldSGQC4FcCORCIBeCyT2jp92zs+r87ZNO7oWtYnUhkAuBXAjkQiAXgo2ndr/jnsi+69D2zZInJyyrC4FcCORCIBcCuRBsnIxW7T2NmJsynrZrM/fvc/J6P6sLgVwI5EIgFwK5ELyYjFb9pr3qGrxVez1Pe/rqvm+6b3fM6kIgFwK5EMiFQC4ENz/P6OREs29fad+7z73Ovr0wqwuBXAjkQiAXArkQvJiM9t0Rc7VvXljl5OkTc+++6qdcTcdiciGQC4FcCORCMHQ13aqTAe6dMubea9+3OHnV4tzrXFldCORCIBcCuRDIhWDjk17vfZ19V5SdnObm7JuVrC4EciGQC4FcCORCsPE+o33nAJw8heDkWXmrXnnfLGl1IZALgVwI5EIgF4JlT3odse986VXv9fzvNWLfXVdWFwK5EMiFQC4EciGYfJ7RvXcMjXyeq33PBnraeeBXrqbjBnIhkAuBXAjkQvBiz+hpTs4d+64AXPXuVyefV2t1IZALgVwI5EIgF4Khq+lOetqVaXP2nbZ975WNVhcCuRDIhUAuBHIhGLqabt99K/vOA191fd3cT917x9C+0yesLgRyIZALgVwI5EIweZ/RvScVnHxa0JxVz1qds++OKqsLgVwI5EIgFwK5EExORk/z/F2tq33z3cg53iOf58rqQiAXArkQyIVALgRvORmtup5t1VVwq+aOpz0x9srqQiAXArkQyIVALgTLTu0+6bO++8lpbm7HyupCIBcCuRDIhUAuBEOT0b07F3M7RCN/Z9Vez6pPOPfuq7iajsXkQiAXArkQyIXgDZ5nxHNYXQjkQiAXArkQyIXgH4ynBjdcW9HKAAAAAElFTkSuQmCC" x="16" y="48" width="120" height="120" />
+    <text x="76" y="184" font-family="'Plus Jakarta Sans', sans-serif" font-size="10" font-weight="800" fill="#DFBF77" text-anchor="middle" letter-spacing="0.8">SCAN TO BOOK</text>
+  </g>
 
-    <text x="156" y="226" font-family="'Outfit', sans-serif" font-size="15.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
-    <text x="156" y="252" font-family="'Plus Jakarta Sans', sans-serif" font-size="13.5" font-weight="700" fill="#CBD5E1" text-anchor="middle">info@petranstaxisalzburg.com</text>
+  <!-- Right-Side Contact Callout (Bottom-Right beside Website QR) -->
+  <g transform="translate(772, 468)">
+    <line x1="0" y1="-24" x2="184" y2="-24" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.2" />
+    <text x="92" y="2" font-family="'Plus Jakarta Sans', sans-serif" font-size="11" font-weight="800" fill="#94A3B8" text-anchor="middle" letter-spacing="1.5">BOOK ONLINE 24/7</text>
+    <text x="92" y="30" font-family="'Outfit', sans-serif" font-size="14.5" font-weight="800" fill="#DFBF77" text-anchor="middle">petranstaxisalzburg.com</text>
+    <text x="92" y="56" font-family="'Plus Jakarta Sans', sans-serif" font-size="12.5" font-weight="700" fill="#FFFFFF" text-anchor="middle">info@petranstaxisalzburg.com</text>
+    <line x1="0" y1="78" x2="184" y2="78" stroke="rgba(197, 160, 89, 0.35)" stroke-width="1.2" />
   </g>
 </svg>
