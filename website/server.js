@@ -53,6 +53,15 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req,
       booking.stripePaymentIntentId = session.payment_intent || null;
       persistBookings();
     }
+  } else if (event && event.type === 'payment_intent.succeeded') {
+    const intent = event.data?.object;
+    const ref = intent?.metadata?.bookingReference;
+    const booking = bookingsStore.find(b => b.reference === ref || b.stripePaymentIntentId === intent?.id);
+    if (booking) {
+      booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
+      booking.stripePaymentIntentId = intent.id || booking.stripePaymentIntentId;
+      persistBookings();
+    }
   }
 
   res.json({ received: true });
@@ -330,13 +339,119 @@ app.get('/api/bookings', (req, res) => {
   res.json({ success: true, count: bookingsStore.length, bookings: bookingsStore });
 });
 
-// 3b. Stripe Checkout & Test-Mode Payment Endpoints
+// 3b. Stripe PaymentIntent, Checkout & Test-Mode Payment Endpoints
 app.get('/api/stripe/config', (req, res) => {
+  const pk = (process.env.STRIPE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '').trim();
   res.json({
     success: true,
-    configured: Boolean(getStripeClient()),
-    mode: getStripeMode()
+    configured: Boolean(getStripeClient() && pk),
+    mode: getStripeMode(),
+    publishableKey: pk || null
   });
+});
+
+app.post('/api/stripe/create-payment-intent', async (req, res) => {
+  try {
+    const stripe = getStripeClient();
+    if (!stripe) {
+      return res.status(503).json({ success: false, error: 'Stripe secret key is not configured.' });
+    }
+
+    const { bookingReference } = req.body || {};
+    let booking = bookingReference ? bookingsStore.find(b => b.reference === bookingReference) : null;
+    if (!booking && req.body && req.body.serviceType) {
+      const created = await createBookingRecord({ ...req.body, paymentMethod: 'STRIPE_ONLINE' }, 'PENDING_OWNER_CONFIRMATION');
+      booking = created.newBooking;
+    }
+    if (!booking) {
+      return res.status(404).json({ success: false, error: 'Booking not found.' });
+    }
+
+    // Always recompute authoritative EUR amount server-side from pricing-config
+    const quote = calculateQuote({
+      serviceType: booking.serviceType,
+      distanceKm: booking.pricing?.distanceKm || req.body?.distanceKm || 5.5,
+      intermediateStopsCount: booking.pricing?.intermediateStopsCount || req.body?.intermediateStopsCount || 0,
+      vehicleCategory: booking.vehicleCategory,
+      tourKey: req.body?.tourKey || null,
+      tourHours: req.body?.tourHours || 8,
+      paymentMethod: 'STRIPE_ONLINE'
+    });
+    const serverAmount = booking.pricing?.grossTotal ? Number(booking.pricing.grossTotal) : Number(quote.grossTotal);
+    const amountCents = Math.round(serverAmount * 100);
+    if (amountCents < 50) {
+      return res.status(400).json({ success: false, error: 'Invalid booking total amount.' });
+    }
+
+    const tripSummary = booking.serviceType === 'TOUR'
+      ? (booking.pricing?.appliedRules?.[0] || booking.dropoffAddress || 'Private Alpine Tour')
+      : `${booking.pickupAddress} -> ${booking.dropoffAddress}`;
+
+    const paymentIntent = await stripe.paymentIntents.create({
+      amount: amountCents,
+      currency: 'eur',
+      automatic_payment_methods: { enabled: true },
+      description: `PETRANS Salzburg — ${booking.reference} (${tripSummary})`,
+      receipt_email: booking.customer?.email || undefined,
+      metadata: {
+        bookingReference: booking.reference,
+        customerName: booking.customer?.fullName || 'Guest',
+        customerPhone: booking.customer?.phoneNumber || '',
+        tripSummary: tripSummary.slice(0, 450)
+      }
+    });
+
+    booking.stripePaymentIntentId = paymentIntent.id;
+    persistBookings();
+
+    return res.json({
+      success: true,
+      clientSecret: paymentIntent.client_secret,
+      paymentIntentId: paymentIntent.id,
+      bookingReference: booking.reference,
+      amountEur: serverAmount,
+      mode: getStripeMode()
+    });
+  } catch (err) {
+    console.error('[Stripe PaymentIntent Error]', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
+});
+
+app.get('/api/stripe/payment-intent-status', async (req, res) => {
+  try {
+    const { payment_intent, ref } = req.query || {};
+    const booking = bookingsStore.find(b => b.reference === ref || (payment_intent && b.stripePaymentIntentId === payment_intent));
+    if (!booking) {
+      return res.status(404).json({ success: false, error: 'Booking not found.' });
+    }
+
+    const stripe = getStripeClient();
+    let intentStatus = null;
+    let lastPaymentError = null;
+    if (stripe && (payment_intent || booking.stripePaymentIntentId)) {
+      const piId = String(payment_intent || booking.stripePaymentIntentId);
+      const intent = await stripe.paymentIntents.retrieve(piId);
+      intentStatus = intent.status;
+      lastPaymentError = intent.last_payment_error?.message || null;
+      if (intent.status === 'succeeded') {
+        booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
+        booking.stripePaymentIntentId = intent.id;
+        persistBookings();
+      }
+    }
+
+    return res.json({
+      success: true,
+      intentStatus,
+      lastPaymentError,
+      mode: getStripeMode(),
+      booking
+    });
+  } catch (err) {
+    console.error('[Stripe PaymentIntent Status]', err.message);
+    return res.status(500).json({ success: false, error: err.message });
+  }
 });
 
 app.post('/api/stripe/create-checkout-session', async (req, res) => {
@@ -365,7 +480,7 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
 
       const session = await stripe.checkout.sessions.create({
         mode: 'payment',
-        payment_method_types: ['card'],
+        allowed_payment_method_types: ['card'],
         locale: targetLang,
         customer_email: booking.customer?.email || undefined,
         client_reference_id: booking.reference,

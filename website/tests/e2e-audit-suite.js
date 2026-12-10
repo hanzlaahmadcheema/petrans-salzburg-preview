@@ -769,6 +769,59 @@ async function runAll() {
     assert.strictEqual(statusJson.booking.paymentStatus, 'PAID_TEST_MODE');
   });
 
+  await runAsyncTest('POST /api/stripe/create-payment-intent creates EUR PaymentIntent when keys configured', async () => {
+    const cfgRes = await fetchUrl('/api/stripe/config');
+    const cfg = JSON.parse(cfgRes.body);
+    assert.ok(!JSON.stringify(cfg).includes('sk_test_'), 'Secret key must never appear in /api/stripe/config');
+    if (cfg.configured) {
+      assert.ok(cfg.publishableKey && cfg.publishableKey.startsWith('pk_test_'), 'Expected pk_test_ publishableKey');
+      const bkRes = await fetchUrl('/api/bookings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: {
+          serviceType: 'ONE_WAY',
+          pickupDate: '2026-12-23',
+          pickupTime: '14:00',
+          pickupAddress: 'Salzburg Airport (SZG)',
+          dropoffAddress: 'Hallstatt Lahn Terminal',
+          distanceKm: 73,
+          vehicleCategory: 'V_CLASS',
+          passengerCount: 2,
+          largeLuggageCount: 2,
+          cabinBagsCount: 1,
+          customer: { fullName: 'PaymentIntent QA', email: 'pi-qa@example.at', phoneNumber: '+436601234560', preferredLanguage: 'en' },
+          paymentMethod: 'STRIPE_ONLINE'
+        }
+      });
+      const bk = JSON.parse(bkRes.body);
+      const piRes = await fetchUrl('/api/stripe/create-payment-intent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: { bookingReference: bk.booking.reference }
+      });
+      assert.strictEqual(piRes.status, 200);
+      const pi = JSON.parse(piRes.body);
+      assert.strictEqual(pi.success, true);
+      assert.ok(pi.clientSecret && pi.clientSecret.startsWith('pi_'), 'Expected Stripe PaymentIntent clientSecret');
+      assert.strictEqual(pi.amountEur, 204.40);
+      assert.ok(!JSON.stringify(pi).includes('sk_test_'), 'Secret key leaked in create-payment-intent response');
+    }
+  });
+
+  runTest('Zero Stripe secret keys (sk_test_/sk_live_) anywhere in public client files', () => {
+    const walk = (dir) => {
+      for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+        const full = path.join(dir, entry.name);
+        if (entry.isDirectory()) walk(full);
+        else if (/\.(html|js|css|json|md|txt|xml)$/i.test(entry.name)) {
+          const txt = fs.readFileSync(full, 'utf8');
+          assert.strictEqual(/sk_(?:test|live)_[A-Za-z0-9]+/.test(txt), false, `Stripe secret key found in public file: ${full}`);
+        }
+      }
+    };
+    walk(publicDir);
+  });
+
   runTest('Booking UI has exactly 2 payment options (PAY_TO_DRIVER_CASH + STRIPE_ONLINE)', () => {
     for (const rel of ['booking.html', 'de/booking.html']) {
       const html = fs.readFileSync(path.join(publicDir, rel), 'utf8');

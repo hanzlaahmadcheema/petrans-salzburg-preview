@@ -70,7 +70,9 @@
       payOnlineBtn: 'Pay Online (Stripe)',
       stripePaidBadge: 'Paid Online (Stripe Test Mode)',
       stripeLivePaidBadge: 'Paid Online (Stripe)',
-      stripeCanceledMsg: 'Online payment was canceled. You can retry Stripe or choose Card/Cash in vehicle.',
+      stripeCanceledMsg: 'Online payment was canceled. You can retry Stripe or choose Cash to Driver (-5%).',
+      stripePayBtn: (amt) => `Pay €${amt} & Confirm`,
+      stripeProcessing: 'Processing payment...',
       charsLeft: (n) => `${n} characters left`,
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       selectDate: 'Select Date',
@@ -160,7 +162,9 @@
       payOnlineBtn: 'Online bezahlen (Stripe)',
       stripePaidBadge: 'Online bezahlt (Stripe Testmodus)',
       stripeLivePaidBadge: 'Online bezahlt (Stripe)',
-      stripeCanceledMsg: 'Die Online-Zahlung wurde abgebrochen. Sie können erneut per Stripe zahlen oder im Fahrzeug bezahlen.'
+      stripeCanceledMsg: 'Die Online-Zahlung wurde abgebrochen. Sie können erneut per Stripe zahlen oder bar beim Fahrer zahlen (-5 %).',
+      stripePayBtn: (amt) => `€${amt} bezahlen & buchen`,
+      stripeProcessing: 'Zahlung wird verarbeitet...'
     }
   };
 

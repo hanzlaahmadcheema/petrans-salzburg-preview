@@ -611,11 +611,27 @@ function setupBookingEventListeners() {
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
+        if (radio.value === 'PAY_TO_DRIVER_CASH') {
+          hideStripePaymentPanel();
+        }
         updateStep3CtaLabel();
         updateAllSummaries();
       }
     });
   });
+
+  const stripeConfirmBtn = document.getElementById('btn-stripe-confirm');
+  if (stripeConfirmBtn) {
+    stripeConfirmBtn.addEventListener('click', confirmEmbeddedStripePayment);
+  }
+  const stripeSwitchCashBtn = document.getElementById('btn-stripe-switch-cash');
+  if (stripeSwitchCashBtn) {
+    stripeSwitchCashBtn.addEventListener('click', () => {
+      const cashCard = document.querySelector('input[name="payment-method"][value="PAY_TO_DRIVER_CASH"]')?.closest('.payment-option-card');
+      if (cashCard) cashCard.click();
+      hideStripePaymentPanel();
+    });
+  }
 
   // Next and Prev Step Buttons
   const nextBtn = document.getElementById('btn-step-next');
@@ -682,6 +698,21 @@ function syncVehicleCardSelection() {
   } else if (appState.vehicleCategory === 'VITO' && btnVito) {
     btnVito.className = 'p-2 rounded border border-gold bg-gold text-midnight font-bold text-xs text-center min-h-[44px] shadow-sm';
   }
+}
+
+function updateStep3CtaLabel() {
+  if (appState.currentStep !== 3) return;
+  const nextBtn = document.getElementById('btn-step-next');
+  const mobNextLabel = document.getElementById('mobile-sticky-btn-label');
+  const i18n = window.PETRANS_I18N;
+  const isStripe = appState.paymentMethod === 'STRIPE_ONLINE';
+  const lbl = isStripe
+    ? ((i18n && i18n.t('payOnlineBtn')) || 'Pay Online (Stripe)')
+    : ((i18n && i18n.t('confirmBooking')) || 'Confirm Booking');
+  if (nextBtn) {
+    nextBtn.innerHTML = `<span>${lbl}</span> <iconify-icon icon="${isStripe ? 'lucide:credit-card' : 'lucide:shield-check'}" width="18" height="18"></iconify-icon>`;
+  }
+  if (mobNextLabel) mobNextLabel.textContent = lbl;
 }
 
 // 3-Step Navigation State Machine (+ Step 4 Confirmation)
@@ -838,21 +869,6 @@ async function goToStep(step, pushHistory = true) {
   const mobNextLabel = document.getElementById('mobile-sticky-btn-label');
   const navFooter = document.getElementById('stepper-nav-footer');
   const mobStickyBar = document.getElementById('mobile-sticky-summary');
-
-function updateStep3CtaLabel() {
-  if (appState.currentStep !== 3) return;
-  const nextBtn = document.getElementById('btn-step-next');
-  const mobNextLabel = document.getElementById('mobile-sticky-btn-label');
-  const i18n = window.PETRANS_I18N;
-  const isStripe = appState.paymentMethod === 'STRIPE_ONLINE';
-  const lbl = isStripe
-    ? ((i18n && i18n.t('payOnlineBtn')) || 'Pay Online (Stripe)')
-    : ((i18n && i18n.t('confirmBooking')) || 'Confirm Booking');
-  if (nextBtn) {
-    nextBtn.innerHTML = `<span>${lbl}</span> <iconify-icon icon="${isStripe ? 'lucide:credit-card' : 'lucide:shield-check'}" width="18" height="18"></iconify-icon>`;
-  }
-  if (mobNextLabel) mobNextLabel.textContent = lbl;
-}
 
   const confirmLbl = appState.paymentMethod === 'STRIPE_ONLINE'
     ? ((window.PETRANS_I18N && window.PETRANS_I18N.t('payOnlineBtn')) || 'Pay Online (Stripe)')
@@ -1455,6 +1471,151 @@ function toggleCompanyInvoice() {
   }
 }
 
+let stripeInstance = null;
+let stripeElements = null;
+let stripePaymentBookingRef = null;
+let stripePaymentClientSecret = null;
+
+function hideStripePaymentPanel() {
+  const panel = document.getElementById('stripe-payment-panel');
+  const nextBtn = document.getElementById('btn-step-next');
+  const mobStickyBtn = document.getElementById('mobile-sticky-btn-label')?.closest('button');
+  if (panel) panel.classList.add('hidden');
+  if (nextBtn) nextBtn.classList.remove('hidden');
+  if (mobStickyBtn) mobStickyBtn.classList.remove('hidden');
+}
+
+async function initEmbeddedStripePayment(bookingRef, grossTotal) {
+  const panel = document.getElementById('stripe-payment-panel');
+  const errBox = document.getElementById('stripe-payment-error');
+  const errText = document.getElementById('stripe-payment-error-text');
+  const badge = document.getElementById('stripe-amount-badge');
+  const confirmBtnText = document.getElementById('btn-stripe-confirm-text');
+  const nextBtn = document.getElementById('btn-step-next');
+  const mobStickyBtn = document.getElementById('mobile-sticky-btn-label')?.closest('button');
+
+  if (errBox) errBox.classList.add('hidden');
+  if (badge) badge.textContent = `€${Number(grossTotal).toFixed(2)}`;
+  if (confirmBtnText) {
+    const i18n = window.PETRANS_I18N;
+    confirmBtnText.textContent = (i18n && i18n.t('stripePayBtn', Number(grossTotal).toFixed(2))) || `Pay €${Number(grossTotal).toFixed(2)} & Confirm`;
+  }
+
+  const cfgRes = await fetch('/api/stripe/config');
+  const cfg = await cfgRes.json();
+  if (!cfg.configured || !cfg.publishableKey || typeof window.Stripe !== 'function') {
+    // Fallback to simulated checkout if Stripe.js or publishable key unavailable
+    const lang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
+    const csRes = await fetch('/api/stripe/create-checkout-session', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ bookingReference: bookingRef, lang })
+    });
+    const csData = await csRes.json();
+    if (csData.success && csData.url) {
+      window.location.href = csData.url;
+      return;
+    }
+    throw new Error(csData.error || 'Stripe configuration unavailable.');
+  }
+
+  const piRes = await fetch('/api/stripe/create-payment-intent', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      bookingReference: bookingRef,
+      tourKey: appState.tourKey,
+      tourHours: appState.tourHours
+    })
+  });
+  const piData = await piRes.json();
+  if (!piData.success || !piData.clientSecret) {
+    throw new Error(piData.error || 'Could not initialize Stripe payment.');
+  }
+
+  stripePaymentBookingRef = bookingRef;
+  stripePaymentClientSecret = piData.clientSecret;
+
+  const lang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
+  if (!stripeInstance) {
+    stripeInstance = window.Stripe(cfg.publishableKey, { locale: lang === 'de' ? 'de' : 'en' });
+  }
+
+  const mountEl = document.getElementById('stripe-payment-element');
+  if (mountEl) mountEl.innerHTML = '';
+
+  stripeElements = stripeInstance.elements({
+    clientSecret: piData.clientSecret,
+    appearance: {
+      theme: 'night',
+      variables: {
+        colorPrimary: '#C5A059',
+        colorBackground: '#0B0F19',
+        colorText: '#F8FAFC',
+        colorDanger: '#FB7185',
+        borderRadius: '10px'
+      }
+    }
+  });
+
+  const paymentElement = stripeElements.create('payment', {
+    defaultValues: {
+      billingDetails: {
+        name: appState.customer.fullName || '',
+        email: appState.customer.email || '',
+        phone: appState.customer.phoneNumber || ''
+      }
+    }
+  });
+  paymentElement.mount('#stripe-payment-element');
+
+  if (panel) {
+    panel.classList.remove('hidden');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+  if (nextBtn) nextBtn.classList.add('hidden');
+  if (mobStickyBtn) mobStickyBtn.classList.add('hidden');
+}
+
+async function confirmEmbeddedStripePayment() {
+  if (!stripeInstance || !stripeElements) return;
+  const btn = document.getElementById('btn-stripe-confirm');
+  const btnText = document.getElementById('btn-stripe-confirm-text');
+  const errBox = document.getElementById('stripe-payment-error');
+  const errText = document.getElementById('stripe-payment-error-text');
+  const i18n = window.PETRANS_I18N;
+  const origLabel = btnText ? btnText.textContent : '';
+
+  if (errBox) errBox.classList.add('hidden');
+  if (btn) btn.disabled = true;
+  if (btnText) btnText.textContent = (i18n && i18n.t('stripeProcessing')) || 'Processing payment...';
+
+  const isDe = (i18n && i18n.getLang() === 'de');
+  const returnUrl = `${window.location.origin}${isDe ? '/de/booking.html' : '/booking.html'}?stripe_return=1&ref=${encodeURIComponent(stripePaymentBookingRef || '')}`;
+
+  const { error } = await stripeInstance.confirmPayment({
+    elements: stripeElements,
+    confirmParams: {
+      return_url: returnUrl,
+      payment_method_data: {
+        billing_details: {
+          name: appState.customer.fullName || 'Guest',
+          email: appState.customer.email || '',
+          phone: appState.customer.phoneNumber || ''
+        }
+      }
+    }
+  });
+
+  // If confirmPayment returns without redirecting, an error occurred (e.g. card declined)
+  if (error) {
+    if (errText) errText.textContent = error.message || 'Card payment could not be completed. Please try another card or switch to Cash.';
+    if (errBox) errBox.classList.remove('hidden');
+    if (btn) btn.disabled = false;
+    if (btnText) btnText.textContent = origLabel;
+  }
+}
+
 // Stage 6: Booking Submission & Status Confirmation
 async function submitBooking() {
   const quote = calculateClientPrice(
@@ -1491,6 +1652,25 @@ async function submitBooking() {
   };
 
   try {
+    if (appState.paymentMethod === 'STRIPE_ONLINE') {
+      let bookingRef = stripePaymentBookingRef;
+      if (!bookingRef) {
+        const res = await fetch('/api/bookings', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!data.success || !data.booking) {
+          alert(`Booking Submission Alert: ${data.error || 'Could not register booking.'}`);
+          return;
+        }
+        bookingRef = data.booking.reference;
+      }
+      await initEmbeddedStripePayment(bookingRef, quote.grossTotal);
+      return;
+    }
+
     const res = await fetch('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1499,22 +1679,6 @@ async function submitBooking() {
 
     const data = await res.json();
     if (data.success) {
-      if (appState.paymentMethod === 'STRIPE_ONLINE') {
-        const lang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
-        const checkoutRes = await fetch('/api/stripe/create-checkout-session', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ bookingReference: data.booking.reference, lang })
-        });
-        const checkoutData = await checkoutRes.json();
-        if (checkoutData.success && checkoutData.url) {
-          window.location.href = checkoutData.url;
-          return;
-        }
-        alert(`Stripe Checkout Error: ${checkoutData.error || 'Could not start online checkout.'}`);
-        return;
-      }
-
       renderConfirmationView(data.booking, quote.grossTotal);
       goToStep(4);
     } else {
@@ -1571,6 +1735,28 @@ function renderConfirmationView(booking, overrideTotal = null) {
 async function handleStripeReturnParams() {
   const params = new URLSearchParams(window.location.search);
   const ref = params.get('ref');
+  const piId = params.get('payment_intent');
+
+  if (params.get('stripe_return') === '1' && (piId || ref)) {
+    try {
+      const res = await fetch(`/api/stripe/payment-intent-status?payment_intent=${encodeURIComponent(piId || '')}&ref=${encodeURIComponent(ref || '')}`);
+      const data = await res.json();
+      if (data.success && data.intentStatus === 'succeeded' && data.booking) {
+        renderConfirmationView(data.booking);
+        goToStep(4, false);
+        return;
+      }
+      goToStep(3, false);
+      const errBox = document.getElementById('step3-error');
+      const errText = document.getElementById('step3-error-text');
+      if (errBox && errText) {
+        errText.textContent = data.lastPaymentError || ((window.PETRANS_I18N && window.PETRANS_I18N.t('stripeCanceledMsg')) || 'Payment could not be completed. Please retry or switch to Cash.');
+        errBox.classList.remove('hidden');
+      }
+    } catch (e) {}
+    return;
+  }
+
   if (params.get('stripe_success') === '1' && ref) {
     try {
       const sid = params.get('session_id') || '';
@@ -1586,7 +1772,7 @@ async function handleStripeReturnParams() {
     const errBox = document.getElementById('step3-error');
     const errText = document.getElementById('step3-error-text');
     if (errBox && errText) {
-      errText.textContent = (window.PETRANS_I18N && window.PETRANS_I18N.t('stripeCanceledMsg')) || 'Online payment was canceled. You can retry Stripe or choose Card/Cash in vehicle.';
+      errText.textContent = (window.PETRANS_I18N && window.PETRANS_I18N.t('stripeCanceledMsg')) || 'Online payment was canceled. You can retry Stripe or choose Cash to Driver (-5%).';
       errBox.classList.remove('hidden');
     }
   }
