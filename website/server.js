@@ -251,7 +251,7 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     skiEquipmentCount: parseInt(data.skiEquipmentCount) || 0,
     specialRequests: data.specialRequests || '',
     vehicleCategory,
-    paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CARD',
+    paymentMethod: data.paymentMethod || 'PAY_TO_DRIVER_CASH',
     paymentStatus: data.paymentMethod === 'STRIPE_ONLINE' ? 'PENDING_ONLINE_PAYMENT' : 'UNPAID',
     pricing: quote
   };
@@ -764,7 +764,7 @@ const AI_TOOLS = [
           distanceKm: { type: 'number' },
           tourHours: { type: 'number' },
           intermediateStopsCount: { type: 'number' },
-          paymentMethod: { type: 'string', enum: ['PAY_TO_DRIVER_CARD', 'PAY_TO_DRIVER_CASH'] }
+          paymentMethod: { type: 'string', enum: ['STRIPE_ONLINE', 'PAY_TO_DRIVER_CASH'] }
         },
         required: ['serviceType', 'vehicleCategory']
       }
@@ -789,7 +789,7 @@ const AI_TOOLS = [
           flightNumber: { type: 'string' },
           childSeatsCount: { type: 'number' },
           skiEquipmentCount: { type: 'number' },
-          paymentMethod: { type: 'string', enum: ['PAY_TO_DRIVER_CARD', 'PAY_TO_DRIVER_CASH'] },
+          paymentMethod: { type: 'string', enum: ['STRIPE_ONLINE', 'PAY_TO_DRIVER_CASH'] },
           fullName: { type: 'string' },
           phoneNumber: { type: 'string' },
           email: { type: 'string' },
@@ -869,7 +869,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
       vehicleCategory: args.vehicleCategory,
       tourKey: args.tourKey,
       tourHours: args.tourHours || 8,
-      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CARD'
+      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CASH'
     });
     return { ok: true, quote };
   }
@@ -889,7 +889,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
       childSeatsCount: args.childSeatsCount || 0,
       skiEquipmentCount: args.skiEquipmentCount || 0,
       specialRequests: args.specialRequests || '',
-      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CARD',
+      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CASH',
       customer: {
         fullName: args.fullName,
         phoneNumber: args.phoneNumber,
@@ -940,7 +940,7 @@ Key Facts:
   4) Renault (or similar van) (Standard Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 500), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 600), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
-- Payment Options: We accept Visa, Mastercard, and Debit Card (online payment gateway coming soon; every vehicle carries a card terminal), OR Cash paid directly to the driver with an automatic 5% Cash Discount! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CARD or PAY_TO_DRIVER_CASH).
+- Payment Options: Only two options: (1) Online Credit/Debit Card via Stripe Checkout (Visa, Mastercard, Debit Card) OR (2) Cash paid directly to the driver with an automatic 5% Cash Discount (recommended for best value)! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CASH or STRIPE_ONLINE).
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:

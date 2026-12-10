@@ -124,7 +124,7 @@ const DEFAULT_STATE = {
     email: '',
     phoneNumber: ''
   },
-  paymentMethod: 'PAY_TO_DRIVER_CARD'
+  paymentMethod: 'PAY_TO_DRIVER_CASH'
 };
 
 const STORAGE_KEY = 'petrans_booking_state';

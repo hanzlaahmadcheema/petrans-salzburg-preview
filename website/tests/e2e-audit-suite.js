@@ -418,7 +418,7 @@ async function runAll() {
         commChannel: 'WHATSAPP_EMAIL',
         specialRequests: 'Child seat requested. Automated verification test.'
       },
-      paymentMethod: 'PAY_TO_DRIVER_CARD'
+      paymentMethod: 'STRIPE_ONLINE'
     };
 
     const res = await fetchUrl('/api/bookings', {
@@ -767,6 +767,16 @@ async function runAll() {
     assert.strictEqual(statusRes.status, 200);
     const statusJson = JSON.parse(statusRes.body);
     assert.strictEqual(statusJson.booking.paymentStatus, 'PAID_TEST_MODE');
+  });
+
+  runTest('Booking UI has exactly 2 payment options (PAY_TO_DRIVER_CASH + STRIPE_ONLINE)', () => {
+    for (const rel of ['booking.html', 'de/booking.html']) {
+      const html = fs.readFileSync(path.join(publicDir, rel), 'utf8');
+      const radios = [...html.matchAll(/name="payment-method"\s+value="([^"]+)"/g)].map(m => m[1]);
+      assert.deepStrictEqual(radios, ['PAY_TO_DRIVER_CASH', 'STRIPE_ONLINE'], `Unexpected payment radios on ${rel}: ${radios.join(', ')}`);
+      assert.strictEqual(html.includes('coming soon'), false, `Stale "coming soon" found on ${rel}`);
+      assert.strictEqual(html.includes('TEST MODE') || html.includes('TESTMODUS'), false, `Unexpected test mode badge on ${rel}`);
+    }
   });
 
   // -------------------------------------------------------------

@@ -143,7 +143,7 @@ const appState = {
     billingStreet: '',
     specialRequests: ''
   },
-  paymentMethod: 'PAY_TO_DRIVER_CARD',
+  paymentMethod: 'PAY_TO_DRIVER_CASH',
   currentQuote: null
 };
 

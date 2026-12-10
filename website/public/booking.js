@@ -182,7 +182,7 @@ const appState = {
     billingStreet: '',
     specialRequests: ''
   },
-  paymentMethod: 'PAY_TO_DRIVER_CARD',
+  paymentMethod: 'PAY_TO_DRIVER_CASH',
   currentQuote: null
 };
 
@@ -601,12 +601,13 @@ function setupBookingEventListeners() {
   document.querySelectorAll('.payment-option-card').forEach(card => {
     card.addEventListener('click', () => {
       document.querySelectorAll('.payment-option-card').forEach(c => {
-        c.classList.remove('active', 'border-gold', 'bg-gold/10');
+        c.classList.remove('active', 'border-gold', 'bg-gold/10', 'border-emerald-500/70', 'bg-emerald-500/10', 'shadow-sm', 'shadow-emerald-950/40');
         c.classList.add('border-slate-700', 'bg-midnight');
       });
-      card.classList.add('active', 'border-gold', 'bg-gold/10');
-      card.classList.remove('border-slate-700', 'bg-midnight');
       const radio = card.querySelector('input[type="radio"]');
+      const isCash = radio && radio.value === 'PAY_TO_DRIVER_CASH';
+      card.classList.add('active', ...(isCash ? ['border-emerald-500/70', 'bg-emerald-500/10', 'shadow-sm', 'shadow-emerald-950/40'] : ['border-gold', 'bg-gold/10']));
+      card.classList.remove('border-slate-700', 'bg-midnight');
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
