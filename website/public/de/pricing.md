@@ -11,10 +11,11 @@ Währung: EUR (Brutto, inklusive 20 % österreichische MwSt., Autobahn-Vignette 
 | 2 | Mercedes-Benz Vito (oder ähnlicher Van) | Premium-Van | €2.60 / km | 8 | 8 große Koffer + 8 Handgepäckstücke |
 | 3 | Mercedes-Benz E-Class | Premium-Limousine | €2.50 / km | 3 | 2 große Koffer + 2 Handgepäckstücke |
 | 4 | Renault (oder ähnlicher Van) | Standard-Van | €2.50 / km | 8 | 8 große Koffer + 8 Handgepäckstücke |
+| 5 | Sprinter (oder ähnlicher Kleinbus) | Gruppen-Minibus | €3.50 / km | 12 | 12 große Koffer + 12 Handgepäckstücke |
 
 ## Distanzberechnung & Tarifregeln
 - Verbindlicher Mindestpreis: **€45.00** (gilt für Kurzstrecken wie Flughafen Salzburg SZG nach Salzburg Altstadt / Zentrum).
-- Langstrecken-Staffeltarif: Die ersten 150 km werden zum Fahrzeugtarif (€2.50–€2.80/km) berechnet; jeder weitere Kilometer ab 150 km kostet **€2.20 / km**.
+- Langstrecken-Staffeltarif: Die ersten 150 km werden zum Fahrzeugtarif (€2.50–€3.50/km) berechnet; jeder weitere Kilometer ab 150 km kostet **€2.20 / km**.
 - Zwischenstopp unterwegs: **€20.00** pro Halt.
 - Rückfahrt-Rabatt: **5 % Rabatt** auf die Rückfahrt.
 - Barzahlungsrabatt: **5 % Rabatt** auf den Gesamtpreis bei direkter Barzahlung beim Fahrer.

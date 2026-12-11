@@ -94,6 +94,20 @@ const VEHICLES_DB = {
     image: '/images/renault-traffic-updated.png',
     peek: '/images/renault-traffic-updated.png',
     description: IS_DE_PAGE ? 'Geräumiger 8-Sitzer-Van für Familien, Urlaubsgepäck und Skiausrüstung.' : 'Spacious 8-passenger standard van ideal for families, airport luggage, and ski gear.'
+  },
+  'SPRINTER': {
+    slug: 'sprinter',
+    name: IS_DE_PAGE ? 'Sprinter (oder ähnlicher Kleinbus)' : 'Sprinter (or similar)',
+    badge: IS_DE_PAGE ? 'Gruppen-Minibus' : 'Group Minibus',
+    subtitle: IS_DE_PAGE ? 'Geräumiger 12-Sitzer Gruppen-Minibus' : 'Spacious 12-Passenger Group Minibus',
+    ratePerKm: 3.50,
+    baseFloor: 45.00,
+    maxPax: 12,
+    maxLuggage: 12,
+    maxCabin: 12,
+    image: '/images/sprinter-car.png',
+    peek: '/images/sprinter-car.png',
+    description: IS_DE_PAGE ? 'Geräumiger 12-Sitzer Minibus ideal für große Gruppen, Events und umfangreiches Skigepäck.' : 'Spacious 12-passenger minibus ideal for larger groups, corporate travel, and ski equipment.'
   }
 };
 
@@ -182,6 +196,7 @@ class BookingStateManager {
       else if (clean === 'vito' || clean === 'vito_tourer') this.state.vehicleCategory = 'VITO';
       else if (clean === 'e_class' || clean === 'eclass') this.state.vehicleCategory = 'E_CLASS';
       else if (clean === 'renault') this.state.vehicleCategory = 'RENAULT';
+      else if (clean === 'sprinter') this.state.vehicleCategory = 'SPRINTER';
     }
 
     // Service Type

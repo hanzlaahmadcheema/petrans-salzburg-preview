@@ -72,7 +72,8 @@
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz V-Class (Luxury Van, Max 6 Guests)" }, "price": "2.80", "priceCurrency": "EUR" },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz Vito or similar van (Premium Van, Max 8 Guests)" }, "price": "2.60", "priceCurrency": "EUR" },
         { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz E-Class (Premium Car, Max 3 Guests)" }, "price": "2.50", "priceCurrency": "EUR" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Renault or similar van (Standard Van, Max 8 Guests)" }, "price": "2.50", "priceCurrency": "EUR" }
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Renault or similar van (Standard Van, Max 8 Guests)" }, "price": "2.50", "priceCurrency": "EUR" },
+        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sprinter or similar minibus (Group Minibus, Max 12 Guests)" }, "price": "3.50", "priceCurrency": "EUR" }
       ]
     }
   }
@@ -357,6 +358,7 @@
               <option value="6|vito">1–8 Guests (Vito or similar • Premium Van)</option>
               <option value="2|e-class">1–3 Guests (E-Class • Premium Car)</option>
               <option value="6|renault">1–8 Guests (Renault or similar • Standard Van)</option>
+              <option value="12|sprinter">1–12 Guests (Sprinter or similar • Group Minibus)</option>
             </select>
           </div>
           <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
@@ -388,6 +390,7 @@
               <option value="6|vito">1–8 Guests (Vito or similar • Premium Van)</option>
               <option value="2|e-class">1–3 Guests (E-Class • Premium Car)</option>
               <option value="6|renault">1–8 Guests (Renault or similar • Standard Van)</option>
+              <option value="12|sprinter">1–12 Guests (Sprinter or similar • Group Minibus)</option>
             </select>
           </div>
           <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
@@ -780,6 +783,12 @@
             <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
             <span class="hidden sm:inline">Renault Van</span>
             <span class="sm:hidden">Renault</span>
+          </button>
+
+          <button type="button" class="fleet-tab flex-1 py-2 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-sm font-semibold font-outfit text-slate-300 hover:text-gold transition-all duration-300 flex items-center justify-center gap-1 sm:gap-1.5 min-h-[44px]" role="tab" aria-selected="false" data-index="4" data-vehicle="sprinter" onclick="switchFleetVehicle(4)">
+            <iconify-icon icon="lucide:car" width="16" height="16"></iconify-icon>
+            <span class="hidden sm:inline">Sprinter</span>
+            <span class="sm:hidden">Sprinter</span>
           </button>
         </div>
       </div>

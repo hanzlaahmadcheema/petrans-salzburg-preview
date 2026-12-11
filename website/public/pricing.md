@@ -11,10 +11,11 @@ Currency: EUR (gross, inclusive of 20% Austrian VAT, highway vignettes, and road
 | 2 | Mercedes-Benz Vito (or similar van) | Premium Van | €2.60 / km | 8 | 8 large suitcases + 8 cabin bags |
 | 3 | Mercedes-Benz E-Class | Premium Car | €2.50 / km | 3 | 2 large suitcases + 2 cabin bags |
 | 4 | Renault (or similar van) | Standard Van | €2.50 / km | 8 | 8 large suitcases + 8 cabin bags |
+| 5 | Sprinter (or similar) | Group Minibus | €3.50 / km | 12 | 12 large suitcases + 12 cabin bags |
 
 ## Distance Calculation & Fare Rules
 - Mandatory minimum base floor: **€45.00** (applies to short journeys such as Salzburg Airport SZG to Salzburg Old Town / City Center).
-- Long-distance degressive rate: First 150 km billed at the vehicle rate (€2.50–€2.80/km); every km beyond 150 km billed at **€2.20 / km**.
+- Long-distance degressive rate: First 150 km billed at the vehicle rate (€2.50–€3.50/km); every km beyond 150 km billed at **€2.20 / km**.
 - Intermediate en-route stop: **€20.00** per stop.
 - Return trip discount: **5% off** the return leg.
 - Cash payment discount: **5% off** total fare when paying cash directly to the driver.

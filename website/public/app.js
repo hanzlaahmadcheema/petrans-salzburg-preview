@@ -104,6 +104,14 @@ const VEHICLE_META = {
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
+  },
+  'SPRINTER': {
+    name: 'Sprinter (or similar)',
+    subtitle: 'Group Minibus',
+    ratePerKm: 3.50,
+    maxPax: 12,
+    maxLuggage: 12,
+    maxCabin: 12
   }
 };
 
@@ -362,7 +370,25 @@ const FLEET_VEHICLES = [
     amenity6: { icon: 'lucide:users', text: 'Up to 8 Guests' },
     poster: '/images/renault-traffic-updated.png',
     pngFallback: '/images/renault-traffic-updated.png',
-    indicator: '04 / 04 • Renault or similar van (€2.50/km)'
+    indicator: '04 / 05 • Renault or similar van (€2.50/km)'
+  },
+  {
+    category: 'SPRINTER',
+    slug: 'sprinter',
+    badge: 'Group Minibus',
+    name: 'Sprinter (or similar)',
+    subtitle: 'Spacious 12-Passenger Group Minibus • €3.50 / km',
+    ratePerKm: 3.50,
+    baseFloor: 45.00,
+    pax: 'Max 12 Passengers',
+    luggage: '12 Large Suitcases',
+    amenity3: { icon: 'lucide:shield-check', text: 'Free Child Seats' },
+    amenity4: { icon: 'lucide:snowflake', text: 'Free Ski Equipment', sky: true },
+    amenity5: { icon: 'lucide:wifi', text: 'High-Speed Wi-Fi' },
+    amenity6: { icon: 'lucide:users', text: 'Up to 12 Guests' },
+    poster: '/images/sprinter-car.png',
+    pngFallback: '/images/sprinter-car.png',
+    indicator: '05 / 05 • Sprinter or similar (€3.50/km)'
   }
 ];
 
@@ -1144,7 +1170,8 @@ function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCatego
     'V_CLASS': 2.80, // Mercedes V-Class (Luxury Van)
     'VITO':    2.60, // Mercedes Vito or similar van (Premium Van)
     'E_CLASS': 2.50, // Mercedes E-Class (Premium Car)
-    'RENAULT': 2.50  // Renault or similar van (Standard Van)
+    'RENAULT': 2.50, // Renault or similar van (Standard Van)
+    'SPRINTER': 3.50 // Sprinter or similar (Group Minibus)
   };
 
   const ratePerKm = VEHICLE_RATES[vehicleCategory] || 2.80;
@@ -1455,7 +1482,7 @@ function checkCapacityWarning() {
     if (eclassWarn) eclassWarn.classList.add('hidden');
   }
 
-  if (appState.passengerCount > 8 || appState.largeLuggageCount > 8) {
+  if (appState.passengerCount > 12 || appState.largeLuggageCount > 12) {
     if (fleetMaxWarn) fleetMaxWarn.classList.remove('hidden');
   } else {
     if (fleetMaxWarn) fleetMaxWarn.classList.add('hidden');
@@ -1722,9 +1749,8 @@ function setQuickRoute(destName, km) {
 
 // Stepper Adjusters
 function adjustPax(delta) {
-  const max = appState.vehicleCategory === 'E_CLASS' ? 3 : 8;
   const newVal = appState.passengerCount + delta;
-  if (newVal >= 1 && newVal <= 8) {
+  if (newVal >= 1 && newVal <= 12) {
     appState.passengerCount = newVal;
     const countEl = document.getElementById('step2-pax-count');
     if (countEl) countEl.textContent = newVal;
@@ -1737,7 +1763,7 @@ function adjustPax(delta) {
 
 function adjustLuggage(delta) {
   const newVal = appState.largeLuggageCount + delta;
-  if (newVal >= 0 && newVal <= 8) {
+  if (newVal >= 0 && newVal <= 12) {
     appState.largeLuggageCount = newVal;
     const countEl = document.getElementById('step2-luggage-count');
     if (countEl) countEl.textContent = newVal;
@@ -1750,7 +1776,7 @@ function adjustLuggage(delta) {
 
 function adjustCabin(delta) {
   const newVal = appState.cabinBagsCount + delta;
-  if (newVal >= 0 && newVal <= 8) {
+  if (newVal >= 0 && newVal <= 12) {
     appState.cabinBagsCount = newVal;
     const countEl = document.getElementById('step2-cabin-count');
     if (countEl) countEl.textContent = newVal;

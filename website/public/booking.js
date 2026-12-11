@@ -140,6 +140,14 @@ const VEHICLE_META = {
     maxPax: 8,
     maxLuggage: 8,
     maxCabin: 8
+  },
+  'SPRINTER': {
+    name: 'Sprinter (or similar)',
+    subtitle: 'Group Minibus (€3.50/km)',
+    ratePerKm: 3.50,
+    maxPax: 12,
+    maxLuggage: 12,
+    maxCabin: 12
   }
 };
 
@@ -996,7 +1004,7 @@ function checkCapacityWarning() {
     if (eclassWarn) eclassWarn.classList.add('hidden');
   }
 
-  const maxForCurrent = appState.vehicleCategory === 'V_CLASS' ? 6 : 8;
+  const maxForCurrent = appState.vehicleCategory === 'V_CLASS' ? 6 : appState.vehicleCategory === 'SPRINTER' ? 12 : 8;
   if (appState.passengerCount > maxForCurrent || appState.largeLuggageCount > maxForCurrent) {
     if (fleetMaxWarn) fleetMaxWarn.classList.remove('hidden');
   } else {
@@ -1385,7 +1393,7 @@ function updateStep5Summary() {
 // Counter Adjustments
 function adjustPax(delta) {
   const newVal = appState.passengerCount + delta;
-  if (newVal >= 1 && newVal <= 8) {
+  if (newVal >= 1 && newVal <= 12) {
     appState.passengerCount = newVal;
     const countEl = document.getElementById('step2-pax-count');
     if (countEl) countEl.textContent = newVal;
@@ -1398,7 +1406,7 @@ function adjustPax(delta) {
 
 function adjustLuggage(delta) {
   const newVal = appState.largeLuggageCount + delta;
-  if (newVal >= 0 && newVal <= 8) {
+  if (newVal >= 0 && newVal <= 12) {
     appState.largeLuggageCount = newVal;
     const countEl = document.getElementById('step2-luggage-count');
     if (countEl) countEl.textContent = newVal;
@@ -1411,7 +1419,7 @@ function adjustLuggage(delta) {
 
 function adjustCabin(delta) {
   const newVal = appState.cabinBagsCount + delta;
-  if (newVal >= 0 && newVal <= 8) {
+  if (newVal >= 0 && newVal <= 12) {
     appState.cabinBagsCount = newVal;
     const countEl = document.getElementById('step2-cabin-count');
     if (countEl) countEl.textContent = newVal;

@@ -17,6 +17,7 @@
 - Mercedes-Benz Vito or similar van (Premium Van): €2.60 / km — max 8 passengers, 8 large suitcases, 4MATIC AWD
 - Mercedes-Benz E-Class (Premium Car / Premium-Limousine): €2.50 / km — max 3 passengers, 2 large + 2 cabin bags
 - Renault or similar van (Standard Van): €2.50 / km — max 8 passengers, 8 large suitcases
+- Sprinter or similar (Group Minibus): €3.50 / km — max 12 passengers, 12 large suitcases
 
 ## Key Pricing & Policies
 - Minimum base floor: €45.00 (covers Salzburg Airport SZG <-> Salzburg City Center / Old Town)

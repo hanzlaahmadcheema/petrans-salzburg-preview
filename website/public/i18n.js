@@ -225,11 +225,23 @@
       subtitle: 'Geräumiger 8-Sitzer Gruppen-Van • €2.50 / km',
       pax: 'Max. 8 Fahrgäste',
       luggage: '8 große Koffer',
-      indicator: '04 / 04 • Renault (oder ähnlich) (€2.50/km)',
+      indicator: '04 / 05 • Renault (oder ähnlich) (€2.50/km)',
       am3: 'Gratis Kindersitze',
       am4: 'Gratis Skiausrüstung',
       am5: 'High-Speed WLAN',
       am6: 'Bis zu 8 Gäste'
+    },
+    'SPRINTER': {
+      name: 'Sprinter (oder ähnlicher Kleinbus)',
+      badge: 'Gruppen-Minibus',
+      subtitle: 'Geräumiger 12-Sitzer Gruppen-Minibus • €3.50 / km',
+      pax: 'Max. 12 Fahrgäste',
+      luggage: '12 große Koffer',
+      indicator: '05 / 05 • Sprinter (oder ähnlich) (€3.50/km)',
+      am3: 'Gratis Kindersitze',
+      am4: 'Gratis Skiausrüstung',
+      am5: 'High-Speed WLAN',
+      am6: 'Bis zu 12 Gäste'
     }
   };
 

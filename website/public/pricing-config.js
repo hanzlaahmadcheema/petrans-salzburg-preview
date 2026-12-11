@@ -12,7 +12,8 @@ const PETRANS_PRICING = {
     'V_CLASS': 2.80,
     'VITO':    2.60,
     'E_CLASS': 2.50,
-    'RENAULT': 2.50
+    'RENAULT': 2.50,
+    'SPRINTER': 3.50 // Provisional rate
   },
 
   // Mandatory Minimum Fare Floor for short journeys (< 16-18 km)
@@ -43,6 +44,7 @@ const PETRANS_PRICING = {
     V_CLASS: 85.0,
     VITO: 85.0,
     RENAULT: 75.0,
+    SPRINTER: 110.0,
     minHours: 4,
     includedKmPerHour: 25,
     extraKmRate: 2.40
@@ -96,6 +98,17 @@ const PETRANS_PRICING = {
       maxLargeLuggage: 8,
       maxCabinBags: 8,
       slug: 'renault'
+    },
+    'SPRINTER': {
+      name: 'Sprinter (or similar)',
+      subtitle: 'Group Minibus',
+      badge: 'Group Minibus',
+      ratePerKm: 3.50,
+      baseFloor: 45.0,
+      maxPassengers: 12,
+      maxLargeLuggage: 12,
+      maxCabinBags: 12,
+      slug: 'sprinter'
     }
   },
 

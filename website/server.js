@@ -209,14 +209,25 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
       err.statusCode = 422;
       throw err;
     }
+  } else if (vehicleCategory === 'SPRINTER') {
+    if (passengers > 12) {
+      const err = new Error('Capacity exceeded: Maximum 12 passengers allowed per Sprinter.');
+      err.statusCode = 422;
+      throw err;
+    }
+    if (luggage > 12) {
+      const err = new Error('Luggage limit exceeded: Maximum 12 large suitcases allowed in Sprinter.');
+      err.statusCode = 422;
+      throw err;
+    }
   } else {
     if (passengers > 8) {
-      const err = new Error('Capacity exceeded: Maximum 8 passengers allowed per Vito or Renault van.');
+      const err = new Error('Capacity exceeded: Maximum 8 passengers allowed per Vito or Renault van. Please select Sprinter for 9-12 passengers.');
       err.statusCode = 422;
       throw err;
     }
     if (luggage > 8) {
-      const err = new Error('Luggage limit exceeded: Maximum 8 large suitcases allowed in our minivans.');
+      const err = new Error('Luggage limit exceeded: Maximum 8 large suitcases allowed in our minivans. Please select Sprinter for up to 12 suitcases.');
       err.statusCode = 422;
       throw err;
     }
@@ -674,6 +685,16 @@ const AI_VEHICLE_CARDS = [
     image: '/images/renault-traffic-updated.png',
     actionLabel: 'Choose Renault',
     actionValue: 'I choose Renault (or similar van)'
+  },
+  {
+    type: 'vehicle',
+    id: 'SPRINTER',
+    title: 'Sprinter (or similar)',
+    subtitle: 'Group Minibus • Up to 12 guests • 12 large + 12 cabin bags',
+    priceLabel: '€3.50 / km',
+    image: '/images/sprinter-car.png',
+    actionLabel: 'Choose Sprinter',
+    actionValue: 'I choose Sprinter (or similar)'
   }
 ];
 
@@ -760,6 +781,16 @@ const AI_VEHICLE_CARDS_DE = [
     image: '/images/renault-traffic-updated.png',
     actionLabel: 'Renault Van wählen',
     actionValue: 'Ich wähle Renault Standard Van'
+  },
+  {
+    type: 'vehicle',
+    id: 'SPRINTER',
+    title: 'Sprinter (oder ähnlicher Kleinbus)',
+    subtitle: 'Gruppen-Minibus • Max. 12 Passagiere • 12 Koffer',
+    priceLabel: '€3.50 / km',
+    image: '/images/sprinter-car.png',
+    actionLabel: 'Sprinter wählen',
+    actionValue: 'Ich wähle Sprinter Gruppen-Minibus'
   }
 ];
 
@@ -872,7 +903,7 @@ const AI_TOOLS = [
         type: 'object',
         properties: {
           serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
-          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT', 'SPRINTER'] },
           pickupAddress: { type: 'string' },
           dropoffAddress: { type: 'string' },
           tourKey: { type: 'string' },
@@ -894,7 +925,7 @@ const AI_TOOLS = [
         type: 'object',
         properties: {
           serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
-          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT'] },
+          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT', 'SPRINTER'] },
           pickupAddress: { type: 'string' },
           dropoffAddress: { type: 'string' },
           tourKey: { type: 'string' },
@@ -935,7 +966,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
           { label: 'Select V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
           { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
         ];
-    return { ok: true, shown: ['V_CLASS', 'VITO', 'E_CLASS', 'RENAULT'] };
+    return { ok: true, shown: ['V_CLASS', 'VITO', 'E_CLASS', 'RENAULT', 'SPRINTER'] };
   }
   if (name === 'show_destination_suggestions') {
     const isDe = context.lang === 'de';
@@ -1053,6 +1084,7 @@ Key Facts:
   2) Mercedes-Benz Vito (or similar van) (Premium Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.60/km.
   3) Mercedes-Benz E-Class (Premium Car): max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km.
   4) Renault (or similar van) (Standard Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
+  5) Sprinter (or similar) (Group Minibus): max 12 pax, 12 large + 12 cabin bags, EUR 3.50/km.
 - Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 500), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 600), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
 - Payment Options: Only two options: (1) Online Credit/Debit Card via Stripe Checkout (Visa, Mastercard, Debit Card) OR (2) Cash paid directly to the driver with an automatic 5% Cash Discount (recommended for best value)! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CASH or STRIPE_ONLINE).
@@ -1076,6 +1108,7 @@ async function tryDirectBookingFromChat(rawMessage, text, lang, history = []) {
   if (userAllText.includes('v-class') || userAllText.includes('v class')) vehicleCategory = 'V_CLASS';
   else if (userAllText.includes('e-class') || userAllText.includes('e class')) vehicleCategory = 'E_CLASS';
   else if (userAllText.includes('renault')) vehicleCategory = 'RENAULT';
+  else if (userAllText.includes('sprinter')) vehicleCategory = 'SPRINTER';
   else if (userAllText.includes('vito')) vehicleCategory = 'VITO';
 
   let serviceType = 'ONE_WAY';
