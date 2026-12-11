@@ -1749,20 +1749,21 @@
                               "kind": "point"
                             },
                             "xf": [
-                              0.999998504341025,
+                              1.133233496185155,
                               0.0,
                               0.0,
-                              0.999998504341025,
+                              1.133233496185155,
                               11.0987279266119,
-                              120.88673919439316
+                              121.39805245789353
                             ],
                             "runs": [
                               {
-                                "text": "petranstaxisalzburg.com",
+                                "text": "www.petranstaxisalzburg.com",
                                 "style": {
                                   "font_family": "Outfit",
                                   "font_style": "ExtraBold",
-                                  "size": 3.83768,
+                                  "size": 3.794451906403443,
+                                  "leading": 4.588639514720443,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -1810,16 +1811,17 @@
                               0.0,
                               0.0,
                               0.999998504341025,
-                              67.4645686224103,
-                              120.88673919439316
+                              77.4645686224103,
+                              121.88673919439316
                             ],
                             "runs": [
                               {
                                 "text": "info@petranstaxisalzburg.com",
                                 "style": {
                                   "font_family": "Plus Jakarta Sans",
-                                  "font_style": "Bold",
-                                  "size": 3.5978250000000003,
+                                  "font_style": "ExtraBold",
+                                  "size": 4.300006431343212,
+                                  "leading": 5.2000077774383024,
                                   "tracking": 0.0,
                                   "baseline_shift": 0.0,
                                   "h_scale": 100.0,
@@ -4119,7 +4121,28 @@
     },
     "raster_effects_ppi": 72.0,
     "images": {},
-    "next_id": 54
+    "next_id": 54,
+    "metadata": {
+      "author": "",
+      "authorTitle": "",
+      "description": "",
+      "keywords": [],
+      "rating": 0,
+      "copyrightStatus": "unknown",
+      "copyrightNotice": "",
+      "copyrightUrl": "",
+      "created": 1797000970,
+      "modified": 1797000970
+    },
+    "last_view": {
+      "name": "",
+      "center": {
+        "x": 126.59449512616465,
+        "y": 32.53148155251891
+      },
+      "zoom": 2.0627316449836974,
+      "rotation": 0.0
+    }
   },
   "images": {
     "img-0bd45e3fbfb50866": {
