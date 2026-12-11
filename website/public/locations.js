@@ -1,4 +1,4 @@
-// PETRANS Taxi & Tour Salzburg — Custom Locations, Nominatim Search, Leaflet Map & OSRM Routing
+// PETRANS Taxi & Tour Salzburg — Custom Locations, Photon Search, Leaflet Map & OSRM Routing
 // Zero API keys, zero billing, graceful offline/timeout fallbacks.
 
 (function (global) {
@@ -282,17 +282,24 @@
     }
   }
 
-  function formatNominatimResult(item) {
-    const addr = item.address || {};
-    const primary = item.name || addr.amenity || addr.hotel || addr.tourism || addr.road || item.display_name.split(',')[0];
-    const parts = item.display_name.split(',').map((s) => s.trim()).filter(Boolean);
-    const secondary = parts.slice(1, 4).join(', ');
+  function formatPhotonFeature(feature) {
+    const props = feature?.properties || {};
+    const coords = feature?.geometry?.coordinates || [];
+    const streetAddress = [props.street, props.housenumber].filter(Boolean).join(' ');
+    const cityAddress = [props.postcode, props.city || props.locality || props.district].filter(Boolean).join(' ');
+    const primary = props.name || streetAddress || props.city || props.locality || props.district || props.state || props.country || 'Address';
+    const secondary = [
+      streetAddress && streetAddress !== primary ? streetAddress : '',
+      cityAddress,
+      props.state,
+      props.country
+    ].filter((part, index, parts) => part && parts.indexOf(part) === index && part !== primary).join(', ');
     return {
-      label: secondary ? `${primary}, ${secondary}` : item.display_name,
+      label: secondary ? `${primary}, ${secondary}` : primary,
       shortName: primary,
-      fullAddress: secondary || item.display_name,
-      lat: parseFloat(item.lat),
-      lng: parseFloat(item.lon),
+      fullAddress: secondary || primary,
+      lat: Number(coords[1]),
+      lng: Number(coords[0]),
       source: 'search'
     };
   }
@@ -307,19 +314,17 @@
 
     try {
       const params = new URLSearchParams({
-        format: 'jsonv2',
-        addressdetails: '1',
         limit: '5',
-        viewbox: '12.7,47.95,13.2,47.6',
-        bounded: '0',
+        lat: String(SALZBURG_CENTER.lat),
+        lon: String(SALZBURG_CENTER.lng),
+        zoom: '12',
+        lang: (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en',
         q
       });
-      const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/search?${params.toString()}`, {
-        headers: { 'Accept-Language': (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de,en' : 'en,de' }
-      });
+      const res = await fetchWithTimeout(`https://photon.komoot.io/api/?${params.toString()}`);
       if (!res.ok) return [];
       const data = await res.json();
-      const formatted = Array.isArray(data) ? data.map(formatNominatimResult) : [];
+      const formatted = Array.isArray(data.features) ? data.features.map(formatPhotonFeature) : [];
       searchCache.set(cacheKey, formatted);
       return formatted;
     } catch {
@@ -341,22 +346,18 @@
     const fallbackLabel = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     try {
       const params = new URLSearchParams({
-        format: 'jsonv2',
         lat: String(lat),
         lon: String(lng),
-        addressdetails: '1'
+        lang: (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en'
       });
-      const res = await fetchWithTimeout(`https://nominatim.openstreetmap.org/reverse?${params.toString()}`, {
-        headers: { 'Accept-Language': (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de,en' : 'en,de' }
-      });
+      const res = await fetchWithTimeout(`https://photon.komoot.io/reverse?${params.toString()}`);
       if (!res.ok) {
         return { label: fallbackLabel, lat, lng, source: 'pin' };
       }
       const data = await res.json();
-      if (data && data.display_name) {
-        const parts = data.display_name.split(',').map((s) => s.trim()).filter(Boolean);
-        const label = parts.slice(0, 3).join(', ') || data.display_name;
-        return { label, lat, lng, source: 'pin' };
+      if (data?.features?.length) {
+        const result = formatPhotonFeature(data.features[0]);
+        return { ...result, lat, lng, source: 'pin' };
       }
       return { label: fallbackLabel, lat, lng, source: 'pin' };
     } catch {
