@@ -73,6 +73,13 @@
       stripeCanceledMsg: 'Online payment was canceled. You can retry Stripe or choose Cash to Driver (-5%).',
       stripePayBtn: (amt) => `Pay €${amt} & Confirm`,
       stripeProcessing: 'Processing payment...',
+      locSecPickup: 'Popular Pickup Locations',
+      locSecTransfer: 'Popular Destinations',
+      locSecTour: 'Tour Destinations',
+      locSecSearch: 'Matching Addresses',
+      locBadgePickup: 'Pickup',
+      locBadgeTransfer: 'Transfer',
+      locBadgeTour: 'Tour',
       charsLeft: (n) => `${n} characters left`,
       months: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
       selectDate: 'Select Date',
@@ -164,7 +171,14 @@
       stripeLivePaidBadge: 'Online bezahlt (Stripe)',
       stripeCanceledMsg: 'Die Online-Zahlung wurde abgebrochen. Sie können erneut per Stripe zahlen oder bar beim Fahrer zahlen (-5 %).',
       stripePayBtn: (amt) => `€${amt} bezahlen & buchen`,
-      stripeProcessing: 'Zahlung wird verarbeitet...'
+      stripeProcessing: 'Zahlung wird verarbeitet...',
+      locSecPickup: 'Beliebte Abholorte',
+      locSecTransfer: 'Beliebte Transferziele',
+      locSecTour: 'Tourenziele & Ausflüge',
+      locSecSearch: 'Passende Adressen',
+      locBadgePickup: 'Abholort',
+      locBadgeTransfer: 'Transfer',
+      locBadgeTour: 'Tour'
     }
   };
 

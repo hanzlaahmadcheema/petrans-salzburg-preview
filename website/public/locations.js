@@ -8,37 +8,267 @@
   const REQUEST_TIMEOUT_MS = 8000;
   const searchCache = new Map();
 
-  // Hardcoded coordinates for instant zero-network quick chips & known places
-  const KNOWN_PLACES = {
-    'salzburg airport': { label: 'Salzburg Airport W. A. Mozart (SZG)', lat: 47.7933, lng: 13.0043, source: 'chip', isAirport: true },
-    'szg': { label: 'Salzburg Airport W. A. Mozart (SZG)', lat: 47.7933, lng: 13.0043, source: 'chip', isAirport: true },
-    'salzburg hbf': { label: 'Salzburg Central Train Station (Hbf)', lat: 47.8131, lng: 13.0450, source: 'chip' },
-    'salzburg central': { label: 'Salzburg Central Train Station (Hbf)', lat: 47.8131, lng: 13.0450, source: 'chip' },
-    'salzburg old town': { label: 'Salzburg City Center / Old Town', lat: 47.7989, lng: 13.0473, source: 'chip', isCityCenter: true },
-    'salzburg city center': { label: 'Salzburg City Center / Old Town', lat: 47.7989, lng: 13.0473, source: 'chip', isCityCenter: true },
-    'hallstatt': { label: 'Hallstatt Lahn Terminal', lat: 47.5622, lng: 13.6493, source: 'chip', knownKm: 73, knownDuration: '1h 15m' },
-    'zell am see': { label: 'Zell am See / Kaprun', lat: 47.3235, lng: 12.7968, source: 'chip', knownKm: 85, knownDuration: '1h 30m' },
-    'kaprun': { label: 'Zell am See / Kaprun', lat: 47.2725, lng: 12.7595, source: 'chip', knownKm: 85, knownDuration: '1h 30m' },
-    'munich airport': { label: 'Munich Airport (MUC)', lat: 48.3537, lng: 11.7750, source: 'chip', knownKm: 175, knownDuration: '1h 50m' },
-    'muc': { label: 'Munich Airport (MUC)', lat: 48.3537, lng: 11.7750, source: 'chip', knownKm: 175, knownDuration: '1h 50m' },
-    'vienna': { label: 'Vienna City Center / VIE', lat: 48.2082, lng: 16.3738, source: 'chip', knownKm: 300, knownDuration: '3h 15m' },
-    'prague': { label: 'Prague (Czech Republic)', lat: 50.0755, lng: 14.4378, source: 'chip', knownKm: 375, knownDuration: '4h 15m' },
-    'innsbruck': { label: 'Innsbruck Highlights', lat: 47.2692, lng: 11.4041, source: 'chip', knownKm: 185, knownDuration: '2h 00m' },
-    'bad gastein': { label: 'Bad Gastein Valley', lat: 47.1157, lng: 13.1348, source: 'chip', knownKm: 100, knownDuration: '1h 30m' },
-    'eagles nest': { label: 'Eagles Nest / Berchtesgaden', lat: 47.6111, lng: 13.0419, source: 'chip', knownKm: 30, knownDuration: '35m' },
-    'saalbach': { label: 'Saalbach-Hinterglemm', lat: 47.3917, lng: 12.6367, source: 'chip', knownKm: 92, knownDuration: '1h 35m' },
-    'werfen': { label: 'Werfen Ice Caves & Fortress', lat: 47.4828, lng: 13.1897, source: 'chip', knownKm: 50, knownDuration: '45m' }
-  };
+  // Curated places for instant suggestions, EN/DE matching, and zero-network routing
+  const CURATED_PLACES = [
+    // Popular Pickup Locations
+    {
+      label: 'Salzburg Airport W. A. Mozart (SZG)',
+      shortName: 'Salzburg Airport (SZG)',
+      shortNameDe: 'Flughafen Salzburg (SZG)',
+      fullAddress: 'Innsbrucker Bundesstraße 95, 5020 Salzburg • Arrival Hall',
+      fullAddressDe: 'Innsbrucker Bundesstraße 95, 5020 Salzburg • Ankunftshalle',
+      category: 'pickup',
+      lat: 47.7933,
+      lng: 13.0043,
+      isAirport: true,
+      keywords: ['salzburg airport', 'szg', 'mozart', 'flughafen salzburg', 'arrival', 'terminal']
+    },
+    {
+      label: 'Salzburg Central Train Station (Hbf)',
+      shortName: 'Salzburg Central Station (Hbf)',
+      shortNameDe: 'Salzburg Hauptbahnhof (Hbf)',
+      fullAddress: 'Südtiroler Platz 1, 5020 Salzburg',
+      fullAddressDe: 'Südtiroler Platz 1, 5020 Salzburg',
+      category: 'pickup',
+      lat: 47.8131,
+      lng: 13.0450,
+      keywords: ['salzburg hbf', 'salzburg central', 'train station', 'hauptbahnhof', 'bahnhof']
+    },
+    {
+      label: 'Salzburg City Center / Old Town',
+      shortName: 'Salzburg City Center / Old Town',
+      shortNameDe: 'Salzburg Zentrum / Altstadt',
+      fullAddress: 'Altstadt, 5020 Salzburg • Fixed Base €45.00',
+      fullAddressDe: 'Altstadt, 5020 Salzburg • Mindestpreis €45.00',
+      category: 'pickup',
+      lat: 47.7989,
+      lng: 13.0473,
+      isCityCenter: true,
+      keywords: ['salzburg old town', 'salzburg city center', 'altstadt', 'zentrum', 'mirabell', 'sacher']
+    },
+
+    // Popular Transfer Destinations
+    {
+      label: 'Munich Airport (MUC)',
+      shortName: 'Munich Airport (MUC)',
+      shortNameDe: 'Flughafen München (MUC)',
+      fullAddress: 'Terminal 1 & 2, Munich (~175 km • 1h 50m)',
+      fullAddressDe: 'Terminal 1 & 2, München (ca. 175 km • 1 Std. 50 Min.)',
+      category: 'transfer',
+      lat: 48.3537,
+      lng: 11.7750,
+      knownKm: 175,
+      knownDuration: '1h 50m',
+      keywords: ['munich airport', 'muc', 'flughafen münchen', 'münchen', 'munich']
+    },
+    {
+      label: 'Zell am See / Kaprun',
+      shortName: 'Zell am See / Kaprun',
+      shortNameDe: 'Zell am See / Kaprun',
+      fullAddress: 'Lake Zell & Kitzsteinhorn Glacier (~85 km • 1h 30m)',
+      fullAddressDe: 'Zeller See & Kitzsteinhorn Gletscher (ca. 85 km • 1 Std. 30 Min.)',
+      category: 'transfer',
+      lat: 47.3235,
+      lng: 12.7968,
+      knownKm: 85,
+      knownDuration: '1h 30m',
+      keywords: ['zell am see', 'kaprun', 'kitzsteinhorn', 'glacier']
+    },
+    {
+      label: 'Kitzbühel Ski Arena',
+      shortName: 'Kitzbühel Ski Arena',
+      shortNameDe: 'Skigebiet Kitzbühel',
+      fullAddress: 'Tyrolean Ski Resort (~80 km • 1h 20m)',
+      fullAddressDe: 'Tiroler Skigebiet (ca. 80 km • 1 Std. 20 Min.)',
+      category: 'transfer',
+      lat: 47.4492,
+      lng: 12.3919,
+      knownKm: 80,
+      knownDuration: '1h 20m',
+      keywords: ['kitzbühel', 'kitzbuhel', 'hahnenkamm', 'ski']
+    },
+    {
+      label: 'Vienna City Center / VIE',
+      shortName: 'Vienna City Center / VIE',
+      shortNameDe: 'Wien Zentrum / Flughafen VIE',
+      fullAddress: 'Vienna Ringstraße & VIE Airport (~300 km • 3h 15m)',
+      fullAddressDe: 'Wien Ringstraße & Flughafen VIE (ca. 300 km • 3 Std. 15 Min.)',
+      category: 'transfer',
+      lat: 48.2082,
+      lng: 16.3738,
+      knownKm: 300,
+      knownDuration: '3h 15m',
+      keywords: ['vienna', 'vie', 'wien', 'schwechat']
+    },
+    {
+      label: 'Prague (Czech Republic)',
+      shortName: 'Prague (Czech Republic)',
+      shortNameDe: 'Prag (Tschechien)',
+      fullAddress: 'Prague Old Town & Hotels (~375 km • 4h 15m)',
+      fullAddressDe: 'Prager Altstadt & Hotels (ca. 375 km • 4 Std. 15 Min.)',
+      category: 'transfer',
+      lat: 50.0755,
+      lng: 14.4378,
+      knownKm: 375,
+      knownDuration: '4h 15m',
+      keywords: ['prague', 'praha', 'prag', 'czech']
+    },
+    {
+      label: 'Saalbach-Hinterglemm',
+      shortName: 'Saalbach-Hinterglemm',
+      shortNameDe: 'Saalbach-Hinterglemm',
+      fullAddress: 'Skicircus Alpine Resort (~92 km • 1h 35m)',
+      fullAddressDe: 'Skicircus Alpenresort (ca. 92 km • 1 Std. 35 Min.)',
+      category: 'transfer',
+      lat: 47.3917,
+      lng: 12.6367,
+      knownKm: 92,
+      knownDuration: '1h 35m',
+      keywords: ['saalbach', 'hinterglemm', 'ski']
+    },
+
+    // Popular Tour Destinations
+    {
+      label: 'Hallstatt Lahn Terminal',
+      shortName: 'Hallstatt Heritage Village',
+      shortNameDe: 'Hallstatt Weltkulturerbe',
+      fullAddress: 'UNESCO Salzkammergut Lakes (~73 km • 1h 15m)',
+      fullAddressDe: 'UNESCO Salzkammergut-Seen (ca. 73 km • 1 Std. 15 Min.)',
+      category: 'tour',
+      lat: 47.5622,
+      lng: 13.6493,
+      knownKm: 73,
+      knownDuration: '1h 15m',
+      keywords: ['hallstatt', 'salzkammergut', 'lahn', 'skywalk']
+    },
+    {
+      label: 'Eagles Nest / Berchtesgaden',
+      shortName: "Eagle's Nest & Berchtesgaden",
+      shortNameDe: 'Kehlsteinhaus & Berchtesgaden',
+      fullAddress: 'Kehlsteinhaus & Königssee (~30 km • 35m)',
+      fullAddressDe: 'Kehlsteinhaus & Königssee (ca. 30 km • 35 Min.)',
+      category: 'tour',
+      lat: 47.6111,
+      lng: 13.0419,
+      knownKm: 30,
+      knownDuration: '35m',
+      keywords: ['eagles nest', "eagle's nest", 'kehlsteinhaus', 'berchtesgaden', 'königssee', 'konigssee']
+    },
+    {
+      label: 'Werfen Ice Caves & Fortress',
+      shortName: 'Werfen Ice Caves (Eisriesenwelt)',
+      shortNameDe: 'Eisriesenwelt Werfen & Hohenwerfen',
+      fullAddress: 'Tennengebirge & Hohenwerfen Castle (~50 km • 45m)',
+      fullAddressDe: 'Tennengebirge & Burg Hohenwerfen (ca. 50 km • 45 Min.)',
+      category: 'tour',
+      lat: 47.4828,
+      lng: 13.1897,
+      knownKm: 50,
+      knownDuration: '45m',
+      keywords: ['werfen', 'eisriesenwelt', 'ice caves', 'hohenwerfen']
+    },
+    {
+      label: 'Bad Gastein Valley',
+      shortName: 'Bad Gastein & Thermal Valley',
+      shortNameDe: 'Bad Gastein & Gasteinertal',
+      fullAddress: '341m Waterfall & Felsentherme (~100 km • 1h 30m)',
+      fullAddressDe: '341 m Wasserfall & Felsentherme (ca. 100 km • 1 Std. 30 Min.)',
+      category: 'tour',
+      lat: 47.1157,
+      lng: 13.1348,
+      knownKm: 100,
+      knownDuration: '1h 30m',
+      keywords: ['bad gastein', 'gastein', 'hofgastein', 'thermal']
+    },
+    {
+      label: 'Swarovski Crystal Worlds (Wattens)',
+      shortName: 'Swarovski Crystal Worlds',
+      shortNameDe: 'Swarovski Kristallwelten Wattens',
+      fullAddress: 'Wattens & Hall in Tirol (~165 km • 1h 45m)',
+      fullAddressDe: 'Wattens & Hall in Tirol (ca. 165 km • 1 Std. 45 Min.)',
+      category: 'tour',
+      lat: 47.2939,
+      lng: 11.5999,
+      knownKm: 165,
+      knownDuration: '1h 45m',
+      keywords: ['swarovski', 'kristallwelten', 'crystal worlds', 'wattens', 'hall in tirol']
+    },
+    {
+      label: 'Innsbruck Highlights',
+      shortName: 'Innsbruck & Tyrolean Alps',
+      shortNameDe: 'Innsbruck & Tiroler Alpen',
+      fullAddress: 'Golden Roof & Nordkette (~185 km • 2h 00m)',
+      fullAddressDe: 'Goldenes Dachl & Nordkette (ca. 185 km • 2 Std. 00 Min.)',
+      category: 'tour',
+      lat: 47.2692,
+      lng: 11.4041,
+      knownKm: 185,
+      knownDuration: '2h 00m',
+      keywords: ['innsbruck', 'tyrol', 'tirol', 'golden roof', 'goldenes dachl', 'bergisel']
+    }
+  ];
+
+  function toPresetItem(place) {
+    const isDe = global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de';
+    return {
+      label: place.label,
+      shortName: isDe ? place.shortNameDe : place.shortName,
+      fullAddress: isDe ? place.fullAddressDe : place.fullAddress,
+      lat: place.lat,
+      lng: place.lng,
+      source: 'preset',
+      category: place.category,
+      isAirport: Boolean(place.isAirport),
+      isCityCenter: Boolean(place.isCityCenter),
+      knownKm: place.knownKm,
+      knownDuration: place.knownDuration
+    };
+  }
 
   function matchKnownPlace(text) {
     if (!text) return null;
     const norm = text.trim().toLowerCase();
-    for (const [key, val] of Object.entries(KNOWN_PLACES)) {
-      if (norm === key || norm.includes(key) || val.label.toLowerCase() === norm) {
-        return { ...val };
+    for (const p of CURATED_PLACES) {
+      if (p.label.toLowerCase() === norm || p.shortName.toLowerCase() === norm || p.shortNameDe.toLowerCase() === norm) {
+        return toPresetItem(p);
+      }
+      if (p.keywords.some((kw) => norm === kw || norm.includes(kw))) {
+        return toPresetItem(p);
       }
     }
     return null;
+  }
+
+  function getCuratedSuggestions(query, role) {
+    const q = (query || '').trim().toLowerCase();
+    if (!q) {
+      // Empty / initial focus: return curated suggestions tailored to Pickup vs Dropoff
+      const preferredOrder = role === 'pickup'
+        ? ['pickup', 'transfer', 'tour']
+        : ['transfer', 'tour', 'pickup'];
+      const sorted = [];
+      for (const cat of preferredOrder) {
+        const items = CURATED_PLACES.filter((p) => p.category === cat);
+        const cap = (role === 'pickup' && cat !== 'pickup') ? 2 : 5;
+        for (const item of items.slice(0, cap)) {
+          sorted.push(toPresetItem(item));
+        }
+      }
+      return sorted;
+    }
+
+    const scored = [];
+    for (const p of CURATED_PLACES) {
+      const hay = [p.label, p.shortName, p.shortNameDe, p.fullAddress, p.fullAddressDe, ...p.keywords]
+        .join(' ')
+        .toLowerCase();
+      if (hay.includes(q)) {
+        const starts = p.shortName.toLowerCase().startsWith(q) || p.shortNameDe.toLowerCase().startsWith(q) || p.keywords.some((k) => k.startsWith(q));
+        scored.push({ score: starts ? 2 : 1, item: toPresetItem(p) });
+      }
+    }
+    scored.sort((a, b) => b.score - a.score);
+    return scored.map((s) => s.item).slice(0, 6);
   }
 
   async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
@@ -203,11 +433,16 @@
   }
 
   // Attach accessible keyboard-navigable autocomplete to an input + dropdown container
-  function attachLocationAutocomplete(inputEl, listEl, onSelect) {
+  function attachLocationAutocomplete(inputEl, listEl, onSelect, options = {}) {
     if (!inputEl || !listEl) return;
+    const role = options.role || (inputEl.id && inputEl.id.includes('pickup') ? 'pickup' : 'dropoff');
     let debounceTimer = null;
     let activeIndex = -1;
     let currentItems = [];
+
+    function tOr(key, fallback) {
+      return (global.PETRANS_I18N && global.PETRANS_I18N.t(key)) || fallback;
+    }
 
     function closeList() {
       listEl.classList.add('hidden');
@@ -216,21 +451,45 @@
       currentItems = [];
     }
 
-    function renderLoading() {
-      const msg = (global.PETRANS_I18N && global.PETRANS_I18N.t('searchingAddr')) || 'Searching addresses...';
-      listEl.innerHTML = `
-        <div class="px-3.5 py-3 text-xs text-slate-400 flex items-center gap-2">
-          <iconify-icon icon="lucide:loader-2" width="14" height="14" class="text-gold animate-spin"></iconify-icon>
-          <span>${msg}</span>
-        </div>`;
-      listEl.classList.remove('hidden');
+    function getCategoryMeta(cat) {
+      if (cat === 'pickup') {
+        return {
+          section: tOr('locSecPickup', 'Popular Pickup Locations'),
+          badge: tOr('locBadgePickup', 'Pickup'),
+          icon: 'lucide:plane-landing',
+          badgeCls: 'bg-sky-500/15 text-sky-300 border-sky-500/30'
+        };
+      }
+      if (cat === 'tour') {
+        return {
+          section: tOr('locSecTour', 'Tour Destinations'),
+          badge: tOr('locBadgeTour', 'Tour'),
+          icon: 'lucide:compass',
+          badgeCls: 'bg-amber-500/15 text-amber-300 border-amber-500/30'
+        };
+      }
+      if (cat === 'transfer') {
+        return {
+          section: tOr('locSecTransfer', 'Popular Destinations'),
+          badge: tOr('locBadgeTransfer', 'Transfer'),
+          icon: 'lucide:navigation',
+          badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+        };
+      }
+      return {
+        section: tOr('locSecSearch', 'Matching Addresses'),
+        badge: '',
+        icon: 'lucide:map-pin',
+        badgeCls: ''
+      };
     }
 
-    function renderItems(items) {
+    function renderItems(items, isSearchingMore = false) {
       currentItems = items;
       activeIndex = -1;
-      if (!items.length) {
-        const noMatch = (global.PETRANS_I18N && global.PETRANS_I18N.t('noSuggestMatch')) || 'No exact match found. Keep typing or use <strong>Pin on map</strong>.';
+
+      if (!items.length && !isSearchingMore) {
+        const noMatch = tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.');
         listEl.innerHTML = `
           <div class="px-3.5 py-3 text-xs text-slate-400">
             ${noMatch}
@@ -239,18 +498,38 @@
         return;
       }
 
-      listEl.innerHTML = items
-        .map(
-          (item, idx) => `
-          <button type="button" data-idx="${idx}" class="loc-suggest-item w-full text-left px-3.5 py-3 hover:bg-gold/15 border-b border-slate-800/80 last:border-b-0 flex items-start gap-2.5 transition min-h-[48px]">
-            <iconify-icon icon="lucide:map-pin" width="16" height="16" class="text-gold shrink-0 mt-0.5"></iconify-icon>
+      let lastSection = '';
+      const rowsHtml = items.map((item, idx) => {
+        const meta = getCategoryMeta(item.source === 'preset' ? item.category : 'search');
+        let headerHtml = '';
+        if (meta.section !== lastSection) {
+          lastSection = meta.section;
+          headerHtml = `<div class="px-3.5 py-1.5 text-[10px] font-bold uppercase tracking-wider text-gold/80 bg-midnight/95 border-b border-slate-800/80">${escapeHtml(meta.section)}</div>`;
+        }
+        const badgeHtml = meta.badge
+          ? `<span class="px-1.5 py-0.5 rounded border text-[9px] font-bold uppercase shrink-0 ${meta.badgeCls}">${escapeHtml(meta.badge)}</span>`
+          : '';
+        return `${headerHtml}
+          <button type="button" data-idx="${idx}" class="loc-suggest-item w-full text-left px-3.5 py-2.5 hover:bg-gold/15 border-b border-slate-800/80 last:border-b-0 flex items-start gap-2.5 transition min-h-[48px]">
+            <iconify-icon icon="${meta.icon}" width="16" height="16" class="text-gold shrink-0 mt-0.5"></iconify-icon>
             <div class="min-w-0 flex-1">
-              <div class="text-xs sm:text-sm font-semibold text-snow truncate">${escapeHtml(item.shortName)}</div>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs sm:text-sm font-semibold text-snow truncate">${escapeHtml(item.shortName)}</span>
+                ${badgeHtml}
+              </div>
               <div class="text-[11px] text-slate-400 truncate">${escapeHtml(item.fullAddress)}</div>
             </div>
-          </button>`
-        )
-        .join('');
+          </button>`;
+      }).join('');
+
+      const loadingFooter = isSearchingMore
+        ? `<div class="px-3.5 py-2.5 text-[11px] text-slate-400 flex items-center gap-2 bg-midnight/70">
+            <iconify-icon icon="lucide:loader-2" width="13" height="13" class="text-gold animate-spin"></iconify-icon>
+            <span>${escapeHtml(tOr('searchingAddr', 'Searching addresses...'))}</span>
+          </div>`
+        : '';
+
+      listEl.innerHTML = rowsHtml + loadingFooter;
       listEl.classList.remove('hidden');
 
       listEl.querySelectorAll('.loc-suggest-item').forEach((btn) => {
@@ -259,27 +538,53 @@
           const idx = parseInt(btn.getAttribute('data-idx'), 10);
           if (currentItems[idx]) {
             inputEl.value = currentItems[idx].label;
+            const chosen = currentItems[idx];
             closeList();
-            if (onSelect) onSelect(currentItems[idx]);
+            if (onSelect) onSelect(chosen);
           }
         });
       });
     }
 
+    function openDefaultOrFiltered(queryVal, triggerRemote) {
+      const q = (queryVal || '').trim();
+      const presets = getCuratedSuggestions(q, role);
+
+      if (q.length < 3 || !triggerRemote) {
+        // Show curated suggestions when focused/empty or short query
+        const displayList = q.length === 0 ? presets : (presets.length ? presets : getCuratedSuggestions('', role));
+        renderItems(displayList, false);
+        return;
+      }
+
+      // Show instant curated matches immediately + live Nominatim search footer
+      renderItems(presets, true);
+      debounceTimer = setTimeout(async () => {
+        const remote = await searchLocations(q);
+        if (document.activeElement !== inputEl && listEl.classList.contains('hidden')) return;
+        const presetLabels = new Set(presets.map((p) => p.label.toLowerCase()));
+        const dedupedRemote = remote.filter((r) => !presetLabels.has(r.label.toLowerCase()));
+        renderItems([...presets, ...dedupedRemote], false);
+      }, 280);
+    }
+
+    inputEl.addEventListener('focus', () => {
+      clearTimeout(debounceTimer);
+      // On focus, show curated popular pickup/transfer/tour options (or filtered matches if text exists)
+      openDefaultOrFiltered('', false);
+    });
+
+    inputEl.addEventListener('click', () => {
+      if (listEl.classList.contains('hidden')) {
+        clearTimeout(debounceTimer);
+        openDefaultOrFiltered('', false);
+      }
+    });
+
     inputEl.addEventListener('input', () => {
       const val = inputEl.value.trim();
       clearTimeout(debounceTimer);
-      if (val.length < 3) {
-        closeList();
-        return;
-      }
-      renderLoading();
-      debounceTimer = setTimeout(async () => {
-        const items = await searchLocations(val);
-        if (document.activeElement === inputEl || !listEl.classList.contains('hidden')) {
-          renderItems(items);
-        }
-      }, 300);
+      openDefaultOrFiltered(val, val.length >= 3);
     });
 
     inputEl.addEventListener('keydown', (e) => {
