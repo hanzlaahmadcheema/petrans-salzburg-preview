@@ -474,6 +474,30 @@ function localText(en, de) {
   return document.documentElement.lang.startsWith('de') ? de : en;
 }
 
+function getVehicleCapacityError(category) {
+  const vehicle = VEHICLE_META[category];
+  if (!vehicle) return localText('Choose an available vehicle.', 'Bitte wählen Sie ein verfügbares Fahrzeug.');
+  if (appState.serviceType === 'TOUR' && appState.passengerCount > 8) {
+    return localText('Private tours allow up to 8 passengers. Reduce the passenger count.',
+      'Private Touren sind auf 8 Fahrgäste begrenzt. Bitte reduzieren Sie die Personenzahl.');
+  }
+  if (appState.passengerCount > vehicle.maxPax || appState.largeLuggageCount > vehicle.maxLuggage ||
+      appState.cabinBagsCount > vehicle.maxCabin) {
+    return localText(
+      `${vehicle.name} fits up to ${vehicle.maxPax} passengers, ${vehicle.maxLuggage} large bags and ${vehicle.maxCabin} cabin bags. Choose another vehicle or reduce the selected quantity.`,
+      `${vehicle.name} bietet Platz für höchstens ${vehicle.maxPax} Fahrgäste, ${vehicle.maxLuggage} große Koffer und ${vehicle.maxCabin} Handgepäckstücke. Wählen Sie ein anderes Fahrzeug oder reduzieren Sie die Anzahl.`
+    );
+  }
+  return '';
+}
+
+function showVehicleCapacityError(message) {
+  const error = document.getElementById('capacity-error');
+  if (!error) return;
+  error.textContent = message;
+  error.scrollIntoView({block:'center'});
+}
+
 function viennaNow() {
   return ViennaTime.wallTime(new Date());
 }
@@ -623,6 +647,12 @@ function setupBookingEventListeners() {
   document.querySelectorAll('.vehicle-card').forEach(card => {
     card.addEventListener('click', () => {
       const veh = card.getAttribute('data-veh');
+      const capacityError = getVehicleCapacityError(veh);
+      if (capacityError) {
+        showVehicleCapacityError(capacityError);
+        return;
+      }
+      document.getElementById('capacity-error').textContent = '';
       appState.vehicleCategory = veh;
       syncVehicleCardSelection();
       checkCapacityWarning();
@@ -900,17 +930,10 @@ async function goToStep(step, pushHistory = true) {
     updateHospitalityVisibility();
     checkAndApplySavedCustomer();
     if (appState.currentStep <= 2) {
-      const vehicle = VEHICLE_META[appState.vehicleCategory];
-      if (!vehicle || appState.passengerCount > vehicle.maxPax || appState.largeLuggageCount > vehicle.maxLuggage ||
-          appState.cabinBagsCount > vehicle.maxCabin || (appState.serviceType === 'TOUR' && appState.passengerCount > 8)) {
-        const message = localText('Your passengers or bags exceed this vehicle’s capacity. Choose a larger vehicle or adjust your details.',
-          'Für diese Personenzahl oder das Gepäck reicht der Platz nicht aus. Bitte wählen Sie ein größeres Fahrzeug oder ändern Sie Ihre Angaben.');
+      const message = getVehicleCapacityError(appState.vehicleCategory);
+      if (message) {
         if (appState.currentStep === 1) showStep1Err(message);
-        else {
-          const error = document.getElementById('capacity-error');
-          error.textContent = message;
-          error.scrollIntoView({block:'center'});
-        }
+        else showVehicleCapacityError(message);
         return;
       }
     }
@@ -1198,6 +1221,11 @@ function applyInlineRoute() {
 
 function setInlineVehicle(cat) {
   if (!VEHICLE_META[cat]) return;
+  const capacityError = getVehicleCapacityError(cat);
+  if (capacityError) {
+    showVehicleCapacityError(capacityError);
+    return;
+  }
   appState.vehicleCategory = cat;
   syncVehicleCardSelection();
   checkCapacityWarning();
