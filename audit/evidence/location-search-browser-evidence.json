@@ -1,0 +1,25 @@
+{
+  "target": "Vercel branch Preview before fix and isolated local Express after fix",
+  "viewport": {"width": 1676, "height": 1029, "note": "BrowserOS desktop viewport; mobile viewport could not be emulated through the available BrowserOS controls in this session."},
+  "preview_before_fix": {
+    "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/booking.html",
+    "input": "Ignaz Harrer Straße 45, 5020 Salzburg",
+    "browser_observation": "No real Photon address suggestions. UI displayed: Address search is unavailable. Use a shortcut or pin the location on the map.",
+    "app_fetch": "TypeError: Failed to fetch",
+    "performance_resource": "GET https://photon.komoot.io/api/?limit=5&lat=47.8095&lon=13.055&zoom=12&lang=en&q=Ignaz+Harrer+Stra%C3%9Fe+45%2C+5020+Salzburg; duration about 727 ms; cross-origin response status unavailable to page timing API.",
+    "provider_direct_browser_navigation": "HTTP 200 JSON, exact Ignaz-Harrer-Straße 45 result at [13.0273154, 47.8114673]. Direct response had no Access-Control-Allow-Origin header.",
+    "console": "No page console errors captured by in-page console instrumentation; browser fetch rejected due CORS.",
+    "screenshot": "preview-branch-address-search-failure-mobile.webp"
+  },
+  "local_after_fix": {
+    "url": "http://127.0.0.1:3050/booking.html",
+    "api": "POST /api/locations/search returned 200; browser resource duration about 1077 ms; content-transfer-size 1135 bytes.",
+    "address_query": "Ignaz Harrer Straße 45, 5020 Salzburg",
+    "suggestion": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "selected_map_state": "Selected result filled pickup field and Leaflet displayed two map markers. OSRM route request returned 200 during page activity.",
+    "nonsense_query": "zzqv 99x nonexistent sample address",
+    "nonsense_result": "No exact match found. Keep typing or use Pin on map. Estimated total remained blank (—). No console errors.",
+    "german_address_search": "DE page returned Ignaz-Harrer-Straße 45 and an address result ending in Österreich; HTML lang=de; POST /api/locations/search resource transferred 1143 bytes; no console errors.",
+    "screenshots": ["local-address-search-pass-desktop.webp", "local-address-search-no-match-desktop.webp", "local-address-search-pass-german-desktop.webp"]
+  }
+}

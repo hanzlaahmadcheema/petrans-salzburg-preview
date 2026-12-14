@@ -1,0 +1,254 @@
+{
+  "environment": "Vercel Preview",
+  "page": "homepage",
+  "viewport": {
+    "height": 844,
+    "scrollHeight": 19200,
+    "scrollWidth": 390,
+    "width": 390
+  },
+  "console": [],
+  "warnings": [],
+  "resources": [
+    {
+      "url": "https://cdn.tailwindcss.com/",
+      "status": null,
+      "transferSize": 0,
+      "durationMs": 315
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/style.css",
+      "status": 200,
+      "transferSize": 9974,
+      "durationMs": 450
+    },
+    {
+      "url": "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js",
+      "status": null,
+      "transferSize": 0,
+      "durationMs": 147
+    },
+    {
+      "url": "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js",
+      "status": 200,
+      "transferSize": 258439,
+      "durationMs": 2062
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/petrans-logo.png",
+      "status": 200,
+      "transferSize": 367556,
+      "durationMs": 4193
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/salzburg-hero.webp",
+      "status": 200,
+      "transferSize": 476292,
+      "durationMs": 2309
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/mercedes-v-class-updated.png",
+      "status": 200,
+      "transferSize": 617012,
+      "durationMs": 10634
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/pricing-config.js",
+      "status": 200,
+      "transferSize": 4968,
+      "durationMs": 4155
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/i18n.js",
+      "status": 200,
+      "transferSize": 4414,
+      "durationMs": 4301
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/locations.js",
+      "status": 200,
+      "transferSize": 10651,
+      "durationMs": 4619
+    },
+    {
+      "url": "https://vercel.live/_next-live/feedback/feedback.js",
+      "status": null,
+      "transferSize": 0,
+      "durationMs": 2233
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/app.js",
+      "status": 200,
+      "transferSize": 21962,
+      "durationMs": 5070
+    },
+    {
+      "url": "https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700;800&family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap",
+      "status": null,
+      "transferSize": 1264,
+      "durationMs": 862
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=calendar",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 217
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=menu",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 206
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=x",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 193
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=globe",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 169
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=calendar-check%2Ccar%2Ccompass%2Chelp-circle%2Cmap-pin%2Cnavigation%2Cplane-takeoff",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 145
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/destinations/hallstatt-hero.webp",
+      "status": 200,
+      "transferSize": 382076,
+      "durationMs": 7935
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/destinations/zell-am-see-hero.webp",
+      "status": 200,
+      "transferSize": 231496,
+      "durationMs": 9296
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=message-square%2Cphone-call",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 138
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=award",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 168
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=activity%2Carrow-right%2Cbriefcase%2Ccalculator%2Cchevron-down%2Cchevron-left%2Cchevron-right%2Cclock%2Ccoffee%2Cmail%2Cmap-pinned%2Cmessage-circle%2Cphone%2Cplane%2Cshield-check%2Csnowflake%2Csparkles%2Cuser-check%2Cusers%2Cwifi",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 143
+    },
+    {
+      "url": "https://api.simplesvg.com/lucide.json?icons=calendar",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 344
+    },
+    {
+      "url": "https://api.simplesvg.com/lucide.json?icons=menu",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 368
+    },
+    {
+      "url": "https://api.iconify.design/lucide.json?icons=check-circle%2Csend",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 142
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/destinations/munich-airport-hero.webp",
+      "status": 200,
+      "transferSize": 141494,
+      "durationMs": 9794
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/destinations/vienna-hero.webp",
+      "status": 200,
+      "transferSize": 208756,
+      "durationMs": 10922
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/destinations/bad-gastein-hero.webp",
+      "status": 200,
+      "transferSize": 423434,
+      "durationMs": 12208
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/mercedes-e-class-updated.png",
+      "status": 200,
+      "transferSize": 248950,
+      "durationMs": 14815
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/mercedes-vito-updated.png",
+      "status": 200,
+      "transferSize": 242312,
+      "durationMs": 19147
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/sprinter-car.png",
+      "status": 200,
+      "transferSize": 264313,
+      "durationMs": 11417
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/renault-traffic-updated.png",
+      "status": 200,
+      "transferSize": 628933,
+      "durationMs": 19310
+    },
+    {
+      "url": "https://vercel.live/_next-live/feedback/feedback.js",
+      "status": null,
+      "transferSize": 0,
+      "durationMs": 218
+    },
+    {
+      "url": "https://vercel.live/_next-live/feedback/feedback.html?dpl=dpl_EsKCPUv1JBGGS2gykQmFxB3rsn64",
+      "status": null,
+      "transferSize": 0,
+      "durationMs": 686
+    },
+    {
+      "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson",
+      "status": 200,
+      "transferSize": 0,
+      "durationMs": 778
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/.well-known/vercel/jwe",
+      "status": 204,
+      "transferSize": 300,
+      "durationMs": 18610
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/petrans-logo.png",
+      "status": 200,
+      "transferSize": 300,
+      "durationMs": 663
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/",
+      "status": 204,
+      "transferSize": 300,
+      "durationMs": 179
+    },
+    {
+      "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/images/salzburg-hero-mobile.webp",
+      "status": 200,
+      "transferSize": 143170,
+      "durationMs": 981
+    }
+  ]
+}

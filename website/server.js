@@ -42,6 +42,8 @@ app.use('/api', (req, res, next) => {
   if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
   if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent'].includes(req.path)
       && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
+  if (req.method === 'POST' && req.path === '/locations/search'
+      && !checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
   next();
 });
 
@@ -494,13 +496,35 @@ app.get('/api/flight-status', (req, res) => {
   res.status(503).json({success:false, error:'Live flight status unavailable. Please contact dispatch.'});
 });
 
+app.post('/api/locations/search', async (req, res) => {
+  const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
+  const lang = req.body?.language === 'de' ? 'de' : 'en';
+  if (query.length < 3 || query.length > 200 || /[\u0000-\u001f\u007f]/.test(query)) {
+    return res.status(400).json({success:false, error:'Enter an address between 3 and 200 characters.'});
+  }
+
+  const params = new URLSearchParams({
+    limit:'5', lat:'47.8095', lon:'13.055', zoom:'12', lang, q:query
+  });
+  try {
+    const response = await fetch('https://photon.komoot.io/api/?' + params.toString(), {
+      headers:{Accept:'application/json'}, signal:AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
+    const data = await response.json();
+    if (!Array.isArray(data.features)) return res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
+    res.json({success:true, features:data.features});
+  } catch {
+    res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
+  }
+});
+
 // 5. Multilingual AI Concierge Chat Assistant Endpoint (Groq-Powered + Deterministic Fallback)
 const chatRateLimitMap = new Map();
 
-function checkChatRateLimit(ip) {
+function checkChatRateLimit(ip, maxRequests = 20) {
   const now = Date.now();
   const windowMs = 60 * 1000;
-  const maxRequests = 20;
   const recent = (chatRateLimitMap.get(ip) || []).filter(ts => now - ts < windowMs);
   if (recent.length >= maxRequests) {
     return false;

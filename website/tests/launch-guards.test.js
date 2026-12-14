@@ -80,6 +80,35 @@ test('booking and payment guards with signed local fixtures', async t => {
     legacyContext.window.calculatePetransQuote = undefined;
     assert.throws(()=>vm.runInContext('helper.calculateQuote()',legacyContext),/Pricing unavailable/);
   });
+  await t.test('same-origin location search proxies Photon and fails safely', async () => {
+    const originalFetch = global.fetch;
+    let upstreamUrl = '';
+    try {
+      global.fetch = async (input, options) => {
+        const url = String(input);
+        if (!url.startsWith('https://photon.komoot.io/')) return originalFetch(input, options);
+        upstreamUrl = url;
+        return new Response(JSON.stringify({features:[{geometry:{coordinates:[13.0273,47.8114]},properties:{name:'Ignaz-Harrer-Straße 45',postcode:'5020',city:'Salzburg'}}]}),
+          {status:200,headers:{'Content-Type':'application/json'}});
+      };
+      const response = await post('/api/locations/search',{query:'Ignaz Harrer Straße 45, Salzburg',language:'de'},{Origin:base});
+      assert.equal(response.status,200);
+      const data = await response.json();
+      assert.equal(data.success,true);
+      assert.equal(data.features[0].properties.name,'Ignaz-Harrer-Straße 45');
+      assert.match(upstreamUrl,/lang=de/);
+      assert.match(upstreamUrl,/q=Ignaz\+Harrer\+Stra%C3%9Fe\+45%2C\+Salzburg/);
+
+      assert.equal((await post('/api/locations/search',{query:'x'})).status,400);
+      global.fetch = async (input, options) => String(input).startsWith('https://photon.komoot.io/')
+        ? new Response('{}',{status:503}) : originalFetch(input, options);
+      const unavailable = await post('/api/locations/search',{query:'No Such Place Salzburg'});
+      assert.equal(unavailable.status,503);
+      assert.deepEqual(await unavailable.json(),{success:false,error:'Address search is temporarily unavailable.'});
+    } finally {
+      global.fetch = originalFetch;
+    }
+  });
   assert.equal(fs.readFileSync(require.resolve('../pricing-config'),'utf8'),
     fs.readFileSync(path.join(__dirname,'../public/pricing-config.js'),'utf8'));
   for (const [options,total] of [

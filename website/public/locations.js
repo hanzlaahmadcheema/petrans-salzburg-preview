@@ -315,21 +315,18 @@
   async function searchLocations(query, onUnavailable) {
     const q = (query || '').trim();
     if (q.length < 3) return [];
-    const cacheKey = q.toLowerCase();
+    const language = (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en';
+    const cacheKey = `${language}:${q.toLowerCase()}`;
     if (searchCache.has(cacheKey)) {
       return searchCache.get(cacheKey);
     }
 
     try {
-      const params = new URLSearchParams({
-        limit: '5',
-        lat: String(SALZBURG_CENTER.lat),
-        lon: String(SALZBURG_CENTER.lng),
-        zoom: '12',
-        lang: (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en',
-        q
+      const res = await fetchWithTimeout('/api/locations/search', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ query:q, language })
       });
-      const res = await fetchWithTimeout(`https://photon.komoot.io/api/?${params.toString()}`);
       if (!res.ok) throw Error('Search unavailable');
       const data = await res.json();
       if (!Array.isArray(data.features)) throw Error('Invalid search response');
@@ -501,17 +498,17 @@
       };
     }
 
-    function renderItems(items, isSearchingMore = false, unavailable = false) {
+    function renderItems(items, isSearchingMore = false, unavailable = false, noExactMatch = false) {
       currentItems = items;
       activeIndex = -1;
 
-      if (!items.length && !isSearchingMore) {
-        const noMatch = unavailable
+      const statusMessage = unavailable
           ? tOr('searchUnavailable', 'Address search is unavailable. Use a shortcut or pin the location on the map.')
-          : tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.');
+          : noExactMatch ? tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.') : '';
+      if (!items.length && !isSearchingMore) {
         listEl.innerHTML = `
           <div class="px-3.5 py-3 text-xs text-slate-400">
-            ${noMatch}
+            ${statusMessage || tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.')}
           </div>`;
         listEl.classList.remove('hidden');
         return;
@@ -548,7 +545,10 @@
           </div>`
         : '';
 
-      listEl.innerHTML = rowsHtml + loadingFooter;
+      const statusHtml = statusMessage
+        ? `<div class="px-3.5 py-3 text-xs text-slate-400 border-b border-slate-800/80">${statusMessage}</div>`
+        : '';
+      listEl.innerHTML = statusHtml + rowsHtml + loadingFooter;
       listEl.classList.remove('hidden');
 
       listEl.querySelectorAll('.loc-suggest-item').forEach((btn) => {
@@ -586,7 +586,7 @@
         if (document.activeElement !== inputEl && listEl.classList.contains('hidden')) return;
         const presetLabels = new Set(presets.map((p) => p.label.toLowerCase()));
         const dedupedRemote = remote.filter((r) => !presetLabels.has(r.label.toLowerCase()));
-        renderItems([...presets, ...dedupedRemote], false, unavailable);
+        renderItems([...presets, ...dedupedRemote], false, unavailable, remote.length === 0);
       }, 280);
     }
 
