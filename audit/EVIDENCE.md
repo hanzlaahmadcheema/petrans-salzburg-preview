@@ -354,9 +354,18 @@ Before and after comparisons span several workspace revisions. The status, race,
 
 [Isolated suite output](evidence/guards-approved-pricing.txt). Matching calculator copies, full-return discount, long-distance rates and Zell tour correction. Browser verification pending.
 
-## Isolated Preview preparation
+## Initial Preview source-upload attempt
 
-[Deployment preparation](evidence/preview-deployment-preparation.json) · [source manifest](evidence/preview-source-manifest.json). No deployment success claimed. Source upload started after a missing-files response.
+[Deployment preparation record](evidence/preview-deployment-preparation.json) · [source manifest](evidence/preview-source-manifest.json). The initial file-upload attempt failed; the later authorized Git branch deployment is recorded in the address-search and deployment evidence above.
+
+## Address search CORS fix • local and isolated Preview
+
+The before/after BrowserOS results and network observations are in [the paired trace](evidence/location-search-browser-evidence.json). Preview was tested at 1676×1029 desktop; the current BrowserOS viewport controls did not provide 390×844 emulation.
+
+- Preview before fix: [failure screen](evidence/preview-branch-address-search-failure-mobile.webp) shows unavailable search. Photon direct navigation returned 200 without CORS permission; the site fetch rejected.
+- Local Express after fix: [English result](evidence/local-address-search-pass-desktop.webp), [German result](evidence/local-address-search-pass-german-desktop.webp), and [nonsense no-match](evidence/local-address-search-no-match-desktop.webp).
+- Vercel isolated branch Preview after fix: [English suggestions](evidence/preview-branch-address-search-suggestions-desktop.webp), [English selected result](evidence/preview-branch-address-search-pass-desktop.webp), [German result](evidence/preview-branch-address-search-pass-german-desktop.webp), and [nonsense no-match](evidence/preview-branch-address-search-no-match-desktop.webp).
+- Selected Ignaz-Harrer-Straße 45 coordinates; OSRM returned 85.8 km to Hallstatt. That route's €240.24 V-Class card / €228.23 cash quote is based on the live road distance and is distinct from the fixed 82-km calculator test.
 
 ## Approved return prices in BrowserOS
 
@@ -416,6 +425,13 @@ Local BrowserOS 390×844. Calculator removal and restoration were controlled pag
 [Browser screen](evidence/preview-existing-sprinter-image.jpg) · [HTTP and hash check](evidence/preview-existing-sprinter-image.json). The already-public asset matches the local file exactly.
 
 ## Frankfurt QA database and owner-approved content
+
+## Isolated branch Preview, commit 227b940
+
+- [E-Class capacity rejected for four passengers](evidence/preview-branch-capacity-eclass-rejected-desktop.webp): V-Class stayed selected at €218.12 cash. The [previous Preview](evidence/preview-branch-capacity-eclass-4pax-desktop.webp) selected the E-Class despite its warning. Both were BrowserOS desktop checks.
+- [Empty contact validation](evidence/preview-branch-empty-validation-desktop.webp): the step-3 submit was stopped before any booking request.
+- [Stripe Payment Element](evidence/preview-branch-stripe-4242-form-desktop.webp) and [test payment confirmation](evidence/preview-branch-stripe-4242-confirmation-desktop.webp): BrowserOS used fake contact data and card 4242. The confirmation showed PET-202612-005, €229.60 paid in Stripe test mode, and pending owner confirmation. PaymentIntent `pi_3UmdPPRxJA6ZJT1I0KSK706e` appeared in the succeeded redirect. No provider dashboard readback was obtained for this Preview attempt.
+
 
 - supabase-city-de-confirmation-desktop [screen](evidence/supabase-city-de-confirmation-desktop.jpg) · [trace](evidence/supabase-city-de-confirmation-desktop.json)
 - supabase-city-de-confirmation-mobile [screen](evidence/supabase-city-de-confirmation-mobile.jpg) · [trace](evidence/supabase-city-de-confirmation-mobile.json)

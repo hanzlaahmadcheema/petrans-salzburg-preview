@@ -1,5 +1,5 @@
 {
-  "target": "Vercel branch Preview before fix and isolated local Express after fix",
+  "target": "Vercel branch Preview before and after fix, plus isolated local Express",
   "viewport": {"width": 1676, "height": 1029, "note": "BrowserOS desktop viewport; mobile viewport could not be emulated through the available BrowserOS controls in this session."},
   "preview_before_fix": {
     "url": "https://petrans-salzburg-preview-fnr4ynzf0-hanzla-ahmads-projects.vercel.app/booking.html",
@@ -21,5 +21,15 @@
     "nonsense_result": "No exact match found. Keep typing or use Pin on map. Estimated total remained blank (—). No console errors.",
     "german_address_search": "DE page returned Ignaz-Harrer-Straße 45 and an address result ending in Österreich; HTML lang=de; POST /api/locations/search resource transferred 1143 bytes; no console errors.",
     "screenshots": ["local-address-search-pass-desktop.webp", "local-address-search-no-match-desktop.webp", "local-address-search-pass-german-desktop.webp"]
+  },
+  "preview_after_fix": {
+    "deployment": "dpl_CXfpj2Y7RUSdYZGVZeDkQQSjnppv",
+    "commit": "1bebb2713dae6d6c47c819f057ad4464d949a73e",
+    "url": "https://petrans-salzburg-preview-9tethi9pl-hanzla-ahmads-projects.vercel.app",
+    "viewport": "1676x1029 BrowserOS desktop",
+    "english": "Exact Ignaz-Harrer-Straße 45 suggestion returned. Selecting it placed pickup at 13.0273154,47.8114673. OSRM returned HTTP 200 and 85.8 km to Hallstatt Lahn Terminal; quote showed €240.24 before and €228.23 after default cash discount. This 85.8-km real road route is not the deterministic 82-km calculator fixture.",
+    "german": "DE page, document lang=de, returned the matching street address and Salzburg clinic result with Österreich localization; same-origin POST returned 200; no console errors.",
+    "nonsense": "POST /api/locations/search returned HTTP 200 with no exact match. The UI showed 'No exact match found. Keep typing or use Pin on map.' and cleared the estimated total to —; no console errors.",
+    "screenshots": ["preview-branch-address-search-suggestions-desktop.webp", "preview-branch-address-search-pass-desktop.webp", "preview-branch-address-search-no-match-desktop.webp", "preview-branch-address-search-pass-german-desktop.webp"]
   }
 }
