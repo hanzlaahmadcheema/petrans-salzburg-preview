@@ -2042,13 +2042,12 @@ async function handleStripeReturnParams() {
 }
 
 function resetBookingEngine() {
-  appState.currentStep = 1;
   try {
     sessionStorage.removeItem('petrans_booking_state');
     localStorage.removeItem('petrans-booking-draft');
   } catch (e) {}
-  goToStep(1);
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  // A fresh page also clears the previous Stripe return URL and in-memory booking.
+  window.location.replace(window.location.pathname);
 }
 
 // Modern 2026 Spotlight Cards Cursor Tracker
