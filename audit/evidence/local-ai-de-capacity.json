@@ -1,0 +1,40 @@
+{
+  "answer": "enault Van wählen\nSprinter (oder ähnlicher Kleinbus)\nGruppen-Minibus • Max. 12 Passagiere • 12 Koffer\n€3.50 / km\nSprinter wählen\nZum Buchungsformular\nV-Class wählen (1–6)\nVito 4MATIC wählen\nIch wähle Mercedes-Benz E-Class\nDie E-Class bietet Platz für höchstens 3 Gäste und passt daher nicht für Ihre Gruppe mit 4 Personen. Ich zeige Ihnen passende Fahrzeuge.\nMercedes-Benz V-Class\nLuxus-Van • Max. 6 Passagiere • 6 Koffer\n€2.80 / km\nV-Class wählen\nMercedes-Benz Vito (oder ähnlicher Van)\nPremium-Van • Max. 8 Passagiere • 4MATIC Allrad\n€2.60 / km\nVito 4MATIC wählen\nRenault (oder ähnlicher Van)\nStandard-Van • Max. 8 Passagiere • 8 Koffer\n€2.50 / km\nRenault Van wählen\nSprinter (oder ähnlicher Kleinbus)\nGruppen-Minibus • Max. 12 Passagiere • 12 Koffer\n€3.50 / km\nSprinter wählen\nZum Buchungsformular",
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nEN\nDE\nOFFIZIELLE ÖSTERREICHISCHE PERSONENBEFÖRDERUNG MIT KONZESSION\nSalzburg & Die Alpen in Mercedes-Luxus erleben\n\nSICHER • KOMFORTABEL • ZUVERLÄSSIG\n\nExklusive Mercedes-Benz Flotte • Konzessionierte österreichische Fahrer • Trans",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "km": 73,
+  "link": "http://127.0.0.1:4190/de/booking.html?pax=4",
+  "locations": true,
+  "resources": [
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

@@ -1,0 +1,18 @@
+TAP version 13
+# [Notifications] Email disabled PET-202612-1001
+# [PETRANS] Booking rejected 409
+# Subtest: booking store against isolated PostgreSQL with service-role RPC transport fixture
+ok 1 - booking store against isolated PostgreSQL with service-role RPC transport fixture
+  ---
+  duration_ms: 3014.533306
+  type: 'test'
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 1
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3374.211867

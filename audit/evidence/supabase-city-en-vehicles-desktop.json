@@ -1,0 +1,45 @@
+{
+  "alerts": [],
+  "cards": [
+    [
+      "V_CLASS",
+      "€199.50"
+    ],
+    [
+      "VITO",
+      "€199.50"
+    ],
+    [
+      "E_CLASS",
+      "€199.50"
+    ],
+    [
+      "RENAULT",
+      "€199.50"
+    ],
+    [
+      "SPRINTER",
+      "€199.50"
+    ]
+  ],
+  "confirmation": null,
+  "environment": "loopback Express with dedicated hosted Supabase QA",
+  "errors": [
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it "
+    ]
+  ],
+  "hours": 3,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€199.50",
+  "network": [],
+  "path": "/booking.html",
+  "review": " 3 h€210.00Tolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€10.50\n                \n                  \n                    Guaranteed Fixed Total\n                    Free cancellation up to 24 hours before pickup\n                  \n                  €199.50\n                \n              ",
+  "step": 2,
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900
+  ]
+}

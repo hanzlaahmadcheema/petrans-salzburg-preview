@@ -1,0 +1,39 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n1\nIHRE FAHRT\nSchritt 1 von 3\nKI-Concierge\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "km": 82,
+  "locations": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "function",
+  "summary": "€468.58",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

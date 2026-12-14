@@ -1,0 +1,39 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card v",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "km": 85.8,
+  "locations": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0273154,47.8114673;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0273154,47.8114673;13.6493,47.5622",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "function",
+  "summary": "€214.50",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

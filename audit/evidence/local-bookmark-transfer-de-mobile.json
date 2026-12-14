@@ -1,0 +1,47 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n1\nIHRE FAHRT\nSchritt 1 von 3\nKI-Concierge\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sichere Kartenzahlung über Stripe.\n\nIhre Vorauswahl wurde übernommen. Sie können die Angaben ändern.\n1. Ihre Fahrt\nSchritt 1 von 3\nFAHRTART WÄHLEN\nEinfacher Transfer\nHin- & Rückfahrt (-5 %)\n8-Std. Tagestour\nAB",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "final": "/de/booking.html",
+  "forms": 0,
+  "heading": "Fahrt oder Tagestour buchen",
+  "lang": "de",
+  "nav": [
+    200,
+    1
+  ],
+  "notice": "Ihre Vorauswahl wurde übernommen. Sie können die Angaben ändern.",
+  "pax": 2,
+  "phone": "tel:+436601640064",
+  "requested": "/de/booking/details?car=eclass&passengers=2&bags=1&service=oneway&pickup=Salzburg%20Airport%20(SZG)&route=hallstatt",
+  "resources": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html",
+      0
+    ]
+  ],
+  "route": "Salzburg Airport (SZG) → Hallstatt Lahn Terminal",
+  "service": "ONE_WAY",
+  "step": 1,
+  "summary": "€194.75",
+  "tour": "hallstatt",
+  "veh": "E_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

@@ -21,10 +21,10 @@
 
 ## Key Pricing & Policies
 - Minimum base floor: €45.00 (covers Salzburg Airport SZG <-> Salzburg City Center / Old Town)
-- Long-distance transfers (>150 km): €2.20 / km beyond 150 km
-- Return trips: 5% discount on the return leg
+- Transfers: selected vehicle per-kilometer rate for the full route distance
+- Return trips: 5% discount on the full round-trip fare, then 5% cash discount if selected. Stops count once across the booking before discounts. Round payable totals half up to cents at each discount stage.
 - Cash payment to driver: 5% instant discount on total fare
-- Card payments accepted in-car: Visa, Mastercard, Debit Card (no online prepayment required)
+- Card payments are accepted securely online via Stripe Checkout; cash is paid directly to the driver with a 5% discount.
 - All fixed prices include 20% Austrian VAT, highway vignettes, road tolls, and 60 minutes free airport wait time
 - Child seats, booster cushions, and ski/snowboard transport are 100% free
 - Free cancellation up to 24 hours before scheduled pickup

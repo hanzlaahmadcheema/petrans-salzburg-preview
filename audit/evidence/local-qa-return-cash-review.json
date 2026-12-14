@@ -1,0 +1,102 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n3\nDETAILS & REVIEW\nStep 3 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Str",
+  "breakdown": "Base Distance (82 km)€229.60Intermediate Stops (3)€60.00Return incl. stops€289.60Child / Booster Seats (1)FreeSki / Snowboard Gear (1)FreeTolls, Vignette & 20% VATIncluded5% off return leg, then 5% off cash total-€42.72",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€536.48"
+    ],
+    [
+      "VITO",
+      "€506.10"
+    ],
+    [
+      "E_CLASS",
+      "€490.91"
+    ],
+    [
+      "RENAULT",
+      "€490.91"
+    ],
+    [
+      "SPRINTER",
+      "€642.82"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€536.48",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 82,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€536.48",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "service": "RETURN",
+  "state": "complete",
+  "step": 3,
+  "stops": 3,
+  "stripe": "function",
+  "summary": "€536.48",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

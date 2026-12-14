@@ -1,0 +1,23 @@
+{
+  "alerts": [
+    "Für diese Tour gibt es keinen Onlinepreis. Bitte fragen Sie bei PETRANS an oder wählen Sie eine andere Tour. +43 660 1640064",
+    "Bitte wählen Sie eine angebotene Tour oder fragen Sie bei PETRANS nach einem Preis."
+  ],
+  "errors": [
+    "monitor attached loading"
+  ],
+  "lang": "de",
+  "network": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ]
+  ],
+  "step": 1,
+  "summary": "—",
+  "tour": "",
+  "viewport": [
+    390,
+    844
+  ]
+}

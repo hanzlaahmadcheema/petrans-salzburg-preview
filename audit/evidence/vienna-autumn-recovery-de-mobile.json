@@ -1,0 +1,20 @@
+{
+  "clockRequest": [
+    {
+      "ms": 31.399999998509884,
+      "status": 200
+    }
+  ],
+  "date": "2027-10-31",
+  "environment": "local",
+  "errorsDuringInteraction": [],
+  "message": null,
+  "page": "/de/booking.html",
+  "requestsWithHttpErrors": [],
+  "step": 2,
+  "time": "03:00",
+  "viewport": [
+    390,
+    844
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "id": "dpl_Ea4UhwHuduExPWBpk4E9z3yzXDwx",
+  "name": "petrans-salzburg-preview",
+  "git": "a1322dcac407e43c58ce75020b3a3c9d19f8cadb",
+  "target": "production",
+  "readyState": "READY",
+  "hosts": [
+    "petrans-salzburg-preview.vercel.app",
+    "petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app",
+    "petrans-salzburg-preview-git-main-hanzla-ahmads-projects.vercel.app"
+  ],
+  "url": "petrans-salzburg-preview-4jv6j9w2n-hanzla-ahmads-projects.vercel.app",
+  "framework": "nextjs",
+  "projectId": "prj_pvtkQUwSRnzroBwpIEkml9i4XMVa"
+}

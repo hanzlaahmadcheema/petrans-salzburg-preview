@@ -1,0 +1,38 @@
+[
+  {
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "payment": "UNPAID",
+    "language": "en",
+    "reference": "PET-202612-001",
+    "totalCents": 19950,
+    "notification": "NOT_SENT",
+    "discountCents": 1050
+  },
+  {
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "payment": "UNPAID",
+    "language": "de",
+    "reference": "PET-202612-002",
+    "totalCents": 19950,
+    "notification": "NOT_SENT",
+    "discountCents": 1050
+  },
+  {
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "payment": "UNPAID",
+    "language": "en",
+    "reference": "PET-202612-003",
+    "totalCents": 19950,
+    "notification": "NOT_SENT",
+    "discountCents": 1050
+  },
+  {
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "payment": "UNPAID",
+    "language": "de",
+    "reference": "PET-202612-004",
+    "totalCents": 19950,
+    "notification": "NOT_SENT",
+    "discountCents": 1050
+  }
+]

@@ -1,0 +1,36 @@
+{
+  "answer": " in Salzburg oder Ihrer 8-Stunden-Tagestour helfen?\nIch möchte die Hallstatt Tour für 4 Personen buchen\nWelches Fahrzeug wünschen Sie für Ihre Tour?\nMercedes-Benz V-Class\nLuxus-Van • Max. 6 Passagiere • 6 Koffer\n€2.80 / km\nV-Class wählen\nMercedes-Benz Vito (oder ähnlicher Van)\nPremium-Van • Max. 8 Passagiere • 4MATIC Allrad\n€2.60 / km\nVito 4MATIC wählen\nRenault (oder ähnlicher Van)\nStandard-Van • Max. 8 Passagiere • 8 Koffer\n€2.50 / km\nRenault Van wählen\nSprinter (oder ähnlicher Kleinbus)\nGruppen-Minibus • Max. 12 Passagiere • 12 Koffer\n€3.50 / km\nSprinter wählen\nZum Buchungsformular\nV-Class wählen (1–6)\nVito 4MATIC wählen\nIch wähle Mercedes-Benz V-Class\nBitte prüfen Sie Ihre Auswahl (Mercedes-Benz V-Class VIP) im Buchungsformular. Es wurde noch keine Anfrage gesendet.\nZum Buchungsformular",
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nEN\nDE\nOFFIZIELLE ÖSTERREICHISCHE PERSONENBEFÖRDERUNG MIT KONZESSION\nSalzburg & Die Alpen in Mercedes-Luxus erleben\n\nSICHER • KOMFORTABEL • ZUVERLÄSSIG\n\nExklusive Mercedes-Benz Flotte • Konzessionierte österreichische Fahrer • Trans",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "km": 5.5,
+  "link": "http://127.0.0.1:4190/de/booking.html?vehicle=V_CLASS&pax=4&tour=hallstatt",
+  "locations": true,
+  "resources": [
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

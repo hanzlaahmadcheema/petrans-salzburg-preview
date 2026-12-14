@@ -1,0 +1,26 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nSTATUS: PENDING OWNER CONFIRMATION\nBooking Request Received\n\nYour private driver request has been dispatched to owner Omer Farooq. You will receive official driver assignment and meeting point instructions shortly.\n\nYOUR BOOKING REFERENCE NUMBER\nPET-2026-UCCN\nSalzburg Airport (SZG) → Hallstatt Lahn\n€182.50\nVehicle:\nMercedes-Benz E-Class\nScheduled Pickup:\n2026-11-25 at 14:30\nPayment Due:\n€0.00 today (Pay Driver upon arrival)\nMessage Omer Faroo",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "final": "/booking/confirmation.html",
+  "forms": 0,
+  "heading": "Booking Request Received",
+  "lang": "en",
+  "nav": [
+    200,
+    0
+  ],
+  "ref": "PET-2026-UCCN",
+  "requested": "/booking/confirmation.html",
+  "resources": [],
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

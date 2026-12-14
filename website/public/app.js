@@ -630,12 +630,17 @@ function setHeroTripMode(mode) {
 
 let heroPickupLoc = { label: 'Salzburg Airport W. A. Mozart (SZG)', lat: 47.7933, lng: 13.0043, source: 'chip' };
 let heroDropoffLoc = { label: 'Salzburg City Center / Old Town', lat: 47.7989, lng: 13.0473, source: 'chip' };
-let heroDistanceKm = 5.5;
+let heroDistanceKm = null;
+let heroRouteVersion = 0;
 
 async function recalcHeroRouteAndPrice() {
+  const version = ++heroRouteVersion;
+  heroDistanceKm = null;
+  updateHeroLivePrice();
   if (window.PETRANS_LOCATIONS && heroPickupLoc?.lat != null && heroDropoffLoc?.lat != null) {
     const routed = await window.PETRANS_LOCATIONS.routeBetween(heroPickupLoc, heroDropoffLoc);
-    if (routed) {
+    if (version !== heroRouteVersion) return;
+    if (routed && !routed.approx) {
       heroDistanceKm = routed.distanceKm;
     }
   }
@@ -671,6 +676,10 @@ document.addEventListener('DOMContentLoaded', () => {
   const hpList = document.getElementById('hero-pickup-suggestions');
   const hd = document.getElementById('hero-dropoff');
   const hdList = document.getElementById('hero-dropoff-suggestions');
+  if (!hp || !hd) return;
+  hp.addEventListener('input', () => { heroPickupLoc = null; recalcHeroRouteAndPrice(); });
+  hd.addEventListener('input', () => { heroDropoffLoc = null; recalcHeroRouteAndPrice(); });
+  recalcHeroRouteAndPrice();
   if (hp && hpList) {
     window.PETRANS_LOCATIONS.attachLocationAutocomplete(hp, hpList, (loc) => {
       heroPickupLoc = loc;
@@ -685,29 +694,68 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+const HERO_VEHICLE_CAPACITY = {
+  'v-class': 6,
+  vito: 8,
+  'e-class': 3,
+  renault: 8,
+  sprinter: 12
+};
+
+function getHeroBookingSelection(isTour = false) {
+  const vehicle = document.getElementById(isTour ? 'hero-tour-vehicle' : 'hero-vehicle')?.value || 'v-class';
+  const passengers = Number(document.getElementById(isTour ? 'hero-tour-passengers' : 'hero-passengers')?.value || 1);
+  return { vehicle, passengers, maxPassengers: HERO_VEHICLE_CAPACITY[vehicle] || 0 };
+}
+
+function validateHeroBookingSelection(isTour = false) {
+  const { vehicle, passengers, maxPassengers } = getHeroBookingSelection(isTour);
+  const errorEl = document.getElementById('hero-booking-error');
+  let message = '';
+  if (passengers > maxPassengers) {
+    const vehicleName = vehicle === 'e-class' ? 'E-Class' : vehicle === 'v-class' ? 'V-Class' : vehicle.charAt(0).toUpperCase() + vehicle.slice(1);
+    message = document.documentElement.lang.startsWith('de')
+      ? `${vehicleName} bietet Platz für höchstens ${maxPassengers} Personen. Bitte wählen Sie ein größeres Fahrzeug.`
+      : `${vehicleName} fits up to ${maxPassengers} passengers. Please choose a larger vehicle.`;
+  } else if (isTour && passengers > 8) {
+    message = document.documentElement.lang.startsWith('de')
+      ? 'Private Tagestouren gelten für Gruppen mit bis zu 8 Gästen.'
+      : 'Private day tours are priced for groups of up to 8 guests.';
+  }
+  if (errorEl) {
+    errorEl.textContent = message;
+    errorEl.classList.toggle('hidden', !message);
+  }
+  return !message;
+}
+
 function updateHeroLivePrice() {
+  const isValidSelection = validateHeroBookingSelection(heroTripMode === 'TOUR');
   const priceEl = document.getElementById('hero-live-price');
-  if (!priceEl || typeof window.calculatePetransQuote !== 'function') return;
+  if (!priceEl) return;
+  if (!isValidSelection || (heroTripMode !== 'TOUR' && !heroDistanceKm)) {
+    priceEl.textContent = '—';
+    return;
+  }
+  if (typeof window.calculatePetransQuote !== 'function') return;
 
   if (heroTripMode === 'TOUR') {
     const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
-    const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
-    const vehSlug = paxVal.split('|')[1] || 'v-class';
+    const { vehicle: vehSlug } = getHeroBookingSelection(true);
     const vehCat = vehSlug.toUpperCase().replace('-', '_');
     const q = window.calculatePetransQuote({
       serviceType: 'TOUR',
       tourKey,
       vehicleCategory: vehCat,
-      tourHours: 8
+      tourHours: tourKey === 'salzburg-city' ? 3 : 8
     });
     priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
   } else {
-    const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
-    const vehSlug = paxVal.split('|')[1] || 'v-class';
+    const { vehicle: vehSlug } = getHeroBookingSelection(false);
     const vehCat = vehSlug.toUpperCase().replace('-', '_');
     const q = window.calculatePetransQuote({
       serviceType: 'ONE_WAY',
-      distanceKm: heroDistanceKm || 5.5,
+      distanceKm: heroDistanceKm,
       vehicleCategory: vehCat
     });
     priceEl.textContent = `€${q.grossTotal.toFixed(2)}`;
@@ -716,34 +764,30 @@ function updateHeroLivePrice() {
 
 async function launchHeroBooking() {
   const bookUrl = (window.PETRANS_I18N && window.PETRANS_I18N.bookingUrl()) || '/booking.html';
+  if (!validateHeroBookingSelection(heroTripMode === 'TOUR')) return;
   if (heroTripMode === 'TOUR') {
     const tourKey = document.getElementById('hero-tour-select')?.value || 'hallstatt';
-    const paxVal = document.getElementById('hero-tour-pax')?.value || '5|v-class';
-    const [pax, veh] = paxVal.split('|');
-    window.location.href = `${bookUrl}?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(veh)}&passengers=${encodeURIComponent(pax)}`;
+    const { passengers, vehicle } = getHeroBookingSelection(true);
+    window.location.href = `${bookUrl}?service=tour&tour=${encodeURIComponent(tourKey)}&vehicle=${encodeURIComponent(vehicle)}&passengers=${encodeURIComponent(passengers)}`;
   } else {
-    const pickup = document.getElementById('hero-pickup')?.value.trim() || 'Salzburg Airport W. A. Mozart (SZG)';
-    const dropoff = document.getElementById('hero-dropoff')?.value.trim() || 'Salzburg City Center / Old Town';
-    if (window.PETRANS_LOCATIONS) {
-      if (!heroPickupLoc || heroPickupLoc.label !== pickup) {
-        const g = await window.PETRANS_LOCATIONS.geocodeTopResult(pickup);
-        if (g) heroPickupLoc = g;
-      }
-      if (!heroDropoffLoc || heroDropoffLoc.label !== dropoff) {
-        const g = await window.PETRANS_LOCATIONS.geocodeTopResult(dropoff);
-        if (g) heroDropoffLoc = g;
-      }
-      await recalcHeroRouteAndPrice();
+    const pickup = document.getElementById('hero-pickup').value.trim();
+    const dropoff = document.getElementById('hero-dropoff').value.trim();
+    if (!heroDistanceKm || !heroPickupLoc || !heroDropoffLoc || !pickup || !dropoff || !window.PETRANS_LOCATIONS) {
+      const error = document.getElementById('hero-booking-error');
+      error.textContent = document.documentElement.lang.startsWith('de')
+        ? 'Bitte wählen Sie zwei verschiedene Orte aus den Vorschlägen oder auf der Karte und warten Sie auf die Route.'
+        : 'Choose two different locations from the suggestions or map and wait for a route.';
+      error.classList.remove('hidden');
+      return;
     }
-    const paxVal = document.getElementById('hero-pax')?.value || '5|v-class';
-    const [pax, veh] = paxVal.split('|');
+    const { passengers, vehicle } = getHeroBookingSelection(false);
     const qParams = new URLSearchParams({
       service: 'one-way',
       pickup,
       dropoff,
-      vehicle: veh,
-      passengers: pax,
-      km: String(heroDistanceKm || 5.5)
+      vehicle,
+      passengers: String(passengers),
+      km: String(heroDistanceKm)
     });
     if (heroPickupLoc?.lat != null && heroPickupLoc?.lng != null) {
       qParams.set('plat', String(heroPickupLoc.lat));
@@ -1165,71 +1209,32 @@ function setupEventListeners() {
 
 // Pricing Formula Calculation (Calibrated 3-Tier Fleet Engine)
 function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCategory, tourKey, tourHours) {
-  const MIN_FARE = 45.0; // Mandatory base floor
-  const VEHICLE_RATES = {
-    'V_CLASS': 2.80, // Mercedes V-Class (Luxury Van)
-    'VITO':    2.60, // Mercedes Vito or similar van (Premium Van)
-    'E_CLASS': 2.50, // Mercedes E-Class (Premium Car)
-    'RENAULT': 2.50, // Renault or similar van (Standard Van)
-    'SPRINTER': 3.50 // Sprinter or similar (Group Minibus)
-  };
-
-  const ratePerKm = VEHICLE_RATES[vehicleCategory] || 2.80;
-  let baseFare = 0;
-  let stopsFee = (stopsCount || 0) * 20.0;
-  let overtimeFee = 0;
-  let discountAmount = 0;
-  let grossTotal = 0;
-
-  if (serviceType === 'TOUR') {
-    if (tourKey === 'salzburg-city') {
-      const cityHours = Math.max(3, parseFloat(tourHours) || 3);
-      baseFare = cityHours * 70.0;
-      grossTotal = baseFare;
-    } else {
-      const tour = TOURS_DB[tourKey] || TOURS_DB['hallstatt'];
-      baseFare = tour.price;
-      if (tourHours > 8) {
-        overtimeFee = (tourHours - 8) * 50.0;
-      }
-      grossTotal = baseFare + overtimeFee;
-    }
-  } else {
-    // Point-to-Point Distance Calculation
-    const raw = distanceKm * ratePerKm;
-    if (raw < MIN_FARE) {
-      baseFare = MIN_FARE;
-    } else if (distanceKm > 150) {
-      // Degressive rate for long-distance (>150km @ €2.20/km)
-      baseFare = (150 * ratePerKm) + ((distanceKm - 150) * 2.20);
-    } else {
-      baseFare = raw;
-    }
-
-    const oneWay = baseFare + stopsFee;
-
-    if (serviceType === 'RETURN') {
-      const returnLeg = oneWay * 0.95; // 5% return discount
-      discountAmount = oneWay - returnLeg;
-      grossTotal = oneWay + returnLeg;
-    } else {
-      grossTotal = oneWay;
-    }
+  if (typeof window.calculatePetransQuote !== 'function') {
+    const error = document.createElement('p');
+    error.id = 'pricing-unavailable-message';
+    error.setAttribute('role', 'alert');
+    error.className = 'p-4 text-base text-gold';
+    error.textContent = document.documentElement.lang.startsWith('de')
+      ? 'Preisberechnung nicht verfügbar. Bitte laden Sie die Seite neu oder rufen Sie +43 660 1640064 an.'
+      : 'Pricing is unavailable. Reload the page or call +43 660 1640064.';
+    document.getElementById('hero-booking-error')?.replaceChildren(error);
+    document.getElementById('hero-booking-error')?.classList.remove('hidden');
+    throw Error('Pricing unavailable');
   }
-
-  grossTotal = Math.round(grossTotal * 100) / 100;
-  const netTotal = Math.round((grossTotal / 1.20) * 100) / 100;
-  const vatAmount = Math.round((grossTotal - netTotal) * 100) / 100;
-
+  const oldError = document.getElementById('pricing-unavailable-message');
+  if (oldError) {
+    oldError.remove();
+    document.getElementById('hero-booking-error')?.classList.add('hidden');
+  }
+  const quote = window.calculatePetransQuote({
+    serviceType, distanceKm, intermediateStopsCount: stopsCount,
+    vehicleCategory, tourKey, tourHours, paymentMethod: appState.paymentMethod
+  });
   return {
-    grossTotal,
-    netTotal,
-    vatAmount,
-    baseFare: Math.round(baseFare * 100) / 100,
-    stopsFee,
-    overtimeFee,
-    discountAmount: Math.round(discountAmount * 100) / 100,
-    ratePerKm
+    grossTotal: quote.grossTotal, netTotal: quote.netTotal, vatAmount: quote.vatAmount,
+    baseFare: quote.breakdown.baseFare, stopsFee: quote.breakdown.stopsFee,
+    overtimeFee: quote.breakdown.overtimeFee, discountAmount: quote.breakdown.discountAmount,
+    ratePerKm: quote.ratePerKm
   };
 }
 
@@ -1836,80 +1841,21 @@ function toggleCompanyInvoice() {
   }
 }
 
-// Stage 6: Booking Submission & Status Confirmation
-async function submitBooking() {
-  const quote = calculateClientPrice(
-    appState.serviceType,
-    appState.distanceKm,
-    appState.intermediateStops,
-    appState.vehicleCategory,
-    appState.tourKey,
-    appState.tourHours
-  );
-
-  const payload = {
-    serviceType: appState.serviceType,
-    pickupAddress: appState.pickupAddress,
-    dropoffAddress: appState.dropoffAddress,
-    distanceKm: appState.distanceKm,
-    intermediateStopsCount: appState.intermediateStops,
-    tourKey: appState.tourKey,
-    tourHours: appState.tourHours,
-    pickupDateTime: `${appState.pickupDate}T${appState.pickupTime}:00`,
-    flightNumber: appState.flightNumber,
-    returnDateTime: appState.serviceType === 'RETURN' ? `${appState.returnDate}T${appState.returnTime}:00` : null,
-    vehicleCategory: appState.vehicleCategory,
-    passengerCount: appState.passengerCount,
-    largeLuggageCount: appState.largeLuggageCount,
-    cabinBagsCount: appState.cabinBagsCount,
-    childSeatsCount: (appState.childSeats.baby || 0) + (appState.childSeats.child || 0),
-    boosterSeatsCount: appState.childSeats.booster || 0,
-    skiEquipmentCount: appState.skiEquipment || 0,
-    specialRequests: appState.customer.specialRequests,
-    customer: appState.customer,
-    paymentMethod: appState.paymentMethod
-  };
-
-  try {
-    const res = await fetch('/api/bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(payload)
-    });
-
-    const data = await res.json();
-    if (data.success) {
-      // Hydrate Stage 6 Confirmation Screen
-      const confRef = document.getElementById('conf-ref');
-      const confRoute = document.getElementById('conf-route');
-      const confDateTime = document.getElementById('conf-datetime');
-      const confVehicle = document.getElementById('conf-vehicle');
-      const confTotal = document.getElementById('conf-total');
-      const confWaBtn = document.getElementById('conf-wa-btn');
-
-      const meta = VEHICLE_META[appState.vehicleCategory];
-
-      if (confRef) confRef.textContent = data.booking.reference;
-      if (confRoute) confRoute.textContent = `${appState.pickupAddress} → ${appState.dropoffAddress}`;
-      if (confDateTime) confDateTime.textContent = `${appState.pickupDate} at ${appState.pickupTime} CET`;
-      if (confVehicle) confVehicle.textContent = meta.name;
-      if (confTotal) confTotal.textContent = `€${quote.grossTotal.toFixed(2)}`;
-
-      const waText = encodeURIComponent(
-        `Hello Omer, I have submitted booking request ${data.booking.reference} for ${appState.pickupAddress} on ${appState.pickupDate} at ${appState.pickupTime}. Vehicle: ${meta.name}. Total: €${quote.grossTotal.toFixed(2)}.`
-      );
-      if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
-
-      // Transition to Stage 6
-      goToStep(6);
-      const stepper = document.getElementById('booking-stepper');
-      if (stepper) stepper.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      alert(`Booking Submission Alert: ${data.error}`);
-    }
-  } catch (err) {
-    alert(`Could not submit reservation. Please contact dispatch via WhatsApp at +43 660 1640064. Error: ${err.message}`);
+// Legacy inline controls must enter the standard review flow before any submission.
+function submitBooking() {
+  const params = new URLSearchParams({
+    service: appState.serviceType, vehicle: appState.vehicleCategory,
+    pax: String(appState.passengerCount), bags: String(appState.largeLuggageCount)
+  });
+  if (appState.serviceType === 'TOUR') {
+    params.set('tour', appState.tourKey);
+    params.set('hours', String(appState.tourHours));
+  } else {
+    params.set('pickup', appState.pickupAddress);
+    params.set('dropoff', appState.dropoffAddress);
+    params.set('stops', String(appState.intermediateStops));
   }
+  window.location.href = (window.PETRANS_I18N?.bookingUrl() || '/booking.html') + '?' + params;
 }
 
 // Reset booking wizard
@@ -2028,13 +1974,13 @@ function renderAiRichElements(msgContainer, data) {
       info.className = 'min-w-0 flex-1';
 
       const title = document.createElement('div');
-      title.className = 'text-xs font-bold text-snow truncate';
+      title.className = 'text-sm font-bold text-snow whitespace-normal break-words leading-snug';
       title.textContent = card.title || '';
       info.appendChild(title);
 
       if (card.subtitle) {
         const sub = document.createElement('div');
-        sub.className = 'text-[10px] text-slate-400 truncate';
+        sub.className = 'text-xs text-slate-400 whitespace-normal break-words leading-snug';
         sub.textContent = card.subtitle;
         info.appendChild(sub);
       }
@@ -2063,45 +2009,17 @@ function renderAiRichElements(msgContainer, data) {
     msgContainer.appendChild(cardsWrap);
   }
 
-  if (data.bookingConfirmation) {
-    const bc = data.bookingConfirmation;
-    const confCard = document.createElement('div');
-    confCard.className = 'mr-4 rounded-xl bg-emerald-950/40 border border-emerald-500/40 p-3 space-y-1.5 text-xs';
-
-    const hdr = document.createElement('div');
-    hdr.className = 'flex items-center justify-between gap-2 border-b border-emerald-500/20 pb-1.5';
-    const badge = document.createElement('span');
-    badge.className = 'text-emerald-400 font-bold uppercase tracking-wider text-[10px]';
-    badge.textContent = `Booking ${bc.status || 'CONFIRMED'}`;
-    const ref = document.createElement('span');
-    ref.className = 'font-mono font-bold text-gold text-[11px]';
-    ref.textContent = bc.reference || '';
-    hdr.appendChild(badge);
-    hdr.appendChild(ref);
-    confCard.appendChild(hdr);
-
-    const rows = [
-      ['Guest', bc.customerName],
-      ['Route', `${bc.pickupAddress} -> ${bc.dropoffAddress}`],
-      ['Vehicle', `${bc.vehicleCategory} (${bc.passengerCount} pax)`],
-      ['Date/Time', bc.pickupDateTime],
-      ['Fixed Fare', `EUR ${Number(bc.totalEur || 0).toFixed(2)}`]
-    ];
-    rows.forEach(([k, v]) => {
-      if (!v) return;
-      const r = document.createElement('div');
-      r.className = 'flex justify-between gap-2 text-[11px]';
-      const kl = document.createElement('span');
-      kl.className = 'text-slate-400';
-      kl.textContent = k;
-      const vl = document.createElement('span');
-      vl.className = k === 'Fixed Fare' ? 'text-gold font-bold font-mono text-right' : 'text-snow font-medium text-right';
-      vl.textContent = String(v);
-      r.appendChild(kl);
-      r.appendChild(vl);
-      confCard.appendChild(r);
-    });
-    msgContainer.appendChild(confCard);
+  if (data.success) {
+    const de = document.documentElement.lang.startsWith('de');
+    const link = document.createElement('a');
+    const url = new URL(de ? '/de/booking.html' : '/booking.html', location.origin);
+    if (data.bookingVehicle) url.searchParams.set('vehicle', data.bookingVehicle);
+    if (data.bookingPassengers) url.searchParams.set('pax', data.bookingPassengers);
+    if (data.bookingTour) url.searchParams.set('tour', data.bookingTour);
+    link.href = url.href;
+    link.className = 'inline-flex items-center min-h-[44px] text-gold underline';
+    link.textContent = de ? 'Zum Buchungsformular' : 'Open booking form';
+    msgContainer.appendChild(link);
   }
 
   if (Array.isArray(data.quickReplies) && data.quickReplies.length > 0) {
@@ -2140,7 +2058,7 @@ async function sendAiMessage(customText) {
 
   const typingDiv = document.createElement('div');
   typingDiv.className = 'bg-surface/70 p-2.5 rounded-xl border border-slate-800 text-slate-400 mr-4 text-xs italic';
-  typingDiv.textContent = 'Concierge is typing...';
+  typingDiv.textContent = document.documentElement.lang.startsWith('de') ? 'Concierge schreibt …' : 'Concierge is typing...';
   msgContainer.appendChild(typingDiv);
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
@@ -2151,13 +2069,15 @@ async function sendAiMessage(customText) {
     const res = await fetch('/api/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(25000),
       body: JSON.stringify({ message, lang: currentLang, history: historyPayload })
     });
 
     const data = await res.json();
     typingDiv.remove();
 
-    const replyText = data.reply || 'Thank you for reaching PETRANS. Omer Farooq will assist you promptly.';
+    if (!data.reply) throw Error('Missing chat reply');
+    const replyText = data.reply;
     aiChatHistory.push({ role: 'user', content: message });
     aiChatHistory.push({ role: 'assistant', content: replyText });
     if (aiChatHistory.length > 20) aiChatHistory.splice(0, aiChatHistory.length - 20);
@@ -2172,7 +2092,7 @@ async function sendAiMessage(customText) {
     typingDiv.remove();
     const errDiv = document.createElement('div');
     errDiv.className = 'bg-red-500/10 p-2 rounded text-red-300 text-xs';
-    errDiv.textContent = 'Could not reach AI Concierge. Please contact +43 660 1640064 directly.';
+    errDiv.textContent = currentLang === 'de' ? 'KI-Concierge nicht erreichbar. Bitte rufen Sie +43 660 1640064 an.' : 'Could not reach AI Concierge. Please contact +43 660 1640064 directly.';
     msgContainer.appendChild(errDiv);
   }
 }

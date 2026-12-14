@@ -1,0 +1,59 @@
+{
+  "target": "preview",
+  "project": "prj_pvtkQUwSRnzroBwpIEkml9i4XMVa",
+  "team": "team_wNoyyBdiUfehZGyfU5lelQig",
+  "rootDirectory": "website",
+  "frameworkOverride": null,
+  "nodeVersion": "22.x",
+  "sourceManifest": "preview-publish-manifest.json",
+  "sourceFiles": 133,
+  "sourceBytes": 26259600,
+  "initialCreateResult": "400 missing_files",
+  "initialRequestId": "iad1:bom1:iad1:sfo1::86zb4-1797251732145-d58046e9e9b5",
+  "deploymentCreated": false,
+  "remaining": [
+    "Upload changed sources and create an isolated Preview",
+    "Configure the Stripe test webhook for the new endpoint",
+    "Complete deployment verification against the new URL"
+  ],
+  "uploadStatus": "Current manifest includes UTC, Brevo and PostgreSQL changes awaiting upload.",
+  "previewFlags": {
+    "PETRANS_LIVE_MODE": "false",
+    "NOTIFICATIONS_ENABLED": "false"
+  },
+  "redisAccess": "Free database petrans-preview-qa created in Frankfurt eu-central-1",
+  "sourceUpload": "131-file baseline assembled without the unused map archive and original hero photograph. No deployment ID was issued.",
+  "exclusions": [
+    "public/logo/*",
+    "public/card/*",
+    "public/logo.html",
+    "public/card-preview.html",
+    "public/visiting-card.html",
+    "public/images/maps/Continuum_Cards_With_Cities.zip",
+    "public/images/salzburg-hero-original.jpg"
+  ],
+  "exclusionReason": "Automatic approval review rejected publishing proprietary drafts. QA snapshot omits these assets.",
+  "redisCredentials": "Submitted to Vercel Preview only. Values excluded from evidence.",
+  "productionChanged": false,
+  "previewCredentialStatus": {
+    "Stripe": "matching test keys saved as sensitive Preview variables",
+    "Redis": "REST URL and token saved as sensitive Preview variables",
+    "liveMode": "false",
+    "notifications": "false",
+    "webhook": "not configured; needs deployed endpoint"
+  },
+  "eviction": "BrowserOS settings confirmed false",
+  "lastListing": "Latest deployment was dpl_Ea4UhwHuduExPWBpk4E9z3yzXDwx, target production. No new deployment appeared.",
+  "changedSources": [
+    "website/booking-store.js",
+    "website/notifications.js",
+    "website/public/booking.html",
+    "website/public/booking.js",
+    "website/public/de/booking.html",
+    "website/public/vienna-time.js",
+    "website/server.js",
+    "website/supabase-booking-store.js",
+    "website/validate-booking.js"
+  ],
+  "postgres": "Dedicated PETRANS QA Frankfurt project with verified schema and four synthetic cash bookings. Pending Vercel Preview env binding."
+}

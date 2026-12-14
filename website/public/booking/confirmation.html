@@ -4,16 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Booking Request Received | PETRANS Salzburg</title>
-  <meta name="description" content="Your private Mercedes transfer request has been received. Owner Omer Farooq will review and confirm your reservation.">
+  <title>Check booking status | PETRANS Salzburg</title>
+  <meta name="description" content="This link cannot verify a booking. If you already sent a request, please contact PETRANS before booking again.">
   <link rel="canonical" href="https://petranstaxisalzburg.com/booking/confirmation.html">
 
   <!-- OpenGraph -->
   <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://petranstaxisalzburg.com/booking/confirmation.html">
-  <meta property="og:title" content="Booking Request Received | PETRANS Salzburg">
-  <meta property="og:description" content="Your private Mercedes transfer request has been received. Owner Omer Farooq will review and confirm your reservation.">
+  <meta property="og:title" content="Check booking status | PETRANS Salzburg">
+  <meta property="og:description" content="This link cannot verify a booking. If you already sent a request, please contact PETRANS before booking again.">
   <meta property="og:image" content="https://petranstaxisalzburg.com/images/salzburg-hero.jpg">
   <meta property="og:locale" content="en_AT">
 
@@ -32,7 +32,7 @@
       {
         "@type": "ListItem",
         "position": 2,
-        "name": "Booking Confirmation",
+        "name": "Check booking status",
         "item": "https://petranstaxisalzburg.com/booking/confirmation.html"
       }
     ]
@@ -99,51 +99,19 @@
         
         <!-- Status Icon -->
         <div class="w-16 h-16 rounded-full bg-gold/10 border border-gold/40 text-gold mx-auto flex items-center justify-center shadow-lg">
-          <iconify-icon icon="lucide:check-circle-2" width="32" height="32" class="text-gold"></iconify-icon>
+          <iconify-icon icon="lucide:info" width="32" height="32" class="text-gold"></iconify-icon>
         </div>
 
         <div>
-          <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-300 text-xs font-bold uppercase tracking-wider mb-2">
-            <iconify-icon icon="lucide:clock" width="14" height="14"></iconify-icon>
-            <span>Status: Pending Owner Confirmation</span>
-          </div>
-          <h1 class="text-2xl sm:text-4xl font-extrabold font-outfit text-snow">Booking Request Received</h1>
-          <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto mt-2">
-            Your private driver request has been dispatched to owner Omer Farooq. You will receive official driver assignment and meeting point instructions shortly.
-          </p>
-        </div>
-
-        <!-- Reference Box -->
-        <div class="p-4 rounded-xl bg-midnight border border-slate-700/80 max-w-md mx-auto">
-          <span class="text-xs text-slate-400 block uppercase tracking-wider">Your Booking Reference Number</span>
-          <span class="text-2xl sm:text-3xl font-mono font-bold text-gold tracking-wider mt-1 block" id="booking-ref-display">PET-2026-XXXX</span>
-        </div>
-
-        <!-- Trip Details Brief -->
-        <div class="p-5 rounded-2xl bg-midnight/70 border border-slate-800 text-left text-xs text-slate-300 space-y-2 max-w-md mx-auto" id="conf-summary-box">
-          <div class="flex items-center justify-between pb-2 border-b border-slate-800 text-snow font-bold">
-            <span id="conf-route">Salzburg Airport (SZG) → Hallstatt Lahn</span>
-            <span class="text-gold font-mono" id="conf-price">€182.50</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <span>Vehicle:</span>
-            <span class="text-snow font-medium" id="conf-vehicle">Mercedes-Benz E-Class</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <span>Scheduled Pickup:</span>
-            <span class="text-snow font-medium" id="conf-time">2026-11-25 at 14:30</span>
-          </div>
-          <div class="flex items-center justify-between text-slate-400">
-            <span>Payment Due:</span>
-            <span class="text-emerald-400 font-semibold">€0.00 today (Pay Driver upon arrival)</span>
-          </div>
+          <h1 class="text-2xl sm:text-4xl font-extrabold font-outfit text-snow">Check booking status</h1>
+          <p class="text-base text-slate-300 max-w-md mx-auto mt-2">This link cannot verify a booking. If you already sent a request, please contact PETRANS before booking again.</p>
         </div>
 
         <!-- WhatsApp Direct CTA -->
         <div class="space-y-3 pt-2">
-          <a id="wa-contact-btn" href="https://wa.me/436601640064" target="_blank" class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl flex items-center justify-center gap-2 transition min-h-[48px]">
+          <a id="wa-contact-btn" href="https://wa.me/436601640064" target="_blank" rel="noopener noreferrer" class="w-full py-4 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-xl flex items-center justify-center gap-2 transition min-h-[48px]">
             <iconify-icon icon="lucide:message-circle" width="18" height="18"></iconify-icon>
-            <span>Message Omer Farooq on WhatsApp</span>
+            <span>Contact PETRANS on WhatsApp</span>
           </a>
 
           <a href="/" class="btn-outline-gold w-full py-3.5 px-6 text-xs font-bold min-h-[48px] flex items-center justify-center gap-2">
@@ -169,29 +137,5 @@
       </div>
     </div>
   </footer>
-
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      const params = new URLSearchParams(window.location.search);
-      const ref = params.get('ref') || 'PET-2026-' + Math.random().toString(36).substring(2, 6).toUpperCase();
-      document.getElementById('booking-ref-display').textContent = ref;
-
-      // Update WhatsApp URL with reference
-      const waMsg = encodeURIComponent(`Hello Omer Farooq, I just submitted my PETRANS booking request (${ref}) on the website. Could you please confirm driver dispatch?`);
-      document.getElementById('wa-contact-btn').href = `https://wa.me/436601640064?text=${waMsg}`;
-
-      // Populate details if available in session
-      try {
-        const raw = sessionStorage.getItem('petrans_last_confirmed_booking');
-        if (raw) {
-          const b = JSON.parse(raw);
-          document.getElementById('conf-route').textContent = `${b.pickupAddress} → ${b.dropoffAddress}`;
-          document.getElementById('conf-price').textContent = `€${b.pricing.grossTotal.toFixed(2)}`;
-          document.getElementById('conf-vehicle').textContent = b.pricing.vehicleName || 'Mercedes-Benz Fleet';
-          document.getElementById('conf-time').textContent = new Date(b.pickupDateTime).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' });
-        }
-      } catch (e) {}
-    });
-  </script>
 </body>
 </html>

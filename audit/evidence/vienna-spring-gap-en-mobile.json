@@ -1,0 +1,20 @@
+{
+  "clockRequest": [
+    {
+      "ms": 131.89999999850988,
+      "status": 200
+    }
+  ],
+  "date": "2027-03-28",
+  "environment": "local",
+  "errorsDuringInteraction": [],
+  "message": "Choose a different time. This hour is skipped or repeated when the clocks change in Salzburg.",
+  "page": "/booking.html",
+  "requestsWithHttpErrors": [],
+  "step": 1,
+  "time": "02:30",
+  "viewport": [
+    390,
+    844
+  ]
+}

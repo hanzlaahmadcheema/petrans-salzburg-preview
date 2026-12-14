@@ -1,0 +1,18 @@
+{
+  "error": "\n                  \n                  \n                ",
+  "network": [
+    [
+      "http://127.0.0.1:4188/api/stripe/payment-intent-status",
+      200
+    ]
+  ],
+  "ref": "PET-202612-005",
+  "status": "PENDING OWNER CONFIRMATION",
+  "step": 4,
+  "total": "€210.00",
+  "view": [
+    1676,
+    1029
+  ],
+  "visible": true
+}

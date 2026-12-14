@@ -1,0 +1,78 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n3\nDETAILS & REVIEW\nStep 3 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Str",
+  "breakdown": "Salzburg City Tour · 3 h€210.00Child / Booster Seats (4)FreeSki / Snowboard Gear (2)FreeTolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€10.50",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€199.50"
+    ],
+    [
+      "VITO",
+      "€199.50"
+    ],
+    [
+      "E_CLASS",
+      "€199.50"
+    ],
+    [
+      "RENAULT",
+      "€199.50"
+    ],
+    [
+      "SPRINTER",
+      "€199.50"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€199.50",
+  "displayedRoute": "Salzburg Central Train Station (Hbf) → Salzburg City Tour · 3 h",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [],
+  "hours": 3,
+  "href": "/booking.html",
+  "invoice": true,
+  "km": 6,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€199.50",
+  "pickup": "Salzburg Central Train Station (Hbf)",
+  "pickupVisible": false,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "service": "TOUR",
+  "state": "complete",
+  "step": 3,
+  "stops": 3,
+  "stripe": "function",
+  "summary": "€199.50",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}

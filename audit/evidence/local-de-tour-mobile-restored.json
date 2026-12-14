@@ -1,0 +1,90 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n3\nDETAILS & ÜBERSICHT\nSchritt 3 von 3\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sic",
+  "breakdown": "Salzburg Stadttour · 4 Std.€280.00Kinder- / Sitzerhöhung (4)KostenlosSki- / Snowboardgepäck (2)KostenlosMaut, Vignette & 20% MwSt.InklusiveBarzahlungsrabatt (5%)-€14.00",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€266.00"
+    ],
+    [
+      "VITO",
+      "€266.00"
+    ],
+    [
+      "E_CLASS",
+      "€266.00"
+    ],
+    [
+      "RENAULT",
+      "€266.00"
+    ],
+    [
+      "SPRINTER",
+      "€266.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€266.00",
+  "displayedRoute": "Salzburg Airport W. A. Mozart (SZG) → Salzburg Stadttour · 4 Std.",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [],
+  "expanded": "true",
+  "fieldMatches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "hours": 4,
+  "href": "/de/booking.html",
+  "invoice": true,
+  "km": 5.5,
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€266.00",
+  "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+  "pickupVisible": false,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "returnDateTime": "02 Aug 2027, 13:20",
+  "service": "TOUR",
+  "state": "complete",
+  "step": 3,
+  "stops": 3,
+  "stripe": "function",
+  "summary": "€266.00",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}

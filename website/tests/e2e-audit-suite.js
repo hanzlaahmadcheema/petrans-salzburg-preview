@@ -10,10 +10,6 @@ const PRICING = require('../pricing-config');
 const CANONICAL_ROUTES = [
   '/',
   '/booking.html',
-  '/booking/vehicle.html',
-  '/booking/place.html',
-  '/booking/details.html',
-  '/booking/review.html',
   '/booking/confirmation.html',
   '/tours.html',
   '/europe-tours.html',
@@ -93,13 +89,23 @@ async function runAsyncTest(name, fn) {
 
 async function runAll() {
   console.log('================================================================');
-  console.log('PETRANS QA & VERIFICATION SUITE — RUNNING PRODUCTION AUDIT');
+  console.log('PETRANS local smoke and regression suite');
   console.log('================================================================\n');
 
   // -------------------------------------------------------------
   // SUITE 1: Canonical Routes HTTP 200 OK
   // -------------------------------------------------------------
   console.log('--- 1. Canonical Routes & HTTP Status ---');
+  for (const prefix of ['', '/de']) {
+    for (const step of ['vehicle','place','details','review']) {
+      const route = prefix + '/booking/' + step + '.html';
+      await runAsyncTest('Redirect ' + route + ' to three-step checkout', async () => {
+        const response = await fetchUrl(route);
+        assert.strictEqual(response.status, 302);
+        assert.strictEqual(response.headers.location, prefix + '/booking.html');
+      });
+    }
+  }
   for (const route of CANONICAL_ROUTES) {
     await runAsyncTest(`Route ${route} returns HTTP 200 OK`, async () => {
       const res = await fetchUrl(route);
@@ -240,26 +246,35 @@ async function runAll() {
     assert.strictEqual(quote.appliedRules.some(r => r.includes('Minimum Base Floor Applied')), true);
   });
 
-  runTest('Degressive Long-Distance: Vienna 300 km (150km @ rate + 150km @ €2.20)', () => {
+  runTest('Long-distance fare: Vienna 300 km uses the approved per-km rate throughout', () => {
     const quote = PRICING.calculatePetransQuote({
       serviceType: 'ONE_WAY',
       distanceKm: 300,
       vehicleCategory: 'V_CLASS'
     });
-    // 150 * 2.80 = 420.00; 150 * 2.20 = 330.00 -> total 750.00
-    assert.strictEqual(quote.grossTotal, 750.00);
-    assert.strictEqual(quote.appliedRules.some(r => r.includes('Long Distance Degressive Rate')), true);
+    // 300 * €2.80 = €840.00; no degressive rate is authorized.
+    assert.strictEqual(quote.grossTotal, 840.00);
+    assert.strictEqual(quote.appliedRules.some(r => r.includes('Long Distance Degressive Rate')), false);
   });
 
-  runTest('Return Trip Discount: 5% off return leg', () => {
+  runTest('Return Trip Discount: 5% off the full round-trip fare', () => {
     const quote = PRICING.calculatePetransQuote({
       serviceType: 'RETURN',
       distanceKm: 73,
       vehicleCategory: 'VITO'
     });
-    // One way: 189.80; Return leg: 189.80 * 0.95 = 180.31; Gross: 370.11; Discount: 9.49
-    assert.strictEqual(quote.grossTotal, 370.11);
-    assert.strictEqual(quote.discountAmount, 9.49);
+    // (73 * €2.60) * 2 * 0.95 = €360.62.
+    assert.strictEqual(quote.grossTotal, 360.62);
+    assert.strictEqual(quote.discountAmount, 18.98);
+  });
+
+  runTest('Return stops are charged once before return and cash discounts', () => {
+    const quote = PRICING.calculatePetransQuote({
+      serviceType: 'RETURN', distanceKm: 82, vehicleCategory: 'V_CLASS',
+      intermediateStopsCount: 3, paymentMethod: 'PAY_TO_DRIVER_CASH'
+    });
+    // (€229.60 * 2 + €60) * 0.95 * 0.95, rounded half up at each stage.
+    assert.strictEqual(quote.grossTotal, 468.58);
   });
 
   runTest('Tour Pricing: Hallstatt flat €450.00', () => {
@@ -333,14 +348,14 @@ async function runAll() {
     assert.strictEqual(quoteV.grossTotal, 45.00);
   });
 
-  runTest('Tour Overtime: 10h on €450 tour (+2h @ €50/h = €550.00)', () => {
-    const quote = PRICING.calculatePetransQuote({
-      serviceType: 'TOUR',
-      tourKey: 'hallstatt',
-      tourHours: 10
-    });
-    assert.strictEqual(quote.grossTotal, 550.00);
-    assert.strictEqual(quote.overtimeFee, 100.00);
+  runTest('City Tour: 4 hours costs €280.00', () => {
+    const quote = PRICING.calculatePetransQuote({ serviceType: 'TOUR', tourKey: 'salzburg-city', tourHours: 4 });
+    assert.strictEqual(quote.grossTotal, 280.00);
+  });
+
+  runTest('City Tour: 8 hours costs €560.00', () => {
+    const quote = PRICING.calculatePetransQuote({ serviceType: 'TOUR', tourKey: 'salzburg-city', tourHours: 8 });
+    assert.strictEqual(quote.grossTotal, 560.00);
   });
 
   // -------------------------------------------------------------
@@ -370,13 +385,10 @@ async function runAll() {
     assert.strictEqual(json.quote.grossTotal, 238.00);
   });
 
-  await runAsyncTest('GET /api/flight-status returns simulated tracking data', async () => {
+  await runAsyncTest('Flight status cannot simulate a provider result', async () => {
     const res = await fetchUrl('/api/flight-status?flightNumber=OS261');
-    assert.strictEqual(res.status, 200);
-    const json = JSON.parse(res.body);
-    assert.strictEqual(json.flightNumber, 'OS261');
-    assert.strictEqual(json.airport, 'Salzburg W. A. Mozart (SZG)');
-    assert.strictEqual(json.complimentaryBufferMinutes, 60);
+    assert.strictEqual(res.status, 503);
+    assert.strictEqual(JSON.parse(res.body).success, false);
   });
 
   await runAsyncTest('POST /api/chat guardrails reject unauthorized discounts & auto-confirmations', async () => {
@@ -393,63 +405,23 @@ async function runAll() {
     assert.ok(json.reply.toLowerCase().includes('omer farooq') || json.reply.toLowerCase().includes('pending'), 'AI Concierge did not enforce owner-confirmation boundary');
   });
 
-  const timestamp = Date.now();
-  let testBookingRef = '';
-
-  await runAsyncTest('POST /api/bookings ingests booking and defaults to PENDING_OWNER_CONFIRMATION', async () => {
-    const payload = {
-      serviceType: 'TOUR',
-      tourKey: 'swarovski-crystal-worlds',
-      pickupDate: '2026-12-15',
-      pickupTime: '09:00',
-      pickupAddress: 'Hotel Sacher Salzburg, Schwarzstraße 5-7',
-      dropoffAddress: 'Swarovski Crystal Worlds, Wattens',
-      distanceKm: 165,
-      vehicleCategory: 'V_CLASS',
-      passengerCount: 5,
-      largeLuggageCount: 3,
-      cabinBagsCount: 2,
-      childSeats: { baby: 1, child: 0, booster: 0 },
-      skiEquipment: 2,
-      customer: {
-        fullName: `Test Guest QA-${timestamp}`,
-        email: 'qa-tester@example.com',
-        phoneNumber: '+436601234567',
-        commChannel: 'WHATSAPP_EMAIL',
-        specialRequests: 'Child seat requested. Automated verification test.'
-      },
-      paymentMethod: 'STRIPE_ONLINE'
-    };
-
+  await runAsyncTest('POST /api/bookings rejects incomplete booking without writing it', async () => {
     const res = await fetchUrl('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: payload
+      body: { serviceType: 'TOUR', paymentMethod: 'PAY_TO_DRIVER_CASH' }
     });
-
-    assert.ok(res.status === 201 || res.status === 200, `Expected 201 or 200 but got ${res.status}`);
+    assert.strictEqual(res.status, 422);
     const json = JSON.parse(res.body);
-    assert.strictEqual(json.success, true);
-    assert.strictEqual(json.booking.status, 'PENDING_OWNER_CONFIRMATION');
-    assert.strictEqual(json.booking.pricing.grossTotal, 550.00);
-    assert.strictEqual(json.notification?.dispatched, true);
-    testBookingRef = json.booking.reference;
-    assert.ok(testBookingRef && testBookingRef.startsWith('PET-2026-'), `Invalid booking reference format: ${testBookingRef}`);
+    assert.strictEqual(json.success, false);
+    assert.strictEqual(json.error, 'Check your booking details.');
   });
 
-  await runAsyncTest('GET /api/notifications verifies customer email and owner WhatsApp push alert', async () => {
-    const res = await fetchUrl('/api/notifications');
-    assert.strictEqual(res.status, 200);
-    const json = JSON.parse(res.body);
-    assert.strictEqual(json.success, true);
-    assert.ok(Array.isArray(json.outbox), 'Outbox is not an array');
-
-    // Find the outbox notification for our test booking
-    const matchingNotif = json.outbox.find(n => n.bookingReference === testBookingRef);
-    assert.ok(matchingNotif, `Notification for ${testBookingRef} not found in outbox`);
-    assert.ok(matchingNotif.channels?.customerEmail?.subject?.includes(testBookingRef), 'Customer email missing reference in subject');
-    assert.ok(matchingNotif.channels?.ownerAlert?.whatsAppManifest?.includes(testBookingRef), 'Owner WhatsApp alert missing reference in manifest');
-    assert.ok(matchingNotif.channels?.ownerAlert?.whatsAppManifest?.includes('550.00'), 'Owner WhatsApp alert missing price');
+  await runAsyncTest('Booking list and notification endpoints reject unauthenticated dashboard access', async () => {
+    const res = await fetchUrl('/api/bookings');
+    assert.strictEqual(res.status, 403);
+    const notifications = await fetchUrl('/api/notifications');
+    assert.strictEqual(notifications.status, 403);
   });
 
   // -------------------------------------------------------------
@@ -500,38 +472,13 @@ async function runAll() {
     assert.ok(css.includes('.accessibility-btn'), 'style.css missing accessibility-btn class');
   });
 
-  await runAsyncTest('Customer Database: POST /api/customers persists client profile', async () => {
-    const custEmail = `vip-client-${timestamp}@salzburg-luxury.at`;
-    const res = await fetchUrl('/api/customers', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: {
-        fullName: 'Graf von Trapp',
-        email: custEmail,
-        phoneNumber: '+43660998877',
-        preferredLanguage: 'de',
-        companyName: 'Sound of Music Alpine Holdings',
-        taxNumber: 'ATU12345678',
-        billingStreet: 'Mirabellplatz 4, 5020 Salzburg'
-      }
+  await runAsyncTest('Customer CRM endpoints reject unauthenticated access', async () => {
+    const read = await fetchUrl('/api/customers/lookup?query=test%40example.com');
+    assert.strictEqual(read.status, 403);
+    const write = await fetchUrl('/api/customers', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: {}
     });
-    assert.strictEqual(res.status, 200);
-    const json = JSON.parse(res.body);
-    assert.strictEqual(json.success, true);
-    assert.strictEqual(json.customer.fullName, 'Graf von Trapp');
-    assert.strictEqual(json.customer.companyName, 'Sound of Music Alpine Holdings');
-  });
-
-  await runAsyncTest('Customer Database: GET /api/customers/lookup retrieves saved client profile for autofill', async () => {
-    const custEmail = `vip-client-${timestamp}@salzburg-luxury.at`;
-    const res = await fetchUrl(`/api/customers/lookup?query=${encodeURIComponent(custEmail)}`);
-    assert.strictEqual(res.status, 200);
-    const json = JSON.parse(res.body);
-    assert.strictEqual(json.success, true);
-    assert.strictEqual(json.found, true);
-    assert.strictEqual(json.customer.fullName, 'Graf von Trapp');
-    assert.strictEqual(json.customer.preferredLanguage, 'de');
-    assert.strictEqual(json.customer.taxNumber, 'ATU12345678');
+    assert.strictEqual(write.status, 403);
   });
 
   // -------------------------------------------------------------
@@ -542,10 +489,6 @@ async function runAll() {
   const DE_ROUTES = [
     '/de/',
     '/de/booking.html',
-    '/de/booking/vehicle.html',
-    '/de/booking/place.html',
-    '/de/booking/details.html',
-    '/de/booking/review.html',
     '/de/booking/confirmation.html',
     '/de/tours.html',
     '/de/europe-tours.html',
@@ -665,35 +608,16 @@ async function runAll() {
     assert.ok(json.reply.toLowerCase().includes('fixpreis') || json.reply.toLowerCase().includes('preisliste'), 'Guardrail reply not in German');
   });
 
-  await runAsyncTest('POST /api/bookings with preferredLanguage=de returns German dispatch instructions', async () => {
+  await runAsyncTest('POST /api/bookings rejects incomplete German-language booking data', async () => {
     const res = await fetchUrl('/api/bookings', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: {
-        serviceType: 'ONE_WAY',
-        pickupDate: '2026-12-20',
-        pickupTime: '11:00',
-        pickupAddress: 'Flughafen Salzburg (SZG)',
-        dropoffAddress: 'Hallstatt Lahn Terminal',
-        distanceKm: 73,
-        vehicleCategory: 'V_CLASS',
-        passengerCount: 4,
-        largeLuggageCount: 4,
-        cabinBagsCount: 2,
-        customer: {
-          fullName: `Hans Gruber QA-${timestamp}`,
-          email: 'de-qa@example.at',
-          phoneNumber: '+436601234568',
-          preferredLanguage: 'de'
-        },
-        paymentMethod: 'PAY_TO_DRIVER_CASH'
-      }
+      body: { serviceType: 'ONE_WAY', paymentMethod: 'PAY_TO_DRIVER_CASH', customer: { preferredLanguage: 'de' } }
     });
-    assert.strictEqual(res.status, 201);
+    assert.strictEqual(res.status, 422);
     const json = JSON.parse(res.body);
-    assert.strictEqual(json.booking.customer.preferredLanguage, 'de');
-    assert.ok(json.instructions.meetingPoint.includes('Ankunftshalle'), 'Expected German meeting point instruction');
-    assert.ok(json.instructions.cancellationPolicy.includes('24 Stunden'), 'Expected German cancellation policy');
+    assert.strictEqual(json.success, false);
+    assert.strictEqual(json.error, 'Check your booking details.');
   });
 
   // -------------------------------------------------------------
@@ -701,114 +625,59 @@ async function runAll() {
   // -------------------------------------------------------------
   console.log('\n--- 8. Stripe Checkout (Test Mode) & Simulator Route ---');
 
-  await runAsyncTest('GET /stripe-test-checkout.html returns HTTP 200 OK with zero emojis', async () => {
-    const res = await fetchUrl('/stripe-test-checkout.html');
-    assert.strictEqual(res.status, 200, `Expected 200 on /stripe-test-checkout.html, got ${res.status}`);
-    assert.strictEqual(EMOJI_REGEX.test(res.body), false, 'Unicode emoji found in stripe-test-checkout.html');
+  await runAsyncTest('Retired simulator and checkout routes return 410', async () => {
+    for (const route of ['/stripe-test-checkout.html','/api/stripe/session-status',
+      '/api/stripe/create-checkout-session','/api/stripe/confirm-test-payment']) {
+      const res = await fetchUrl(route);
+      assert.strictEqual(res.status, 410, route);
+    }
   });
 
-  await runAsyncTest('GET /api/stripe/config reports active Stripe mode', async () => {
+  await runAsyncTest('GET /api/stripe/config reports test mode or unavailable in QA', async () => {
     const res = await fetchUrl('/api/stripe/config');
     assert.strictEqual(res.status, 200);
     const json = JSON.parse(res.body);
     assert.strictEqual(json.success, true);
-    assert.ok(['simulated_test', 'test', 'live'].includes(json.mode), `Unexpected Stripe mode: ${json.mode}`);
+    assert.ok(['unconfigured', 'test'].includes(json.mode));
+    if (!json.configured) assert.strictEqual(json.publishableKey, null);
   });
 
-  await runAsyncTest('STRIPE_ONLINE booking -> Checkout session -> Test payment confirmation', async () => {
-    const bkRes = await fetchUrl('/api/bookings', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: {
-        serviceType: 'ONE_WAY',
-        pickupDate: '2026-12-22',
-        pickupTime: '12:00',
-        pickupAddress: 'Salzburg Airport (SZG)',
-        dropoffAddress: 'Hallstatt Lahn Terminal',
-        distanceKm: 73,
-        vehicleCategory: 'V_CLASS',
-        passengerCount: 2,
-        largeLuggageCount: 2,
-        cabinBagsCount: 1,
-        customer: {
-          fullName: `Stripe Test QA-${timestamp}`,
-          email: 'stripe-qa@example.at',
-          phoneNumber: '+436601234569',
-          preferredLanguage: 'de'
-        },
-        paymentMethod: 'STRIPE_ONLINE'
-      }
-    });
-    assert.strictEqual(bkRes.status, 201);
-    const bkJson = JSON.parse(bkRes.body);
-    assert.strictEqual(bkJson.booking.paymentStatus, 'PENDING_ONLINE_PAYMENT');
-    const stripeRef = bkJson.booking.reference;
-
-    const csRes = await fetchUrl('/api/stripe/create-checkout-session', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: { bookingReference: stripeRef, lang: 'de' }
-    });
-    assert.strictEqual(csRes.status, 200);
-    const csJson = JSON.parse(csRes.body);
-    assert.strictEqual(csJson.success, true);
-    assert.ok(csJson.url && csJson.sessionId, 'Checkout session missing url or sessionId');
-
-    const payRes = await fetchUrl('/api/stripe/confirm-test-payment', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: { bookingReference: stripeRef }
-    });
-    assert.strictEqual(payRes.status, 200);
-    const payJson = JSON.parse(payRes.body);
-    assert.strictEqual(payJson.booking.paymentStatus, 'PAID_TEST_MODE');
-
-    const statusRes = await fetchUrl(`/api/stripe/session-status?ref=${encodeURIComponent(stripeRef)}`);
-    assert.strictEqual(statusRes.status, 200);
-    const statusJson = JSON.parse(statusRes.body);
-    assert.strictEqual(statusJson.booking.paymentStatus, 'PAID_TEST_MODE');
-  });
-
-  await runAsyncTest('POST /api/stripe/create-payment-intent creates EUR PaymentIntent when keys configured', async () => {
-    const cfgRes = await fetchUrl('/api/stripe/config');
-    const cfg = JSON.parse(cfgRes.body);
-    assert.ok(!JSON.stringify(cfg).includes('sk_test_'), 'Secret key must never appear in /api/stripe/config');
-    if (cfg.configured) {
-      assert.ok(cfg.publishableKey && cfg.publishableKey.startsWith('pk_test_'), 'Expected pk_test_ publishableKey');
+  if (process.env.PETRANS_TEST_INTENT === 'true') {
+    await runAsyncTest('Create a test-only EUR PaymentIntent with verified booking total', async () => {
+      assert.ok(['127.0.0.1','localhost'].includes(new URL(BASE_URL).hostname));
+      const cfg = JSON.parse((await fetchUrl('/api/stripe/config')).body);
+      assert.ok(cfg.configured && cfg.mode === 'test' && cfg.publishableKey.startsWith('pk_test_'));
+      assert.doesNotMatch(JSON.stringify(cfg), /sk_(?:test|live)_/);
       const bkRes = await fetchUrl('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: {
-          serviceType: 'ONE_WAY',
-          pickupDate: '2026-12-23',
-          pickupTime: '14:00',
-          pickupAddress: 'Salzburg Airport (SZG)',
-          dropoffAddress: 'Hallstatt Lahn Terminal',
-          distanceKm: 73,
-          vehicleCategory: 'V_CLASS',
-          passengerCount: 2,
-          largeLuggageCount: 2,
-          cabinBagsCount: 1,
-          customer: { fullName: 'PaymentIntent QA', email: 'pi-qa@example.at', phoneNumber: '+436601234560', preferredLanguage: 'en' },
-          paymentMethod: 'STRIPE_ONLINE'
+          requestId: require('node:crypto').randomUUID(), serviceType: 'TOUR',
+          tourKey: 'salzburg-city', tourHours: 3, pickupDateTime: '2099-05-12T11:45:00',
+          pickupAddress: 'Salzburg Central Train Station (Hbf)', pickupLoc: {lat:47.8131,lng:13.0450},
+          dropoffAddress: 'Salzburg City Tour', flightNumber: '', vehicleCategory: 'V_CLASS',
+          passengerCount: 2, expectedCents: 21000, paymentMethod: 'STRIPE_ONLINE',
+          customer: {fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000'}
         }
       });
-      const bk = JSON.parse(bkRes.body);
+      assert.strictEqual(bkRes.status, 201);
+      const {booking} = JSON.parse(bkRes.body);
+      assert.strictEqual(booking.paymentStatus, 'PENDING_ONLINE_PAYMENT');
       const piRes = await fetchUrl('/api/stripe/create-payment-intent', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: { bookingReference: bk.booking.reference }
+        method: 'POST', headers: { 'Content-Type':'application/json','X-Booking-Token':booking.id },
+        body: {bookingReference:booking.reference,expectedCents:21000}
       });
       assert.strictEqual(piRes.status, 200);
       const pi = JSON.parse(piRes.body);
-      assert.strictEqual(pi.success, true);
-      assert.ok(pi.clientSecret && pi.clientSecret.startsWith('pi_'), 'Expected Stripe PaymentIntent clientSecret');
-      assert.strictEqual(pi.amountEur, 204.40);
-      assert.ok(!JSON.stringify(pi).includes('sk_test_'), 'Secret key leaked in create-payment-intent response');
-    }
-  });
+      assert.strictEqual(pi.mode, 'test');
+      assert.ok(pi.clientSecret && pi.clientSecret.startsWith('pi_'));
+      assert.strictEqual(pi.amountEur, 210);
+      assert.doesNotMatch(piRes.body, /sk_(?:test|live)_/);
+    });
+  } else {
+    console.log('  SKIP provider PaymentIntent. Requires an isolated local sandbox and PETRANS_TEST_INTENT=true.');
+  }
 
-  runTest('Zero Stripe secret keys (sk_test_/sk_live_) anywhere in public client files', () => {
+  runTest('Zero Stripe secret keys anywhere in public client files', () => {
     const walk = (dir) => {
       for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
         const full = path.join(dir, entry.name);
@@ -840,7 +709,7 @@ async function runAll() {
   console.log('================================================================\n');
 
   if (passedTests === totalTests) {
-    console.log('STATUS: ALL REQUIREMENTS VERIFIED AND PRODUCTION READY.\n');
+    console.log('STATUS: Local smoke checks passed; deployment and production readiness remain separately unverified.\n');
   } else {
     process.exit(1);
   }

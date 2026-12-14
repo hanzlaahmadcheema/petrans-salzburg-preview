@@ -1,0 +1,20 @@
+{
+  "alerts": [],
+  "errors": [
+    "monitor attached loading"
+  ],
+  "lang": "de",
+  "network": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ]
+  ],
+  "step": 1,
+  "summary": "€427.50",
+  "tour": "hallstatt",
+  "viewport": [
+    390,
+    844
+  ]
+}

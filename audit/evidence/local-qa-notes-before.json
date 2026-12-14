@@ -1,0 +1,67 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n3\nDETAILS & ÜBERSICHT\nSchritt 3 von 3\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sic",
+  "breakdown": "Hallstatt & Salzkammergut-Seen (8 Stunden)€450.00Kinder- / Sitzerhöhung (1)KostenlosSki- / Snowboardgepäck (1)KostenlosMaut, Vignette & 20% MwSt.InklusiveBarzahlungsrabatt (5%)-€22.50",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€427.50"
+    ],
+    [
+      "VITO",
+      "€427.50"
+    ],
+    [
+      "E_CLASS",
+      "€427.50"
+    ],
+    [
+      "RENAULT",
+      "€427.50"
+    ],
+    [
+      "SPRINTER",
+      "€427.50"
+    ]
+  ],
+  "confirmation": null,
+  "date": "2026-12-14",
+  "desktop": "€427.50",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/de/booking.html",
+  "km": 5.5,
+  "limit": 500,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€427.50",
+  "notes": "Test Ü & < >",
+  "now": "2026-12-14T12:33:21",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "service": "TOUR",
+  "state": "complete",
+  "step": 3,
+  "stops": 3,
+  "stripe": "function",
+  "summary": "€427.50",
+  "time": "13:03",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

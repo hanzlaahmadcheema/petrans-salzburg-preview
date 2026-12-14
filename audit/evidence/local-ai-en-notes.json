@@ -1,0 +1,62 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n3\nDETAILS & REVIEW\nStep 3 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Str",
+  "breakdown": "Hallstatt & Salzkammergut Lakes (8 Hours)€450.00Child / Booster Seats (1)FreeSki / Snowboard Gear (1)FreeTolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€22.50",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€427.50"
+    ],
+    [
+      "VITO",
+      "€427.50"
+    ],
+    [
+      "E_CLASS",
+      "€427.50"
+    ],
+    [
+      "RENAULT",
+      "€427.50"
+    ],
+    [
+      "SPRINTER",
+      "€427.50"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€427.50",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 5.5,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€427.50",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "service": "TOUR",
+  "state": "complete",
+  "step": 3,
+  "stops": 3,
+  "stripe": "function",
+  "summary": "€427.50",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

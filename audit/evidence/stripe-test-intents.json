@@ -1,0 +1,73 @@
+[
+  {
+    "id": "pi_3UmX75RxJA6ZJT1I1pueUeYZ",
+    "livemode": false,
+    "amount": 21000,
+    "currency": "eur",
+    "received": 0,
+    "status": "requires_payment_method",
+    "error": "payment_intent_authentication_failure",
+    "reference": "PET-202612-006",
+    "booking": "PENDING_OWNER_CONFIRMATION",
+    "payment": "PENDING_ONLINE_PAYMENT",
+    "metadata": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "pi_3UmX4sRxJA6ZJT1I0JP52jFg",
+    "livemode": false,
+    "amount": 21000,
+    "currency": "eur",
+    "received": 21000,
+    "status": "succeeded",
+    "reference": "PET-202612-005",
+    "booking": "PENDING_OWNER_CONFIRMATION",
+    "payment": "PAID_TEST_MODE",
+    "metadata": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "pi_3UmX2nRxJA6ZJT1I07sWcecJ",
+    "livemode": false,
+    "amount": 21000,
+    "currency": "eur",
+    "received": 0,
+    "status": "requires_payment_method",
+    "error": "card_declined",
+    "decline": "insufficient_funds",
+    "reference": "PET-202612-004",
+    "booking": "PENDING_OWNER_CONFIRMATION",
+    "payment": "PENDING_ONLINE_PAYMENT",
+    "metadata": [
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  {
+    "id": "pi_3UmX0TRxJA6ZJT1I1kmIFQIM",
+    "livemode": false,
+    "amount": 21000,
+    "currency": "eur",
+    "received": 21000,
+    "status": "succeeded",
+    "reference": "PET-202612-003",
+    "booking": "PENDING_OWNER_CONFIRMATION",
+    "payment": "PAID_TEST_MODE",
+    "metadata": [
+      true,
+      true,
+      true,
+      true
+    ]
+  }
+]

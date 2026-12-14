@@ -1,0 +1,9 @@
+{
+  "environment": "isolated Upstash test database",
+  "database": "petrans-preview-qa",
+  "databaseId": "9bddb148-3fa9-4ab5-9e9b-b56c9fbeca25",
+  "plan": "Free",
+  "region": "Frankfurt eu-central-1",
+  "eviction": false,
+  "verification": "BrowserOS settings aria-checked=false; no credentials in evidence"
+}

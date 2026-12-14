@@ -1256,6 +1256,137 @@ footer a:not(.btn-gold):not(.btn-outline-gold) {
   pointer-events: auto;
 }
 
+/* Keep help available without covering the booking action or the fare drawer. */
+.booking-page {
+  overflow-x: clip;
+}
+@media (max-width: 1023px) {
+  .booking-page .booking-help {
+    padding: 0;
+    gap: 0.4rem;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .booking-help a[href^="tel:"] { display: none; }
+  .booking-help a, .booking-help button { min-width: 44px; min-height: 44px; }
+  .booking-page #ai-chat-window {
+    right: 3vw;
+    bottom: calc(6.5rem + env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 8rem - env(safe-area-inset-bottom));
+  }
+  .booking-page #mobile-sticky-summary { padding-bottom: calc(0.75rem + env(safe-area-inset-bottom)); }
+  .booking-page :is(input,button,textarea,select) { scroll-margin-block: 10rem 7rem; }
+}
+@media (max-width: 639px) {
+  #mobile-sticky-header > div:first-child {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0 0.5rem;
+  }
+  #mobile-step-indicator { grid-column: 1; }
+  #mobile-sticky-header .booking-help { grid-area: 1 / 2 / 3 / 3; }
+}
+
+@media (min-width: 1024px) {
+  #ai-chat-root {
+    right: 1.5rem;
+    left: auto;
+    align-items: flex-end;
+    transform: none;
+  }
+
+  #ai-chat-root > div:first-child:where(:not(#ai-chat-window)) {
+    gap: 0.5rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  #ai-chat-root a[href^="tel:"] {
+    display: none;
+  }
+
+  #ai-chat-toggle {
+    width: 3rem;
+    min-width: 3rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  #ai-chat-toggle > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #ai-chat-window {
+    right: 1.5rem;
+    bottom: 5rem;
+    left: auto;
+    transform: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  #ai-chat-root {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    left: auto;
+    align-items: flex-end;
+    transform: none;
+  }
+
+  #ai-chat-root > div:first-child:where(:not(#ai-chat-window)) {
+    gap: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    backdrop-filter: none;
+  }
+
+  #ai-chat-root a[href^="tel:"] {
+    display: none;
+  }
+
+  #ai-chat-toggle {
+    width: 3rem;
+    min-width: 3rem;
+    padding-inline: 0;
+    justify-content: center;
+  }
+
+  #ai-chat-toggle > span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  #ai-chat-window {
+    right: 1rem;
+    bottom: calc(5rem + env(safe-area-inset-bottom));
+    left: auto;
+    width: min(94vw, 440px);
+    max-height: calc(100dvh - 7rem - env(safe-area-inset-bottom));
+    transform: none;
+  }
+}
+
 @keyframes aiSparkleRotate {
   0%, 85%, 100% {
     transform: rotate(0deg);

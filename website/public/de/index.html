@@ -395,7 +395,7 @@
 
         <!-- Transfer Inputs (Custom Nominatim Search + Map Pin) -->
         <div id="hero-transfer-row" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
-          <div class="relative">
+          <div class="relative lg:col-span-2">
             <label for="hero-pickup" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Abholort</label>
             <div class="flex gap-1.5 items-stretch">
               <div class="relative flex-1 min-w-0">
@@ -407,7 +407,7 @@
               </button>
             </div>
           </div>
-          <div class="relative">
+          <div class="relative lg:col-span-2">
             <label for="hero-dropoff" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Zielort</label>
             <div class="flex gap-1.5 items-stretch">
               <div class="relative flex-1 min-w-0">
@@ -420,24 +420,26 @@
             </div>
           </div>
           <div>
-            <label for="hero-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Passagiere &amp; Fahrzeug</label>
-            <select id="hero-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
-              <option value="5|v-class" selected>1–6 Gäste (V-Class • Luxus-Van)</option>
-              <option value="6|vito">1–8 Gäste (Vito oder ähnlich • Premium-Van)</option>
-              <option value="2|e-class">1–3 Gäste (E-Class • Premium-Limousine)</option>
-              <option value="6|renault">1–8 Gäste (Renault oder ähnlich • Standard-Van)</option>
-              <option value="12|sprinter">1–12 Gäste (Sprinter oder ähnlich • Gruppen-Minibus)</option>
+            <label for="hero-passengers" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Passagiere</label>
+            <select id="hero-passengers" onchange="updateHeroLivePrice()" class="form-input text-base py-2.5 min-h-[48px]">
+              <option value="1" selected>1 Passagier</option><option value="2">2 Passagiere</option><option value="3">3 Passagiere</option><option value="4">4 Passagiere</option><option value="5">5 Passagiere</option><option value="6">6 Passagiere</option><option value="7">7 Passagiere</option><option value="8">8 Passagiere</option><option value="9">9 Passagiere</option><option value="10">10 Passagiere</option><option value="11">11 Passagiere</option><option value="12">12 Passagiere</option>
             </select>
           </div>
-          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+          <div>
+            <label for="hero-vehicle" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Fahrzeug</label>
+            <select id="hero-vehicle" onchange="updateHeroLivePrice()" class="form-input text-base py-2.5 min-h-[48px]">
+              <option value="v-class" selected>V-Class · bis 6</option><option value="vito">Vito · bis 8</option><option value="e-class">E-Class · bis 3</option><option value="renault">Renault · bis 8</option><option value="sprinter">Sprinter · bis 12</option>
+            </select>
+          </div>
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25 lg:col-span-2">
             <span>Jetzt buchen</span>
             <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
           </button>
         </div>
 
         <!-- Tour Inputs (Hidden by default) -->
-        <div id="hero-tour-row" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-2.5 items-end">
-          <div>
+        <div id="hero-tour-row" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 items-end">
+          <div class="lg:col-span-2">
             <label for="hero-tour-select" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">8-Stunden-Alpentour auswählen</label>
             <select id="hero-tour-select" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
               <option value="hallstatt" selected>Hallstatt &amp; Seen (€450)</option>
@@ -452,20 +454,23 @@
             </select>
           </div>
           <div>
-            <label for="hero-tour-pax" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Gäste &amp; Fahrzeug</label>
-            <select id="hero-tour-pax" onchange="updateHeroLivePrice()" class="form-input text-xs sm:text-sm py-2.5 min-h-[44px]">
-              <option value="5|v-class" selected>1–6 Gäste (V-Class • Luxus-Van)</option>
-              <option value="6|vito">1–8 Gäste (Vito oder ähnlich • Premium-Van)</option>
-              <option value="2|e-class">1–3 Gäste (E-Class • Premium-Limousine)</option>
-              <option value="6|renault">1–8 Gäste (Renault oder ähnlich • Standard-Van)</option>
-              <option value="12|sprinter">1–12 Gäste (Sprinter oder ähnlich • Gruppen-Minibus)</option>
+            <label for="hero-tour-passengers" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Gäste</label>
+            <select id="hero-tour-passengers" onchange="updateHeroLivePrice()" class="form-input text-base py-2.5 min-h-[48px]">
+              <option value="1" selected>1 Gast</option><option value="2">2 Gäste</option><option value="3">3 Gäste</option><option value="4">4 Gäste</option><option value="5">5 Gäste</option><option value="6">6 Gäste</option><option value="7">7 Gäste</option><option value="8">8 Gäste</option>
             </select>
           </div>
-          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25">
+          <div>
+            <label for="hero-tour-vehicle" class="text-[10px] font-semibold uppercase tracking-wider text-slate-400 block mb-1">Fahrzeug</label>
+            <select id="hero-tour-vehicle" onchange="updateHeroLivePrice()" class="form-input text-base py-2.5 min-h-[48px]">
+              <option value="v-class" selected>V-Class · bis 6</option><option value="vito">Vito · bis 8</option><option value="e-class">E-Class · bis 3</option><option value="renault">Renault · bis 8</option><option value="sprinter">Sprinter · bis 12</option>
+            </select>
+          </div>
+          <button type="button" onclick="launchHeroBooking()" class="btn-gold w-full py-3 px-4 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shadow-lg shadow-gold/25 lg:col-span-4">
             <span>Diese Tour buchen</span>
             <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
           </button>
         </div>
+        <p id="hero-booking-error" class="hidden mt-2 text-sm font-semibold text-amber-300" role="alert"></p>
       </div>
 
       <!-- Subtle Section Jump Links -->
@@ -1857,115 +1862,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- 9. Alpine Traveler Testimonials Section -->
-  <section id="testimonials" class="py-16 sm:py-24 bg-surface/30 border-t border-b border-gold/15">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
-      <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 testimonial-reveal reveal-init">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/10 text-gold text-xs font-bold uppercase tracking-wider mb-3">
-          <iconify-icon icon="lucide:star" width="14" height="14" class="star-twinkle-1"></iconify-icon>
-          <span>Verifizierte Kundenbewertungen</span>
-        </div>
-        <h2 class="text-3xl sm:text-5xl font-bold font-cinzel text-snow mb-4">Vertrauen anspruchsvoller Reisender</h2>
-        <p class="text-sm sm:text-base text-slate-300 leading-relaxed max-w-2xl mx-auto">
-          Lesen Sie echte Rückmeldungen von internationalen Gästen, Familien und Geschäftsreisenden zu unserem Fahrservice in Salzburg.
-        </p>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 testimonial-reveal reveal-init" data-delay="100">
-        
-        <!-- Review 1 -->
-        <div class="glass-card pillar-card-glow p-6 rounded-2xl border border-slate-800 flex flex-col justify-between hover:border-gold/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center text-gold gap-1">
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-1"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-2"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-3"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-4"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-5"></iconify-icon>
-              </div>
-              <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">
-                <iconify-icon icon="lucide:check-circle" width="12" height="12"></iconify-icon>
-                <span>Verifizierter Gast</span>
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 italic">
-              „Hervorragender Service vom Flughafen München nach Salzburg. Unser Flug hatte über eine Stunde Verspätung, aber Omer wartete herzlich mit dem Namensschild in der Ankunftshalle. Die Mercedes V-Class war makellos sauber, komplett mit Kindersitzen für unsere Zwillinge und Wasserflaschen. Sehr empfehlenswert!“
-            </p>
-          </div>
-          <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
-            <div>
-              <h3 class="font-outfit font-bold text-snow text-sm">Lord &amp; Lady Hamilton</h3>
-              <span class="text-xs text-slate-400">London, Großbritannien</span>
-            </div>
-            <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">MUC nach Salzburg</span>
-          </div>
-        </div>
-
-        <!-- Review 2 -->
-        <div class="glass-card p-6 rounded-2xl border border-slate-800 flex flex-col justify-between hover:border-gold/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center text-gold gap-1">
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-1"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-2"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-3"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-4"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-5"></iconify-icon>
-              </div>
-              <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">
-                <iconify-icon icon="lucide:check-circle" width="12" height="12"></iconify-icon>
-                <span>Verifizierter Gast</span>
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 italic">
-              „Wir haben die private 8-Stunden-Tagestour nach Hallstatt und zum Wolfgangsee gebucht. Das Tempo wurde perfekt auf unsere Familie abgestimmt, und die Fahrt im Mercedes durch das Salzkammergut war purer Komfort. Auch die Kartenzahlung im Fahrzeug lief völlig reibungslos.“
-            </p>
-          </div>
-          <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
-            <div>
-              <h3 class="font-outfit font-bold text-snow text-sm">Markus &amp; Elena Lindqvist</h3>
-              <span class="text-xs text-slate-400">Stockholm, Schweden</span>
-            </div>
-            <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">Private Hallstatt-Tour</span>
-          </div>
-        </div>
-
-        <!-- Review 3 -->
-        <div class="glass-card p-6 rounded-2xl border border-slate-800 flex flex-col justify-between hover:border-gold/40 transition">
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center text-gold gap-1">
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-1"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-2"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-3"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-4"></iconify-icon>
-                <iconify-icon icon="lucide:star" width="16" height="16" class="star-twinkle-5"></iconify-icon>
-              </div>
-              <span class="inline-flex items-center gap-1 text-[11px] text-emerald-400 bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-500/20">
-                <iconify-icon icon="lucide:check-circle" width="12" height="12"></iconify-icon>
-                <span>Verifizierter Gast</span>
-              </span>
-            </div>
-            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed mb-6 italic">
-              „Erstklassiger Skitransfer nach Zell am See und Kitzbühel. Kein Aufpreis für unsere großen Ski- und Snowboardtaschen im Mercedes Vito 4MATIC. Sichere Bergfahrt trotz starkem Schneefall und absolut transparente Fixpreise ohne Überraschungen.“
-            </p>
-          </div>
-          <div class="border-t border-slate-800/80 pt-4 flex items-center justify-between">
-            <div>
-              <h3 class="font-outfit font-bold text-snow text-sm">Dr. Alexander von Bern</h3>
-              <span class="text-xs text-slate-400">Zürich, Schweiz</span>
-            </div>
-            <span class="text-[11px] font-mono text-gold bg-gold/10 px-2 py-1 rounded border border-gold/20">Salzburg nach Zell am See</span>
-          </div>
-        </div>
-
       </div>
 
     </div>

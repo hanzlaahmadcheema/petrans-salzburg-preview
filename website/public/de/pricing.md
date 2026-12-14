@@ -1,6 +1,6 @@
 # Preise — PETRANS Taxi & Tour Salzburg
 
-Zuletzt aktualisiert: 2026-12-03
+Zuletzt aktualisiert: 2026-12-14
 Währung: EUR (Brutto, inklusive 20 % österreichische MwSt., Autobahn-Vignette und Straßenmaut)
 
 ## Fahrzeugkategorien & Kilometerpreise
@@ -15,11 +15,11 @@ Währung: EUR (Brutto, inklusive 20 % österreichische MwSt., Autobahn-Vignette 
 
 ## Distanzberechnung & Tarifregeln
 - Verbindlicher Mindestpreis: **€45.00** (gilt für Kurzstrecken wie Flughafen Salzburg SZG nach Salzburg Altstadt / Zentrum).
-- Langstrecken-Staffeltarif: Die ersten 150 km werden zum Fahrzeugtarif (€2.50–€3.50/km) berechnet; jeder weitere Kilometer ab 150 km kostet **€2.20 / km**.
+- Transfers werden für die gesamte Strecke zum Kilometertarif des gewählten Fahrzeugs berechnet.
 - Zwischenstopp unterwegs: **€20.00** pro Halt.
-- Rückfahrt-Rabatt: **5 % Rabatt** auf die Rückfahrt.
+- Hin- und Rückfahrt: **5 % Rabatt** auf den gesamten Fahrtpreis einschließlich der gewählten Stopps.
 - Barzahlungsrabatt: **5 % Rabatt** auf den Gesamtpreis bei direkter Barzahlung beim Fahrer.
-- Kartenzahlung: Visa, Mastercard und Bankomat-/Debitkarte direkt im Fahrzeug akzeptiert.
+- Kartenzahlung: Visa, Mastercard und Bankomat-/Debitkarte werden sicher online über Stripe Checkout akzeptiert. Barzahlung ist direkt beim Fahrer möglich und beinhaltet 5 % Rabatt.
 - Kostenlose Inklusivleistungen: Babyschalen, Kindersitze, Sitzerhöhungen, Ski-/Snowboard-Transport, 60 Minuten kostenlose Wartezeit am Flughafen nach Landung sowie kostenlose Stornierung bis 24 Stunden vor Abholung.
 
 ## Private Tagestouren (Pauschalpreis pro Gruppe, bis zu 8 Personen)
@@ -46,3 +46,5 @@ Währung: EUR (Brutto, inklusive 20 % österreichische MwSt., Autobahn-Vignette 
 - Telefon / WhatsApp: +43 660 1640064
 - E-Mail: info@petranstaxisalzburg.com
 - Adresse: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, Austria
+
+Gewählte Stopps kosten je €20 und werden einmal pro Buchung vor den Rabatten berechnet. Der Barzahlungsrabatt von 5 % gilt nach dem Rabatt für Hin- und Rückfahrt. Der zahlbare Betrag wird nach jedem Rabatt kaufmännisch auf Cent gerundet.

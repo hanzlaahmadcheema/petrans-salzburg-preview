@@ -1,0 +1,90 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n2\nCHOOSE VEHICLE\nStep 2 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Strip",
+  "breakdown": "Base Distance (82 km)€229.60Intermediate Stops (2)€40.00Tolls, Vignette & 20% VATIncluded",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€269.60"
+    ],
+    [
+      "VITO",
+      "€253.20"
+    ],
+    [
+      "E_CLASS",
+      "€245.00"
+    ],
+    [
+      "RENAULT",
+      "€245.00"
+    ],
+    [
+      "SPRINTER",
+      "€327.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€269.60",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 82,
+  "locations": true,
+  "method": "STRIPE_ONLINE",
+  "mobile": "€269.60",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 2,
+  "stops": 2,
+  "stripe": "function",
+  "summary": "€269.60",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

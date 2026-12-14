@@ -1,0 +1,23 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nCheck booking status\n\nThis link cannot verify a booking. If you already sent a request, please contact PETRANS before booking again.\n\nContact PETRANS on WhatsApp\nReturn to Homepage\nPETRANS Taxi & Tour Salzburg e.U. • WKO Licensed Driver\nFAGG § 8 Compliant • Direct Driver Dispatch\nMercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger tran",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "final": "/booking/confirmation.html",
+  "forms": 0,
+  "heading": "Check booking status",
+  "lang": "en",
+  "nav": [
+    200,
+    0
+  ],
+  "phone": "tel:+436601640064",
+  "requested": "/booking/confirmation.html?ref=QA-EXAMPLE",
+  "resources": [],
+  "viewport": [
+    390,
+    844,
+    390
+  ],
+  "whatsapp": "https://wa.me/436601640064"
+}

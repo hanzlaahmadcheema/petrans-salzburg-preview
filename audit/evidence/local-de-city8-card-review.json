@@ -1,0 +1,62 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n3\nDETAILS & ÜBERSICHT\nSchritt 3 von 3\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sic",
+  "breakdown": "Salzburg Stadttour · 8 Std.€560.00Maut, Vignette & 20% MwSt.Inklusive",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€560.00"
+    ],
+    [
+      "VITO",
+      "€560.00"
+    ],
+    [
+      "E_CLASS",
+      "€560.00"
+    ],
+    [
+      "RENAULT",
+      "€560.00"
+    ],
+    [
+      "SPRINTER",
+      "€560.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€560.00",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/de/booking.html",
+  "km": 375,
+  "locations": true,
+  "method": "STRIPE_ONLINE",
+  "mobile": "€560.00",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ]
+  ],
+  "service": "TOUR",
+  "state": "complete",
+  "step": 3,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€560.00",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

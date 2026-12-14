@@ -1,0 +1,116 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1",
+  "breakdown": "",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "—"
+    ],
+    [
+      "VITO",
+      "—"
+    ],
+    [
+      "E_CLASS",
+      "—"
+    ],
+    [
+      "RENAULT",
+      "—"
+    ],
+    [
+      "SPRINTER",
+      "—"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "—",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [
+    "We could not calculate a reliable route for these locations. Choose another suggestion or pin both locations again."
+  ],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 5.5,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "—",
+  "ready": false,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/bookings",
+      201
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://photon.komoot.io/api/",
+      200
+    ],
+    [
+      "https://photon.komoot.io/api/",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 1,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "—",
+  "tour": "innsbruck",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

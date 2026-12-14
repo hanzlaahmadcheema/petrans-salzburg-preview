@@ -1,0 +1,43 @@
+TAP version 13
+# [PETRANS] Request failed POST /api/quote entity.parse.failed
+# [PETRANS] Request failed POST /api/quote entity.too.large
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [Notifications] Email disabled PET-202612-001
+# [PETRANS] Booking rejected 503
+# [Notifications] Email disabled PET-202612-001
+# [PETRANS] Booking rejected 409
+# [Stripe] Card payments unavailable. Check matching keys and webhook configuration.
+# [Notifications] Email disabled PET-202612-006
+# [PETRANS] Request failed POST /api/stripe/webhook Error
+# [Notifications] Email disabled PET-202612-006
+# Subtest: booking and payment guards with signed local fixtures
+    # Subtest: fresh process restores bookings and refuses production file fallback
+    ok 1 - fresh process restores bookings and refuses production file fallback
+      ---
+      duration_ms: 533.604374
+      type: 'test'
+      ...
+    1..1
+ok 1 - booking and payment guards with signed local fixtures
+  ---
+  duration_ms: 1501.828297
+  type: 'test'
+  ...
+1..1
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1826.986645

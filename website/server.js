@@ -1,74 +1,79 @@
 const express = require('express');
-const cors = require('cors');
+const { randomUUID } = require('node:crypto');
+const { isDeepStrictEqual } = require('node:util');
 const path = require('path');
 const fs = require('fs');
 const { PETRANS_PRICING, calculatePetransQuote } = require('./pricing-config.js');
-const { dispatchBookingNotifications, loadOutbox } = require('./notifications.js');
+const { dispatchBookingNotifications, loadOutbox, liveModeEnabled } = require('./notifications.js');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-function getStripeClient() {
-  const key = (process.env.STRIPE_SECRET_KEY || '').trim();
-  if (!key || key.includes('your_') || key.includes('placeholder')) return null;
-  try {
-    return require('stripe')(key);
-  } catch (err) {
-    console.warn('[Stripe] Failed to initialize client:', err.message);
-    return null;
-  }
-}
-
 function getStripeMode() {
-  const key = (process.env.STRIPE_SECRET_KEY || '').trim();
-  if (!key || key.includes('your_') || key.includes('placeholder')) return 'simulated_test';
-  return key.startsWith('sk_live_') ? 'live' : 'test';
+  const secret = process.env.STRIPE_SECRET_KEY?.trim();
+  const publishable = process.env.STRIPE_PUBLISHABLE_KEY?.trim();
+  for (const mode of ['test', 'live']) {
+    if ((mode === 'live') !== liveModeEnabled()) continue;
+    if (secret?.startsWith(`sk_${mode}_`) && publishable?.startsWith(`pk_${mode}_`)) return mode;
+  }
+  return 'unconfigured';
 }
 
-app.use(cors());
+function getStripeClient() {
+  if (getStripeMode() === 'unconfigured') return null;
+  return require('stripe')(process.env.STRIPE_SECRET_KEY.trim(), { timeout: 8000, maxNetworkRetries: 1 });
+}
 
-// Stripe webhook requires raw body BEFORE express.json()
-app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), (req, res) => {
+app.disable('x-powered-by');
+app.use((req, res, next) => {
+  res.set('X-Content-Type-Options', 'nosniff');
+  res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.set('X-Frame-Options', 'SAMEORIGIN');
+  if (!liveModeEnabled()) res.set('X-Robots-Tag', 'noindex');
+  next();
+});
+app.use('/api', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  if (req.method === 'POST' && req.headers.origin) {
+    try {
+      if (new URL(req.headers.origin).host !== req.get('host')) return res.sendStatus(403);
+    } catch { return res.sendStatus(403); }
+  }
+  if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
+  if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent'].includes(req.path)
+      && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
+  next();
+});
+
+function ownerOnly(req, res, next) {
+  const token = process.env.OWNER_API_TOKEN;
+  if (!token || token.length < 32 || req.get('authorization') !== 'Bearer ' + token) return res.sendStatus(403);
+  next();
+}
+
+app.use('/api/customers', ownerOnly);
+app.get(['/api/bookings','/api/notifications'], ownerOnly);
+app.all(['/stripe-test-checkout.html', '/api/stripe/confirm-test-payment'], (req, res) => res.sendStatus(410));
+
+app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   const stripe = getStripeClient();
+  const secret = process.env.STRIPE_WEBHOOK_SECRET;
+  if (!stripe || !secret) return res.sendStatus(503);
   let event;
   try {
-    if (stripe && process.env.STRIPE_WEBHOOK_SECRET) {
-      const sig = req.headers['stripe-signature'];
-      event = stripe.webhooks.constructEvent(req.body, sig, process.env.STRIPE_WEBHOOK_SECRET);
-    } else {
-      event = JSON.parse(req.body.toString('utf8'));
-    }
-  } catch (err) {
-    console.warn('[Stripe Webhook] Signature/payload verification failed:', err.message);
-    return res.status(400).send(`Webhook Error: ${err.message}`);
+    event = stripe.webhooks.constructEvent(req.body, req.get('stripe-signature'), secret);
+  } catch {
+    return res.sendStatus(400);
   }
-
-  if (event && event.type === 'checkout.session.completed') {
-    const session = event.data?.object;
-    const ref = session?.metadata?.bookingReference || session?.client_reference_id;
-    const booking = bookingsStore.find(b => b.reference === ref);
-    if (booking) {
-      booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
-      booking.stripeSessionId = session.id || booking.stripeSessionId;
-      booking.stripePaymentIntentId = session.payment_intent || null;
-      persistBookings();
-    }
-  } else if (event && event.type === 'payment_intent.succeeded') {
-    const intent = event.data?.object;
-    const ref = intent?.metadata?.bookingReference;
-    const booking = bookingsStore.find(b => b.reference === ref || b.stripePaymentIntentId === intent?.id);
-    if (booking) {
-      booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
-      booking.stripePaymentIntentId = intent.id || booking.stripePaymentIntentId;
-      persistBookings();
-    }
+  if (event.type === 'payment_intent.succeeded') {
+    const intent = event.data.object;
+    const booking = await records.find(intent.metadata?.bookingReference);
+    if (intent.metadata?.bookingReference && (!booking || !await recordPayment(booking, intent))) return res.sendStatus(409);
   }
-
   res.json({ received: true });
 });
 
-app.use(express.json());
-
+app.use(express.json({limit:'32kb'}));
 // Register German extensionless routes before express.static to prevent directory-slash redirects
 app.get('/de', (req, res) => {
   if (req.path === '/de') {
@@ -83,53 +88,44 @@ app.get('/de/europe-tours', (req, res) => res.sendFile(path.join(__dirname, 'pub
 app.get('/de/pricing.md', (req, res) => res.type('text/markdown; charset=utf-8').sendFile(path.join(__dirname, 'public', 'de', 'pricing.md')));
 app.get('/pricing.md', (req, res) => res.type('text/markdown; charset=utf-8').sendFile(path.join(__dirname, 'public', 'pricing.md')));
 
+// Old bookmarks must re-enter the validated checkout. Never forward payment or customer fields.
+app.get(/^\/(de\/)?booking(?:\/(vehicle|place|details|review|confirmation)(?:\.html)?)?\/?$/i, openBookingLink);
 app.use(express.static(path.join(__dirname, 'public')));
 
-// Persistent bookings store
-const BOOKINGS_FILE = path.join(__dirname, 'data', 'bookings.json');
-let bookingsStore = [];
-
-try {
-  if (fs.existsSync(BOOKINGS_FILE)) {
-    bookingsStore = JSON.parse(fs.readFileSync(BOOKINGS_FILE, 'utf8'));
-  }
-} catch (e) {
-  console.warn('[Server] Could not load bookings file, starting with empty store:', e.message);
-}
-
-function persistBookings() {
-  try {
-    const dir = path.dirname(BOOKINGS_FILE);
-    if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(BOOKINGS_FILE, JSON.stringify(bookingsStore.slice(0, 100), null, 2), 'utf8');
-  } catch (e) {
-    console.error('[Server] Failed to persist bookings:', e.message);
-  }
-}
+const records = require('./booking-store');
+const validateRequest = require('./validate-booking');
 
 // Persistent customers store (Autofill & Returning Client CRM)
-const CUSTOMERS_FILE = path.join(__dirname, 'data', 'customers.json');
+const CUSTOMERS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'customers.json');
 let customersStore = {};
+let customersUnavailable = false;
 
 try {
   if (fs.existsSync(CUSTOMERS_FILE)) {
     customersStore = JSON.parse(fs.readFileSync(CUSTOMERS_FILE, 'utf8'));
+    if (!customersStore || Array.isArray(customersStore) || typeof customersStore !== 'object') throw Error('Invalid customer store');
   }
 } catch (e) {
-  console.warn('[Server] Could not load customers file, starting with empty store:', e.message);
+  console.warn('[Server] Could not load customers file.');
+  customersUnavailable = true;
 }
 
 function persistCustomers() {
+  if (customersUnavailable) throw Error('Customer storage unavailable');
   try {
     const dir = path.dirname(CUSTOMERS_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(CUSTOMERS_FILE, JSON.stringify(customersStore, null, 2), 'utf8');
+    fs.writeFileSync(CUSTOMERS_FILE + '.tmp', JSON.stringify(customersStore, null, 2), {mode:0o600,flush:true});
+    fs.renameSync(CUSTOMERS_FILE + '.tmp', CUSTOMERS_FILE);
   } catch (e) {
-    console.error('[Server] Failed to persist customers:', e.message);
+    console.error('[Server] Failed to persist customers.');
+    customersUnavailable = true;
+    throw Error('Customer storage unavailable');
   }
 }
 
 function upsertCustomerProfile(customerData) {
+  if (customersUnavailable) throw Error('Customer storage unavailable');
   if (!customerData) return null;
   const email = (customerData.email || '').trim().toLowerCase();
   const phone = (customerData.phoneNumber || customerData.phone || '').trim().replace(/[\s\-\(\)]/g, '');
@@ -174,15 +170,15 @@ app.get('/api/pricing-config', (req, res) => {
 // 1. Live Quote Endpoint
 app.post('/api/quote', (req, res) => {
   try {
-    const quote = calculateQuote(req.body);
+    const quote = validateRequest.previewQuote(req.body);
     res.json({ success: true, quote });
   } catch (err) {
-    res.status(400).json({ success: false, error: err.message });
+    res.status(400).json({ success: false, error: 'Check the service, vehicle and route or duration.' });
   }
 });
 
-// Shared Booking Creation Helper (Used by POST /api/bookings and AI Concierge)
-async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRMATION') {
+// Only POST /api/bookings may create records, after validation and explicit checkout.
+async function createBookingRecord(data, schedule) {
   const passengers = parseInt(data.passengerCount) || 1;
   const luggage = parseInt(data.largeLuggageCount) || 0;
   const vehicleCategory = data.vehicleCategory || 'V_CLASS';
@@ -233,40 +229,54 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     }
   }
 
-  const randomHex = Math.random().toString(36).substring(2, 6).toUpperCase();
-  const bookingReference = `PET-2026-${randomHex}`;
-
+  const isTour = data.serviceType === 'TOUR';
   const quote = calculateQuote({
     serviceType: data.serviceType,
-    distanceKm: data.distanceKm,
+    distanceKm: isTour ? PETRANS_PRICING.TOUR_RATES[data.tourKey].distanceKm : data.distanceKm,
     intermediateStopsCount: data.intermediateStopsCount,
     vehicleCategory,
-    tourKey: data.tourKey,
-    tourHours: data.tourHours,
+    tourKey: isTour ? data.tourKey : null,
+    tourHours: isTour ? data.tourHours : null,
     paymentMethod: data.paymentMethod
   });
 
+  const customer = data.customer;
   const newBooking = {
-    id: `bk_${Date.now()}`,
-    reference: bookingReference,
-    status: statusOverride,
+    id: randomUUID(),
+    status: 'PENDING_OWNER_CONFIRMATION',
+    tourKey: isTour ? data.tourKey : null,
+    tourHours: isTour ? data.tourHours : null,
+    intermediateStopsCount: data.intermediateStopsCount || 0,
     createdAt: new Date().toISOString(),
     customer: {
-      fullName: data.customer?.fullName || 'Valued Guest',
-      email: data.customer?.email || '',
-      phoneNumber: data.customer?.phoneNumber || '',
-      preferredLanguage: data.customer?.preferredLanguage || 'en'
+      fullName: customer.fullName.trim(),
+      email: customer.email,
+      phoneNumber: customer.phoneNumber.trim(),
+      preferredLanguage: customer.preferredLanguage || customer.language || 'en',
+      commChannel: customer.commChannel || 'WHATSAPP_EMAIL',
+      ...(customer.isCompanyInvoice ? {
+        isCompanyInvoice: true,
+        companyName: customer.companyName.trim(),
+        taxNumber: customer.taxNumber?.trim() || '',
+        billingStreet: customer.billingStreet.trim()
+      } : {})
     },
     serviceType: data.serviceType || 'ONE_WAY',
-    pickupAddress: data.pickupAddress || 'Salzburg Airport (SZG)',
-    dropoffAddress: data.dropoffAddress || 'Hallstatt Lahn',
-    pickupDateTime: data.pickupDateTime || new Date().toISOString(),
-    returnDateTime: data.returnDateTime || null,
+    pickupLoc: {lat:data.pickupLoc.lat, lng:data.pickupLoc.lng},
+    dropoffLoc: isTour ? null : {lat:data.dropoffLoc.lat, lng:data.dropoffLoc.lng},
+    pickupAddress: data.pickupAddress.trim(),
+    dropoffAddress: isTour ? PETRANS_PRICING.TOUR_RATES[data.tourKey].title : data.dropoffAddress.trim(),
+    pickupAtUtc: schedule.pickupAtUtc,
+    returnAtUtc: schedule.returnAtUtc,
+    pickupDateTime: data.pickupDateTime,
+    returnDateTime: data.serviceType === 'RETURN' ? data.returnDateTime : null,
+    waterPreference: isTour ? data.waterPreference || 'STILL' : null,
     flightNumber: data.flightNumber || null,
     passengerCount: passengers,
     largeLuggageCount: luggage,
     cabinBagsCount: parseInt(data.cabinBagsCount) || 0,
-    childSeatsCount: parseInt(data.childSeatsCount) || 0,
+    babySeatsCount: data.babySeatsCount || 0,
+    childSeatsCount: data.childSeatsCount || 0,
     boosterSeatsCount: parseInt(data.boosterSeatsCount) || 0,
     skiEquipmentCount: parseInt(data.skiEquipmentCount) || 0,
     specialRequests: data.specialRequests || '',
@@ -276,42 +286,48 @@ async function createBookingRecord(data, statusOverride = 'PENDING_OWNER_CONFIRM
     pricing: quote
   };
 
-  bookingsStore.unshift(newBooking);
-  persistBookings();
-
-  if (data.customer) {
-    upsertCustomerProfile({
-      ...data.customer,
-      companyName: data.companyName || data.customer.companyName,
-      taxNumber: data.taxNumber || data.customer.taxNumber,
-      billingStreet: data.billingStreet || data.customer.billingStreet
-    });
+  const stored = await records.insert(newBooking, data.requestId);
+  if (stored.id !== newBooking.id) {
+    const generated = ['id','reference','createdAt','status','paymentStatus'];
+    for (const key of Object.keys(newBooking)) {
+      // Pre-UTC records already compare the exact local pickup and return fields below.
+      if ((key === 'pickupAtUtc' || key === 'returnAtUtc') && !Object.hasOwn(stored,key)) continue;
+      if (!generated.includes(key) && !isDeepStrictEqual(stored[key],newBooking[key])) {
+        throw Object.assign(Error('Request changed'), {statusCode:409});
+      }
+    }
+    let notificationRecord = stored.notification;
+    if (stored.paymentMethod === 'PAY_TO_DRIVER_CASH' &&
+        (!notificationRecord || ['PENDING','DELIVERY_INCOMPLETE'].includes(notificationRecord.status))) {
+      notificationRecord = await dispatchBookingNotifications(stored);
+    }
+    return { newBooking: stored, notificationRecord };
   }
-
   let notificationRecord = null;
-  try {
-    notificationRecord = await dispatchBookingNotifications(newBooking);
-  } catch (notifErr) {
-    console.error('[Server] Notification dispatch error:', notifErr.message);
+  if (newBooking.paymentMethod !== 'STRIPE_ONLINE') {
+    notificationRecord = await dispatchBookingNotifications(stored);
   }
 
-  return { newBooking, notificationRecord };
+  return { newBooking:stored, notificationRecord };
 }
 
 // 2. Booking Submission Endpoint with Automated Notification Dispatch
 app.post('/api/bookings', async (req, res) => {
   try {
     const data = req.body;
-    const { newBooking, notificationRecord } = await createBookingRecord(data, 'PENDING_OWNER_CONFIRMATION');
+    if (data?.paymentMethod === 'STRIPE_ONLINE' && !cardAvailable()) return res.sendStatus(503);
+    const schedule = await validateRequest(data);
+    const { newBooking, notificationRecord } = await createBookingRecord(data, schedule);
     const isDe = (newBooking.customer?.preferredLanguage === 'de');
     const isAirportPickup = Boolean(data.pickupAddress?.toLowerCase().includes('airport') || data.pickupAddress?.toLowerCase().includes('flughafen') || data.flightNumber);
 
+    const { notification, requestId, ...publicBooking } = newBooking;
     res.status(201).json({
       success: true,
-      booking: newBooking,
+      booking: publicBooking,
       notification: {
-        dispatched: true,
-        status: notificationRecord?.status || 'DISPATCHED_TO_QUEUE',
+        dispatched: notificationRecord?.channels.ownerAlert.dispatched === true,
+        status: notificationRecord?.status || 'NOT_SENT',
         recordId: notificationRecord?.id || null
       },
       instructions: {
@@ -341,241 +357,103 @@ app.post('/api/bookings', async (req, res) => {
       }
     });
   } catch (err) {
-    res.status(err.statusCode || 500).json({ success: false, error: err.message });
+    console.error('[PETRANS] Booking rejected', err.statusCode || 503);
+    res.status(err.statusCode || 503).json({ success:false, error:err.statusCode === 422 ? err.message : 'Booking unavailable. Please check your details or contact PETRANS.' });
   }
 });
 
 // 3. List Recent Bookings (for Verification / Dashboard)
-app.get('/api/bookings', (req, res) => {
+app.get('/api/bookings', async (req, res) => {
+  const bookingsStore = await records.list();
   res.json({ success: true, count: bookingsStore.length, bookings: bookingsStore });
 });
 
-// 3b. Stripe PaymentIntent, Checkout & Test-Mode Payment Endpoints
+// A booking reference is public. Payment operations also require the private booking ID.
+function cardAvailable() {
+  return getStripeMode() !== 'unconfigured' &&
+    (getStripeMode() === 'test' || Boolean(process.env.STRIPE_WEBHOOK_SECRET));
+}
+
 app.get('/api/stripe/config', (req, res) => {
-  const pk = (process.env.STRIPE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || '').trim();
-  res.json({
-    success: true,
-    configured: Boolean(getStripeClient() && pk),
-    mode: getStripeMode(),
-    publishableKey: pk || null
-  });
+  const configured = cardAvailable();
+  if (!configured) console.error('[Stripe] Card payments unavailable. Check matching keys and webhook configuration.');
+  res.json({success:true, configured, mode:getStripeMode(),
+    publishableKey:configured ? process.env.STRIPE_PUBLISHABLE_KEY.trim() : null});
 });
 
-app.post('/api/stripe/create-payment-intent', async (req, res) => {
-  try {
-    const stripe = getStripeClient();
-    if (!stripe) {
-      return res.status(503).json({ success: false, error: 'Stripe secret key is not configured.' });
+async function recordPayment(booking, intent) {
+  const cents = Math.round(booking.pricing.grossTotal * 100);
+  if (booking.paymentMethod !== 'STRIPE_ONLINE' || intent.status !== 'succeeded' ||
+      intent.id !== booking.stripePaymentIntentId || intent.currency !== 'eur' ||
+      intent.metadata?.bookingReference !== booking.reference ||
+      intent.livemode !== (getStripeMode() === 'live') ||
+      intent.amount !== cents || intent.amount_received !== cents) return false;
+  const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
+  if (booking.paymentStatus === paymentStatus) {
+    if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
+      await dispatchBookingNotifications(booking);
     }
-
-    const { bookingReference } = req.body || {};
-    let booking = bookingReference ? bookingsStore.find(b => b.reference === bookingReference) : null;
-    if (!booking && req.body && req.body.serviceType) {
-      const created = await createBookingRecord({ ...req.body, paymentMethod: 'STRIPE_ONLINE' }, 'PENDING_OWNER_CONFIRMATION');
-      booking = created.newBooking;
-    }
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found.' });
-    }
-
-    // Always recompute authoritative EUR amount server-side from pricing-config
-    const quote = calculateQuote({
-      serviceType: booking.serviceType,
-      distanceKm: booking.pricing?.distanceKm || req.body?.distanceKm || 5.5,
-      intermediateStopsCount: booking.pricing?.intermediateStopsCount || req.body?.intermediateStopsCount || 0,
-      vehicleCategory: booking.vehicleCategory,
-      tourKey: req.body?.tourKey || null,
-      tourHours: req.body?.tourHours || 8,
-      paymentMethod: 'STRIPE_ONLINE'
-    });
-    const serverAmount = booking.pricing?.grossTotal ? Number(booking.pricing.grossTotal) : Number(quote.grossTotal);
-    const amountCents = Math.round(serverAmount * 100);
-    if (amountCents < 50) {
-      return res.status(400).json({ success: false, error: 'Invalid booking total amount.' });
-    }
-
-    const tripSummary = booking.serviceType === 'TOUR'
-      ? (booking.pricing?.appliedRules?.[0] || booking.dropoffAddress || 'Private Alpine Tour')
-      : `${booking.pickupAddress} -> ${booking.dropoffAddress}`;
-
-    const paymentIntent = await stripe.paymentIntents.create({
-      amount: amountCents,
-      currency: 'eur',
-      automatic_payment_methods: { enabled: true },
-      description: `PETRANS Salzburg — ${booking.reference} (${tripSummary})`,
-      receipt_email: booking.customer?.email || undefined,
-      metadata: {
-        bookingReference: booking.reference,
-        customerName: booking.customer?.fullName || 'Guest',
-        customerPhone: booking.customer?.phoneNumber || '',
-        tripSummary: tripSummary.slice(0, 450)
-      }
-    });
-
-    booking.stripePaymentIntentId = paymentIntent.id;
-    persistBookings();
-
-    return res.json({
-      success: true,
-      clientSecret: paymentIntent.client_secret,
-      paymentIntentId: paymentIntent.id,
-      bookingReference: booking.reference,
-      amountEur: serverAmount,
-      mode: getStripeMode()
-    });
-  } catch (err) {
-    console.error('[Stripe PaymentIntent Error]', err.message);
-    return res.status(500).json({ success: false, error: err.message });
+    return true;
   }
+  if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT') return false;
+  if (!await records.update(booking, {paymentStatus})) {
+    return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
+  }
+  await dispatchBookingNotifications({...booking, paymentStatus});
+  return true;
+}
+
+function hasBookingToken(booking, token) {
+  // Historic row IDs were timestamps. Only server-issued random UUIDs can authorize guest access.
+  return typeof token === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)
+    && booking?.id === token;
+}
+
+app.post('/api/stripe/create-payment-intent', async (req, res) => {
+  if (!cardAvailable()) return res.sendStatus(503);
+  const booking = await records.find(req.body?.bookingReference);
+  if (!hasBookingToken(booking,req.get('X-Booking-Token'))) return res.sendStatus(404);
+  if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT' || booking.paymentMethod !== 'STRIPE_ONLINE') return res.sendStatus(409);
+  const quote = calculateQuote({...booking, distanceKm:booking.pricing.distanceKm});
+  const amount = Math.round(quote.grossTotal * 100);
+  if (!Number.isSafeInteger(amount) || amount < 50 || quote.grossTotal !== booking.pricing.grossTotal ||
+      req.body.expectedCents !== amount) return res.sendStatus(409);
+  const stripe = getStripeClient();
+  const trip = booking.serviceType === 'TOUR' ? quote.appliedRules[0] : booking.pickupAddress + ' → ' + booking.dropoffAddress;
+  const intent = booking.stripePaymentIntentId
+    ? await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId)
+    : await stripe.paymentIntents.create({
+      amount, currency:'eur',
+      metadata:{bookingReference:booking.reference, customerName:booking.customer.fullName,
+        customerPhone:booking.customer.phoneNumber, tripSummary:trip.slice(0,450)}
+    }, {idempotencyKey:'petrans-' + booking.id});
+  if (intent.amount !== amount || intent.currency !== 'eur' || intent.metadata.bookingReference !== booking.reference ||
+      !['requires_payment_method','requires_confirmation','requires_action'].includes(intent.status)) return res.sendStatus(409);
+  if (!booking.stripePaymentIntentId && !await records.update(booking, {stripePaymentIntentId:intent.id})) return res.sendStatus(409);
+  res.json({success:true, clientSecret:intent.client_secret, paymentIntentId:intent.id,
+    bookingReference:booking.reference, amountEur:quote.grossTotal, mode:getStripeMode()});
 });
 
 app.get('/api/stripe/payment-intent-status', async (req, res) => {
-  try {
-    const { payment_intent, ref } = req.query || {};
-    const booking = bookingsStore.find(b => b.reference === ref || (payment_intent && b.stripePaymentIntentId === payment_intent));
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found.' });
-    }
-
-    const stripe = getStripeClient();
-    let intentStatus = null;
-    let lastPaymentError = null;
-    if (stripe && (payment_intent || booking.stripePaymentIntentId)) {
-      const piId = String(payment_intent || booking.stripePaymentIntentId);
-      const intent = await stripe.paymentIntents.retrieve(piId);
-      intentStatus = intent.status;
-      lastPaymentError = intent.last_payment_error?.message || null;
-      if (intent.status === 'succeeded') {
-        booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
-        booking.stripePaymentIntentId = intent.id;
-        persistBookings();
-      }
-    }
-
-    return res.json({
-      success: true,
-      intentStatus,
-      lastPaymentError,
-      mode: getStripeMode(),
-      booking
-    });
-  } catch (err) {
-    console.error('[Stripe PaymentIntent Status]', err.message);
-    return res.status(500).json({ success: false, error: err.message });
-  }
-});
-
-app.post('/api/stripe/create-checkout-session', async (req, res) => {
-  try {
-    const { bookingReference, lang = 'en' } = req.body || {};
-    const booking = bookingsStore.find(b => b.reference === bookingReference);
-    if (!booking) {
-      return res.status(404).json({ success: false, error: 'Booking not found.' });
-    }
-
-    const grossTotal = Number(booking.pricing?.grossTotal || 0);
-    const amountCents = Math.round(grossTotal * 100);
-    if (amountCents < 50) {
-      return res.status(400).json({ success: false, error: 'Invalid booking total amount.' });
-    }
-
-    const origin = req.headers.origin || `${req.protocol}://${req.get('host')}`;
-    const targetLang = lang === 'de' || booking.customer?.preferredLanguage === 'de' ? 'de' : 'en';
-    const bookingPage = targetLang === 'de' ? '/de/booking.html' : '/booking.html';
-
-    const stripe = getStripeClient();
-    if (stripe) {
-      const routeTitle = booking.serviceType === 'TOUR'
-        ? (booking.pricing?.appliedRules?.[0] || 'PETRANS Private Alpine Tour')
-        : `${booking.pickupAddress} -> ${booking.dropoffAddress}`;
-
-      const session = await stripe.checkout.sessions.create({
-        mode: 'payment',
-        allowed_payment_method_types: ['card'],
-        locale: targetLang,
-        customer_email: booking.customer?.email || undefined,
-        client_reference_id: booking.reference,
-        metadata: { bookingReference: booking.reference },
-        line_items: [{
-          price_data: {
-            currency: 'eur',
-            unit_amount: amountCents,
-            product_data: {
-              name: `PETRANS Salzburg — ${booking.reference}`,
-              description: `${routeTitle} (${booking.pricing?.vehicleName || booking.vehicleCategory})`
-            }
-          },
-          quantity: 1
-        }],
-        success_url: `${origin}${bookingPage}?stripe_success=1&ref=${encodeURIComponent(booking.reference)}&session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${origin}${bookingPage}?stripe_canceled=1&ref=${encodeURIComponent(booking.reference)}`
-      });
-
-      booking.stripeSessionId = session.id;
-      persistBookings();
-      return res.json({
-        success: true,
-        mode: getStripeMode(),
-        sessionId: session.id,
-        url: session.url
-      });
-    }
-
-    // Simulated Test Mode when STRIPE_SECRET_KEY is not yet configured in .env
-    const simSessionId = `cs_test_sim_${booking.reference}`;
-    booking.stripeSessionId = simSessionId;
-    persistBookings();
-    return res.json({
-      success: true,
-      mode: 'simulated_test',
-      sessionId: simSessionId,
-      url: `${origin}/stripe-test-checkout.html?ref=${encodeURIComponent(booking.reference)}&lang=${targetLang}`
-    });
-  } catch (err) {
-    console.error('[Stripe Checkout Error]', err.message);
-    return res.status(500).json({ success: false, error: err.message });
-  }
-});
-
-app.post('/api/stripe/confirm-test-payment', (req, res) => {
-  if (getStripeMode() === 'live') {
-    return res.status(403).json({ success: false, error: 'Test payment confirmation disabled in live mode.' });
-  }
-  const { bookingReference } = req.body || {};
-  const booking = bookingsStore.find(b => b.reference === bookingReference);
-  if (!booking) {
-    return res.status(404).json({ success: false, error: 'Booking not found.' });
-  }
-  booking.paymentStatus = 'PAID_TEST_MODE';
-  persistBookings();
-  return res.json({ success: true, mode: getStripeMode(), booking });
-});
-
-app.get('/api/stripe/session-status', async (req, res) => {
-  const { ref, session_id } = req.query || {};
-  const booking = bookingsStore.find(b => b.reference === ref || (session_id && b.stripeSessionId === session_id));
-  if (!booking) {
-    return res.status(404).json({ success: false, error: 'Booking not found.' });
-  }
-
+  const booking = await records.find(req.query.ref);
+  if (!hasBookingToken(booking,req.get('X-Booking-Token')) || !booking.stripePaymentIntentId ||
+      (req.query.payment_intent && req.query.payment_intent !== booking.stripePaymentIntentId)) return res.sendStatus(404);
   const stripe = getStripeClient();
-  if (stripe && session_id && !String(session_id).startsWith('cs_test_sim_')) {
-    try {
-      const session = await stripe.checkout.sessions.retrieve(String(session_id));
-      if (session.payment_status === 'paid') {
-        booking.paymentStatus = getStripeMode() === 'live' ? 'PAID' : 'PAID_TEST_MODE';
-        booking.stripePaymentIntentId = session.payment_intent || null;
-        persistBookings();
-      }
-    } catch (err) {
-      console.warn('[Stripe Session Status]', err.message);
-    }
-  }
-
-  return res.json({ success: true, mode: getStripeMode(), booking });
+  if (!stripe) return res.sendStatus(503);
+  const intent = await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId);
+  if (intent.status === 'succeeded' && !await recordPayment(booking, intent)) return res.sendStatus(409);
+  const { notification, requestId, ...publicBooking } = await records.find(booking.reference);
+  res.json({success:true, intentStatus:intent.status, mode:getStripeMode(), booking:publicBooking});
 });
+
+// Retired Checkout routes previously allowed a second payment path for the same booking.
+app.all(['/api/stripe/create-checkout-session','/api/stripe/session-status'], (req,res) => res.sendStatus(410));
 
 // 3a. Customer Profile Database Endpoints (Autofill for Returning Clients)
+app.use('/api/customers', (req, res, next) => {
+  if (customersUnavailable) return res.status(503).json({success:false,error:'Customer storage unavailable. Contact the site operator.'});
+  next();
+});
 app.get('/api/customers/lookup', (req, res) => {
   const query = (req.query.query || req.query.email || req.query.phone || '').trim().toLowerCase();
   const cleanPhone = query.replace(/[\s\-\(\)\+]/g, '');
@@ -593,7 +471,7 @@ app.post('/api/customers', (req, res) => {
     if (!profile) return res.status(400).json({ success: false, error: 'Email or phone required' });
     res.json({ success: true, customer: profile });
   } catch (err) {
-    res.status(500).json({ success: false, error: err.message });
+    res.status(503).json({ success: false, error: 'Customer storage unavailable. Contact the site operator.' });
   }
 });
 
@@ -603,26 +481,17 @@ app.get('/api/customers', (req, res) => {
 });
 
 // 3b. List Outbound Notification Logs
-app.get('/api/notifications', (req, res) => {
+app.get('/api/notifications', async (req, res) => {
+  if (process.env.PETRANS_BOOKING_STORE === 'supabase') {
+    const recent = await records.list();
+    return res.json({success:true, outbox:recent.map(booking => booking.notification).filter(Boolean)});
+  }
   res.json({ success: true, outbox: loadOutbox() });
 });
 
 // 4. Flight Status Tracking Endpoint (Salzburg Airport SZG)
 app.get('/api/flight-status', (req, res) => {
-  const flight = (req.query.flight || req.query.flightNumber || 'OS265').toUpperCase();
-  res.json({
-    success: true,
-    airport: 'Salzburg W. A. Mozart (SZG)',
-    flightNumber: flight,
-    airline: flight.startsWith('OS') ? 'Austrian Airlines' : flight.startsWith('LH') ? 'Lufthansa' : 'British Airways',
-    scheduledLanding: '14:15 CET',
-    actualTouchdown: '14:35 CET',
-    status: 'ACTIVE_DELAYED_20MIN',
-    delayMinutes: 20,
-    complimentaryBufferMinutes: 60,
-    terminal: 'Arrival Hall Terminal 1',
-    driverBufferNote: 'Driver pickup time automatically shifted. 60 minutes free waiting active from 14:35 CET.'
-  });
+  res.status(503).json({success:false, error:'Live flight status unavailable. Please contact dispatch.'});
 });
 
 // 5. Multilingual AI Concierge Chat Assistant Endpoint (Groq-Powered + Deterministic Fallback)
@@ -697,6 +566,46 @@ const AI_VEHICLE_CARDS = [
     actionValue: 'I choose Sprinter (or similar)'
   }
 ];
+
+const AI_VEHICLE_CAPACITY = { V_CLASS: 6, VITO: 8, E_CLASS: 3, RENAULT: 8, SPRINTER: 12 };
+
+function getRequestedPassengerCount(messages = []) {
+  const patterns = [
+    /(?:party|group|family)\s+of\s+(\d{1,2})/i,
+    /\b(\d{1,2})\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|gäste|personen)\b/i,
+    /\b(?:we are|there are|wir sind)\s+(\d{1,2})\b/i
+  ];
+  for (const message of messages.filter(Boolean).reverse()) {
+    for (const pattern of patterns) {
+      const match = message.match(pattern);
+      if (match) return Number(match[1]);
+    }
+  }
+  return null;
+}
+
+function selectedTour(messages) {
+  for (const text of messages.slice().reverse()) {
+    if (/transfer|taxi/i.test(text)) return null;
+    if (!/tour/i.test(text)) continue;
+    const matches = AI_TOUR_CARDS.filter(card =>
+      text.toLowerCase().includes(card.id.replaceAll('-', ' ')) ||
+      (card.id === 'eagles-nest' && /eagle.s nest|kehlsteinhaus/i.test(text)));
+    return matches.length === 1 ? matches[0].id : null;
+  }
+  return null;
+}
+
+function getSelectedAiVehicle(message) {
+  const text = String(message || '').toLowerCase();
+  if (!/(?:choose|select|take|book|wähle|nehme|auswähle)/i.test(text)) return null;
+  if (text.includes('e-class') || text.includes('e class')) return 'E_CLASS';
+  if (text.includes('v-class') || text.includes('v class')) return 'V_CLASS';
+  if (text.includes('vito')) return 'VITO';
+  if (text.includes('renault')) return 'RENAULT';
+  if (text.includes('sprinter')) return 'SPRINTER';
+  return null;
+}
 
 const AI_TOUR_CARDS = [
   {
@@ -845,30 +754,6 @@ function getLocalizedTourCards(lang) {
   return lang === 'de' ? AI_TOUR_CARDS_DE : AI_TOUR_CARDS;
 }
 
-const AI_ROUTE_DISTANCES = [
-  { match: ['hallstatt'], km: 73, label: 'Hallstatt Lahn Terminal' },
-  { match: ['zell am see', 'kaprun'], km: 85, label: 'Zell am See / Kaprun' },
-  { match: ['munich airport', 'muc'], km: 175, label: 'Munich Airport (MUC)' },
-  { match: ['munich'], km: 145, label: 'Munich City Center' },
-  { match: ['innsbruck'], km: 185, label: 'Innsbruck' },
-  { match: ['bad gastein'], km: 100, label: 'Bad Gastein' },
-  { match: ['eagles nest', "eagle's nest", 'berchtesgaden'], km: 30, label: "Eagle's Nest / Berchtesgaden" },
-  { match: ['saalbach'], km: 92, label: 'Saalbach-Hinterglemm' },
-  { match: ['vienna', 'vie'], km: 300, label: 'Vienna' },
-  { match: ['prague'], km: 375, label: 'Prague' },
-  { match: ['werfen'], km: 50, label: 'Werfen Ice Caves' },
-  { match: ['swarovski', 'wattens'], km: 165, label: 'Swarovski Crystal Worlds' },
-  { match: ['old town', 'altstadt', 'city center', 'salzburg airport', 'szg'], km: 5.5, label: 'Salzburg Airport / City Center' }
-];
-
-function inferRouteKm(pickup, dropoff) {
-  const combined = `${pickup || ''} ${dropoff || ''}`.toLowerCase();
-  for (const r of AI_ROUTE_DISTANCES) {
-    if (r.match.some(k => combined.includes(k))) return r.km;
-  }
-  return 25;
-}
-
 const AI_TOOLS = [
   {
     type: 'function',
@@ -898,7 +783,7 @@ const AI_TOOLS = [
     type: 'function',
     function: {
       name: 'calculate_trip_quote',
-      description: 'Calculate the exact official fixed EUR fare using PETRANS pricing rules before confirming a booking.',
+      description: 'Calculate a tour price with the selected duration. Transfers require the booking form.',
       parameters: {
         type: 'object',
         properties: {
@@ -916,36 +801,6 @@ const AI_TOOLS = [
       }
     }
   },
-  {
-    type: 'function',
-    function: {
-      name: 'confirm_direct_booking',
-      description: 'Confirm and save a reservation directly on the customer behalf without checkout once trip details, vehicle, date/time, and customer contact (fullName, phoneNumber, email) are collected.',
-      parameters: {
-        type: 'object',
-        properties: {
-          serviceType: { type: 'string', enum: ['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'] },
-          vehicleCategory: { type: 'string', enum: ['E_CLASS', 'V_CLASS', 'VITO', 'RENAULT', 'SPRINTER'] },
-          pickupAddress: { type: 'string' },
-          dropoffAddress: { type: 'string' },
-          tourKey: { type: 'string' },
-          pickupDateTime: { type: 'string' },
-          passengerCount: { type: 'number' },
-          largeLuggageCount: { type: 'number' },
-          flightNumber: { type: 'string' },
-          childSeatsCount: { type: 'number' },
-          skiEquipmentCount: { type: 'number' },
-          paymentMethod: { type: 'string', enum: ['STRIPE_ONLINE', 'PAY_TO_DRIVER_CASH'] },
-          fullName: { type: 'string' },
-          phoneNumber: { type: 'string' },
-          email: { type: 'string' },
-          preferredLanguage: { type: 'string' },
-          specialRequests: { type: 'string' }
-        },
-        required: ['serviceType', 'vehicleCategory', 'pickupAddress', 'dropoffAddress', 'pickupDateTime', 'passengerCount', 'fullName', 'phoneNumber']
-      }
-    }
-  }
 ];
 
 async function executeAiTool(name, args, uiState, context = {}) {
@@ -958,12 +813,12 @@ async function executeAiTool(name, args, uiState, context = {}) {
     uiState.quickReplies = isDe
       ? [
           { label: 'E-Class wählen (1–3)', value: 'Ich wähle Mercedes-Benz E-Class Limousine' },
-          { label: 'V-Class wählen (1–8)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
+          { label: 'V-Class wählen (1–6)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
           { label: 'Vito 4MATIC wählen', value: 'Ich wähle Mercedes-Benz Vito Tourer 4MATIC' }
         ]
       : [
           { label: 'Select E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
-          { label: 'Select V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
+          { label: 'Select V-Class (1-6)', value: 'I choose Mercedes-Benz V-Class VIP' },
           { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
         ];
     return { ok: true, shown: ['V_CLASS', 'VITO', 'E_CLASS', 'RENAULT', 'SPRINTER'] };
@@ -1007,10 +862,13 @@ async function executeAiTool(name, args, uiState, context = {}) {
     return { ok: true, shown: tourCards.map(t => ({ id: t.id, title: t.title, price: t.priceLabel })) };
   }
   if (name === 'calculate_trip_quote') {
-    const km = args.distanceKm || inferRouteKm(args.pickupAddress, args.dropoffAddress);
+    if (args.serviceType !== 'TOUR' || !Object.hasOwn(PETRANS_PRICING.TOUR_RATES, args.tourKey) ||
+        (args.tourKey === 'salzburg-city' && !(Number.isInteger(args.tourHours) && args.tourHours >= 3 && args.tourHours <= 24))) {
+      return {ok:false, error:'Use the booking form for a verified route or tour duration. Do not estimate a fare.'};
+    }
     const quote = calculateQuote({
       serviceType: args.serviceType,
-      distanceKm: km,
+
       intermediateStopsCount: args.intermediateStopsCount || 0,
       vehicleCategory: args.vehicleCategory,
       tourKey: args.tourKey,
@@ -1019,48 +877,10 @@ async function executeAiTool(name, args, uiState, context = {}) {
     });
     return { ok: true, quote };
   }
-  if (name === 'confirm_direct_booking') {
-    const km = inferRouteKm(args.pickupAddress, args.dropoffAddress);
-    const { newBooking } = await createBookingRecord({
-      serviceType: args.serviceType,
-      vehicleCategory: args.vehicleCategory,
-      pickupAddress: args.pickupAddress,
-      dropoffAddress: args.dropoffAddress,
-      tourKey: args.tourKey,
-      distanceKm: km,
-      pickupDateTime: args.pickupDateTime,
-      passengerCount: args.passengerCount || 2,
-      largeLuggageCount: args.largeLuggageCount || 0,
-      flightNumber: args.flightNumber || '',
-      childSeatsCount: args.childSeatsCount || 0,
-      skiEquipmentCount: args.skiEquipmentCount || 0,
-      specialRequests: args.specialRequests || '',
-      paymentMethod: args.paymentMethod || 'PAY_TO_DRIVER_CASH',
-      customer: {
-        fullName: args.fullName,
-        phoneNumber: args.phoneNumber,
-        email: args.email || '',
-        preferredLanguage: args.preferredLanguage || 'en'
-      }
-    }, 'CONFIRMED');
-    uiState.bookingConfirmation = {
-      reference: newBooking.reference,
-      status: newBooking.status,
-      serviceType: newBooking.serviceType,
-      vehicleCategory: newBooking.vehicleCategory,
-      pickupAddress: newBooking.pickupAddress,
-      dropoffAddress: newBooking.dropoffAddress,
-      pickupDateTime: newBooking.pickupDateTime,
-      passengerCount: newBooking.passengerCount,
-      totalEur: newBooking.pricing.grossTotal,
-      customerName: newBooking.customer.fullName
-    };
-    return { ok: true, confirmedBooking: uiState.bookingConfirmation };
-  }
   return { ok: false, error: 'Unknown tool' };
 }
 
-const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead driver: Omer Farooq, address: Ignaz Harrer Strasse 45 / Top 8, 5020 Salzburg, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead driver: Omer Farooq, location: Salzburg, Austria, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
 Respond concisely, warmly, and clearly in the user's language (English, German, Hindi, or Urdu).
 
 Formatting Rules (CRITICAL - compact chat bubble):
@@ -1069,14 +889,14 @@ Formatting Rules (CRITICAL - compact chat bubble):
 - NEVER use ANY Unicode emojis (no 1️⃣, no checkmarks, no cars, no flags).
 - Keep replies concise (under 90 words).
 
-Interactive Walkthrough & Direct Booking (NO Checkout Required):
+Booking guidance:
 - Guide the customer step by step, moving FORWARD on every turn (NEVER repeat a step or re-ask for details the user already gave in earlier messages!):
   1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options.
   2. The moment they select or name a specific tour (like Hallstatt or Innsbruck) or a transfer route, acknowledge their choice and price, DO NOT call show_tour_options again—instead call show_vehicle_options ONLY if they haven't picked a vehicle yet.
-  3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers, full name, phone).
+  3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers).
   4. If the user asks for destination or drop-off suggestions, IMMEDIATELY call show_destination_suggestions so they get clickable destination buttons.
-- CRITICAL: The moment you have serviceType, vehicleCategory, pickupAddress, dropoffAddress (or tourKey), pickupDateTime, passengerCount, fullName, and phoneNumber, IMMEDIATELY call confirm_direct_booking (defaulting largeLuggageCount, childSeatsCount, and skiEquipmentCount to 0 if not mentioned). Do NOT delay confirmation by asking optional questions once you have those fields!
-- Once confirm_direct_booking succeeds, congratulate them and share their booking reference (PET-2026-XXXX) and exact EUR total.
+- Never collect contact or payment details, create a reservation or invent a booking reference. Guide the guest to the booking form for the exact total and submission. The site supplies the link.
+- Capacity is a hard constraint: never offer or confirm a vehicle that cannot seat the full passenger count. E-Class fits at most 3, V-Class 6, Vito/Renault 8, and Sprinter 12. Filter vehicle options before showing them, including across chat turns. If a selected vehicle is too small, explain the limit and show only vehicles with enough seats.
 
 Key Facts:
 - Fleet:
@@ -1085,100 +905,16 @@ Key Facts:
   3) Mercedes-Benz E-Class (Premium Car): max 3 pax, 2 large + 2 cabin bags, EUR 2.50/km.
   4) Renault (or similar van) (Standard Van): max 8 pax, 8 large + 8 cabin bags, EUR 2.50/km.
   5) Sprinter (or similar) (Group Minibus): max 12 pax, 12 large + 12 cabin bags, EUR 3.50/km.
-- Transfer Pricing: EUR 45.00 minimum floor, >150km drops to EUR 2.20/km, 5% return leg discount, EUR 20/stop, all tolls/vignettes/20% VAT included.
+- Transfer Pricing: EUR 45.00 minimum floor, selected vehicle per-km rate applies to the full distance, 5% off the full round-trip fare, EUR 20 per selected stop counted once across the booking before discounts; cash 5% applies after the return discount; payable totals round half up to cents at each stage, all tolls/vignettes/20% VAT included.
 - 8-Hour Tours (up to 8 guests): Hallstatt (EUR 450), Sound of Music (EUR 450), Eagle's Nest (EUR 450), Werfen Ice Caves (EUR 450), Bad Gastein (EUR 500), Zell am See / Kaprun (EUR 500), Grossglockner (EUR 550), Swarovski Crystal Worlds (EUR 550), Innsbruck & Swarovski (EUR 600), Innsbruck (EUR 600), Salzburg City Tour (EUR 70/hr, min 3h = EUR 210).
-- Payment Options: Only two options: (1) Online Credit/Debit Card via Stripe Checkout (Visa, Mastercard, Debit Card) OR (2) Cash paid directly to the driver with an automatic 5% Cash Discount (recommended for best value)! When confirming a booking, ask or set paymentMethod (PAY_TO_DRIVER_CASH or STRIPE_ONLINE).
+- Payment Options: Only two options: (1) Online Credit/Debit Card via Stripe Checkout (Visa, Mastercard, Debit Card) OR (2) Cash paid directly to the driver with an automatic 5% Cash Discount (recommended for best value)! Payment is selected only on the booking form.
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:
-1. NEVER promise custom/arbitrary discounts or coupons (only the official 5% Return Leg discount and official 5% Cash-to-Driver discount exist). Custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
+1. NEVER promise custom/arbitrary discounts or coupons (only the official 5% full Round Trip discount and official 5% Cash-to-Driver discount exist). Custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
 
-async function tryDirectBookingFromChat(rawMessage, text, lang, history = []) {
-  const phoneMatch = rawMessage.match(/(\+?\d[\d\s\-]{6,}\d)/);
-  const nameMatch = rawMessage.match(/name\s+([A-Za-zÄÖÜäöüß\s.'-]{2,40}?)(?:,|$|\s+phone|\s+telefon|\s+email|\s+e-mail)/i);
-  const paxMatch = rawMessage.match(/(\d+)\s*(?:passengers|passenger|pax|guests|people|passagiere|passagier|gäste|personen)/i);
-  if (!phoneMatch || !(paxMatch || nameMatch || text.includes('pickup') || text.includes('abholung') || text.includes('datum') || text.includes('date') || text.includes('202'))) {
-    return null;
-  }
-
-  const userHistText = history.filter(m => m && m.role === 'user').map(m => m.content || '').join(' ').toLowerCase();
-  const userAllText = `${userHistText} ${text}`;
-  const allText = `${history.map(m => m.content || '').join(' ').toLowerCase()} ${text}`;
-  let vehicleCategory = 'V_CLASS';
-  if (userAllText.includes('v-class') || userAllText.includes('v class')) vehicleCategory = 'V_CLASS';
-  else if (userAllText.includes('e-class') || userAllText.includes('e class')) vehicleCategory = 'E_CLASS';
-  else if (userAllText.includes('renault')) vehicleCategory = 'RENAULT';
-  else if (userAllText.includes('sprinter')) vehicleCategory = 'SPRINTER';
-  else if (userAllText.includes('vito')) vehicleCategory = 'VITO';
-
-  let serviceType = 'ONE_WAY';
-  let tourKey = null;
-  let dropoffAddress = lang === 'de' ? 'Salzburg Zentrum' : 'Salzburg City Center';
-  if (allText.includes('kehlsteinhaus')) {
-    serviceType = 'TOUR';
-    tourKey = 'eagles-nest';
-    dropoffAddress = 'Kehlsteinhaus & Berchtesgaden';
-  } else {
-    for (const t of AI_TOUR_CARDS) {
-      if (allText.includes(t.id) || allText.includes(t.title.toLowerCase().split(' ')[0])) {
-        serviceType = 'TOUR';
-        tourKey = t.id;
-        dropoffAddress = t.title;
-        break;
-      }
-    }
-  }
-  const pickupMatch = rawMessage.match(/(?:pickup|abholung)\s+([^,\n]+?)(?:\s+on\s+|\s+at\s+|\s+am\s+|\s+um\s+|,|$)/i);
-  const pickupAddress = pickupMatch ? pickupMatch[1].trim() : (allText.includes('szg') || allText.includes('airport') || allText.includes('flughafen') ? 'Salzburg Airport (SZG)' : 'Salzburg');
-  const dateMatch = rawMessage.match(/(\d{4}-\d{2}-\d{2})/);
-  const timeMatch = rawMessage.match(/(\d{1,2}:\d{2})/);
-  const pickupDateTime = `${dateMatch ? dateMatch[1] : new Date().toISOString().slice(0, 10)}T${timeMatch ? timeMatch[1].padStart(5, '0') : '09:00'}:00`;
-  const emailMatch = rawMessage.match(/([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})/);
-
-  try {
-    const { newBooking } = await createBookingRecord({
-      serviceType,
-      vehicleCategory,
-      pickupAddress,
-      dropoffAddress,
-      tourKey,
-      distanceKm: inferRouteKm(pickupAddress, dropoffAddress),
-      pickupDateTime,
-      passengerCount: paxMatch ? parseInt(paxMatch[1], 10) : 2,
-      paymentMethod: 'DIRECT_AI_CONFIRMATION',
-      customer: {
-        fullName: nameMatch ? nameMatch[1].trim() : (lang === 'de' ? 'Geschätzter Gast' : 'Valued Guest'),
-        phoneNumber: phoneMatch[1].trim(),
-        email: emailMatch ? emailMatch[1].trim() : '',
-        preferredLanguage: lang === 'de' ? 'de' : 'en'
-      }
-    }, 'CONFIRMED');
-    return {
-      reply: lang === 'de'
-        ? `Ihre Buchung ist bestätigt! Referenz: ${newBooking.reference}. Garantierter Fixpreis: EUR ${newBooking.pricing.grossTotal.toFixed(2)}.`
-        : `Your booking is confirmed! Reference: ${newBooking.reference}. Fixed Fare: EUR ${newBooking.pricing.grossTotal.toFixed(2)}.`,
-      bookingConfirmation: {
-        reference: newBooking.reference,
-        status: newBooking.status,
-        serviceType: newBooking.serviceType,
-        vehicleCategory: newBooking.vehicleCategory,
-        pickupAddress: newBooking.pickupAddress,
-        dropoffAddress: newBooking.dropoffAddress,
-        pickupDateTime: newBooking.pickupDateTime,
-        passengerCount: newBooking.passengerCount,
-        totalEur: newBooking.pricing.grossTotal,
-        customerName: newBooking.customer.fullName
-      }
-    };
-  } catch (e) {
-    return { reply: e.message };
-  }
-}
-
-async function getFallbackChatReply(rawMessage, text, lang, history = []) {
-  const parsedDirectBooking = await tryDirectBookingFromChat(rawMessage, text, lang, history);
-  if (parsedDirectBooking) return parsedDirectBooking;
-
+async function getFallbackChatReply(rawMessage, text, lang, history) {
+  const pax = getRequestedPassengerCount([...history.filter(m => m?.role === 'user').map(m => String(m.content || '')), text]);
   if (lang === 'de') {
     if (text.includes('ich wähle mercedes-benz') || text.includes('ich wähle renault') || text.includes('i choose mercedes-benz') || text.includes('i choose renault')) {
       const chosen = text.includes('e-class')
@@ -1189,16 +925,16 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
         ? 'Renault (oder ähnlicher Van)'
         : 'Mercedes-Benz V-Class VIP';
       return {
-        reply: `Ausgezeichnet, ${chosen} ausgewählt! Bitte teilen Sie mir Abholort, Datum/Uhrzeit, Passagieranzahl sowie Ihren vollständigen Namen und Ihre Telefon-/WhatsApp-Nummer mit, damit ich Ihre Buchung direkt bestätigen kann.`
+        reply: `Bitte prüfen Sie Ihre Auswahl (${chosen}) im Buchungsformular. Es wurde noch keine Anfrage gesendet.`
       };
     }
     if (text.includes('ich möchte die') || ((text.includes('hallstatt') || text.includes('kehlsteinhaus') || text.includes('zell am see') || text.includes('innsbruck')) && text.includes('buchen'))) {
       return {
-        reply: 'Ausgezeichnete Wahl! Welches Mercedes-Fahrzeug wünschen Sie für Ihre Tour und wie viele Passagiere reisen mit?',
+        reply: pax ? 'Welches Fahrzeug wünschen Sie für Ihre Tour?' : 'Welches Fahrzeug wünschen Sie für Ihre Tour und wie viele Passagiere reisen mit?',
         cards: AI_VEHICLE_CARDS_DE,
         quickReplies: [
           { label: 'E-Class wählen (1–3)', value: 'Ich wähle Mercedes-Benz E-Class Limousine' },
-          { label: 'V-Class wählen (1–8)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
+          { label: 'V-Class wählen (1–6)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
           { label: 'Vito 4MATIC wählen', value: 'Ich wähle Mercedes-Benz Vito Tourer 4MATIC' }
         ]
       };
@@ -1209,7 +945,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
         cards: [AI_TOUR_CARDS_DE[0]],
         quickReplies: [
           { label: '1–3 Gäste (E-Class)', value: 'Ich wähle Mercedes-Benz E-Class Limousine' },
-          { label: '4–8 Gäste (V-Class)', value: 'Ich wähle Mercedes-Benz V-Class VIP' }
+          { label: '4–8 Gäste (Vito)', value: 'Ich wähle Mercedes-Benz Vito Tourer 4MATIC' }
         ]
       };
     }
@@ -1282,18 +1018,18 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
       ? 'Renault (or similar van)'
       : 'Mercedes-Benz V-Class VIP';
     return {
-      reply: `Great, ${chosen} selected! Please share your pickup location, date/time, number of passengers, plus your Full Name and Phone/WhatsApp so I can confirm your booking immediately.`
+      reply: `Review your selection (${chosen}) on the booking form. No request has been sent.`
     };
   }
 
   // Specific tour selected -> move forward to vehicle choice
   if (text.includes('i want to book the') || (text.includes('hallstatt') && text.includes('book'))) {
     return {
-      reply: 'Great choice! Which Mercedes vehicle would you like for your tour, and how many passengers are traveling?',
+      reply: pax ? 'Which vehicle would you like for your tour?' : 'Which vehicle would you like for your tour, and how many passengers are traveling?',
       cards: AI_VEHICLE_CARDS,
       quickReplies: [
         { label: 'Choose E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
-        { label: 'Choose V-Class (1-8)', value: 'I choose Mercedes-Benz V-Class VIP' },
+        { label: 'Choose V-Class (1-6)', value: 'I choose Mercedes-Benz V-Class VIP' },
         { label: 'Choose Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
       ]
     };
@@ -1310,11 +1046,11 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
   }
   if (text.includes('hallstatt')) {
     return {
-      reply: 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a Mercedes-Benz V-Class or Vito 4MATIC (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?',
+      reply: 'Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a suitable van (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?',
       cards: [AI_TOUR_CARDS[0]],
       quickReplies: [
         { label: '1-3 Guests (E-Class)', value: 'I choose Mercedes-Benz E-Class Sedan' },
-        { label: '4-8 Guests (V-Class)', value: 'I choose Mercedes-Benz V-Class VIP' }
+        { label: '4-8 Guests (Vito)', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
       ]
     };
   }
@@ -1347,7 +1083,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
     return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omer Farooq is reachable on WhatsApp: https://wa.me/436601640064' };
   }
   return {
-    reply: 'Welcome to PETRANS Salzburg! I can help you choose a Mercedes, quote a fixed fare, and confirm your booking right here. What would you like to book today?',
+    reply: 'Welcome to PETRANS Salzburg! I can help you choose a Mercedes, explore fares and open the booking form. What would you like to book today?',
     quickReplies: [
       { label: 'Private Transfer', value: 'I want to book a private transfer' },
       { label: '8-Hour Day Tour', value: 'I want to book an 8-hour day tour' },
@@ -1357,7 +1093,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history = []) {
 }
 
 app.post('/api/chat', async (req, res) => {
-  const clientIp = req.headers['x-forwarded-for']?.split(',')[0]?.trim() || req.ip || 'unknown';
+  const clientIp = req.ip || 'unknown';
   if (!checkChatRateLimit(clientIp)) {
     return res.status(429).json({
       success: false,
@@ -1368,7 +1104,9 @@ app.post('/api/chat', async (req, res) => {
   }
 
   const { message, lang = 'en', history = [] } = req.body || {};
-  const cleanMessage = String(message || '').trim().slice(0, 1000);
+  if (typeof message !== 'string' || !message.trim() || message.length > 1000 || !Array.isArray(history) ||
+      !['de','en','ur','hi'].includes(lang)) return res.sendStatus(400);
+  const cleanMessage = message.trim();
   const text = cleanMessage.toLowerCase();
 
   let reply = '';
@@ -1377,7 +1115,11 @@ app.post('/api/chat', async (req, res) => {
   const unauthorizedPromisesDetected = false;
 
   // Strict Mandate: AI assistant must never promise unauthorized discounts (official 5% cash discount is allowed)
-  if ((text.includes('discount') && !text.includes('cash')) || text.includes('cheaper') || text.includes('deal') || text.includes('bargain') || (text.includes('rabatt') && !text.includes('bar')) || text.includes('billiger')) {
+  if (/\+?\d[\d ().-]{6,}\d|\S+@\S+\.\S+/.test(cleanMessage)) {
+    reply = lang === 'de'
+      ? 'Bitte geben Sie Kontaktdaten nur im Buchungsformular ein. Es wurde noch keine Anfrage gesendet.'
+      : 'Please enter contact details only on the booking form. No request has been sent.';
+  } else if ((text.includes('discount') && !text.includes('cash')) || text.includes('cheaper') || text.includes('deal') || text.includes('bargain') || (text.includes('rabatt') && !text.includes('bar')) || text.includes('billiger')) {
     reply = lang === 'de'
       ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omer Farooq per WhatsApp (+43 660 1640064).'
       : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 1640064).';
@@ -1392,6 +1134,7 @@ app.post('/api/chat', async (req, res) => {
 
       const userHistoryText = safeHistory.filter(m => m.role === 'user').map(m => m.content.toLowerCase()).join(' ');
       const vehicleAlreadyChosen = text.includes('i choose mercedes-benz') || text.includes('ich wähle mercedes-benz') || userHistoryText.includes('i choose mercedes-benz') || userHistoryText.includes('ich wähle mercedes-benz');
+      const partySize = getRequestedPassengerCount([...safeHistory.filter(m => m.role === 'user').map(m => m.content), cleanMessage]);
       const explicitVehicleRequest = (text.includes('show') || text.includes('zeig')) && (text.includes('vehicle') || text.includes('fleet') || text.includes('car') || text.includes('fahrzeug') || text.includes('flotte'));
 
       const modelName = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
@@ -1451,6 +1194,7 @@ app.post('/api/chat', async (req, res) => {
             const toolResult = await executeAiTool(tc.function?.name, parsedArgs, uiState, {
               vehicleAlreadyChosen,
               explicitVehicleRequest,
+              partySize,
               lang
             });
             messages.push({
@@ -1470,7 +1214,7 @@ app.post('/api/chat', async (req, res) => {
         break;
       }
     } catch (err) {
-      console.warn('[PETRANS Groq] Request failed, using fallback:', err.message);
+      console.warn('[PETRANS Groq] Request failed, using fallback.');
     }
   }
 
@@ -1480,6 +1224,32 @@ app.post('/api/chat', async (req, res) => {
     if (fb.cards && !uiState.cards.length) uiState.cards = fb.cards;
     if (fb.quickReplies && !uiState.quickReplies.length) uiState.quickReplies = fb.quickReplies;
     if (fb.bookingConfirmation && !uiState.bookingConfirmation) uiState.bookingConfirmation = fb.bookingConfirmation;
+  }
+
+  const userMessages = [
+    ...(Array.isArray(history) ? history.filter(m => m?.role === 'user').map(m => String(m.content || '')) : []),
+    cleanMessage
+  ];
+  const partySize = getRequestedPassengerCount(userMessages);
+  const selectedVehicle = getSelectedAiVehicle(cleanMessage);
+  if (partySize && selectedVehicle && partySize > (AI_VEHICLE_CAPACITY[selectedVehicle] || 0)) {
+    const isDe = lang === 'de';
+    const vehicleName = selectedVehicle === 'E_CLASS' ? 'E-Class' : selectedVehicle === 'V_CLASS' ? 'V-Class' : selectedVehicle;
+    const capacity = AI_VEHICLE_CAPACITY[selectedVehicle];
+    reply = isDe
+      ? `Die ${vehicleName} bietet Platz für höchstens ${capacity} Gäste und passt daher nicht für Ihre Gruppe mit ${partySize} Personen. Ich zeige Ihnen passende Fahrzeuge.`
+      : `The ${vehicleName} fits up to ${capacity} passengers, so it cannot take your group of ${partySize}. Here are vehicles that fit.`;
+    uiState.cards = getLocalizedVehicleCards(lang).filter(card => (AI_VEHICLE_CAPACITY[card.id] || 0) >= partySize);
+    uiState.quickReplies = [];
+    uiState.bookingConfirmation = null;
+  }
+
+  if (partySize) {
+    uiState.cards = uiState.cards.filter(card => card.type !== 'vehicle' || (AI_VEHICLE_CAPACITY[card.id] || 0) >= partySize);
+    uiState.quickReplies = uiState.quickReplies.filter(choice => {
+      const vehicleId = getSelectedAiVehicle(choice.value);
+      return !vehicleId || partySize <= (AI_VEHICLE_CAPACITY[vehicleId] || 0);
+    });
   }
 
   // Provide helpful contextual quick-reply buttons if none set yet and booking not finished
@@ -1505,7 +1275,10 @@ app.post('/api/chat', async (req, res) => {
     provider,
     cards: uiState.cards,
     quickReplies: uiState.quickReplies,
-    bookingConfirmation: uiState.bookingConfirmation,
+    bookingConfirmation: null,
+    bookingVehicle: partySize > AI_VEHICLE_CAPACITY[selectedVehicle] ? null : selectedVehicle,
+    bookingPassengers: partySize,
+    bookingTour: selectedTour(userMessages),
     unauthorizedPromisesDetected,
     hotline: '+43 660 1640064',
     whatsapp: 'https://wa.me/436601640064'
@@ -1513,28 +1286,39 @@ app.post('/api/chat', async (req, res) => {
 });
 
 // 6. Healthcheck Endpoint
+app.use((err, req, res, next) => {
+  console.error('[PETRANS] Request failed', req.method, req.path, err.type || err.name, err.requestId || '');
+  const status = [400,413,415].includes(err.status) ? err.status : 503;
+  res.status(status).json({ success:false, error:status === 413
+    ? 'Request too large. Please shorten your input.'
+    : 'Request unavailable. Please retry or contact PETRANS.' });
+});
+
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'ONLINE',
     service: 'PETRANS Taxi & Tour Salzburg Website',
     timestamp: new Date().toISOString(),
-    version: '1.0.0-production-ready'
+    version: require('./package.json').version
   });
 });
 
-// 7. Dedicated Multi-Page Booking HTML Routes
-app.get('/booking/vehicle', (req, res) => res.sendFile(path.join(__dirname, 'public', 'booking', 'vehicle.html')));
-app.get('/booking/place', (req, res) => res.sendFile(path.join(__dirname, 'public', 'booking', 'place.html')));
-app.get('/booking/details', (req, res) => res.sendFile(path.join(__dirname, 'public', 'booking', 'details.html')));
-app.get('/booking/review', (req, res) => res.sendFile(path.join(__dirname, 'public', 'booking', 'review.html')));
-app.get('/booking/confirmation', (req, res) => res.sendFile(path.join(__dirname, 'public', 'booking', 'confirmation.html')));
-
-// 7b. German (/de) Multi-Page Booking Fallback Routes
-app.get('/de/booking/vehicle', (req, res) => res.sendFile(path.join(__dirname, 'public', 'de', 'booking', 'vehicle.html')));
-app.get('/de/booking/place', (req, res) => res.sendFile(path.join(__dirname, 'public', 'de', 'booking', 'place.html')));
-app.get('/de/booking/details', (req, res) => res.sendFile(path.join(__dirname, 'public', 'de', 'booking', 'details.html')));
-app.get('/de/booking/review', (req, res) => res.sendFile(path.join(__dirname, 'public', 'de', 'booking', 'review.html')));
-app.get('/de/booking/confirmation', (req, res) => res.sendFile(path.join(__dirname, 'public', 'de', 'booking', 'confirmation.html')));
+function openBookingLink(req, res) {
+  const prefix = req.params[0] ? '/de' : '';
+  res.set('Cache-Control', 'no-store');
+  if (req.params[1]?.toLowerCase() === 'confirmation') {
+    return res.sendFile(path.join(__dirname, 'public', prefix, 'booking', 'confirmation.html'));
+  }
+  const params = new URLSearchParams();
+  const query = req.query;
+  for (const key of ['service','vehicle','car','pickup','origin','dropoff','dest','destination','route',
+    'tour','hours','pax','passengers','luggage','bags','stops']) {
+    const value = query[key];
+    if (typeof value === 'string' && value.length <= 300 && value.trim()) params.set(key, value.trim());
+  }
+  const suffix = params.size ? '?' + params.toString() : '';
+  res.redirect(302, prefix + '/booking.html' + suffix);
+}
 
 // 8. Client Review & Visiting Card Showcase Routes
 app.get('/card-preview', (req, res) => res.sendFile(path.join(__dirname, 'public', 'card-preview.html')));

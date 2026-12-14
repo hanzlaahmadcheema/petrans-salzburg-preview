@@ -1,0 +1,37 @@
+[
+  "test",
+  true,
+  "€210.00",
+  "€210.00",
+  null,
+  [
+    [
+      "http://127.0.0.1:4188/api/stripe/payment-intent-status",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/bookings",
+      201
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/create-payment-intent",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ]
+  ]
+]

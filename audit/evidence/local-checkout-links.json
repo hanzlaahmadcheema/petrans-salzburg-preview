@@ -1,0 +1,221 @@
+{
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "network": [
+    [
+      "http://127.0.0.1:4190/booking/vehicle",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/vehicle.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/place",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/place.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/details",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/details.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/review",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/booking/review.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/vehicle",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/vehicle.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/place",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/place.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/details",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/details.html",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/review",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/de/booking/review.html",
+      200
+    ]
+  ],
+  "results": [
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/vehicle?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/vehicle.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/place?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/place.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/details?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/details.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/review?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Book Your Ride or Day Tour",
+      "lang": "en",
+      "path": "/booking/review.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/vehicle?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/vehicle.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/place?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/place.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/details?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/details.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/review?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    },
+    {
+      "checkout": true,
+      "final": "http://127.0.0.1:4190/de/booking.html?service=tour&car=vito&tour=hallstatt&passengers=3",
+      "heading": "Fahrt oder Tagestour buchen",
+      "lang": "de",
+      "path": "/de/booking/review.html?service=tour&tour=hallstatt&car=vito&passengers=3",
+      "redirect": true,
+      "status": 200
+    }
+  ]
+}

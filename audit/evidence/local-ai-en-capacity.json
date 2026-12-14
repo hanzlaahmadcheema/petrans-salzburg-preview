@@ -1,0 +1,40 @@
+{
+  "answer": "guests • 8 large + 8 cabin bags\n€2.50 / km\nChoose Renault\nSprinter (or similar)\nGroup Minibus • Up to 12 guests • 12 large + 12 cabin bags\n€3.50 / km\nChoose Sprinter\nOpen booking form\nChoose V-Class (1-6)\nChoose Vito 4MATIC\nI choose Mercedes-Benz E-Class\nThe E-Class fits up to 3 passengers, so it cannot take your group of 4. Here are vehicles that fit.\nMercedes-Benz V-Class\nLuxury Van • Up to 6 guests • 6 large + 6 cabin bags\n€2.80 / km\nChoose V-Class\nMercedes-Benz Vito (or similar van)\nPremium Van • Up to 8 guests • Alpine All-Wheel Drive\n€2.60 / km\nChoose Vito\nRenault (or similar van)\nStandard Van • Up to 8 guests • 8 large + 8 cabin bags\n€2.50 / km\nChoose Renault\nSprinter (or similar)\nGroup Minibus • Up to 12 guests • 12 large + 12 cabin bags\n€3.50 / km\nChoose Sprinter\nOpen booking form",
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nEN\nDE\nOFFICIAL LICENSED AUSTRIAN PASSENGER TRANSPORT\nTravel Salzburg EU & The Alps in Mercedes Luxury\n\nSAFE • COMFORTABLE • RELIABLE\n\nExclusively Mercedes-Benz Fleet • Licensed Austrian Drivers • Fixed Transparent Fares. Seamless a",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "km": 73,
+  "link": "http://127.0.0.1:4190/booking.html?pax=4",
+  "locations": true,
+  "resources": [
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/api/chat",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\n+43 660 1640064\nBuchungsstatus prüfen\n\nÜber diesen Link lässt sich Ihre Buchung nicht überprüfen. Falls Sie bereits eine Anfrage gesendet haben, kontaktieren Sie PETRANS bitte vor einer erneuten Buchung.\n\nPETRANS per WhatsApp kontaktieren\nZurück zur Startseite\nPETRANS Taxi & Tour Salzburg e.U. • WKO-konzessionierter Fahrer\nFAGG § 8 konform • Direkt-Disposition\nMercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "final": "/de/booking/confirmation",
+  "forms": 0,
+  "heading": "Buchungsstatus prüfen",
+  "lang": "de",
+  "nav": [
+    200,
+    0
+  ],
+  "phone": "tel:+436601640064",
+  "requested": "/de/booking/confirmation",
+  "resources": [],
+  "viewport": [
+    1440,
+    900,
+    1440
+  ],
+  "whatsapp": "https://wa.me/436601640064"
+}

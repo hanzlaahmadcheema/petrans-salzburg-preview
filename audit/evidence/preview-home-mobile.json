@@ -1,0 +1,27 @@
+{
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nEN\nDE\nOFFICIAL LICENSED AUSTRIAN PASSENGER TRANSPORT\nTravel Salzburg EU & The Alps in Mercedes Luxury\n\nSAFE • COMFORTABLE • RELIABLE\n\nExclusively Mercedes-Benz Fleet • Licensed Austrian Drivers • Fixed Transparent Fares. Seamless a",
+  "errors": [
+    "monitor attached loading",
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ]
+  ],
+  "km": 5.5,
+  "locations": false,
+  "resources": [
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

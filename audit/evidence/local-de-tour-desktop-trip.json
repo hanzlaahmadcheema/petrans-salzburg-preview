@@ -1,0 +1,31 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder s",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "km": 5.5,
+  "locations": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "function",
+  "summary": "€266.00",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

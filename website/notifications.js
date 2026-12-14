@@ -8,18 +8,23 @@
  */
 
 const fs = require('fs');
+const { createHash } = require('node:crypto');
 const path = require('path');
+const ViennaTime = require('./public/vienna-time');
 
-const NOTIFICATIONS_FILE = path.join(__dirname, 'data', 'notifications.json');
+const NOTIFICATIONS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'notifications.json');
 
 // Ensure notifications store file exists
 function loadOutbox() {
   try {
     if (fs.existsSync(NOTIFICATIONS_FILE)) {
-      return JSON.parse(fs.readFileSync(NOTIFICATIONS_FILE, 'utf8'));
+      const rows = JSON.parse(fs.readFileSync(NOTIFICATIONS_FILE, 'utf8'));
+      if (!Array.isArray(rows)) throw Error('Invalid outbox');
+      return rows;
     }
   } catch (err) {
-    console.warn('[Notifications] Error reading outbox file, initializing empty store:', err.message);
+    console.warn('[Notifications] Could not read outbox.');
+    throw Error('Notification outbox unavailable');
   }
   return [];
 }
@@ -28,9 +33,11 @@ function saveOutbox(outbox) {
   try {
     const dir = path.dirname(NOTIFICATIONS_FILE);
     if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-    fs.writeFileSync(NOTIFICATIONS_FILE, JSON.stringify(outbox.slice(0, 200), null, 2), 'utf8');
+    fs.writeFileSync(NOTIFICATIONS_FILE + '.tmp', JSON.stringify(outbox.slice(0, 200), null, 2), {mode:0o600,flush:true});
+    fs.renameSync(NOTIFICATIONS_FILE + '.tmp', NOTIFICATIONS_FILE);
   } catch (err) {
-    console.error('[Notifications] Failed to persist outbox:', err.message);
+    console.error('[Notifications] Failed to persist outbox.');
+    throw Error('Notification outbox unavailable');
   }
 }
 
@@ -40,29 +47,26 @@ function saveOutbox(outbox) {
 function buildCustomerEmail(booking) {
   const isDe = booking.customer?.preferredLanguage === 'de';
   const isTour = booking.serviceType === 'TOUR';
-  const routeText = isTour
-    ? (booking.pricing?.appliedRules?.[0] || (isDe ? '8-Stunden-Privattagestour' : '8-Hour Private Day Tour'))
-    : `${booking.pickupAddress} → ${booking.dropoffAddress}`;
+  const routeText = `${booking.pickupAddress} → ${booking.dropoffAddress}` +
+    (isTour ? ` · ${booking.tourHours} h` : '') +
+    (booking.returnDateTime ? ` · ${isDe ? 'Rückfahrt' : 'Return'} ${booking.returnDateTime.replace('T',' ').slice(0,16)}` : '');
 
   const grossTotal = Number(booking.pricing?.grossTotal || 0).toFixed(2);
   const vatAmount = Number(booking.pricing?.vatAmount || 0).toFixed(2);
   const netTotal = Number(booking.pricing?.netTotal || 0).toFixed(2);
 
-  const pickupDateFormatted = booking.pickupDateTime
-    ? new Date(booking.pickupDateTime).toLocaleDateString('de-AT', {
-        weekday: 'short',
-        year: 'numeric',
-        month: 'short',
-        day: 'numeric'
+  const instant = booking.pickupAtUtc || ViennaTime.toUtc(booking.pickupDateTime);
+  const locale = isDe ? 'de-AT' : 'en-GB';
+  const pickupDateFormatted = instant
+    ? new Date(instant).toLocaleDateString(locale, {
+        timeZone: 'Europe/Vienna', weekday: 'short', year: 'numeric', month: 'short', day: 'numeric'
       })
-    : (isDe ? 'Gewähltes Datum' : 'Scheduled Date');
-
-  const pickupTimeFormatted = booking.pickupDateTime
-    ? new Date(booking.pickupDateTime).toLocaleTimeString('de-AT', {
-        hour: '2-digit',
-        minute: '2-digit'
+    : booking.pickupDateTime?.slice(0,10) || '—';
+  const pickupTimeFormatted = instant
+    ? new Date(instant).toLocaleTimeString(locale, {
+        timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
       })
-    : '14:30';
+    : booking.pickupDateTime?.slice(11,16) || '—';
 
   const isAirportPickup = Boolean(
     booking.pickupAddress?.toLowerCase().includes('airport') ||
@@ -224,7 +228,7 @@ Telefon: +43 660 1640064
 `
     : `PETRANS Taxi & Tour Salzburg
 Booking Request Received [Reference: ${booking.reference}]
-Status: PENDING OPERATOR CONFIRMATION
+Status: PENDING OWNER CONFIRMATION
 
 Dear ${booking.customer?.fullName || 'Valued Guest'},
 
@@ -236,7 +240,7 @@ RESERVATION DETAILS:
 • Vehicle: ${booking.vehicleCategory}
 • Passengers: ${booking.passengerCount} | Large Bags: ${booking.largeLuggageCount}
 • Total Fare: €${grossTotal} (Includes 20% Austrian VAT, Vignette & Tolls)
-• Payment: ${booking.paymentMethod} (Pay upon driver approval)
+• Payment: ${booking.paymentMethod}
 
 MEET & GREET:
 ${isAirportPickup
@@ -257,9 +261,8 @@ Phone Hotline: +43 660 1640064
  */
 function buildOwnerAlert(booking) {
   const isTour = booking.serviceType === 'TOUR';
-  const routeText = isTour
-    ? (booking.pricing?.appliedRules?.[0] || '8-Hour Private Day Tour')
-    : `${booking.pickupAddress} → ${booking.dropoffAddress}`;
+  const routeText = `${booking.pickupAddress} → ${booking.dropoffAddress}` +
+    (isTour ? ` · ${booking.tourHours} h` : '');
 
   const cleanCustPhone = (booking.customer?.phoneNumber || '').replace(/[^0-9]/g, '');
   const grossTotal = Number(booking.pricing?.grossTotal || 0).toFixed(2);
@@ -272,20 +275,25 @@ function buildOwnerAlert(booking) {
 👤 *Guest:* ${booking.customer?.fullName || 'Guest'}
 📞 *Phone:* ${booking.customer?.phoneNumber || 'N/A'}
 📧 *Email:* ${booking.customer?.email || 'N/A'}
+Preferred contact: ${booking.customer.commChannel}
+Business invoice: ${booking.customer.isCompanyInvoice ? 'Requested — see private booking record' : 'No'}
 
 📍 *Route:* ${routeText}
 📅 *Date/Time:* ${booking.pickupDateTime}
+${booking.returnDateTime ? 'Return: ' + booking.returnDateTime : ''}
 ✈️ *Flight:* ${booking.flightNumber || 'None'}
 🚘 *Vehicle:* ${booking.vehicleCategory}
-👥 *Pax/Bags:* ${booking.passengerCount} Pax • ${booking.largeLuggageCount} Bags
-👶 *Seats/Ski:* Child: ${booking.childSeatsCount || 0} | Ski: ${booking.skiEquipmentCount || 0}
+👥 *Pax/Bags:* ${booking.passengerCount} Pax • ${booking.largeLuggageCount} large • ${booking.cabinBagsCount} cabin
+👶 *Seats/Ski:* Baby: ${booking.babySeatsCount || 0} | Child: ${booking.childSeatsCount || 0} | Booster: ${booking.boosterSeatsCount || 0} | Ski: ${booking.skiEquipmentCount || 0}
+${isTour ? 'Water: ' + booking.waterPreference : 'Stops: ' + booking.intermediateStopsCount}
+Guest notes: ${booking.specialRequests || 'None'}
 💶 *Total Fare:* €${grossTotal} (Gross, 20% VAT incl.)
-💳 *Payment:* ${booking.paymentMethod}
+💳 *Payment:* ${booking.paymentMethod} / ${booking.paymentStatus}
 
 ⚡ *Quick Driver Actions:*
 1. Call Customer: tel:${booking.customer?.phoneNumber}
 2. WhatsApp Customer: https://wa.me/${cleanCustPhone}
-3. Confirm in Dispatch: http://localhost:3000/api/bookings`;
+3. Check payment and availability before confirming.`;
 
   return {
     recipientPhone: '+436601640064',
@@ -296,8 +304,13 @@ function buildOwnerAlert(booking) {
 }
 
 /**
- * Dispatch or queue notifications for a newly created booking
+ * A preview project can itself have a Production alias. Require explicit release opt-in.
  */
+function liveModeEnabled() {
+  return process.env.PETRANS_LIVE_MODE === 'true' &&
+    (process.env.VERCEL_ENV || process.env.NODE_ENV) === 'production';
+}
+
 async function dispatchBookingNotifications(booking) {
   const customerEmail = buildCustomerEmail(booking);
   const ownerAlert = buildOwnerAlert(booking);
@@ -306,14 +319,14 @@ async function dispatchBookingNotifications(booking) {
     id: `notif_${Date.now()}_${booking.reference}`,
     bookingReference: booking.reference,
     timestamp: new Date().toISOString(),
-    status: 'DISPATCHED_TO_QUEUE',
+    status: 'NOT_SENT',
     channels: {
       customerEmail: {
         to: booking.customer?.email,
         subject: booking.customer?.preferredLanguage === 'de'
           ? `Buchungsanfrage eingegangen: ${booking.reference} [Wartet auf Bestätigung] — PETRANS Salzburg`
           : `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`,
-        dispatched: true,
+        dispatched: false,
         previewText: customerEmail.text.substring(0, 250)
       },
       ownerAlert: {
@@ -321,44 +334,72 @@ async function dispatchBookingNotifications(booking) {
         toEmail: ownerAlert.recipientEmail,
         subject: ownerAlert.subject,
         whatsAppManifest: ownerAlert.whatsAppText,
-        dispatched: true
+        dispatched: false
       }
     }
   };
 
-  // If RESEND_API_KEY is configured in environment, dispatch live email
-  if (process.env.RESEND_API_KEY && booking.customer?.email) {
-    try {
-      // Lazy load fetch for Resend REST API
-      const resendResp = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: 'PETRANS Salzburg <info@petranstaxisalzburg.com>',
-          to: [booking.customer.email],
-          subject: `Booking Request Received: ${booking.reference} — PETRANS Salzburg`,
-          html: customerEmail.html,
-          text: customerEmail.text
-        })
-      });
-      const resendData = await resendResp.json();
-      notificationRecord.channels.customerEmail.resendId = resendData.id;
-      console.log(`[Notifications] Live email dispatched via Resend: ${resendData.id}`);
-    } catch (err) {
-      console.warn(`[Notifications] Resend live dispatch error:`, err.message);
-      notificationRecord.channels.customerEmail.error = err.message;
-    }
+  const enabled = process.env.NOTIFICATIONS_ENABLED === 'true' && liveModeEnabled();
+  if (enabled) {
+    if (!process.env.BREVO_API_KEY) throw Error('Transactional email is not configured');
+    await Promise.all(Object.entries(notificationRecord.channels).map(async ([channel, entry]) => {
+      const prior = booking.notification?.channels?.[channel];
+      if (prior?.dispatched) {
+        notificationRecord.channels[channel] = prior;
+        return;
+      }
+      const owner = channel === 'ownerAlert';
+      const to = owner ? entry.toEmail : entry.to;
+      if (!to) return;
+      try {
+        // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.
+        const hash = createHash('sha1')
+          .update(Buffer.from('6ba7b8119dad11d180b400c04fd430c8','hex'))
+          .update('https://petranstaxisalzburg.com/notifications/' + booking.id + '/request/' + channel)
+          .digest();
+        hash[6] = (hash[6] & 0x0f) | 0x50;
+        hash[8] = (hash[8] & 0x3f) | 0x80;
+        const idempotencyKey = hash.subarray(0,16).toString('hex')
+          .replace(/^(........)(....)(....)(....)(............)$/, '$1-$2-$3-$4-$5');
+        const response = await fetch('https://api.brevo.com/v3/smtp/email', {
+          method:'POST', signal:AbortSignal.timeout(6000), redirect:'error',
+          headers:{'api-key':process.env.BREVO_API_KEY, 'Content-Type':'application/json'},
+          body:JSON.stringify({
+            sender:{name:'PETRANS Salzburg', email:'info@petranstaxisalzburg.com'}, to:[{email:to}],
+            subject:entry.subject, headers:{idempotencyKey},
+            textContent:owner ? ownerAlert.whatsAppText : customerEmail.text,
+            htmlContent:owner ? '<pre>' + escapeHtml(ownerAlert.whatsAppText) + '</pre>' : customerEmail.html
+          })
+        });
+        const result = await response.json();
+        if (!response.ok || typeof result.messageId !== 'string' || !result.messageId) throw Error('Delivery rejected');
+        entry.dispatched = true;
+        entry.brevoMessageId = result.messageId;
+      } catch {
+        console.error('[Notifications] Email request failed', booking.reference, channel);
+      }
+    }));
+    notificationRecord.status = Object.values(notificationRecord.channels).every(c => c.dispatched) ? 'ACCEPTED' : 'DELIVERY_INCOMPLETE';
+  } else {
+    console.warn('[Notifications] Email disabled', booking.reference);
   }
 
-  // Persist to notifications outbox store
-  const outbox = loadOutbox();
-  outbox.unshift(notificationRecord);
-  saveOutbox(outbox);
-
-  console.log(`[Notifications] Successfully generated and stored notification dispatch record for ${booking.reference}`);
+  const records = require('./booking-store');
+  const current = await records.find(booking.reference);
+  if (current?.notification?.status === 'ACCEPTED') return current.notification;
+  for (const channel of Object.keys(notificationRecord.channels)) {
+    const accepted = current?.notification?.channels?.[channel];
+    if (accepted?.dispatched) notificationRecord.channels[channel] = accepted;
+  }
+  if (Object.values(notificationRecord.channels).every(entry => entry.dispatched)) notificationRecord.status = 'ACCEPTED';
+  if (!current || !await records.update(current, {notification:notificationRecord})) {
+    // A concurrent caller may already have recorded both accepted messages.
+    const latest = await records.find(booking.reference);
+    if (latest?.notification?.status === 'ACCEPTED') return latest.notification;
+    throw Error('Notification state not saved');
+  }
+  if (process.env.PETRANS_BOOKING_STORE !== 'supabase' && !process.env.VERCEL && !process.env.UPSTASH_REDIS_REST_URL) saveOutbox([notificationRecord,...loadOutbox()]);
+  if (notificationRecord.status === 'DELIVERY_INCOMPLETE') throw Error('Notification delivery incomplete');
   return notificationRecord;
 }
 
@@ -373,6 +414,7 @@ function escapeHtml(str) {
 }
 
 module.exports = {
+  liveModeEnabled,
   buildCustomerEmail,
   buildOwnerAlert,
   dispatchBookingNotifications,

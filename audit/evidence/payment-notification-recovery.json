@@ -1,0 +1,35 @@
+{
+  "environment": "isolated local Express fixture suite",
+  "command": "node --test website/tests/launch-guards.test.js",
+  "exitCode": 0,
+  "tests": 1,
+  "passed": 1,
+  "failed": 0,
+  "providerCalls": false,
+  "browserVerified": false,
+  "paymentIntent": "fixture",
+  "amountCents": 21000,
+  "currency": "eur",
+  "failureInjection": "Throw on the first notification persistence update after payment status has been stored.",
+  "firstWebhook": {
+    "httpStatus": 503,
+    "bookingPaymentStatus": "PAID_TEST_MODE",
+    "notification": "absent"
+  },
+  "secondWebhook": {
+    "httpStatus": 200,
+    "bookingPaymentStatus": "PAID_TEST_MODE",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "notification": "NOT_SENT because notifications are disabled"
+  },
+  "thirdWebhook": {
+    "httpStatus": 200,
+    "recordUnchanged": true
+  },
+  "limitations": [
+    "Generated signed event, no real Stripe event ID",
+    "No provider email or remote database tested",
+    "No deployment or browser payment submission",
+    "NOT_SENT does not claim delivery"
+  ]
+}

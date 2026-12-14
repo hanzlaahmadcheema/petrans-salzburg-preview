@@ -1,0 +1,50 @@
+{
+  "error": "We are unable to authenticate your payment method. Please choose a different payment method and try again.",
+  "network": [
+    [
+      "http://127.0.0.1:4188/api/stripe/payment-intent-status",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/bookings",
+      201
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/create-payment-intent",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4188/api/stripe/config",
+      200
+    ]
+  ],
+  "ref": "PET-202612-005",
+  "status": "Pending Owner Confirmation",
+  "step": 3,
+  "total": "€210.00",
+  "view": [
+    1676,
+    1029
+  ],
+  "visible": false
+}

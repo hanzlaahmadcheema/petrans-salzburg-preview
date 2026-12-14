@@ -1,0 +1,42 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1",
+  "errors": [
+    "monitor attached loading",
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ],
+    [
+      "GET /api/stripe/config",
+      200,
+      "test",
+      true
+    ]
+  ],
+  "km": 73,
+  "locations": false,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/api/stripe/config",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "function",
+  "summary": "€42.75",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

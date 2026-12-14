@@ -1,0 +1,48 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder s",
+  "breakdown": "Grundstrecke (5.5 km)\n€45.00\nMaut, Vignette & 20% MwSt.\nInklusive",
+  "config": [
+    200,
+    "test",
+    true
+  ],
+  "cta": "Online bezahlen (Stripe)",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ],
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ]
+  ],
+  "km": 5.5,
+  "locations": false,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/api/stripe/config",
+      200
+    ]
+  ],
+  "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+  "state": "complete",
+  "step": 3,
+  "stripe": "function",
+  "summary": "€45.00",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

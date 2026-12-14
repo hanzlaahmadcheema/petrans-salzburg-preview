@@ -1,0 +1,142 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder s",
+  "breakdown": "Grundstrecke (82 km)€229.60Rückfahrt inkl. Stopps€229.60Kinder- / Sitzerhöhung (4)KostenlosSki- / Snowboardgepäck (2)KostenlosMaut, Vignette & 20% MwSt.Inklusive5 % auf die Rückfahrt, dann 5 % auf die Barzahlung-€33.87",
+  "buttonLabel": "Buchung anfragen",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€425.33"
+    ],
+    [
+      "VITO",
+      "€394.95"
+    ],
+    [
+      "E_CLASS",
+      "€379.76"
+    ],
+    [
+      "RENAULT",
+      "€379.76"
+    ],
+    [
+      "SPRINTER",
+      "€531.67"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "€425.33",
+  "displayedRoute": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [],
+  "estimate": "Hallstatt Lahn Terminal • 82 km · etwa 1h 12m",
+  "expanded": "true",
+  "fieldMatches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "focused": "",
+  "hours": 4,
+  "href": "/de/booking.html",
+  "invoice": true,
+  "km": 82,
+  "lengthChecks": [
+    [
+      "cust-name",
+      120,
+      9,
+      false
+    ],
+    [
+      "cust-notes",
+      500,
+      7,
+      false
+    ],
+    [
+      "step1-pickup",
+      300,
+      35,
+      false
+    ]
+  ],
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€425.33",
+  "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+  "pickupVisible": false,
+  "pinLabels": [
+    "Abholort auf Karte markieren",
+    "Ziel auf Karte markieren"
+  ],
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "rects": {
+    "chat": {
+      "height": 46.75,
+      "width": 51,
+      "x": 1300.25,
+      "y": 827.75
+    },
+    "cta": null,
+    "popup": null,
+    "step": null,
+    "total": null,
+    "whatsapp": {
+      "height": 46.75,
+      "width": 46.75,
+      "x": 1359.75,
+      "y": 827.75
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 23:55 · Rückfahrt 09 Aug 2027, 10:50",
+  "service": "RETURN",
+  "state": "complete",
+  "step": 3,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€425.33",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ],
+  "water": "SPARKLING"
+}

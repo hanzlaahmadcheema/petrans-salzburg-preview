@@ -301,62 +301,25 @@ class BookingStateManager {
 
   // Centralized Quote Calculation
   calculateQuote() {
-    const veh = VEHICLES_DB[this.state.vehicleCategory] || VEHICLES_DB['E_CLASS'];
-    
-    if (this.state.serviceType === 'TOUR') {
-      const tour = TOURS_DB[this.state.tourKey] || TOURS_DB['hallstatt'];
-      let baseTourRate = tour.price;
-      const extraHours = Math.max(0, (this.state.tourHours || 8) - 8);
-      const overtimeCharge = extraHours * 50.00;
-      const total = baseTourRate + overtimeCharge;
-      return {
-        serviceType: 'TOUR',
-        tourTitle: tour.title,
-        baseRate: baseTourRate,
-        overtimeCharge,
-        grossTotal: total,
-        depositRequired: 0.00,
-        balanceDue: total,
-        formattedTotal: `€${total.toFixed(2)}`,
-        vehicleName: veh.name,
-        currency: 'EUR'
-      };
+    if (typeof window.calculatePetransQuote !== 'function') {
+      throw Error('Pricing unavailable. Open /booking.html to review your trip.');
     }
-
-    const dist = Math.max(0, this.state.distanceKm || 5.5);
-    let oneWayFare = 0;
-
-    if (dist <= 150) {
-      oneWayFare = dist * veh.ratePerKm;
-    } else {
-      oneWayFare = (150 * veh.ratePerKm) + ((dist - 150) * 2.20);
-    }
-
-    // Apply minimum base floor €45.00
-    if (oneWayFare < veh.baseFloor) {
-      oneWayFare = veh.baseFloor;
-    }
-
-    let total = oneWayFare;
-    let returnFare = 0;
-    if (this.state.serviceType === 'RETURN') {
-      returnFare = oneWayFare * 0.95; // 5% discount on return leg
-      total = oneWayFare + returnFare;
-    }
-
-    // Rounding to 2 decimal places
-    total = Math.round(total * 100) / 100;
-
+    const state = this.state;
+    const veh = VEHICLES_DB[state.vehicleCategory] || VEHICLES_DB.E_CLASS;
+    const quote = window.calculatePetransQuote({
+      ...state, intermediateStopsCount: state.intermediateStopsCount || 0
+    });
     return {
-      serviceType: this.state.serviceType,
-      distanceKm: dist,
-      durationText: this.state.durationText,
-      oneWayFare: Math.round(oneWayFare * 100) / 100,
-      returnFare: Math.round(returnFare * 100) / 100,
-      grossTotal: total,
-      depositRequired: 0.00,
-      balanceDue: total,
-      formattedTotal: `€${total.toFixed(2)}`,
+      ...quote,
+      tourTitle: TOURS_DB[state.tourKey]?.title,
+      durationText: state.durationText,
+      baseRate: quote.breakdown.baseFare,
+      oneWayFare: quote.breakdown.baseFare + quote.breakdown.stopsFee,
+      returnFare: state.serviceType === 'RETURN' ? quote.breakdown.baseFare : 0,
+      overtimeCharge: quote.breakdown.overtimeFee,
+      depositRequired: 0,
+      balanceDue: quote.grossTotal,
+      formattedTotal: '€' + quote.grossTotal.toFixed(2),
       vehicleName: veh.name,
       currency: 'EUR'
     };

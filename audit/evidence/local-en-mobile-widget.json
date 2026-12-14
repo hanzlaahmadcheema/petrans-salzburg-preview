@@ -1,0 +1,36 @@
+{
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nEN\nDE\nOFFICIAL LICENSED AUSTRIAN PASSENGER TRANSPORT\nTravel Salzburg EU & The Alps in Mercedes Luxury\n\nSAFE • COMFORTABLE • RELIABLE\n\nExclusively Mercedes-Benz Fleet • Licensed Austrian Drivers • Fixed Transparent Fares. Seamless a",
+  "cardPrices": [],
+  "confirmation": null,
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/",
+  "km": 5.3,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "resources": [
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 1,
+  "stops": 0,
+  "stripe": "undefined",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

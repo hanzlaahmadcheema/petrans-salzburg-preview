@@ -42,6 +42,7 @@
   const STRINGS = {
     en: {
       searchingAddr: 'Searching addresses...',
+      searchUnavailable: 'Address search is unavailable. Use a shortcut or pin the location on the map.',
       noSuggestMatch: 'No exact match found. Keep typing or use <strong>Pin on map</strong>.',
       pinMapModalErr: 'Map could not be loaded right now. Please type your address or select a quick destination.',
       pinModalDefaultTitle: 'Pin Location on Map',
@@ -64,7 +65,7 @@
       errInvalidPhone: 'Please enter a valid mobile number (at least 7 digits).',
       stepNames: { 1: 'Your Trip', 2: 'Choose Vehicle', 3: 'Details & Review', 4: 'Confirmation' },
       stepOf3: (n) => `Step ${n} of 3`,
-      confirmed: 'Confirmed',
+      confirmed: 'Pending owner confirmation',
       confirmBooking: 'Confirm Booking',
       continueBtn: 'Continue',
       payOnlineBtn: 'Pay Online (Stripe)',
@@ -112,6 +113,7 @@
     },
     de: {
       searchingAddr: 'Adressen werden gesucht...',
+      searchUnavailable: 'Die Adresssuche ist nicht verfügbar. Nutzen Sie die Schnellwahl oder markieren Sie den Ort auf der Karte.',
       noSuggestMatch: 'Kein genauer Treffer. Bitte weiterschreiben oder <strong>Auf Karte markieren</strong> nutzen.',
       pinMapModalErr: 'Karte konnte nicht geladen werden. Bitte Adresse eingeben oder Schnellziel wählen.',
       pinModalDefaultTitle: 'Standort auf der Karte markieren',
@@ -134,7 +136,7 @@
       errInvalidPhone: 'Bitte geben Sie eine gültige Mobilnummer ein (mind. 7 Ziffern).',
       stepNames: { 1: 'Ihre Fahrt', 2: 'Fahrzeug wählen', 3: 'Details & Übersicht', 4: 'Bestätigung' },
       stepOf3: (n) => `Schritt ${n} von 3`,
-      confirmed: 'Bestätigt',
+      confirmed: 'Bestätigung ausstehend',
       confirmBooking: 'Buchung anfragen',
       continueBtn: 'Weiter',
       charsLeft: (n) => `${n} Zeichen übrig`,

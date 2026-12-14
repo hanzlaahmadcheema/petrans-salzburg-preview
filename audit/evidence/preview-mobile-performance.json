@@ -1,0 +1,39 @@
+{
+  "documentBytes": 300,
+  "dom": 2058.800000000745,
+  "load": 2082.10000000149,
+  "resourceBytes": 3600,
+  "resources": 16,
+  "top": [
+    [
+      "https://js.stripe.com/v3/",
+      300
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/style.css",
+      300
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/images/petrans-logo.png",
+      300
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/images/mercedes-v-class-updated.png",
+      300
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/images/mercedes-vito-updated.png",
+      300
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/images/renault-traffic-updated.png",
+      300
+    ]
+  ],
+  "unknownOrCached": 4,
+  "url": "/de/booking.html",
+  "viewport": [
+    390,
+    844
+  ]
+}

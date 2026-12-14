@@ -1,0 +1,70 @@
+TAP version 13
+# Subtest: Vienna wall times resolve to UTC only when unambiguous
+ok 1 - Vienna wall times resolve to UTC only when unambiguous
+  ---
+  duration_ms: 29.431885
+  type: 'test'
+  ...
+# Subtest: booking and payment guards with signed local fixtures
+    # Subtest: legacy helpers share the approved calculator
+    ok 1 - legacy helpers share the approved calculator
+      ---
+      duration_ms: 8.842551
+      type: 'test'
+      ...
+# [PETRANS] Request failed POST /api/quote entity.parse.failed
+# [PETRANS] Request failed POST /api/quote entity.too.large
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [PETRANS] Booking rejected 422
+# [Notifications] Email disabled PET-202612-001
+# [PETRANS] Booking rejected 503
+# [Notifications] Email disabled PET-202612-001
+# [PETRANS] Booking rejected 409
+# [Stripe] Card payments unavailable. Check matching keys and webhook configuration.
+# [Notifications] Email disabled PET-202612-006
+# [PETRANS] Request failed POST /api/stripe/webhook Error
+# [Notifications] Email disabled PET-202612-006
+# [Notifications] Email request failed PET-202612-001 customerEmail
+    # Subtest: fresh process restores bookings and refuses production file fallback
+    ok 2 - fresh process restores bookings and refuses production file fallback
+      ---
+      duration_ms: 505.633721
+      type: 'test'
+      ...
+    # Subtest: Brevo retries only the unaccepted channel with a stable key
+    ok 3 - Brevo retries only the unaccepted channel with a stable key
+      ---
+      duration_ms: 12.042832
+      type: 'test'
+      ...
+    1..3
+ok 2 - booking and payment guards with signed local fixtures
+  ---
+  duration_ms: 1376.33247
+  type: 'test'
+  ...
+# [Notifications] Email disabled PET-202612-1001
+# [PETRANS] Booking rejected 409
+# Subtest: booking store against isolated PostgreSQL with service-role RPC transport fixture
+ok 3 - booking store against isolated PostgreSQL with service-role RPC transport fixture
+  ---
+  duration_ms: 2814.802471
+  type: 'test'
+  ...
+1..3
+# tests 6
+# suites 0
+# pass 6
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3107.010098

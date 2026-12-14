@@ -1,0 +1,82 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n3\nDETAILS & REVIEW\nStep 3 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Str",
+  "breakdown": "Base Distance (82 km)€213.20Tolls, Vignette & 20% VATIncluded",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€229.60"
+    ],
+    [
+      "VITO",
+      "€213.20"
+    ],
+    [
+      "E_CLASS",
+      "€205.00"
+    ],
+    [
+      "RENAULT",
+      "€205.00"
+    ],
+    [
+      "SPRINTER",
+      "€287.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€213.20",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 82,
+  "locations": true,
+  "method": "STRIPE_ONLINE",
+  "mobile": "€213.20",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 3,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€213.20",
+  "tour": "hallstatt",
+  "vehicle": "VITO",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

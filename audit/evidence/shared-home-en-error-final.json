@@ -1,0 +1,27 @@
+{
+  "alert": "Pricing is unavailable. Reload the page or call +43 660 1640064.",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "helperError": "Pricing unavailable",
+  "lang": "en",
+  "resources": [
+    [
+      "http://127.0.0.1:4190/pricing-config.js",
+      200
+    ],
+    [
+      "http://127.0.0.1:4190/app.js",
+      200
+    ]
+  ],
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

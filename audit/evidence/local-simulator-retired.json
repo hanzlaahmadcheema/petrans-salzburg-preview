@@ -1,0 +1,21 @@
+{
+  "body": "Gone",
+  "buttons": 0,
+  "display": "Gone",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "resource": [
+    "http://127.0.0.1:4190/stripe-test-checkout.html",
+    410
+  ],
+  "url": "http://127.0.0.1:4190/stripe-test-checkout.html",
+  "viewport": [
+    390,
+    844
+  ]
+}

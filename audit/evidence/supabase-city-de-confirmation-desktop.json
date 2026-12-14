@@ -1,0 +1,49 @@
+{
+  "alerts": [],
+  "cards": [
+    [
+      "V_CLASS",
+      "€199.50"
+    ],
+    [
+      "VITO",
+      "€199.50"
+    ],
+    [
+      "E_CLASS",
+      "€199.50"
+    ],
+    [
+      "RENAULT",
+      "€199.50"
+    ],
+    [
+      "SPRINTER",
+      "€199.50"
+    ]
+  ],
+  "confirmation": {
+    "reference": "PET-202612-004",
+    "status": "BESTÄTIGUNG DURCH DEN INHABER AUSSTEHEND",
+    "total": "€199.50"
+  },
+  "environment": "loopback Express with dedicated hosted Supabase QA",
+  "errors": [],
+  "hours": 3,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€199.50",
+  "network": [
+    {
+      "path": "/api/bookings",
+      "status": 201
+    }
+  ],
+  "path": "/de/booking.html",
+  "review": ".00Maut, Vignette & 20% MwSt.InklusiveBarzahlungsrabatt (5%)-€10.50\n                \n                  \n                    Garantierter Fixpreis gesamt\n                    Kostenlose Stornierung bis 24 Stunden vor Abholung\n                  \n                  €199.50\n                \n              ",
+  "step": 4,
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900
+  ]
+}

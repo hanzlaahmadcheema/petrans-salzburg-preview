@@ -1,0 +1,31 @@
+{
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nDestinations\nMercedes Fleet\nDay Tours\nEurope Tours\nRoute Rates\nFAQ\nEN\nDE\nBook Driver\nOFFICIAL LICENSED AUSTRIAN PASSENGER TRANSPORT\nTravel Salzburg EU & The Alps in Mercedes Luxury\n\nSAFE • COMFORTABLE • RELIABLE\n\nExclusively Merced",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ],
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ]
+  ],
+  "km": 5.5,
+  "locations": false,
+  "resources": [
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

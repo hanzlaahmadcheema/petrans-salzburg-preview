@@ -1,0 +1,45 @@
+{
+  "alerts": [],
+  "cards": [
+    [
+      "V_CLASS",
+      "€199.50"
+    ],
+    [
+      "VITO",
+      "€199.50"
+    ],
+    [
+      "E_CLASS",
+      "€199.50"
+    ],
+    [
+      "RENAULT",
+      "€199.50"
+    ],
+    [
+      "SPRINTER",
+      "€199.50"
+    ]
+  ],
+  "confirmation": null,
+  "environment": "loopback Express with dedicated hosted Supabase QA",
+  "errors": [
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it "
+    ]
+  ],
+  "hours": 3,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€199.50",
+  "network": [],
+  "path": "/booking.html",
+  "review": "7, 11:45 • Flight: OS 915\n4 Passengers • 1 Large • 2 Cabin\nSalzburg City Tour · 3 h\n€210.00\nChild / Booster Seats (4)\nFree\nSki / Snowboard Gear (2)\nFree\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€10.50\nGuaranteed Fixed Total\nFree cancellation up to 24 hours before pickup\n€199.50",
+  "step": 3,
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844
+  ]
+}

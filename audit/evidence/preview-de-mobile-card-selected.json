@@ -1,0 +1,72 @@
+{
+  "alert": "\n                \n                Bitte geben Sie sowohl den Abhol- als auch den Zielort ein.\n              ",
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n3\nDETAILS & ÜBERSICHT\nSchritt 3 von 3\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sic",
+  "breakdown": "Grundstrecke (5.5 km)€45.00Maut, Vignette & 20% MwSt.Inklusive",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€45.00"
+    ],
+    [
+      "VITO",
+      "€45.00"
+    ],
+    [
+      "E_CLASS",
+      "€45.00"
+    ],
+    [
+      "RENAULT",
+      "€45.00"
+    ],
+    [
+      "SPRINTER",
+      "€45.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€45.00",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ],
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ]
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/de/booking.html",
+  "km": 5.5,
+  "locations": false,
+  "method": "STRIPE_ONLINE",
+  "mobile": "€45.00",
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ]
+  ],
+  "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 3,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€45.00",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

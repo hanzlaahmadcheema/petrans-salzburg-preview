@@ -1,0 +1,82 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1",
+  "breakdown": "Salzburg City Tour (From €70/hr • Min 3h)€560.00Tolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€28.00",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€532.00"
+    ],
+    [
+      "VITO",
+      "€532.00"
+    ],
+    [
+      "E_CLASS",
+      "€532.00"
+    ],
+    [
+      "RENAULT",
+      "€532.00"
+    ],
+    [
+      "SPRINTER",
+      "€532.00"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€532.00",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 82,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€532.00",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/bookings",
+      201
+    ]
+  ],
+  "service": "TOUR",
+  "state": "complete",
+  "step": 1,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€532.00",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

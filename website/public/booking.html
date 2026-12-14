@@ -73,7 +73,7 @@
   <link rel="icon" type="image/png" href="/images/petrans-logo.png">
   <link rel="apple-touch-icon" href="/images/petrans-logo.png">
 </head>
-<body class="bg-midnight text-snow antialiased min-h-screen flex flex-col justify-between">
+<body class="booking-page bg-midnight text-snow antialiased min-h-screen flex flex-col justify-between">
 
   <!-- Distraction-Free Header -->
   <header class="bg-surface/90 backdrop-blur-md border-b border-gold/20 py-4 px-4 sticky top-0 z-40">
@@ -273,18 +273,15 @@
                 </div>
               </div>
 
-              <!-- Transfer Route Fields (Custom Nominatim Search + Map Pin + Quick Chips) -->
-              <div id="step1-transfer-fields" class="space-y-4">
-
-                <!-- Pickup LocationField -->
+              <!-- Pickup shared by transfers and tours -->
                 <div class="relative">
                   <label class="form-label text-sm" for="step1-pickup">Pickup Location (Search any address or tap a shortcut)</label>
                   <div class="flex gap-2 items-stretch">
                     <div class="relative flex-1 min-w-0">
-                      <input type="text" id="step1-pickup" class="form-input text-base min-h-[48px] pr-3" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Search airport, hotel, street or city" autocomplete="off">
+                      <input type="text" id="step1-pickup" maxlength="300" class="form-input text-base min-h-[48px] pr-3" value="Salzburg Airport W. A. Mozart (SZG)" placeholder="Search airport, hotel, street or city" autocomplete="off">
                       <div id="pickup-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
                     </div>
-                    <button type="button" onclick="openPickupMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin pickup on map" aria-label="Pin pickup location on map">
+                    <button type="button" aria-label="Pin pickup on map" onclick="openPickupMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin pickup on map">
                       <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
                       <span class="hidden sm:inline">Pin on map</span>
                     </button>
@@ -296,6 +293,7 @@
                   </div>
                 </div>
 
+              <div id="step1-transfer-fields" class="space-y-4">
                 <!-- Swap Locations Button -->
                 <div class="flex justify-end -my-1">
                   <button type="button" onclick="swapLocations()" class="px-3.5 py-2 rounded-xl border border-slate-700 bg-surface/80 hover:border-gold text-xs font-semibold text-gold flex items-center gap-1.5 min-h-[48px] min-w-[48px] transition" aria-label="Swap pickup and destination">
@@ -309,10 +307,10 @@
                   <label class="form-label text-sm" for="step1-dropoff">Where are you going? (Search any address, hotel, or tap below)</label>
                   <div class="flex gap-2 items-stretch">
                     <div class="relative flex-1 min-w-0">
-                      <input type="text" id="step1-dropoff" class="form-input text-base min-h-[48px] pr-3" value="Hallstatt Lahn Terminal" placeholder="Enter any ski resort, airport, hotel or street" autocomplete="off">
+                      <input type="text" id="step1-dropoff" maxlength="300" class="form-input text-base min-h-[48px] pr-3" value="Hallstatt Lahn Terminal" placeholder="Enter any ski resort, airport, hotel or street" autocomplete="off">
                       <div id="dropoff-suggestions" class="hidden absolute left-0 right-0 top-full mt-1 bg-midnight border border-gold/40 rounded-xl shadow-2xl z-40 max-h-64 overflow-y-auto"></div>
                     </div>
-                    <button type="button" onclick="openDropoffMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin destination on map" aria-label="Pin destination on map">
+                    <button type="button" aria-label="Pin destination on map" onclick="openDropoffMapPin()" class="px-3.5 rounded-xl border border-gold/40 bg-surface hover:bg-gold hover:text-midnight text-gold text-xs font-bold flex items-center justify-center gap-1.5 shrink-0 min-h-[48px] min-w-[48px] transition" title="Pin destination on map">
                       <iconify-icon icon="lucide:map-pinned" width="16" height="16"></iconify-icon>
                       <span class="hidden sm:inline">Pin on map</span>
                     </button>
@@ -320,7 +318,7 @@
                   <div class="flex flex-wrap gap-2 mt-2.5">
                     <button type="button" onclick="selectQuickDropoff('Salzburg Airport W. A. Mozart (SZG)', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Airport (€45)</button>
                     <button type="button" onclick="selectQuickDropoff('Salzburg City Center / Old Town', 5.5, '18m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-gold/40 min-h-[48px] flex items-center font-semibold text-gold">Salzburg Old Town (€45)</button>
-                    <button type="button" onclick="selectQuickDropoff('Hallstatt Lahn Terminal', 73, '1h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Hallstatt (73 km)</button>
+                    <button type="button" onclick="selectQuickDropoff('Hallstatt Lahn Terminal', 73, '1h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Hallstatt</button>
                     <button type="button" onclick="selectQuickDropoff('Zell am See / Kaprun', 85, '1h 30m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Zell am See (85 km)</button>
                     <button type="button" onclick="selectQuickDropoff('Munich Airport (MUC)', 175, '1h 50m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Munich Airport (175 km)</button>
                     <button type="button" onclick="selectQuickDropoff('Vienna City Center / VIE', 300, '3h 15m')" class="text-xs bg-surface hover:bg-slate-700 px-3 py-2 rounded-lg border border-slate-700 min-h-[48px] flex items-center text-slate-200">Vienna (300 km)</button>
@@ -375,6 +373,10 @@
                     <option value="swarovski-crystal-worlds">Swarovski Crystal Worlds &amp; Hall in Tirol (8 Hours) — Flat €550.00</option>
                     <option value="innsbruck">Innsbruck &amp; Tyrolean Alps Highlights (8-9 Hours) — Flat €600.00</option>
                   </select>
+                  <div id="city-duration" class="hidden mt-4">
+                    <label class="form-label" for="tour-hours">Duration in hours (minimum 3)</label>
+                    <input id="tour-hours" class="form-input min-h-[48px]" type="number" min="3" max="24" value="3">
+                  </div>
                 </div>
               </div>
 
@@ -392,9 +394,9 @@
 
               <!-- Flight Tracking Field -->
               <div>
-                <label class="form-label" for="step1-flight">Flight Number (Optional for Airport Touchdown Sync)</label>
+                <label class="form-label" for="step1-flight">Flight number (required for airport pickups)</label>
                 <div class="relative">
-                  <input type="text" id="step1-flight" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
+                  <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
                   <span class="absolute right-3 top-3 text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
                 </div>
               </div>
@@ -445,7 +447,7 @@
               </div>
 
               <!-- Step 1 Inline Error Banner -->
-              <div id="step1-error" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
+              <div id="step1-error" role="alert" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
                 <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-rose-400 shrink-0"></iconify-icon>
                 <span id="step1-error-text">Please enter both pickup and destination locations.</span>
               </div>
@@ -457,6 +459,7 @@
           <!-- STEP 2: CHOOSE YOUR VEHICLE (Visual Cards + Live Prices)     -->
           <!-- ============================================================ -->
           <div id="step-pane-2" class="step-pane hidden">
+            <p id="capacity-error" role="alert" class="text-rose-200 font-semibold"></p>
             <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
               <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
                 <iconify-icon icon="lucide:car" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
@@ -657,13 +660,13 @@
 
                 <div>
                   <label class="form-label" for="cust-name">Lead Passenger Full Name</label>
-                  <input type="text" id="cust-name" class="form-input text-base min-h-[48px]" placeholder="e.g. Dr. Alexander Weber">
+                  <input type="text" id="cust-name" maxlength="120" class="form-input text-base min-h-[48px]" placeholder="e.g. Dr. Alexander Weber">
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="form-label" for="cust-email">Email Address (for confirmation)</label>
-                    <input type="email" id="cust-email" class="form-input text-base min-h-[48px]" placeholder="client@example.com">
+                    <input type="email" id="cust-email" maxlength="254" class="form-input text-base min-h-[48px]" placeholder="client@example.com">
                   </div>
                   <div>
                     <label class="form-label" for="cust-phone">Mobile Number (WhatsApp / Calls)</label>
@@ -677,7 +680,7 @@
                         <option value="+92">+92 PK</option>
                         <option value="">Other</option>
                       </select>
-                      <input type="tel" id="cust-phone" class="form-input text-base min-h-[48px] flex-1 min-w-0" placeholder="660 1234567">
+                      <input type="tel" id="cust-phone" maxlength="32" class="form-input text-base min-h-[48px] flex-1 min-w-0" placeholder="660 1234567">
                     </div>
                   </div>
                 </div>
@@ -769,7 +772,7 @@
 
               <!-- Austrian B2B UStG § 11 Invoicing Toggle -->
               <div class="p-4 rounded-xl bg-surface/50 border border-slate-800">
-                <div class="flex items-center justify-between cursor-pointer min-h-[48px]" onclick="toggleCompanyInvoice()">
+                <div class="flex items-center justify-between cursor-pointer min-h-[48px]" id="invoice-toggle" role="button" tabindex="0" aria-controls="invoice-fields" aria-expanded="false" onclick="toggleCompanyInvoice()">
                   <div>
                     <span class="text-xs font-bold text-snow">Need a Business Invoice? (Austrian UStG § 11 Compliant)</span>
                     <span class="text-[11px] text-slate-400 block">Add Company Legal Name, UID / VAT ID, and Billing Address</span>
@@ -777,10 +780,10 @@
                   <iconify-icon id="invoice-chevron" icon="lucide:chevron-down" width="16" height="16" class="text-slate-400"></iconify-icon>
                 </div>
                 <div id="invoice-fields" class="hidden mt-3 pt-3 border-t border-slate-800 space-y-3">
-                  <input type="text" id="cust-company" class="form-input text-base min-h-[48px]" placeholder="Company Legal Name" aria-label="Company Legal Name">
+                  <input type="text" id="cust-company" maxlength="150" class="form-input text-base min-h-[48px]" placeholder="Company Legal Name" aria-label="Company Legal Name">
                   <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <input type="text" id="cust-tax" class="form-input text-base min-h-[48px]" placeholder="VAT / UID Number (e.g. ATU12345678)" aria-label="VAT / UID Number">
-                    <input type="text" id="cust-street" class="form-input text-base min-h-[48px]" placeholder="Billing Address / City" aria-label="Billing Address and City">
+                    <input type="text" id="cust-tax" maxlength="48" class="form-input text-base min-h-[48px]" placeholder="VAT / UID Number (e.g. ATU12345678)" aria-label="VAT / UID Number">
+                    <input type="text" id="cust-street" maxlength="300" class="form-input text-base min-h-[48px]" placeholder="Billing Address / City" aria-label="Billing Address and City">
                   </div>
                 </div>
               </div>
@@ -831,7 +834,7 @@
                   <span class="text-xs text-slate-300 font-semibold" id="sum-vehicle-name">Mercedes-Benz V-Class</span>
                 </div>
                 <div class="text-xs text-slate-200 space-y-1 py-1">
-                  <div class="font-bold text-snow" id="sum-route">Salzburg Airport → Hallstatt Lahn Terminal</div>
+                  <div class="font-bold text-snow" id="sum-route" style="overflow-wrap:anywhere">Salzburg Airport → Hallstatt Lahn Terminal</div>
                   <div class="text-slate-300"><span id="sum-datetime">Selected Date at 10:00 CET</span> <span id="sum-flight-row" class="hidden text-emerald-400">• Flight: <strong id="sum-flight">OS 915</strong></span></div>
                   <div class="text-slate-400" id="sum-capacity">4 Passengers • 4 Large Suitcases • 2 Cabin Bags</div>
                 </div>
@@ -846,7 +849,7 @@
               </div>
 
               <!-- Step 3 Inline Error Banner -->
-              <div id="step3-error" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
+              <div id="step3-error" role="alert" class="hidden p-3.5 rounded-xl bg-rose-950/50 border border-rose-500/50 text-xs sm:text-sm text-rose-200 flex items-center gap-2">
                 <iconify-icon icon="lucide:alert-circle" width="18" height="18" class="text-rose-400 shrink-0"></iconify-icon>
                 <span id="step3-error-text">Please enter your full name, valid email address, and mobile number.</span>
               </div>
@@ -861,7 +864,7 @@
                   <span id="stripe-amount-badge" class="px-2.5 py-1 rounded-lg bg-gold/15 border border-gold/40 text-gold font-mono font-bold text-xs">€0.00</span>
                 </div>
                 <div id="stripe-payment-element" class="min-h-[140px]"></div>
-                <div id="stripe-payment-error" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 flex items-center gap-2">
+                <div id="stripe-payment-error" role="alert" class="hidden p-3 rounded-xl bg-rose-950/60 border border-rose-500/50 text-xs text-rose-200 flex items-center gap-2">
                   <iconify-icon icon="lucide:alert-triangle" width="16" height="16" class="text-rose-400 shrink-0"></iconify-icon>
                   <span id="stripe-payment-error-text"></span>
                 </div>
@@ -890,7 +893,7 @@
             <span class="badge-gold">Reservation Request Registered</span>
             <h3 class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Thank You, Your Transfer is Requested</h3>
             <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
-              Booking Reference: <strong id="conf-ref" class="text-gold font-mono font-bold">PET-202612-001</strong>
+              Booking Reference: <strong id="conf-ref" class="text-gold font-mono font-bold"></strong>
             </p>
 
             <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
@@ -908,23 +911,24 @@
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Route:</span>
-                <span id="conf-route" class="text-snow font-semibold text-right">Salzburg → Hallstatt</span>
+                <span id="conf-route" style="overflow-wrap:anywhere" class="text-snow font-semibold text-right"></span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Date &amp; Time:</span>
-                <span id="conf-datetime" class="text-snow font-semibold">02 Dec 2026, 10:00</span>
+                <span id="conf-datetime" class="text-snow font-semibold"></span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Vehicle:</span>
-                <span id="conf-vehicle" class="text-gold font-bold">Mercedes-Benz V-Class</span>
+                <span id="conf-vehicle" class="text-gold font-bold"></span>
               </div>
               <div class="flex justify-between pt-1">
                 <span class="text-slate-400">Total Fare:</span>
-                <span id="conf-total" class="text-lg font-mono font-bold text-gold">€204.40</span>
+                <span id="conf-total" class="text-lg font-mono font-bold text-gold"></span>
               </div>
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+              <p class="text-sm text-slate-200">Free cancellation up to 24 hours before pickup.</p>
               <a id="conf-wa-btn" href="#" target="_blank" rel="noopener noreferrer" class="btn-gold w-full sm:w-auto text-xs sm:text-sm py-3 px-6 min-h-[48px] flex items-center justify-center gap-2">
                 <iconify-icon icon="lucide:message-circle" width="18" height="18"></iconify-icon>
                 <span>Connect on WhatsApp Dispatch</span>
@@ -962,7 +966,7 @@
           <div class="space-y-2.5 text-xs">
             <div>
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Route</span>
-              <span id="sticky-route" class="font-semibold text-snow block leading-snug">Salzburg Airport → Hallstatt Lahn Terminal</span>
+              <span id="sticky-route" style="overflow-wrap:anywhere" class="font-semibold text-snow block leading-snug">Salzburg Airport → Hallstatt Lahn Terminal</span>
             </div>
             <div>
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Date &amp; Time</span>
@@ -983,7 +987,7 @@
           <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
             <div>
               <span class="text-xs font-bold text-snow block">Estimated Total</span>
-              <span class="text-[10px] text-slate-400">Confirmed by PETRANS</span>
+              <span class="text-[10px] text-slate-400">Subject to owner confirmation</span>
             </div>
             <span id="sticky-total-desktop" class="text-2xl font-mono font-bold text-gold">€204.40</span>
           </div>
@@ -1002,7 +1006,7 @@
   <!-- Mobile Sticky Bottom Summary Bar (< 1024px) -->
   <div id="mobile-sticky-summary" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-midnight/98 backdrop-blur-xl border-t border-gold/40 px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.75)]">
     <div id="mobile-summary-drawer" class="hidden pb-3 mb-3 border-b border-slate-800 space-y-1.5 text-xs max-h-48 overflow-y-auto">
-      <div class="font-bold text-snow" id="mobile-sum-route">Salzburg Airport → Hallstatt Lahn Terminal</div>
+      <div class="font-bold text-snow" id="mobile-sum-route" style="overflow-wrap:anywhere">Salzburg Airport → Hallstatt Lahn Terminal</div>
       <div class="text-slate-300" id="mobile-sum-pax">4 Passengers • 4 Large • 2 Cabin</div>
       <div id="mobile-sum-lines" class="space-y-1 text-slate-300 pt-1"></div>
     </div>
@@ -1047,9 +1051,10 @@
   <script src="/pricing-config.js"></script>
   <script src="/i18n.js"></script>
   <script src="/locations.js"></script>
+  <script src="/vienna-time.js"></script>
   <script src="/booking.js"></script>
-  <!-- Bottom Floating App Bar (Desktop Only on Booking Page to prevent 390px overlap with Sticky Summary Bar) -->
-  <div id="ai-chat-root" class="hidden lg:flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex-col items-center">
+  <!-- Booking help moves into the header below the desktop breakpoint. -->
+  <div id="ai-chat-root" class="flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex-col items-center">
     <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-surface/95 backdrop-blur-xl border border-gold/40 shadow-[0_12px_40px_rgba(0,0,0,0.85)] shrink-0 w-max max-w-[calc(100vw-1.5rem)] overflow-hidden">
       
       <!-- Phone Call Button (Left) -->
@@ -1058,7 +1063,7 @@
       </a>
 
       <!-- AI Concierge Button (Bottom Center) -->
-      <button id="ai-chat-toggle" class="h-9 sm:h-11 px-3 sm:px-4 rounded-full bg-gradient-to-r from-gold via-goldHover to-gold text-midnight font-bold text-xs sm:text-sm shadow-md shadow-gold/20 flex items-center gap-1.5 sm:gap-2 hover:shadow-gold/40 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0 group" aria-label="Open AI Concierge chat">
+      <button id="ai-chat-toggle" aria-controls="ai-chat-window" aria-expanded="false" class="h-9 sm:h-11 px-3 sm:px-4 rounded-full bg-gradient-to-r from-gold via-goldHover to-gold text-midnight font-bold text-xs sm:text-sm shadow-md shadow-gold/20 flex items-center gap-1.5 sm:gap-2 hover:shadow-gold/40 transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0 group" aria-label="Open AI Concierge chat">
         <div class="relative flex items-center">
           <iconify-icon icon="lucide:sparkles" width="16" height="16" class="text-midnight ai-sparkle-spin group-hover:rotate-45 transition-transform"></iconify-icon>
           <span class="absolute -top-1 -right-1 w-2 h-2 bg-emerald-500 rounded-full border border-midnight"></span>

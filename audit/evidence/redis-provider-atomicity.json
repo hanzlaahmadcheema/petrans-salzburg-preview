@@ -1,0 +1,47 @@
+{
+  "acceptedWrite": 1,
+  "environment": "isolated Upstash REST via BrowserOS",
+  "limitations": [
+    "QA namespace retained",
+    "Direct Redis operations, not deployed Express",
+    "No real payment or customer"
+  ],
+  "listEntries": 1,
+  "namespace": "qa:6bd4fad0-f240-454e-9b37-7cfc3c9a7bc6:",
+  "paidRecordRetained": true,
+  "pass": true,
+  "sameReference": true,
+  "staleWrite": 0,
+  "trace": [
+    {
+      "command": "EVAL",
+      "error": false,
+      "http": 200
+    },
+    {
+      "command": "EVAL",
+      "error": false,
+      "http": 200
+    },
+    {
+      "command": "LLEN",
+      "error": false,
+      "http": 200
+    },
+    {
+      "command": "EVAL",
+      "error": false,
+      "http": 200
+    },
+    {
+      "command": "EVAL",
+      "error": false,
+      "http": 200
+    },
+    {
+      "command": "GET",
+      "error": false,
+      "http": 200
+    }
+  ]
+}

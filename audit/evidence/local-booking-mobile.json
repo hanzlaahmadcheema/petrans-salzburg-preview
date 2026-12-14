@@ -1,0 +1,31 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "km": 82,
+  "locations": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "function",
+  "summary": "€218.12",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

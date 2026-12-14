@@ -1,0 +1,125 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card v",
+  "breakdown": "Hallstatt & Salzkammergut Lakes (8 Hours)€450.00Child / Booster Seats (4)FreeSki / Snowboard Gear (2)FreeTolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€22.50",
+  "buttonLabel": "Continue",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€427.50"
+    ],
+    [
+      "VITO",
+      "€427.50"
+    ],
+    [
+      "E_CLASS",
+      "€427.50"
+    ],
+    [
+      "RENAULT",
+      "€427.50"
+    ],
+    [
+      "SPRINTER",
+      "€427.50"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "€427.50",
+  "displayedRoute": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt & Salzkammergut Lakes (8 Hours)",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "estimate": "Lake Bled Slovenia • 5.5 km · about 18m",
+  "expanded": "true",
+  "fieldMatches": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "focused": "",
+  "hours": 8,
+  "href": "/booking.html",
+  "invoice": true,
+  "km": 5.5,
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€427.50",
+  "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+  "pickupVisible": true,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "rects": {
+    "chat": {
+      "height": 44,
+      "width": 51,
+      "x": 263.203125,
+      "y": 96.625
+    },
+    "cta": {
+      "height": 48,
+      "width": 126.390625,
+      "x": 238.609375,
+      "y": 783.25
+    },
+    "popup": null,
+    "step": {
+      "height": 16.5,
+      "width": 237.703125,
+      "x": 17,
+      "y": 123.625
+    },
+    "total": {
+      "height": 74.5,
+      "width": 382,
+      "x": 0,
+      "y": 769.5
+    },
+    "whatsapp": {
+      "height": 44,
+      "width": 44,
+      "x": 321,
+      "y": 96.625
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 23:55",
+  "service": "TOUR",
+  "state": "complete",
+  "step": 1,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€427.50",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}

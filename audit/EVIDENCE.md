@@ -1,0 +1,436 @@
+# BrowserOS evidence
+
+14 December 2026. See [report](REPORT.md) for scope and interpretation. These captures span multiple local revisions. The first before-fix images remain for comparison. Only the browser frame or tab was exercised. JSON contains selected DOM, error and network fields where available. A missing diagnostic link means no paired trace was saved. Provider check results are in [test intents](evidence/stripe-test-intents.json). The guards file contains isolated Node test output.
+
+[Deployment identity](evidence/vercel-deployment.json) · [Local fixture output](evidence/guards.txt)
+
+## Preview
+
+| Case | Screen | Evidence |
+|---|---|---|
+| preview-booking-desktop | [JPEG](evidence/preview-booking-desktop.jpg) | [JSON](evidence/preview-booking-desktop.json) |
+| preview-booking-mobile | [JPEG](evidence/preview-booking-mobile.jpg) | [JSON](evidence/preview-booking-mobile.json) |
+| preview-de-booking-desktop | [JPEG](evidence/preview-de-booking-desktop.jpg) | [JSON](evidence/preview-de-booking-desktop.json) |
+| preview-de-booking-mobile | [JPEG](evidence/preview-de-booking-mobile.jpg) | [JSON](evidence/preview-de-booking-mobile.json) |
+| preview-de-desktop-card-selected | [JPEG](evidence/preview-de-desktop-card-selected.jpg) | [JSON](evidence/preview-de-desktop-card-selected.json) |
+| preview-de-desktop-continue | [JPEG](evidence/preview-de-desktop-continue.jpg) | [JSON](evidence/preview-de-desktop-continue.json) |
+| preview-de-desktop-trip | [JPEG](evidence/preview-de-desktop-trip.jpg) | [JSON](evidence/preview-de-desktop-trip.json) |
+| preview-de-home-desktop | [JPEG](evidence/preview-de-home-desktop.jpg) | [JSON](evidence/preview-de-home-desktop.json) |
+| preview-de-home-mobile | [JPEG](evidence/preview-de-home-mobile.jpg) | [JSON](evidence/preview-de-home-mobile.json) |
+| preview-de-mobile-card-selected | [JPEG](evidence/preview-de-mobile-card-selected.jpg) | [JSON](evidence/preview-de-mobile-card-selected.json) |
+| preview-de-mobile-continue-recheck | [JPEG](evidence/preview-de-mobile-continue-recheck.jpg) | [JSON](evidence/preview-de-mobile-continue-recheck.json) |
+| preview-de-mobile-recheck | [JPEG](evidence/preview-de-mobile-recheck.jpg) | [JSON](evidence/preview-de-mobile-recheck.json) |
+| preview-de-mobile-trip | [JPEG](evidence/preview-de-mobile-trip.jpg) | [JSON](evidence/preview-de-mobile-trip.json) |
+| preview-en-desktop-card-selected | [JPEG](evidence/preview-en-desktop-card-selected.jpg) | [JSON](evidence/preview-en-desktop-card-selected.json) |
+| preview-en-desktop-continue | [JPEG](evidence/preview-en-desktop-continue.jpg) | [JSON](evidence/preview-en-desktop-continue.json) |
+| preview-en-desktop-trip | [JPEG](evidence/preview-en-desktop-trip.jpg) | [JSON](evidence/preview-en-desktop-trip.json) |
+| preview-en-mobile-card-selected | [JPEG](evidence/preview-en-mobile-card-selected.jpg) | [JSON](evidence/preview-en-mobile-card-selected.json) |
+| preview-en-mobile-continue | [JPEG](evidence/preview-en-mobile-continue.jpg) | [JSON](evidence/preview-en-mobile-continue.json) |
+| preview-en-mobile-trip | [JPEG](evidence/preview-en-mobile-trip.jpg) | [JSON](evidence/preview-en-mobile-trip.json) |
+| preview-hallstatt-de-review | [JPEG](evidence/preview-hallstatt-de-review.jpg) | [JSON](evidence/preview-hallstatt-de-review.json) |
+| preview-home-desktop | [JPEG](evidence/preview-home-desktop.jpg) | [JSON](evidence/preview-home-desktop.json) |
+| preview-home-mobile | [JPEG](evidence/preview-home-mobile.jpg) | [JSON](evidence/preview-home-mobile.json) |
+| preview-links | — | [JSON](evidence/preview-links.json) |
+| preview-mobile-performance | — | [JSON](evidence/preview-mobile-performance.json) |
+| preview-search-ignaz-mobile | [JPEG](evidence/preview-search-ignaz-mobile.jpg) | [JSON](evidence/preview-search-ignaz-mobile.json) |
+
+## Local
+
+| Case | Screen | Evidence |
+|---|---|---|
+| local-ai-de-capacity | [JPEG](evidence/local-ai-de-capacity.jpg) | [JSON](evidence/local-ai-de-capacity.json) |
+| local-ai-de-hallstatt | [JPEG](evidence/local-ai-de-hallstatt.jpg) | [JSON](evidence/local-ai-de-hallstatt.json) |
+| local-ai-de-handoff | [JPEG](evidence/local-ai-de-handoff.jpg) | [JSON](evidence/local-ai-de-handoff.json) |
+| local-ai-de-home | [JPEG](evidence/local-ai-de-home.jpg) | [JSON](evidence/local-ai-de-home.json) |
+| local-ai-de-notes | [JPEG](evidence/local-ai-de-notes.jpg) | [JSON](evidence/local-ai-de-notes.json) |
+| local-ai-de-retest-hallstatt | [JPEG](evidence/local-ai-de-retest-hallstatt.jpg) | [JSON](evidence/local-ai-de-retest-hallstatt.json) |
+| local-ai-de-retest-home | [JPEG](evidence/local-ai-de-retest-home.jpg) | [JSON](evidence/local-ai-de-retest-home.json) |
+| local-ai-de-retest-vehicle | [JPEG](evidence/local-ai-de-retest-vehicle.jpg) | [JSON](evidence/local-ai-de-retest-vehicle.json) |
+| local-ai-en-capacity | [JPEG](evidence/local-ai-en-capacity.jpg) | [JSON](evidence/local-ai-en-capacity.json) |
+| local-ai-en-hallstatt | [JPEG](evidence/local-ai-en-hallstatt.jpg) | [JSON](evidence/local-ai-en-hallstatt.json) |
+| local-ai-en-handoff | [JPEG](evidence/local-ai-en-handoff.jpg) | [JSON](evidence/local-ai-en-handoff.json) |
+| local-ai-en-home | [JPEG](evidence/local-ai-en-home.jpg) | [JSON](evidence/local-ai-en-home.json) |
+| local-ai-en-notes | [JPEG](evidence/local-ai-en-notes.jpg) | [JSON](evidence/local-ai-en-notes.json) |
+| local-ai-en-retest-hallstatt | [JPEG](evidence/local-ai-en-retest-hallstatt.jpg) | [JSON](evidence/local-ai-en-retest-hallstatt.json) |
+| local-ai-en-retest-home | [JPEG](evidence/local-ai-en-retest-home.jpg) | [JSON](evidence/local-ai-en-retest-home.json) |
+| local-ai-en-retest-vehicle | [JPEG](evidence/local-ai-en-retest-vehicle.jpg) | [JSON](evidence/local-ai-en-retest-vehicle.json) |
+| local-airport-flight-required-mobile | [JPEG](evidence/local-airport-flight-required-mobile.jpg) | [JSON](evidence/local-airport-flight-required-mobile.json) |
+| local-bad-email-mobile | [JPEG](evidence/local-bad-email-mobile.jpg) | [JSON](evidence/local-bad-email-mobile.json) |
+| local-bad-phone-mobile | [JPEG](evidence/local-bad-phone-mobile.jpg) | [JSON](evidence/local-bad-phone-mobile.json) |
+| local-blank-mobile | [JPEG](evidence/local-blank-mobile.jpg) | [JSON](evidence/local-blank-mobile.json) |
+| local-booking-mobile | [JPEG](evidence/local-booking-mobile.jpg) | [JSON](evidence/local-booking-mobile.json) |
+| local-cash-submit-mobile | [JPEG](evidence/local-cash-submit-mobile.jpg) | [JSON](evidence/local-cash-submit-mobile.json) |
+| local-city-card-mobile | [JPEG](evidence/local-city-card-mobile.jpg) | [JSON](evidence/local-city-card-mobile.json) |
+| local-city-cash-mobile | [JPEG](evidence/local-city-cash-mobile.jpg) | [JSON](evidence/local-city-cash-mobile.json) |
+| local-city-vehicles-mobile | [JPEG](evidence/local-city-vehicles-mobile.jpg) | [JSON](evidence/local-city-vehicles-mobile.json) |
+| local-de-capacity-blocked | [JPEG](evidence/local-de-capacity-blocked.jpg) | [JSON](evidence/local-de-capacity-blocked.json) |
+| local-de-capacity-trip | [JPEG](evidence/local-de-capacity-trip.jpg) | [JSON](evidence/local-de-capacity-trip.json) |
+| local-de-capacity-vehicles | [JPEG](evidence/local-de-capacity-vehicles.jpg) | [JSON](evidence/local-de-capacity-vehicles.json) |
+| local-de-city3-card-review | [JPEG](evidence/local-de-city3-card-review.jpg) | [JSON](evidence/local-de-city3-card-review.json) |
+| local-de-city3-cash-review | [JPEG](evidence/local-de-city3-cash-review.jpg) | [JSON](evidence/local-de-city3-cash-review.json) |
+| local-de-city3-vehicles | [JPEG](evidence/local-de-city3-vehicles.jpg) | [JSON](evidence/local-de-city3-vehicles.json) |
+| local-de-city4-card-review | [JPEG](evidence/local-de-city4-card-review.jpg) | [JSON](evidence/local-de-city4-card-review.json) |
+| local-de-city4-cash-review | [JPEG](evidence/local-de-city4-cash-review.jpg) | [JSON](evidence/local-de-city4-cash-review.json) |
+| local-de-city4-vehicles | [JPEG](evidence/local-de-city4-vehicles.jpg) | [JSON](evidence/local-de-city4-vehicles.json) |
+| local-de-city8-card-review | [JPEG](evidence/local-de-city8-card-review.jpg) | [JSON](evidence/local-de-city8-card-review.json) |
+| local-de-city8-cash-review | [JPEG](evidence/local-de-city8-cash-review.jpg) | [JSON](evidence/local-de-city8-cash-review.json) |
+| local-de-city8-vehicles | [JPEG](evidence/local-de-city8-vehicles.jpg) | [JSON](evidence/local-de-city8-vehicles.json) |
+| local-de-desktop-home | [JPEG](evidence/local-de-desktop-home.jpg) | [JSON](evidence/local-de-desktop-home.json) |
+| local-de-desktop-review | [JPEG](evidence/local-de-desktop-review.jpg) | [JSON](evidence/local-de-desktop-review.json) |
+| local-de-desktop-trip | [JPEG](evidence/local-de-desktop-trip.jpg) | [JSON](evidence/local-de-desktop-trip.json) |
+| local-de-desktop-vehicles | [JPEG](evidence/local-de-desktop-vehicles.jpg) | [JSON](evidence/local-de-desktop-vehicles.json) |
+| local-de-desktop-widget | [JPEG](evidence/local-de-desktop-widget.jpg) | [JSON](evidence/local-de-desktop-widget.json) |
+| local-de-mobile-confirmation | [JPEG](evidence/local-de-mobile-confirmation.jpg) | [JSON](evidence/local-de-mobile-confirmation.json) |
+| local-de-mobile-home | [JPEG](evidence/local-de-mobile-home.jpg) | [JSON](evidence/local-de-mobile-home.json) |
+| local-de-mobile-review | [JPEG](evidence/local-de-mobile-review.jpg) | [JSON](evidence/local-de-mobile-review.json) |
+| local-de-mobile-trip | [JPEG](evidence/local-de-mobile-trip.jpg) | [JSON](evidence/local-de-mobile-trip.json) |
+| local-de-mobile-vehicles | [JPEG](evidence/local-de-mobile-vehicles.jpg) | [JSON](evidence/local-de-mobile-vehicles.json) |
+| local-de-mobile-widget | [JPEG](evidence/local-de-mobile-widget.jpg) | [JSON](evidence/local-de-mobile-widget.json) |
+| local-de-refresh-hours | [JPEG](evidence/local-de-refresh-hours.jpg) | [JSON](evidence/local-de-refresh-hours.json) |
+| local-de-refresh-tour4 | [JPEG](evidence/local-de-refresh-tour4.jpg) | [JSON](evidence/local-de-refresh-tour4.json) |
+| local-de-retake-back | [JPEG](evidence/local-de-retake-back.jpg) | [JSON](evidence/local-de-retake-back.json) |
+| local-de-retake-block | [JPEG](evidence/local-de-retake-block.jpg) | [JSON](evidence/local-de-retake-block.json) |
+| local-de-retake-draft | [JPEG](evidence/local-de-retake-draft.jpg) | [JSON](evidence/local-de-retake-draft.json) |
+| local-de-retake-forward | [JPEG](evidence/local-de-retake-forward.jpg) | [JSON](evidence/local-de-retake-forward.json) |
+| local-de-retake-reopen | [JPEG](evidence/local-de-retake-reopen.jpg) | [JSON](evidence/local-de-retake-reopen.json) |
+| local-de-retake-review | [JPEG](evidence/local-de-retake-review.jpg) | [JSON](evidence/local-de-retake-review.json) |
+| local-de-retake-trip | [JPEG](evidence/local-de-retake-trip.jpg) | [JSON](evidence/local-de-retake-trip.json) |
+| local-de-tour4-review | [JPEG](evidence/local-de-tour4-review.jpg) | [JSON](evidence/local-de-tour4-review.json) |
+| local-en-desktop-home | [JPEG](evidence/local-en-desktop-home.jpg) | [JSON](evidence/local-en-desktop-home.json) |
+| local-en-desktop-review | [JPEG](evidence/local-en-desktop-review.jpg) | [JSON](evidence/local-en-desktop-review.json) |
+| local-en-desktop-trip | [JPEG](evidence/local-en-desktop-trip.jpg) | [JSON](evidence/local-en-desktop-trip.json) |
+| local-en-desktop-vehicles | [JPEG](evidence/local-en-desktop-vehicles.jpg) | [JSON](evidence/local-en-desktop-vehicles.json) |
+| local-en-desktop-widget | [JPEG](evidence/local-en-desktop-widget.jpg) | [JSON](evidence/local-en-desktop-widget.json) |
+| local-en-draft | [JPEG](evidence/local-en-draft.jpg) | [JSON](evidence/local-en-draft.json) |
+| local-en-mobile-confirmation | [JPEG](evidence/local-en-mobile-confirmation.jpg) | [JSON](evidence/local-en-mobile-confirmation.json) |
+| local-en-mobile-home | [JPEG](evidence/local-en-mobile-home.jpg) | [JSON](evidence/local-en-mobile-home.json) |
+| local-en-mobile-review | [JPEG](evidence/local-en-mobile-review.jpg) | [JSON](evidence/local-en-mobile-review.json) |
+| local-en-mobile-trip | [JPEG](evidence/local-en-mobile-trip.jpg) | [JSON](evidence/local-en-mobile-trip.json) |
+| local-en-mobile-vehicles | [JPEG](evidence/local-en-mobile-vehicles.jpg) | [JSON](evidence/local-en-mobile-vehicles.json) |
+| local-en-mobile-widget | [JPEG](evidence/local-en-mobile-widget.jpg) | [JSON](evidence/local-en-mobile-widget.json) |
+| local-hallstatt-card-mobile | [JPEG](evidence/local-hallstatt-card-mobile.jpg) | [JSON](evidence/local-hallstatt-card-mobile.json) |
+| local-hallstatt-review-mobile | [JPEG](evidence/local-hallstatt-review-mobile.jpg) | [JSON](evidence/local-hallstatt-review-mobile.json) |
+| local-hallstatt-vehicles-mobile | [JPEG](evidence/local-hallstatt-vehicles-mobile.jpg) | [JSON](evidence/local-hallstatt-vehicles-mobile.json) |
+| local-ignaz-mobile | [JPEG](evidence/local-ignaz-mobile.jpg) | [JSON](evidence/local-ignaz-mobile.json) |
+| local-map-pin-mobile | [JPEG](evidence/local-map-pin-mobile.jpg) | [JSON](evidence/local-map-pin-mobile.json) |
+| local-map-selected-mobile | [JPEG](evidence/local-map-selected-mobile.jpg) | [JSON](evidence/local-map-selected-mobile.json) |
+| local-nonsense-mobile | [JPEG](evidence/local-nonsense-mobile.jpg) | [JSON](evidence/local-nonsense-mobile.json) |
+| local-one-way-mobile | [JPEG](evidence/local-one-way-mobile.jpg) | [JSON](evidence/local-one-way-mobile.json) |
+| local-past-date-mobile | [JPEG](evidence/local-past-date-mobile.jpg) | [JSON](evidence/local-past-date-mobile.json) |
+| local-prague-mobile | [JPEG](evidence/local-prague-mobile.jpg) | [JSON](evidence/local-prague-mobile.json) |
+| local-qa-30min-trip | [JPEG](evidence/local-qa-30min-trip.jpg) | [JSON](evidence/local-qa-30min-trip.json) |
+| local-qa-30min-vehicles | [JPEG](evidence/local-qa-30min-vehicles.jpg) | [JSON](evidence/local-qa-30min-vehicles.json) |
+| local-qa-e-class-card | [JPEG](evidence/local-qa-e-class-card.jpg) | [JSON](evidence/local-qa-e-class-card.json) |
+| local-qa-e-class-cash | [JPEG](evidence/local-qa-e-class-cash.jpg) | [JSON](evidence/local-qa-e-class-cash.json) |
+| local-qa-e-class-vehicles | [JPEG](evidence/local-qa-e-class-vehicles.jpg) | [JSON](evidence/local-qa-e-class-vehicles.json) |
+| local-qa-extras | [JPEG](evidence/local-qa-extras.jpg) | [JSON](evidence/local-qa-extras.json) |
+| local-qa-hallstatt-vehicles | [JPEG](evidence/local-qa-hallstatt-vehicles.jpg) | [JSON](evidence/local-qa-hallstatt-vehicles.json) |
+| local-qa-hard-refresh | [JPEG](evidence/local-qa-hard-refresh.jpg) | [JSON](evidence/local-qa-hard-refresh.json) |
+| local-qa-notes-after | [JPEG](evidence/local-qa-notes-after.jpg) | [JSON](evidence/local-qa-notes-after.json) |
+| local-qa-notes-before | [JPEG](evidence/local-qa-notes-before.jpg) | [JSON](evidence/local-qa-notes-before.json) |
+| local-qa-renault-card | [JPEG](evidence/local-qa-renault-card.jpg) | [JSON](evidence/local-qa-renault-card.json) |
+| local-qa-renault-cash | [JPEG](evidence/local-qa-renault-cash.jpg) | [JSON](evidence/local-qa-renault-cash.json) |
+| local-qa-renault-vehicles | [JPEG](evidence/local-qa-renault-vehicles.jpg) | [JSON](evidence/local-qa-renault-vehicles.json) |
+| local-qa-return-cash-review | [JPEG](evidence/local-qa-return-cash-review.jpg) | [JSON](evidence/local-qa-return-cash-review.json) |
+| local-qa-return-stops | [JPEG](evidence/local-qa-return-stops.jpg) | [JSON](evidence/local-qa-return-stops.json) |
+| local-qa-stop1-review | [JPEG](evidence/local-qa-stop1-review.jpg) | [JSON](evidence/local-qa-stop1-review.json) |
+| local-qa-stop1-vehicles | [JPEG](evidence/local-qa-stop1-vehicles.jpg) | [JSON](evidence/local-qa-stop1-vehicles.json) |
+| local-qa-stop2-review | [JPEG](evidence/local-qa-stop2-review.jpg) | [JSON](evidence/local-qa-stop2-review.json) |
+| local-qa-stop2-vehicles | [JPEG](evidence/local-qa-stop2-vehicles.jpg) | [JSON](evidence/local-qa-stop2-vehicles.json) |
+| local-qa-stop3-review | [JPEG](evidence/local-qa-stop3-review.jpg) | [JSON](evidence/local-qa-stop3-review.json) |
+| local-qa-stop3-vehicles | [JPEG](evidence/local-qa-stop3-vehicles.jpg) | [JSON](evidence/local-qa-stop3-vehicles.json) |
+| local-qa-trip | [JPEG](evidence/local-qa-trip.jpg) | [JSON](evidence/local-qa-trip.json) |
+| local-qa-v-class-card | [JPEG](evidence/local-qa-v-class-card.jpg) | [JSON](evidence/local-qa-v-class-card.json) |
+| local-qa-v-class-cash | [JPEG](evidence/local-qa-v-class-cash.jpg) | [JSON](evidence/local-qa-v-class-cash.json) |
+| local-qa-v-class-vehicles | [JPEG](evidence/local-qa-v-class-vehicles.jpg) | [JSON](evidence/local-qa-v-class-vehicles.json) |
+| local-qa-vito-card | [JPEG](evidence/local-qa-vito-card.jpg) | [JSON](evidence/local-qa-vito-card.json) |
+| local-qa-vito-cash | [JPEG](evidence/local-qa-vito-cash.jpg) | [JSON](evidence/local-qa-vito-cash.json) |
+| local-qa-vito-vehicles | [JPEG](evidence/local-qa-vito-vehicles.jpg) | [JSON](evidence/local-qa-vito-vehicles.json) |
+| local-return-before-mobile | [JPEG](evidence/local-return-before-mobile.jpg) | [JSON](evidence/local-return-before-mobile.json) |
+| local-return-card-mobile | [JPEG](evidence/local-return-card-mobile.jpg) | [JSON](evidence/local-return-card-mobile.json) |
+| local-return-cash-mobile | [JPEG](evidence/local-return-cash-mobile.jpg) | [JSON](evidence/local-return-cash-mobile.json) |
+| local-return-vehicles-mobile | [JPEG](evidence/local-return-vehicles-mobile.jpg) | [JSON](evidence/local-return-vehicles-mobile.json) |
+| local-same-location-mobile | [JPEG](evidence/local-same-location-mobile.jpg) | [JSON](evidence/local-same-location-mobile.json) |
+| local-stop-1-mobile | [JPEG](evidence/local-stop-1-mobile.jpg) | [JSON](evidence/local-stop-1-mobile.json) |
+| local-stop-2-mobile | [JPEG](evidence/local-stop-2-mobile.jpg) | [JSON](evidence/local-stop-2-mobile.json) |
+| local-stop-3-mobile | [JPEG](evidence/local-stop-3-mobile.jpg) | [JSON](evidence/local-stop-3-mobile.json) |
+| local-stripe-3ds-abandon-init | [JPEG](evidence/local-stripe-3ds-abandon-init.jpg) | [JSON](evidence/local-stripe-3ds-abandon-init.json) |
+| local-stripe-3ds-init | [JPEG](evidence/local-stripe-3ds-init.jpg) | [JSON](evidence/local-stripe-3ds-init.json) |
+| local-stripe-decline-init | [JPEG](evidence/local-stripe-decline-init.jpg) | [JSON](evidence/local-stripe-decline-init.json) |
+| local-stripe-initialization | [JPEG](evidence/local-stripe-initialization.jpg) | [JSON](evidence/local-stripe-initialization.json) |
+| local-stripe-new-request | [JPEG](evidence/local-stripe-new-request.jpg) | [JSON](evidence/local-stripe-new-request.json) |
+| local-stripe-retry | [JPEG](evidence/local-stripe-retry.jpg) | [JSON](evidence/local-stripe-retry.json) |
+| local-stripe-unconfigured-mobile | [JPEG](evidence/local-stripe-unconfigured-mobile.jpg) | [JSON](evidence/local-stripe-unconfigured-mobile.json) |
+| local-tour-3-mobile | [JPEG](evidence/local-tour-3-mobile.jpg) | [JSON](evidence/local-tour-3-mobile.json) |
+| local-tour-4-mobile | [JPEG](evidence/local-tour-4-mobile.jpg) | [JSON](evidence/local-tour-4-mobile.json) |
+| local-tour-8-mobile | [JPEG](evidence/local-tour-8-mobile.jpg) | [JSON](evidence/local-tour-8-mobile.json) |
+| local-tour-bad-gastein-mobile | [JPEG](evidence/local-tour-bad-gastein-mobile.jpg) | [JSON](evidence/local-tour-bad-gastein-mobile.json) |
+| local-tour-eagles-nest-mobile | [JPEG](evidence/local-tour-eagles-nest-mobile.jpg) | [JSON](evidence/local-tour-eagles-nest-mobile.json) |
+| local-tour-grossglockner-mobile | [JPEG](evidence/local-tour-grossglockner-mobile.jpg) | [JSON](evidence/local-tour-grossglockner-mobile.json) |
+| local-tour-hallstatt-mobile | [JPEG](evidence/local-tour-hallstatt-mobile.jpg) | [JSON](evidence/local-tour-hallstatt-mobile.json) |
+| local-tour-innsbruck-mobile | [JPEG](evidence/local-tour-innsbruck-mobile.jpg) | [JSON](evidence/local-tour-innsbruck-mobile.json) |
+| local-tour-innsbruck-swarovski-mobile | [JPEG](evidence/local-tour-innsbruck-swarovski-mobile.jpg) | [JSON](evidence/local-tour-innsbruck-swarovski-mobile.json) |
+| local-tour-kaprun-zell-am-see-mobile | [JPEG](evidence/local-tour-kaprun-zell-am-see-mobile.jpg) | [JSON](evidence/local-tour-kaprun-zell-am-see-mobile.json) |
+| local-tour-sound-of-music-mobile | [JPEG](evidence/local-tour-sound-of-music-mobile.jpg) | [JSON](evidence/local-tour-sound-of-music-mobile.json) |
+| local-tour-swarovski-crystal-worlds-mobile | [JPEG](evidence/local-tour-swarovski-crystal-worlds-mobile.jpg) | [JSON](evidence/local-tour-swarovski-crystal-worlds-mobile.json) |
+| local-tour-werfen-ice-caves-mobile | [JPEG](evidence/local-tour-werfen-ice-caves-mobile.jpg) | [JSON](evidence/local-tour-werfen-ice-caves-mobile.json) |
+| local-tour-zell-am-see-mobile | [JPEG](evidence/local-tour-zell-am-see-mobile.jpg) | [JSON](evidence/local-tour-zell-am-see-mobile.json) |
+| local-vienna-mobile | [JPEG](evidence/local-vienna-mobile.jpg) | [JSON](evidence/local-vienna-mobile.json) |
+
+## Stripe
+
+| Case | Screen | Evidence |
+|---|---|---|
+| stripe-3ds-abandon-form | [JPEG](evidence/stripe-3ds-abandon-form.jpg) | — |
+| stripe-3ds-abandon-result | [JPEG](evidence/stripe-3ds-abandon-result.jpg) | — |
+| stripe-3ds-canceled | [JPEG](evidence/stripe-3ds-canceled.jpg) | [JSON](evidence/stripe-3ds-canceled.json) |
+| stripe-3ds-confirmation | [JPEG](evidence/stripe-3ds-confirmation.jpg) | [JSON](evidence/stripe-3ds-confirmation.json) |
+| stripe-3ds-form | [JPEG](evidence/stripe-3ds-form.jpg) | — |
+| stripe-3ds-paid | [JPEG](evidence/stripe-3ds-paid.jpg) | [JSON](evidence/stripe-3ds-paid.json) |
+| stripe-3ds-result | [JPEG](evidence/stripe-3ds-result.jpg) | — |
+| stripe-decline-error | [JPEG](evidence/stripe-decline-error.jpg) | [JSON](evidence/stripe-decline-error.json) |
+| stripe-decline-form | [JPEG](evidence/stripe-decline-form.jpg) | — |
+| stripe-decline-result | [JPEG](evidence/stripe-decline-result.jpg) | — |
+| stripe-success-confirmation | [JPEG](evidence/stripe-success-confirmation.jpg) | [JSON](evidence/stripe-success-confirmation.json) |
+| stripe-success-form | [JPEG](evidence/stripe-success-form.jpg) | — |
+| stripe-success-result | [JPEG](evidence/stripe-success-result.jpg) | — |
+| stripe-switch-cash | [JPEG](evidence/stripe-switch-cash.jpg) | [JSON](evidence/stripe-switch-cash.json) |
+| stripe-test-intents | — | [JSON](evidence/stripe-test-intents.json) |
+
+
+
+## Local follow-up
+
+[Tour and booking fixture suite](evidence/guards-tour.txt) · [Expanded final guard output](evidence/guards-final.txt)
+
+Before and after comparisons span several workspace revisions. The status, race, malformed route, timeout and overlong address checks used controlled responses in the local browser. See the fixture field, where present. A status fixture is independent of Stripe. The DE limits file named vehicles captures the previous invalid address held at step 1. Use valid-vehicles for step 2. The EN help file named cash shows a restored card selection.
+
+| Capture | Screenshot | Diagnostics |
+|---|---|---|
+| local-de-help-1440 | [JPEG](evidence/local-de-help-1440.jpg) | [JSON](evidence/local-de-help-1440.json) |
+| local-de-help-768 | [JPEG](evidence/local-de-help-768.jpg) | [JSON](evidence/local-de-help-768.json) |
+| local-de-help-card-drawer | [JPEG](evidence/local-de-help-card-drawer.jpg) | [JSON](evidence/local-de-help-card-drawer.json) |
+| local-de-help-cash | [JPEG](evidence/local-de-help-cash.jpg) | [JSON](evidence/local-de-help-cash.json) |
+| local-de-help-chat | [JPEG](evidence/local-de-help-chat.jpg) | [JSON](evidence/local-de-help-chat.json) |
+| local-de-help-escape | [JPEG](evidence/local-de-help-escape.jpg) | [JSON](evidence/local-de-help-escape.json) |
+| local-de-help-trip | [JPEG](evidence/local-de-help-trip.jpg) | [JSON](evidence/local-de-help-trip.json) |
+| local-de-limits-desktop-address | [JPEG](evidence/local-de-limits-desktop-address.jpg) | [JSON](evidence/local-de-limits-desktop-address.json) |
+| local-de-limits-desktop-blocked | [JPEG](evidence/local-de-limits-desktop-blocked.jpg) | [JSON](evidence/local-de-limits-desktop-blocked.json) |
+| local-de-limits-desktop-chosen | [JPEG](evidence/local-de-limits-desktop-chosen.jpg) | [JSON](evidence/local-de-limits-desktop-chosen.json) |
+| local-de-limits-desktop-fields | [JPEG](evidence/local-de-limits-desktop-fields.jpg) | [JSON](evidence/local-de-limits-desktop-fields.json) |
+| local-de-limits-desktop-reopen | [JPEG](evidence/local-de-limits-desktop-reopen.jpg) | [JSON](evidence/local-de-limits-desktop-reopen.json) |
+| local-de-limits-desktop-review | [JPEG](evidence/local-de-limits-desktop-review.jpg) | [JSON](evidence/local-de-limits-desktop-review.json) |
+| local-de-limits-desktop-trip | [JPEG](evidence/local-de-limits-desktop-trip.jpg) | [JSON](evidence/local-de-limits-desktop-trip.json) |
+| local-de-limits-desktop-valid-vehicles | [JPEG](evidence/local-de-limits-desktop-valid-vehicles.jpg) | [JSON](evidence/local-de-limits-desktop-valid-vehicles.json) |
+| local-de-limits-desktop-vehicles | [JPEG](evidence/local-de-limits-desktop-vehicles.jpg) | [JSON](evidence/local-de-limits-desktop-vehicles.json) |
+| local-de-status-390-base | [JPEG](evidence/local-de-status-390-base.jpg) | [JSON](evidence/local-de-status-390-base.json) |
+| local-de-status-390-offline | [JPEG](evidence/local-de-status-390-offline.jpg) | [JSON](evidence/local-de-status-390-offline.json) |
+| local-de-status-390-processing | [JPEG](evidence/local-de-status-390-processing.jpg) | [JSON](evidence/local-de-status-390-processing.json) |
+| local-de-status-390-requires-payment-method | [JPEG](evidence/local-de-status-390-requires-payment-method.jpg) | [JSON](evidence/local-de-status-390-requires-payment-method.json) |
+| local-de-tour-desktop-extras | [JPEG](evidence/local-de-tour-desktop-extras.jpg) | [JSON](evidence/local-de-tour-desktop-extras.json) |
+| local-de-tour-desktop-flight | [JPEG](evidence/local-de-tour-desktop-flight.jpg) | [JSON](evidence/local-de-tour-desktop-flight.json) |
+| local-de-tour-desktop-review | [JPEG](evidence/local-de-tour-desktop-review.jpg) | [JSON](evidence/local-de-tour-desktop-review.json) |
+| local-de-tour-desktop-trip | [JPEG](evidence/local-de-tour-desktop-trip.jpg) | [JSON](evidence/local-de-tour-desktop-trip.json) |
+| local-de-tour-desktop-vehicles | [JPEG](evidence/local-de-tour-desktop-vehicles.jpg) | [JSON](evidence/local-de-tour-desktop-vehicles.json) |
+| local-de-tour-mobile-extras | [JPEG](evidence/local-de-tour-mobile-extras.jpg) | [JSON](evidence/local-de-tour-mobile-extras.json) |
+| local-de-tour-mobile-flight | [JPEG](evidence/local-de-tour-mobile-flight.jpg) | [JSON](evidence/local-de-tour-mobile-flight.json) |
+| local-de-tour-mobile-reopen | [JPEG](evidence/local-de-tour-mobile-reopen.jpg) | [JSON](evidence/local-de-tour-mobile-reopen.json) |
+| local-de-tour-mobile-restored | [JPEG](evidence/local-de-tour-mobile-restored.jpg) | [JSON](evidence/local-de-tour-mobile-restored.json) |
+| local-de-tour-mobile-review | [JPEG](evidence/local-de-tour-mobile-review.jpg) | [JSON](evidence/local-de-tour-mobile-review.json) |
+| local-de-tour-mobile-trip | [JPEG](evidence/local-de-tour-mobile-trip.jpg) | [JSON](evidence/local-de-tour-mobile-trip.json) |
+| local-de-tour-mobile-vehicles | [JPEG](evidence/local-de-tour-mobile-vehicles.jpg) | [JSON](evidence/local-de-tour-mobile-vehicles.json) |
+| local-en-help-card-drawer | [JPEG](evidence/local-en-help-card-drawer.jpg) | [JSON](evidence/local-en-help-card-drawer.json) |
+| local-en-help-cash | [JPEG](evidence/local-en-help-cash.jpg) | [JSON](evidence/local-en-help-cash.json) |
+| local-en-help-chat | [JPEG](evidence/local-en-help-chat.jpg) | [JSON](evidence/local-en-help-chat.json) |
+| local-en-help-escape | [JPEG](evidence/local-en-help-escape.jpg) | [JSON](evidence/local-en-help-escape.json) |
+| local-en-help-trip | [JPEG](evidence/local-en-help-trip.jpg) | [JSON](evidence/local-en-help-trip.json) |
+| local-en-limits-desktop-address | [JPEG](evidence/local-en-limits-desktop-address.jpg) | [JSON](evidence/local-en-limits-desktop-address.json) |
+| local-en-limits-desktop-blocked | [JPEG](evidence/local-en-limits-desktop-blocked.jpg) | [JSON](evidence/local-en-limits-desktop-blocked.json) |
+| local-en-limits-desktop-fields | [JPEG](evidence/local-en-limits-desktop-fields.jpg) | [JSON](evidence/local-en-limits-desktop-fields.json) |
+| local-en-limits-desktop-review | [JPEG](evidence/local-en-limits-desktop-review.jpg) | [JSON](evidence/local-en-limits-desktop-review.json) |
+| local-en-limits-desktop-trip | [JPEG](evidence/local-en-limits-desktop-trip.jpg) | [JSON](evidence/local-en-limits-desktop-trip.json) |
+| local-en-limits-desktop-vehicles | [JPEG](evidence/local-en-limits-desktop-vehicles.jpg) | [JSON](evidence/local-en-limits-desktop-vehicles.json) |
+| local-en-pin-reopen | [JPEG](evidence/local-en-pin-reopen.jpg) | [JSON](evidence/local-en-pin-reopen.json) |
+| local-en-pin-shortcuts | [JPEG](evidence/local-en-pin-shortcuts.jpg) | [JSON](evidence/local-en-pin-shortcuts.json) |
+| local-en-status-390-base | [JPEG](evidence/local-en-status-390-base.jpg) | [JSON](evidence/local-en-status-390-base.json) |
+| local-en-status-390-offline | [JPEG](evidence/local-en-status-390-offline.jpg) | [JSON](evidence/local-en-status-390-offline.json) |
+| local-en-status-390-processing | [JPEG](evidence/local-en-status-390-processing.jpg) | [JSON](evidence/local-en-status-390-processing.json) |
+| local-en-status-390-requires-payment-method | [JPEG](evidence/local-en-status-390-requires-payment-method.jpg) | [JSON](evidence/local-en-status-390-requires-payment-method.json) |
+| local-invalid-osrm-after | [JPEG](evidence/local-invalid-osrm-after.jpg) | [JSON](evidence/local-invalid-osrm-after.json) |
+| local-invalid-osrm-before | [JPEG](evidence/local-invalid-osrm-before.jpg) | [JSON](evidence/local-invalid-osrm-before.json) |
+| local-mobile-chat-before | [JPEG](evidence/local-mobile-chat-before.jpg) | [JSON](evidence/local-mobile-chat-before.json) |
+| local-osrm-pending | [JPEG](evidence/local-osrm-pending.jpg) | [JSON](evidence/local-osrm-pending.json) |
+| local-osrm-timeout | [JPEG](evidence/local-osrm-timeout.jpg) | [JSON](evidence/local-osrm-timeout.json) |
+| local-payment-processing-before | [JPEG](evidence/local-payment-processing-before.jpg) | [JSON](evidence/local-payment-processing-before.json) |
+| local-payment-status-base | [JPEG](evidence/local-payment-status-base.jpg) | [JSON](evidence/local-payment-status-base.json) |
+| local-photon-recovered | [JPEG](evidence/local-photon-recovered.jpg) | [JSON](evidence/local-photon-recovered.json) |
+| local-photon-selected | [JPEG](evidence/local-photon-selected.jpg) | [JSON](evidence/local-photon-selected.json) |
+| local-photon-timeout | [JPEG](evidence/local-photon-timeout.jpg) | [JSON](evidence/local-photon-timeout.json) |
+| local-race-fixed | [JPEG](evidence/local-race-fixed.jpg) | [JSON](evidence/local-race-fixed.json) |
+| local-return-capacity | [JPEG](evidence/local-return-capacity.jpg) | [JSON](evidence/local-return-capacity.json) |
+| local-return-upgrade-repriced | [JPEG](evidence/local-return-upgrade-repriced.jpg) | [JSON](evidence/local-return-upgrade-repriced.json) |
+| local-return-upgrade-review | [JPEG](evidence/local-return-upgrade-review.jpg) | [JSON](evidence/local-return-upgrade-review.json) |
+| local-return-upgrade-vehicles | [JPEG](evidence/local-return-upgrade-vehicles.jpg) | [JSON](evidence/local-return-upgrade-vehicles.json) |
+| local-route-final-keyboard | [JPEG](evidence/local-route-final-keyboard.jpg) | [JSON](evidence/local-route-final-keyboard.json) |
+| local-route-final-outage | [JPEG](evidence/local-route-final-outage.jpg) | [JSON](evidence/local-route-final-outage.json) |
+| local-route-final-suggest | [JPEG](evidence/local-route-final-suggest.jpg) | [JSON](evidence/local-route-final-suggest.json) |
+| local-route-final | [JPEG](evidence/local-route-final.jpg) | [JSON](evidence/local-route-final.json) |
+| local-route-retest | [JPEG](evidence/local-route-retest.jpg) | [JSON](evidence/local-route-retest.json) |
+| local-search-race-before | [JPEG](evidence/local-search-race-before.jpg) | [JSON](evidence/local-search-race-before.json) |
+| local-search-race-settled | [JPEG](evidence/local-search-race-settled.jpg) | [JSON](evidence/local-search-race-settled.json) |
+| local-simulator-retired | [JPEG](evidence/local-simulator-retired.jpg) | [JSON](evidence/local-simulator-retired.json) |
+| local-tour-before-pickup | [JPEG](evidence/local-tour-before-pickup.jpg) | [JSON](evidence/local-tour-before-pickup.json) |
+| local-tour-before-review | [JPEG](evidence/local-tour-before-review.jpg) | [JSON](evidence/local-tour-before-review.json) |
+| local-tour-empty-mobile-en | [JPEG](evidence/local-tour-empty-mobile-en.jpg) | [JSON](evidence/local-tour-empty-mobile-en.json) |
+| local-tour-extras-mobile-en | [JPEG](evidence/local-tour-extras-mobile-en.jpg) | [JSON](evidence/local-tour-extras-mobile-en.json) |
+| local-tour-flight-mobile-en | [JPEG](evidence/local-tour-flight-mobile-en.jpg) | [JSON](evidence/local-tour-flight-mobile-en.json) |
+| local-tour-pickup-mobile-en | [JPEG](evidence/local-tour-pickup-mobile-en.jpg) | [JSON](evidence/local-tour-pickup-mobile-en.json) |
+| local-tour-reopen-mobile-en | [JPEG](evidence/local-tour-reopen-mobile-en.jpg) | [JSON](evidence/local-tour-reopen-mobile-en.json) |
+| local-tour-restored-mobile-en | [JPEG](evidence/local-tour-restored-mobile-en.jpg) | [JSON](evidence/local-tour-restored-mobile-en.json) |
+| local-tour-review-mobile-en | [JPEG](evidence/local-tour-review-mobile-en.jpg) | [JSON](evidence/local-tour-review-mobile-en.json) |
+| local-tour-vehicles-mobile-en | [JPEG](evidence/local-tour-vehicles-mobile-en.jpg) | [JSON](evidence/local-tour-vehicles-mobile-en.json) |
+
+## Booking links and old receipt pages
+
+[Isolated guard output](evidence/guards-links.txt). See the report for separate preview and local results. The first local connection failed before any page loaded. The rechecked-lake-select-de image still has an old validation message. Use the later lake-recovery captures for the last run. Query strings and fragments were removed from third-party resource addresses.
+
+| Capture | Screenshot | Diagnostics |
+|---|---|---|
+| local-bookmark-review-en-mobile | [JPEG](evidence/local-bookmark-review-en-mobile.jpg) | [JSON](evidence/local-bookmark-review-en-mobile.json) |
+| local-bookmark-tour-de-desktop | [JPEG](evidence/local-bookmark-tour-de-desktop.jpg) | [JSON](evidence/local-bookmark-tour-de-desktop.json) |
+| local-bookmark-tour-en-desktop | [JPEG](evidence/local-bookmark-tour-en-desktop.jpg) | [JSON](evidence/local-bookmark-tour-en-desktop.json) |
+| local-bookmark-transfer-de-mobile | [JPEG](evidence/local-bookmark-transfer-de-mobile.jpg) | [JSON](evidence/local-bookmark-transfer-de-mobile.json) |
+| local-hourly-unavailable-en | [JPEG](evidence/local-hourly-unavailable-en.jpg) | [JSON](evidence/local-hourly-unavailable-en.json) |
+| local-initial-loopback-refused | [JPEG](evidence/local-initial-loopback-refused.jpg) | [JSON](evidence/local-initial-loopback-refused.json) |
+| local-lake-alert-de | [JPEG](evidence/local-lake-alert-de.jpg) | [JSON](evidence/local-lake-alert-de.json) |
+| local-lake-alert-en | [JPEG](evidence/local-lake-alert-en.jpg) | [JSON](evidence/local-lake-alert-en.json) |
+| local-lake-final-de | [JPEG](evidence/local-lake-final-de.jpg) | [JSON](evidence/local-lake-final-de.json) |
+| local-lake-final-en | [JPEG](evidence/local-lake-final-en.jpg) | [JSON](evidence/local-lake-final-en.json) |
+| local-lake-recovery-de | [JPEG](evidence/local-lake-recovery-de.jpg) | [JSON](evidence/local-lake-recovery-de.json) |
+| local-lake-recovery-en | [JPEG](evidence/local-lake-recovery-en.jpg) | [JSON](evidence/local-lake-recovery-en.json) |
+| local-old-confirmation-de-mobile | [JPEG](evidence/local-old-confirmation-de-mobile.jpg) | [JSON](evidence/local-old-confirmation-de-mobile.json) |
+| local-old-confirmation-en-mobile | [JPEG](evidence/local-old-confirmation-en-mobile.jpg) | [JSON](evidence/local-old-confirmation-en-mobile.json) |
+| local-old-lake-bled-de | [JPEG](evidence/local-old-lake-bled-de.jpg) | [JSON](evidence/local-old-lake-bled-de.json) |
+| local-old-lake-bled-en | [JPEG](evidence/local-old-lake-bled-en.jpg) | [JSON](evidence/local-old-lake-bled-en.json) |
+| local-old-review-de-mobile | [JPEG](evidence/local-old-review-de-mobile.jpg) | [JSON](evidence/local-old-review-de-mobile.json) |
+| local-old-review-en-mobile | [JPEG](evidence/local-old-review-en-mobile.jpg) | [JSON](evidence/local-old-review-en-mobile.json) |
+| local-rechecked-lake-bled-de | [JPEG](evidence/local-rechecked-lake-bled-de.jpg) | [JSON](evidence/local-rechecked-lake-bled-de.json) |
+| local-rechecked-lake-bled-en | [JPEG](evidence/local-rechecked-lake-bled-en.jpg) | [JSON](evidence/local-rechecked-lake-bled-en.json) |
+| local-rechecked-lake-block-de | [JPEG](evidence/local-rechecked-lake-block-de.jpg) | [JSON](evidence/local-rechecked-lake-block-de.json) |
+| local-rechecked-lake-select-de | [JPEG](evidence/local-rechecked-lake-select-de.jpg) | [JSON](evidence/local-rechecked-lake-select-de.json) |
+| local-rechecked-lake-select-en | [JPEG](evidence/local-rechecked-lake-select-en.jpg) | [JSON](evidence/local-rechecked-lake-select-en.json) |
+| local-rechecked-receipt-de-desktop | [JPEG](evidence/local-rechecked-receipt-de-desktop.jpg) | [JSON](evidence/local-rechecked-receipt-de-desktop.json) |
+| local-rechecked-receipt-de | [JPEG](evidence/local-rechecked-receipt-de.jpg) | [JSON](evidence/local-rechecked-receipt-de.json) |
+| local-rechecked-receipt-en-desktop | [JPEG](evidence/local-rechecked-receipt-en-desktop.jpg) | [JSON](evidence/local-rechecked-receipt-en-desktop.json) |
+| local-rechecked-receipt-en | [JPEG](evidence/local-rechecked-receipt-en.jpg) | [JSON](evidence/local-rechecked-receipt-en.json) |
+| preview-old-confirmation-de-mobile | [JPEG](evidence/preview-old-confirmation-de-mobile.jpg) | [JSON](evidence/preview-old-confirmation-de-mobile.json) |
+| preview-old-confirmation-en-mobile | [JPEG](evidence/preview-old-confirmation-en-mobile.jpg) | [JSON](evidence/preview-old-confirmation-en-mobile.json) |
+
+## Payment notification recovery
+
+[Isolated server fixture result](evidence/payment-notification-recovery.json). Generated signed event only, with notifications disabled. No browser or payment provider claim.
+
+## Cash booking recovery
+
+[Isolated fixture output](evidence/guards-cash-recovery.txt). Simulated notification storage failure, retry and record deduplication. External delivery disabled.
+
+## Private data logging
+
+[Isolated fixture output](evidence/guards-private-logs.txt). Fake malformed customer and outbox files with captured warnings. No provider calls or browser verification.
+
+## Corrupt storage preservation
+
+[Isolated fixture output](evidence/guards-corrupt-storage.txt). Authenticated API requests against a malformed temporary customer file and a failing outbox reader. External services disabled.
+
+## Process restart and storage fence
+
+[Isolated fixture output](evidence/guards-restart-storage.txt). Two fresh processes verify local record recovery, sequence recovery and rejection of local-file fallback in production mode. No browser or remote storage claim.
+
+## API request boundaries
+
+[Isolated HTTP fixture output](evidence/guards-api-inputs.txt). Origin, content type, malformed and oversized JSON checks. No browser or external service calls.
+
+## Approved pricing reconciliation
+
+[Isolated suite output](evidence/guards-approved-pricing.txt). Matching calculator copies, full-return discount, long-distance rates and Zell tour correction. Browser verification pending.
+
+## Isolated Preview preparation
+
+[Deployment preparation](evidence/preview-deployment-preparation.json) · [source manifest](evidence/preview-source-manifest.json). No deployment success claimed. Source upload started after a missing-files response.
+
+## Approved return prices in BrowserOS
+
+Local 390×844, no submission. Selected console and network diagnostics only.
+
+- approved-return-trip-mobile [screen](evidence/approved-return-trip-mobile.jpg) · [trace](evidence/approved-return-trip-mobile.json)
+- approved-return-card-vehicles-mobile [screen](evidence/approved-return-card-vehicles-mobile.jpg) · [trace](evidence/approved-return-card-vehicles-mobile.json)
+- approved-return-card-review-mobile [screen](evidence/approved-return-card-review-mobile.jpg) · [trace](evidence/approved-return-card-review-mobile.json)
+- approved-return-cash-review-mobile [screen](evidence/approved-return-cash-review-mobile.jpg) · [trace](evidence/approved-return-cash-review-mobile.json)
+
+## Preview Redis settings
+
+[Settings screen](evidence/preview-redis-settings.jpg) · [sanitized readback](evidence/preview-redis-settings.json). Eviction disabled on the isolated database. Credentials excluded.
+
+## Live isolated Redis commands
+
+[Sanitized direct REST results](evidence/redis-provider-atomicity.json). Concurrent inserts, list count and stale-write rejection on the QA database. No customer data, credentials or Stripe transaction.
+
+## Approved stop policy
+
+[Isolated suite output](evidence/guards-approved-stops.txt). Once per booking stops and payable amounts rounded half up to cents. Browser recheck pending.
+
+## Approved stops in local BrowserOS
+
+EN and DE mobile, no submission. Selected console and network diagnostics only.
+
+- approved-stops-en-trip-mobile [screen](evidence/approved-stops-en-trip-mobile.jpg) · [trace](evidence/approved-stops-en-trip-mobile.json)
+- approved-stops-en-card-vehicles-mobile [screen](evidence/approved-stops-en-card-vehicles-mobile.jpg) · [trace](evidence/approved-stops-en-card-vehicles-mobile.json)
+- approved-stops-en-card-review-mobile [screen](evidence/approved-stops-en-card-review-mobile.jpg) · [trace](evidence/approved-stops-en-card-review-mobile.json)
+- approved-stops-en-cash-review-mobile [screen](evidence/approved-stops-en-cash-review-mobile.jpg) · [trace](evidence/approved-stops-en-cash-review-mobile.json)
+- approved-stops-de-trip-mobile [screen](evidence/approved-stops-de-trip-mobile.jpg) · [trace](evidence/approved-stops-de-trip-mobile.json)
+- approved-stops-de-card-vehicles-mobile [screen](evidence/approved-stops-de-card-vehicles-mobile.jpg) · [trace](evidence/approved-stops-de-card-vehicles-mobile.json)
+- approved-stops-de-card-review-mobile [screen](evidence/approved-stops-de-card-review-mobile.jpg) · [trace](evidence/approved-stops-de-card-review-mobile.json)
+- approved-stops-de-cash-review-mobile [screen](evidence/approved-stops-de-cash-review-mobile.jpg) · [trace](evidence/approved-stops-de-cash-review-mobile.json)
+
+## Legacy calculator delegation
+
+[Isolated suite output](evidence/guards-legacy-calculators.txt). Source helpers executed with the shared calculator. Rendered browser verification pending.
+
+## Homepage calculator failure and recovery
+
+Local BrowserOS 390×844. Calculator removal and restoration were controlled page fixtures. No navigation to a booking or payment submission.
+
+- shared-home-en-mobile [screen](evidence/shared-home-en-mobile.jpg) · [trace](evidence/shared-home-en-mobile.json)
+- shared-home-en-calculator [screen](evidence/shared-home-en-calculator.jpg) · [trace](evidence/shared-home-en-calculator.json)
+- shared-home-en-unavailable [screen](evidence/shared-home-en-unavailable.jpg) · [trace](evidence/shared-home-en-unavailable.json)
+- shared-home-en-recovered-before [screen](evidence/shared-home-en-recovered-before.jpg) · [trace](evidence/shared-home-en-recovered-before.json)
+- shared-home-en-retest [screen](evidence/shared-home-en-retest.jpg) · [trace](evidence/shared-home-en-retest.json)
+- shared-home-en-error-final [screen](evidence/shared-home-en-error-final.jpg) · [trace](evidence/shared-home-en-error-final.json)
+- shared-home-en-recovered-final [screen](evidence/shared-home-en-recovered-final.jpg) · [trace](evidence/shared-home-en-recovered-final.json)
+- shared-home-de-retest [screen](evidence/shared-home-de-retest.jpg) · [trace](evidence/shared-home-de-retest.json)
+- shared-home-de-error-final [screen](evidence/shared-home-de-error-final.jpg) · [trace](evidence/shared-home-de-error-final.json)
+- shared-home-de-recovered-final [screen](evidence/shared-home-de-recovered-final.jpg) · [trace](evidence/shared-home-de-recovered-final.json)
+
+## Existing public vehicle-image provenance
+
+[Browser screen](evidence/preview-existing-sprinter-image.jpg) · [HTTP and hash check](evidence/preview-existing-sprinter-image.json). The already-public asset matches the local file exactly.
+
+## Frankfurt QA database and owner-approved content
+
+- supabase-city-de-confirmation-desktop [screen](evidence/supabase-city-de-confirmation-desktop.jpg) · [trace](evidence/supabase-city-de-confirmation-desktop.json)
+- supabase-city-de-confirmation-mobile [screen](evidence/supabase-city-de-confirmation-mobile.jpg) · [trace](evidence/supabase-city-de-confirmation-mobile.json)
+- supabase-city-de-review-desktop [screen](evidence/supabase-city-de-review-desktop.jpg) · [trace](evidence/supabase-city-de-review-desktop.json)
+- supabase-city-de-review-mobile [screen](evidence/supabase-city-de-review-mobile.jpg) · [trace](evidence/supabase-city-de-review-mobile.json)
+- supabase-city-de-vehicles-desktop [screen](evidence/supabase-city-de-vehicles-desktop.jpg) · [trace](evidence/supabase-city-de-vehicles-desktop.json)
+- supabase-city-de-vehicles-mobile [screen](evidence/supabase-city-de-vehicles-mobile.jpg) · [trace](evidence/supabase-city-de-vehicles-mobile.json)
+- supabase-city-en-confirmation-desktop [screen](evidence/supabase-city-en-confirmation-desktop.jpg) · [trace](evidence/supabase-city-en-confirmation-desktop.json)
+- supabase-city-en-confirmation-mobile [screen](evidence/supabase-city-en-confirmation-mobile.jpg) · [trace](evidence/supabase-city-en-confirmation-mobile.json)
+- supabase-city-en-result-mobile [screen](evidence/supabase-city-en-result-mobile.jpg) · [trace](evidence/supabase-city-en-result-mobile.json)
+- supabase-city-en-review-desktop [screen](evidence/supabase-city-en-review-desktop.jpg) · [trace](evidence/supabase-city-en-review-desktop.json)
+- supabase-city-en-review-mobile [screen](evidence/supabase-city-en-review-mobile.jpg) · [trace](evidence/supabase-city-en-review-mobile.json)
+- supabase-city-en-vehicles-desktop [screen](evidence/supabase-city-en-vehicles-desktop.jpg) · [trace](evidence/supabase-city-en-vehicles-desktop.json)
+- supabase-city-en-vehicles-mobile [screen](evidence/supabase-city-en-vehicles-mobile.jpg) · [trace](evidence/supabase-city-en-vehicles-mobile.json)
+- approved-reviews-removed-de-mobile [screen](evidence/approved-reviews-removed-de-mobile.jpg) · [trace](evidence/approved-reviews-removed-de-mobile.json)
+- approved-reviews-removed-en-mobile [screen](evidence/approved-reviews-removed-en-mobile.jpg) · [trace](evidence/approved-reviews-removed-en-mobile.json)
+
+[Project overview](evidence/supabase-project-qa.jpg) · [First direct database readback](evidence/supabase-qa-readback.json) · [Four hosted QA receipts](evidence/supabase-city-four-receipts.json). All four browser forms ran on loopback Express. Supabase handled the actual remote booking writes.

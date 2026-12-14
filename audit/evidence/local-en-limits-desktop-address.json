@@ -1,0 +1,144 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG DRIVER\nSSL 256-Bit Encrypted Reservation\nEN\nDE\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via ",
+  "breakdown": "",
+  "buttonLabel": "Continue",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "—"
+    ],
+    [
+      "VITO",
+      "—"
+    ],
+    [
+      "E_CLASS",
+      "—"
+    ],
+    [
+      "RENAULT",
+      "—"
+    ],
+    [
+      "SPRINTER",
+      "—"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "—",
+  "displayedRoute": "Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address T → Hallstatt Lahn Terminal",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [],
+  "estimate": "Select two different locations to calculate the route.",
+  "expanded": "true",
+  "fieldMatches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fixture": [
+    [
+      "Photon",
+      "empty search fixture"
+    ]
+  ],
+  "focused": "step1-pickup",
+  "hours": 4,
+  "href": "/booking.html",
+  "invoice": true,
+  "km": 73,
+  "lengthChecks": [
+    [
+      "cust-name",
+      120,
+      9,
+      false
+    ],
+    [
+      "cust-notes",
+      500,
+      7,
+      false
+    ],
+    [
+      "step1-pickup",
+      300,
+      300,
+      false
+    ]
+  ],
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "—",
+  "pickup": "Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address T",
+  "pickupVisible": true,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": false,
+  "rects": {
+    "chat": {
+      "height": 46.75,
+      "width": 51,
+      "x": 1300.25,
+      "y": 827.75
+    },
+    "cta": null,
+    "popup": null,
+    "step": null,
+    "total": null,
+    "whatsapp": {
+      "height": 46.75,
+      "width": 46.75,
+      "x": 1359.75,
+      "y": 827.75
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "results": "No exact match found. Keep typing or use Pin on map.",
+  "returnDateTime": "08 Aug 2027, 23:55 · Return 09 Aug 2027, 10:50",
+  "service": "RETURN",
+  "state": "complete",
+  "step": 1,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "—",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ],
+  "water": "SPARKLING"
+}

@@ -1,0 +1,5 @@
+{
+  "url": "http://127.0.0.1:4190/api/health",
+  "error": "ERR_CONNECTION_REFUSED",
+  "context": "First sandboxed localhost start. No booking navigation."
+}

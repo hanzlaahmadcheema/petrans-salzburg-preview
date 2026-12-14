@@ -1,0 +1,24 @@
+{
+  "project": "petrans-preview-qa",
+  "projectRef": "wfzvevqoqjhcuqabzfae",
+  "region": "eu-central-1",
+  "plan": "Free",
+  "access": "TLS verify-full via project session pooler",
+  "before": 0,
+  "records": {
+    "rows": 1,
+    "payment": "UNPAID",
+    "reference": "PET-202612-001",
+    "totalCents": 19950,
+    "notification": "NOT_SENT",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "discountCents": 1050,
+    "originalCents": 21000,
+    "fakeContactOnly": true
+  },
+  "rpcPrivileges": {
+    "anon": false,
+    "authenticated": false,
+    "service_role": true
+  }
+}

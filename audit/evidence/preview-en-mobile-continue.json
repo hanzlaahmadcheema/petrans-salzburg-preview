@@ -1,0 +1,70 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n2\nCHOOSE VEHICLE\nStep 2 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Strip",
+  "breakdown": "Base Distance (5.5 km)€45.00Tolls, Vignette & 20% VATIncludedCash Payment Discount (5%)-€2.25",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€42.75"
+    ],
+    [
+      "VITO",
+      "€42.75"
+    ],
+    [
+      "E_CLASS",
+      "€42.75"
+    ],
+    [
+      "RENAULT",
+      "€42.75"
+    ],
+    [
+      "SPRINTER",
+      "€42.75"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€42.75",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ],
+    [
+      "Uncaught ReferenceError: KNOWN_PLACES is not defined",
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      833
+    ]
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 5.5,
+  "locations": false,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€42.75",
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/locations.js",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 2,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€42.75",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

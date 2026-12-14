@@ -1,0 +1,102 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n2\nCHOOSE VEHICLE\nStep 2 of 3\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Strip",
+  "breakdown": "Base Distance (82 km)€229.60Return incl. stops€229.60Tolls, Vignette & 20% VATIncluded5% off return leg, then 5% off cash total-€33.87",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€425.33"
+    ],
+    [
+      "VITO",
+      "€394.95"
+    ],
+    [
+      "E_CLASS",
+      "€379.76"
+    ],
+    [
+      "RENAULT",
+      "€379.76"
+    ],
+    [
+      "SPRINTER",
+      "€531.67"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€425.33",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/booking.html",
+  "km": 82,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€425.33",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/stripe/config",
+      200
+    ],
+    [
+      "http://127.0.0.1:4187/api/bookings",
+      201
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "service": "RETURN",
+  "state": "complete",
+  "step": 2,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€425.33",
+  "tour": "innsbruck",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

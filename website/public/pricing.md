@@ -1,6 +1,6 @@
 # Pricing — PETRANS Taxi & Tour Salzburg
 
-Last updated: 2026-12-03
+Last updated: 2026-12-14
 Currency: EUR (gross, inclusive of 20% Austrian VAT, highway vignettes, and road tolls)
 
 ## Fleet Categories & Per-Kilometer Rates
@@ -15,11 +15,11 @@ Currency: EUR (gross, inclusive of 20% Austrian VAT, highway vignettes, and road
 
 ## Distance Calculation & Fare Rules
 - Mandatory minimum base floor: **€45.00** (applies to short journeys such as Salzburg Airport SZG to Salzburg Old Town / City Center).
-- Long-distance degressive rate: First 150 km billed at the vehicle rate (€2.50–€3.50/km); every km beyond 150 km billed at **€2.20 / km**.
-- Intermediate en-route stop: **€20.00** per stop.
-- Return trip discount: **5% off** the return leg.
-- Cash payment discount: **5% off** total fare when paying cash directly to the driver.
-- Card payment options: Visa, Mastercard, and Debit Card accepted in-vehicle.
+- Transfers use the selected vehicle’s per-kilometer rate for the full route distance.
+- Intermediate en-route stop: **€20.00** per selected stop, counted once across the booking and added before discounts.
+- Return trip discount: **5% off** the full round-trip fare, including the selected stops.
+- Cash payment discount: **5% off** the total after any return discount. Payable amounts round half up to cents at each discount stage.
+- Card payment options: Visa, Mastercard, and Debit Card accepted securely online via Stripe Checkout. Cash can also be paid directly to the driver, with a 5% cash discount.
 - Free inclusions: Baby capsules, child seats, booster seats, ski/snowboard equipment transport, 60 minutes free airport waiting after touchdown, and free cancellation up to 24 hours prior to pickup.
 
 ## Private Day Tours (Flat Per Group, Up to 8 Guests)

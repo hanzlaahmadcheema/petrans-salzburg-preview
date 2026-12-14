@@ -1,0 +1,70 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder s",
+  "breakdown": "Grundstrecke (5.3 km)€45.00Maut, Vignette & 20% MwSt.InklusiveBarzahlungsrabatt (5%)-€2.25",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€42.75"
+    ],
+    [
+      "VITO",
+      "€42.75"
+    ],
+    [
+      "E_CLASS",
+      "€42.75"
+    ],
+    [
+      "RENAULT",
+      "€42.75"
+    ],
+    [
+      "SPRINTER",
+      "€42.75"
+    ]
+  ],
+  "confirmation": null,
+  "desktop": "€42.75",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [],
+  "hours": 8,
+  "href": "/de/booking.html",
+  "km": 5.3,
+  "locations": true,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€42.75",
+  "ready": true,
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ]
+  ],
+  "service": "ONE_WAY",
+  "state": "complete",
+  "step": 1,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€42.75",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

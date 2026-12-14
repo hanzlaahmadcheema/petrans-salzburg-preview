@@ -1,0 +1,43 @@
+{
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\nTour Pre-selected: Salzburg City Tour (From €70/hr • Min 3h). You can customize your schedule or change services at any time.\n1. Your Trip\nStep 1 of 3\nCHOOSE TRIP TYPE\nOne-Way Transfer\nReturn Trip (",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "final": "/booking.html",
+  "forms": 0,
+  "heading": "Book Your Ride or Day Tour",
+  "lang": "en",
+  "nav": [
+    200,
+    1
+  ],
+  "notice": "Tour Pre-selected: Salzburg City Tour (From €70/hr • Min 3h). You can customize your schedule or change services at any time.",
+  "pax": 3,
+  "phone": "tel:+436601640064",
+  "requested": "/booking/review.html?car=vito_tourer&passengers=3&service=tour&tour=salzburg-city&hours=4",
+  "resources": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ],
+    [
+      "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html",
+      0
+    ]
+  ],
+  "route": "Salzburg Airport W. A. Mozart (SZG) → Salzburg City Tour · 4 h",
+  "service": "TOUR",
+  "step": 1,
+  "summary": "€266.00",
+  "tour": "salzburg-city",
+  "veh": "VITO",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

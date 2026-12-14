@@ -21,7 +21,7 @@
       lat: 47.7933,
       lng: 13.0043,
       isAirport: true,
-      keywords: ['salzburg airport', 'szg', 'mozart', 'flughafen salzburg', 'arrival', 'terminal']
+      keywords: ['salzburg airport', 'szg', 'mozart', 'flughafen salzburg']
     },
     {
       label: 'Salzburg Central Train Station (Hbf)',
@@ -228,12 +228,26 @@
   function matchKnownPlace(text) {
     if (!text) return null;
     const norm = text.trim().toLowerCase();
+
+    // Prefer exact labels across the whole directory before checking aliases.
+    // Otherwise a generic alias such as "terminal" can classify Hallstatt Lahn
+    // Terminal as Salzburg Airport simply because the airport entry appears first.
     for (const p of CURATED_PLACES) {
       if (p.label.toLowerCase() === norm || p.shortName.toLowerCase() === norm || p.shortNameDe.toLowerCase() === norm) {
         return toPresetItem(p);
       }
-      if (p.keywords.some((kw) => norm === kw || norm.includes(kw))) {
-        return toPresetItem(p);
+    }
+
+    const matches = CURATED_PLACES.flatMap((place) =>
+      place.keywords
+        .filter((keyword) => keyword.length >= 4 && (norm === keyword || norm.includes(keyword)))
+        .map((keyword) => ({ place, keyword }))
+    ).sort((a, b) => b.keyword.length - a.keyword.length);
+
+    if (matches.length) {
+      const { place } = matches[0];
+      if (place) {
+        return toPresetItem(place);
       }
     }
     return null;
@@ -272,14 +286,8 @@
   }
 
   async function fetchWithTimeout(url, options = {}, timeoutMs = REQUEST_TIMEOUT_MS) {
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
-    try {
-      const res = await fetch(url, { ...options, signal: controller.signal });
-      return res;
-    } finally {
-      clearTimeout(timer);
-    }
+    // The same deadline also covers reading the body after headers arrive.
+    return fetch(url, { ...options, signal: AbortSignal.timeout(timeoutMs) });
   }
 
   function formatPhotonFeature(feature) {
@@ -304,7 +312,7 @@
     };
   }
 
-  async function searchLocations(query) {
+  async function searchLocations(query, onUnavailable) {
     const q = (query || '').trim();
     if (q.length < 3) return [];
     const cacheKey = q.toLowerCase();
@@ -322,12 +330,15 @@
         q
       });
       const res = await fetchWithTimeout(`https://photon.komoot.io/api/?${params.toString()}`);
-      if (!res.ok) return [];
+      if (!res.ok) throw Error('Search unavailable');
       const data = await res.json();
-      const formatted = Array.isArray(data.features) ? data.features.map(formatPhotonFeature) : [];
+      if (!Array.isArray(data.features)) throw Error('Invalid search response');
+      const formatted = data.features.map(formatPhotonFeature).filter(item =>
+        Number.isFinite(item.lat) && Math.abs(item.lat) <= 90 && Number.isFinite(item.lng) && Math.abs(item.lng) <= 180);
       searchCache.set(cacheKey, formatted);
       return formatted;
     } catch {
+      onUnavailable?.();
       return [];
     }
   }
@@ -391,7 +402,7 @@
 
     // Same-point guard
     if (Math.abs(a.lat - b.lat) < 0.0005 && Math.abs(a.lng - b.lng) < 0.0005) {
-      return { distanceKm: 5.5, durationText: '15m', geometry: null, approx: false };
+      return null;
     }
 
     try {
@@ -401,7 +412,9 @@
         const data = await res.json();
         if (data && data.routes && data.routes.length > 0) {
           const route = data.routes[0];
-          const distanceKm = Math.max(1, Math.round((route.distance / 1000) * 10) / 10);
+          if (!Number.isFinite(route.distance) || route.distance <= 0 ||
+              !Number.isFinite(route.duration) || route.duration <= 0) throw Error('Invalid route');
+          const distanceKm = Math.max(1, Math.round(route.distance / 100) / 10);
           const durationText = formatDuration(route.duration / 60);
           return {
             distanceKm,
@@ -438,6 +451,7 @@
     if (!inputEl || !listEl) return;
     const role = options.role || (inputEl.id && inputEl.id.includes('pickup') ? 'pickup' : 'dropoff');
     let debounceTimer = null;
+    let searchVersion = 0;
     let activeIndex = -1;
     let currentItems = [];
 
@@ -446,6 +460,8 @@
     }
 
     function closeList() {
+      clearTimeout(debounceTimer);
+      searchVersion++;
       listEl.classList.add('hidden');
       listEl.innerHTML = '';
       activeIndex = -1;
@@ -485,12 +501,14 @@
       };
     }
 
-    function renderItems(items, isSearchingMore = false) {
+    function renderItems(items, isSearchingMore = false, unavailable = false) {
       currentItems = items;
       activeIndex = -1;
 
       if (!items.length && !isSearchingMore) {
-        const noMatch = tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.');
+        const noMatch = unavailable
+          ? tOr('searchUnavailable', 'Address search is unavailable. Use a shortcut or pin the location on the map.')
+          : tOr('noSuggestMatch', 'No exact match found. Keep typing or use <strong>Pin on map</strong>.');
         listEl.innerHTML = `
           <div class="px-3.5 py-3 text-xs text-slate-400">
             ${noMatch}
@@ -534,7 +552,7 @@
       listEl.classList.remove('hidden');
 
       listEl.querySelectorAll('.loc-suggest-item').forEach((btn) => {
-        btn.addEventListener('mousedown', (e) => {
+        btn.addEventListener('click', (e) => {
           e.preventDefault();
           const idx = parseInt(btn.getAttribute('data-idx'), 10);
           if (currentItems[idx]) {
@@ -548,6 +566,7 @@
     }
 
     function openDefaultOrFiltered(queryVal, triggerRemote) {
+      const version = ++searchVersion;
       const q = (queryVal || '').trim();
       const presets = getCuratedSuggestions(q, role);
 
@@ -558,14 +577,16 @@
         return;
       }
 
-      // Show instant curated matches immediately + live Nominatim search footer
+      // Keep presets available while Photon is loading.
       renderItems(presets, true);
       debounceTimer = setTimeout(async () => {
-        const remote = await searchLocations(q);
+        let unavailable = false;
+        const remote = await searchLocations(q, () => { unavailable = true; });
+        if (version !== searchVersion || inputEl.value.trim() !== q) return;
         if (document.activeElement !== inputEl && listEl.classList.contains('hidden')) return;
         const presetLabels = new Set(presets.map((p) => p.label.toLowerCase()));
         const dedupedRemote = remote.filter((r) => !presetLabels.has(r.label.toLowerCase()));
-        renderItems([...presets, ...dedupedRemote], false);
+        renderItems([...presets, ...dedupedRemote], false, unavailable);
       }, 280);
     }
 
@@ -830,7 +851,7 @@
 
   global.PETRANS_LOCATIONS = {
     SALZBURG_CENTER,
-    KNOWN_PLACES,
+    KNOWN_PLACES: CURATED_PLACES,
     matchKnownPlace,
     searchLocations,
     geocodeTopResult,

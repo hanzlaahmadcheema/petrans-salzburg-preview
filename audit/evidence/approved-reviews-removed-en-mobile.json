@@ -1,0 +1,19 @@
+{
+  "address": true,
+  "errors": [
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it "
+    ]
+  ],
+  "failedResources": [],
+  "faqHeading": "Everything You Need to Know",
+  "path": "/",
+  "previousSection": "airport-guide",
+  "reviewBadges": false,
+  "testimonialSections": 0,
+  "viewport": [
+    390,
+    844
+  ]
+}

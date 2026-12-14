@@ -1,0 +1,136 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder s",
+  "breakdown": "",
+  "buttonLabel": "Weiter",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "—"
+    ],
+    [
+      "VITO",
+      "—"
+    ],
+    [
+      "E_CLASS",
+      "—"
+    ],
+    [
+      "RENAULT",
+      "—"
+    ],
+    [
+      "SPRINTER",
+      "—"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "—",
+  "displayedRoute": "Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address T → Hallstatt Lahn Terminal",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [
+    "Bitte wählen Sie einen Abholort aus den Vorschlägen oder auf der Karte."
+  ],
+  "estimate": "Wählen Sie zwei verschiedene Orte für die Strecke.",
+  "expanded": "true",
+  "fieldMatches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "focused": "",
+  "hours": 4,
+  "href": "/de/booking.html",
+  "invoice": true,
+  "km": 73,
+  "lengthChecks": [
+    [
+      "cust-name",
+      120,
+      9,
+      false
+    ],
+    [
+      "cust-notes",
+      500,
+      7,
+      false
+    ],
+    [
+      "step1-pickup",
+      300,
+      300,
+      false
+    ]
+  ],
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "—",
+  "pickup": "Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address Test address T",
+  "pickupVisible": true,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": false,
+  "rects": {
+    "chat": {
+      "height": 46.75,
+      "width": 51,
+      "x": 1300.25,
+      "y": 827.75
+    },
+    "cta": null,
+    "popup": null,
+    "step": null,
+    "total": null,
+    "whatsapp": {
+      "height": 46.75,
+      "width": 46.75,
+      "x": 1359.75,
+      "y": 827.75
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 23:55 · Rückfahrt 09 Aug 2027, 10:50",
+  "service": "RETURN",
+  "state": "complete",
+  "step": 1,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "—",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ],
+  "water": "SPARKLING"
+}

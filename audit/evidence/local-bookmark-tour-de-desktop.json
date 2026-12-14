@@ -1,0 +1,39 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sichere Kartenzahlung über Stripe.\n\n1\n1. Ihre Fahrt\n2\n2. Fahrzeug wählen\n3\n3. Details & Prüfung\nIhre Vorauswahl wurde übernommen. Sie können die Angaben ändern.\n1. Ihre Fahrt\nSchritt 1 von 3\nFAHRTART WÄHLEN\nEinf",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "final": "/de/booking.html",
+  "forms": 0,
+  "heading": "Fahrt oder Tagestour buchen",
+  "lang": "de",
+  "nav": [
+    200,
+    1
+  ],
+  "notice": "Ihre Vorauswahl wurde übernommen. Sie können die Angaben ändern.",
+  "pax": 3,
+  "phone": "tel:+436601640064",
+  "requested": "/de/booking/vehicle.html?service=tour&dropoff=Hallstatt%20Lahn%20Terminal&vehicle=vito&pax=3",
+  "resources": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ],
+    [
+      "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html",
+      0
+    ]
+  ],
+  "route": "Salzburg Airport (SZG) → Hallstatt & Salzkammergut-Seen (8 Stunden)",
+  "service": "TOUR",
+  "step": 1,
+  "summary": "€427.50",
+  "tour": "hallstatt",
+  "veh": "VITO",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

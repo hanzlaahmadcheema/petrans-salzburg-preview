@@ -1,0 +1,42 @@
+{
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n1\nIHRE FAHRT\nSchritt 1 von 3\nKI-Concierge\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sichere Kartenzahlung über Stripe.\n\n1. Ihre Fahrt\nSchritt 1 von 3\nFAHRTART WÄHLEN\nEinfacher Transfer\nHin- & Rückfahrt (-5 %)\n8-Std. Tagestour\nABHOLORT (ADRESSE SUCHEN ODER SCHNELLWAHL ANTIPPEN)\nFlughafen Salzb",
+  "errors": [
+    "monitor attached complete"
+  ],
+  "final": "/de/booking.html",
+  "forms": 0,
+  "heading": "Fahrt oder Tagestour buchen",
+  "lang": "de",
+  "nav": [
+    200,
+    0
+  ],
+  "notice": "\n        \n          \n          Fahrzeug vorausgewählt. Sie können dies jederzeit ändern.\n        \n        \n          \n        \n      ",
+  "pax": 4,
+  "requested": "/de/booking/review.html",
+  "resources": [
+    [
+      "http://127.0.0.1:4190/booking.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://js.stripe.com/v3/m-outer-0edadf75b42c6ef7240c043f3272f3f9.html",
+      0
+    ]
+  ],
+  "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+  "service": "RETURN",
+  "step": 1,
+  "summary": "€425.33",
+  "tour": "salzburg-city",
+  "veh": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ]
+}

@@ -26,7 +26,7 @@ const PETRANS_PRICING = {
   LONG_DISTANCE_THRESHOLD_KM: 150.0,
   LONG_DISTANCE_DEGRESSIVE_RATE: 2.20,
 
-  // Return Journey Incentive Discount (applied to return leg)
+  // Return Journey Incentive Discount (applied to the full two-leg fare)
   RETURN_DISCOUNT_PERCENT: 5.0,
 
   // Cash Payment Discount (applied when paying driver by cash)
@@ -186,7 +186,7 @@ const PETRANS_PRICING = {
     },
     'zell-am-see': {
       title: 'Zell am See & Kaprun Alpine Glacier Tour',
-      basePrice: 450.0,
+      basePrice: 500.0,
       durationHours: 8,
       distanceKm: 85,
       tier: 2,
@@ -311,11 +311,6 @@ function calculatePetransQuote(input) {
     if (rawDistanceFare < PETRANS_PRICING.MIN_FARE_FLOOR) {
       baseFare = PETRANS_PRICING.MIN_FARE_FLOOR;
       appliedRules.push(`Minimum Base Floor Applied: €${PETRANS_PRICING.MIN_FARE_FLOOR.toFixed(2)}`);
-    } else if (distanceKm > PETRANS_PRICING.LONG_DISTANCE_THRESHOLD_KM) {
-      const baseSegment = PETRANS_PRICING.LONG_DISTANCE_THRESHOLD_KM * ratePerKm;
-      const degressiveSegment = (distanceKm - PETRANS_PRICING.LONG_DISTANCE_THRESHOLD_KM) * PETRANS_PRICING.LONG_DISTANCE_DEGRESSIVE_RATE;
-      baseFare = Math.round((baseSegment + degressiveSegment) * 100) / 100;
-      appliedRules.push(`Long Distance Degressive Rate (>150km @ €${PETRANS_PRICING.LONG_DISTANCE_DEGRESSIVE_RATE.toFixed(2)}/km)`);
     } else {
       baseFare = Math.round(rawDistanceFare * 100) / 100;
       appliedRules.push(`Distance Rate (${vehicleCategory}): ${distanceKm} km @ €${ratePerKm.toFixed(2)}/km`);
@@ -327,10 +322,11 @@ function calculatePetransQuote(input) {
     }
 
     if (serviceType === 'RETURN') {
-      const oneWaySum = baseFare + stopsFee;
-      const returnLeg = oneWaySum * (1 - PETRANS_PRICING.RETURN_DISCOUNT_PERCENT / 100);
-      discountAmount = Math.round((oneWaySum - returnLeg) * 100) / 100;
-      grossTotal = Math.round((oneWaySum + returnLeg) * 100) / 100;
+      const roundTripCents = Math.round(baseFare * 100) * 2 + Math.round(stopsFee * 100);
+      const discountedCents = Math.floor((roundTripCents * (100 - PETRANS_PRICING.RETURN_DISCOUNT_PERCENT) + 50) / 100);
+      const returnDiscountCents = roundTripCents - discountedCents;
+      discountAmount = returnDiscountCents / 100;
+      grossTotal = (roundTripCents - returnDiscountCents) / 100;
       appliedRules.push(`5% Return Trip Incentive Discount (-€${discountAmount.toFixed(2)})`);
     } else {
       grossTotal = Math.round((baseFare + stopsFee) * 100) / 100;
@@ -340,7 +336,9 @@ function calculatePetransQuote(input) {
   // Optional 5% Cash Payment Discount
   const payMethod = String(input.paymentMethod || '').toUpperCase();
   if (payMethod === 'PAY_TO_DRIVER_CASH' || payMethod === 'CASH') {
-    const cashDiscount = Math.round((grossTotal * (PETRANS_PRICING.CASH_DISCOUNT_PERCENT / 100)) * 100) / 100;
+    const beforeCents = Math.round(grossTotal * 100);
+    const afterCents = Math.floor((beforeCents * (100 - PETRANS_PRICING.CASH_DISCOUNT_PERCENT) + 50) / 100);
+    const cashDiscount = (beforeCents - afterCents) / 100;
     discountAmount = Math.round((discountAmount + cashDiscount) * 100) / 100;
     grossTotal = Math.round((grossTotal - cashDiscount) * 100) / 100;
     appliedRules.push(`5% Cash Payment Discount (-€${cashDiscount.toFixed(2)})`);

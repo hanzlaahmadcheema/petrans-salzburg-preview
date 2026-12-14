@@ -1,0 +1,128 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG FAHRER\nEN\nDE\n1\nIHRE FAHRT\nSchritt 1 von 3\nKI-Concierge\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder",
+  "breakdown": "",
+  "buttonLabel": "Weiter",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "—"
+    ],
+    [
+      "VITO",
+      "—"
+    ],
+    [
+      "E_CLASS",
+      "—"
+    ],
+    [
+      "RENAULT",
+      "—"
+    ],
+    [
+      "SPRINTER",
+      "—"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "—",
+  "displayedRoute": "Salzburg Airport W. A. Mozart (SZG) → Angebotene Tour auswählen",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "errorsShown": [
+    "Für diese Tour gibt es keinen Onlinepreis. Bitte fragen Sie bei PETRANS an oder wählen Sie eine andere Tour. +43 660 1640064",
+    "Bitte wählen Sie eine angebotene Tour oder fragen Sie bei PETRANS nach einem Preis."
+  ],
+  "estimate": "Wählen Sie zwei verschiedene Orte für die Strecke.",
+  "expanded": "true",
+  "fieldMatches": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "focused": "",
+  "hours": 8,
+  "href": "/de/booking.html",
+  "invoice": true,
+  "km": 5.5,
+  "locations": true,
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "—",
+  "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+  "pickupVisible": true,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "rects": {
+    "chat": {
+      "height": 44,
+      "width": 51,
+      "x": 263.203125,
+      "y": 96.625
+    },
+    "cta": {
+      "height": 48,
+      "width": 111.375,
+      "x": 253.625,
+      "y": 783.25
+    },
+    "popup": null,
+    "step": {
+      "height": 16.5,
+      "width": 237.703125,
+      "x": 17,
+      "y": 123.625
+    },
+    "total": {
+      "height": 74.5,
+      "width": 382,
+      "x": 0,
+      "y": 769.5
+    },
+    "whatsapp": {
+      "height": 44,
+      "width": 44,
+      "x": 321,
+      "y": 96.625
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 23:55",
+  "service": "TOUR",
+  "state": "complete",
+  "step": 1,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "—",
+  "tour": "",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}

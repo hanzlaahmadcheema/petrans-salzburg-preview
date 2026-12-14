@@ -1,0 +1,387 @@
+// Isolated fixtures. No provider calls, customer data or external notifications.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { randomUUID } = require('node:crypto');
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+
+test('Vienna wall times resolve to UTC only when unambiguous', () => {
+  const clock = require('../public/vienna-time');
+  for (const [local, utc] of [
+    ['2027-01-01T00:15:00','2026-12-31T23:15:00.000Z'],
+    ['2027-03-28T01:59:00','2027-03-28T00:59:00.000Z'],
+    ['2027-03-28T03:00:00','2027-03-28T01:00:00.000Z'],
+    ['2027-10-31T03:00:00','2027-10-31T02:00:00.000Z']
+  ]) {
+    assert.equal(clock.toUtc(local), utc);
+    assert.equal(clock.wallTime(new Date(utc)), local);
+  }
+  for (const local of ['2027-03-28T02:30:00','2027-10-31T02:30:00','2027-02-30T05:15:00','',null]) {
+    assert.equal(clock.toUtc(local), null);
+  }
+});
+
+test('booking and payment guards with signed local fixtures', async t => {
+  for (const key of Object.keys(process.env)) {
+    if (/STRIPE|VERCEL|NOTIFICATION|GROQ|UPSTASH|BREVO|RESEND|OWNER_API/.test(key)) delete process.env[key];
+  }
+  process.env.NODE_ENV = 'test';
+  process.env.PETRANS_BOOKING_STORE = 'legacy';
+  delete process.env.PETRANS_LIVE_MODE;
+  process.env.PETRANS_DATA_DIR = fs.mkdtempSync(path.join(os.tmpdir(),'petrans-guards-'));
+  process.env.ENABLE_PAYMENT_SIMULATOR = 'true';
+  const privateMarker = 'PRIVATE_FIXTURE_CUSTOMER_TEXT';
+  const customerFile = path.join(process.env.PETRANS_DATA_DIR,'customers.json');
+  const outboxFile = path.join(process.env.PETRANS_DATA_DIR,'notifications.json');
+  fs.writeFileSync(customerFile,privateMarker);
+  fs.writeFileSync(outboxFile,privateMarker);
+  const capturedWarnings = [];
+  const originalWarn = console.warn;
+  let app;
+  try {
+    console.warn = (...args) => capturedWarnings.push(args.join(' '));
+    app = require('../server');
+    assert.throws(()=>require('../notifications').loadOutbox(),/Notification outbox unavailable/);
+  } finally {
+    console.warn = originalWarn;
+  }
+  assert.ok(capturedWarnings.some(line => line.includes('Could not load customers')));
+  assert.ok(capturedWarnings.some(line => line.includes('Could not read outbox')));
+  assert.ok(capturedWarnings.every(line => !line.includes(privateMarker)));
+  // Restore the isolated fixtures only. Real corrupt stores are never modified by this test.
+  fs.writeFileSync(outboxFile,'[]');
+  const records = require('../booking-store');
+  const server = app.listen(0,'127.0.0.1');
+  await require('node:events').once(server,'listening');
+  t.after(() => server.close());
+  const base = 'http://127.0.0.1:' + server.address().port;
+  const post = (route, data, headers={}) => fetch(base + route, {
+    method:'POST', headers:{'Content-Type':'application/json',...headers}, body:JSON.stringify(data)
+  });
+  const quoteRequest = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
+  const calculator = require('../pricing-config').calculatePetransQuote;
+  await t.test('legacy helpers share the approved calculator', () => {
+    const vm = require('node:vm');
+    const source = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+    const start = source.indexOf('function calculateClientPrice(');
+    const end = source.indexOf('// Update Hero Calculator display',start);
+    const context = vm.createContext({window:{calculatePetransQuote:calculator},document:{getElementById:()=>null},
+      appState:{paymentMethod:'PAY_TO_DRIVER_CASH'}});
+    vm.runInContext(source.slice(start,end),context);
+    assert.equal(vm.runInContext("calculateClientPrice('RETURN',82,3,'V_CLASS','hallstatt',8).grossTotal",context),468.58);
+    assert.equal(vm.runInContext("calculateClientPrice('ONE_WAY',380,0,'V_CLASS','hallstatt',8).grossTotal",context),1010.80);
+    const legacy = fs.readFileSync(path.join(__dirname,'../public/booking/booking-state.js'),'utf8');
+    const method = legacy.slice(legacy.indexOf('  calculateQuote()'),legacy.indexOf('  getUrlParams()'));
+    const legacyContext = vm.createContext({window:{calculatePetransQuote:calculator},
+      VEHICLES_DB:{V_CLASS:{name:'V-Class'}},TOURS_DB:{}});
+    vm.runInContext('const helper = {' + method + '}; helper.state = {serviceType:"RETURN",distanceKm:82,intermediateStopsCount:3,vehicleCategory:"V_CLASS",paymentMethod:"CASH"};',legacyContext);
+    assert.equal(vm.runInContext('helper.calculateQuote().grossTotal',legacyContext),468.58);
+    legacyContext.window.calculatePetransQuote = undefined;
+    assert.throws(()=>vm.runInContext('helper.calculateQuote()',legacyContext),/Pricing unavailable/);
+  });
+  assert.equal(fs.readFileSync(require.resolve('../pricing-config'),'utf8'),
+    fs.readFileSync(path.join(__dirname,'../public/pricing-config.js'),'utf8'));
+  for (const [options,total] of [
+    [{},229.60],
+    [{paymentMethod:'CASH'},218.12],
+    [{serviceType:'RETURN'},436.24],
+    [{serviceType:'RETURN',paymentMethod:'CASH'},414.43],
+    [{serviceType:'RETURN',intermediateStopsCount:1},455.24],
+    [{serviceType:'RETURN',intermediateStopsCount:2},474.24],
+    [{serviceType:'RETURN',intermediateStopsCount:3},493.24],
+    [{serviceType:'RETURN',intermediateStopsCount:3,paymentMethod:'CASH'},468.58],
+    [{serviceType:'RETURN',vehicleCategory:'VITO'},405.08],
+    [{serviceType:'RETURN',vehicleCategory:'VITO',paymentMethod:'CASH'},384.83],
+    [{serviceType:'RETURN',vehicleCategory:'E_CLASS'},389.50],
+    [{serviceType:'RETURN',vehicleCategory:'E_CLASS',paymentMethod:'CASH'},370.03],
+    [{serviceType:'RETURN',vehicleCategory:'RENAULT',paymentMethod:'CASH'},370.03],
+    [{distanceKm:302.9,paymentMethod:'CASH'},805.71],
+    [{distanceKm:380,paymentMethod:'CASH'},1010.80],
+    [{serviceType:'TOUR',tourKey:'zell-am-see'},500]
+  ]) assert.equal(calculator({...quoteRequest,...options}).grossTotal,total);
+  assert.equal((await post('/api/quote',quoteRequest,{Origin:'https://unrelated.invalid'})).status,403);
+  assert.equal((await post('/api/quote',quoteRequest,{Origin:base})).status,200);
+  assert.equal((await fetch(base + '/api/quote',{
+    method:'POST',headers:{'Content-Type':'text/plain'},body:'private fixture'
+  })).status,415);
+  for (const [body,expected] of [['{"private_fixture":',400],[JSON.stringify({text:'x'.repeat(34000)}),413]]) {
+    const result = await fetch(base + '/api/quote',{
+      method:'POST',headers:{'Content-Type':'application/json'},body
+    });
+    assert.equal(result.status,expected);
+    const text = await result.text();
+    assert.doesNotMatch(text,/private_fixture|SyntaxError|node_modules|stack/);
+    assert.equal(result.headers.get('cache-control'),'no-store');
+    assert.equal(result.headers.get('x-content-type-options'),'nosniff');
+  }
+  process.env.OWNER_API_TOKEN = randomUUID();
+  const ownerHeaders = {Authorization:'Bearer ' + process.env.OWNER_API_TOKEN};
+  for (const route of ['/api/customers','/api/customers/lookup?email=test@example.com']) {
+    const response = await fetch(base + route,{headers:ownerHeaders});
+    assert.equal(response.status,503);
+    assert.ok(!(await response.text()).includes(privateMarker));
+  }
+  assert.equal((await post('/api/customers',{email:'test@example.com',fullName:'Test User'},ownerHeaders)).status,503);
+  assert.equal(fs.readFileSync(customerFile,'utf8'),privateMarker);
+  delete process.env.OWNER_API_TOKEN;
+  for (const prefix of ['', '/de']) {
+    for (const suffix of ['', '.html']) {
+      for (const step of ['vehicle','place','details','review']) {
+        const old = base + prefix + '/booking/' + step + suffix;
+        const result = await fetch(old + '?car=vito&passengers=3&route=hallstatt&km=1&email=qa&ref=QA&stripe_return=1',
+          {redirect:'manual'});
+        assert.equal(result.status,302);
+        assert.equal(result.headers.get('location'),prefix + '/booking.html?car=vito&route=hallstatt&passengers=3');
+        assert.equal(result.headers.get('cache-control'),'no-store');
+      }
+      const receipt = await fetch(base + prefix + '/booking/confirmation' + suffix + '?ref=QA-EXAMPLE');
+      assert.equal(receipt.status,200);
+      const markup = await receipt.text();
+      assert.match(markup,prefix ? /Buchungsstatus prüfen/ : /Check booking status/);
+      assert.doesNotMatch(markup,/QA-EXAMPLE|Math\.random|booking-ref-display|PET-2026|182\.50|petrans_last_confirmed_booking/);
+      assert.match(markup,/href="tel:\+436601640064"/);
+      assert.match(markup,/href="https:\/\/wa.me\/436601640064"/);
+    }
+  }
+  assert.equal((await records.list()).length,0);
+  const homeScript = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+  assert.doesNotMatch(homeScript,/fetch\(['"]\/api\/bookings/);
+  for (const route of ['/api/bookings','/api/customers','/api/customers/lookup','/api/notifications']) {
+    assert.equal((await fetch(base + route)).status,403);
+  }
+  assert.equal((await fetch(base + '/stripe-test-checkout.html')).status,410);
+  const retired = fs.readFileSync(path.join(__dirname,'../public/stripe-test-checkout.html'),'utf8');
+  assert.doesNotMatch(retired, /<script|<form|<button|confirm-test-payment|onclick=/i);
+  for (const page of ['booking.html','de/booking.html']) {
+    const html = fs.readFileSync(path.join(__dirname,'../public',page),'utf8');
+    assert.doesNotMatch(html, /<button[^>]*aria-label=[^>]*aria-label=/i);
+  }
+  assert.equal((await post('/api/stripe/confirm-test-payment',{})).status,410);
+  assert.equal((await post('/api/stripe/create-checkout-session',{})).status,410);
+  assert.equal((await fetch(base + '/api/stripe/session-status')).status,410);
+  assert.equal((await fetch(base + '/api/flight-status')).status,503);
+  assert.equal((await (await fetch(base + '/api/health')).json()).version,require('../package.json').version);
+  const transfer = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
+  for (const change of [{distanceKm:0},{distanceKm:null},{distanceKm:-1},{distanceKm:'82abc'},
+    {vehicleCategory:'unknown'},{intermediateStopsCount:-1},{serviceType:'TOUR',tourKey:'unknown'},
+    {serviceType:'TOUR',tourKey:'salzburg-city',tourHours:2},{paymentMethod:'unknown'}]) {
+    assert.equal((await post('/api/quote',{...transfer,...change})).status,400);
+  }
+  for (const [params,total] of [[transfer,229.60],[{...transfer,paymentMethod:'PAY_TO_DRIVER_CASH'},218.12],
+    [{...transfer,serviceType:'TOUR',tourKey:'salzburg-city',tourHours:4},280]]) {
+    assert.equal((await (await post('/api/quote',params)).json()).quote.grossTotal,total);
+  }
+  const contact = await (await post('/api/chat',{message:'Pickup Salzburg, 4 passengers, name Test User, phone +43 660 000 0000'})).json();
+  assert.equal(contact.bookingConfirmation,null);
+  assert.match(contact.reply,/booking form/);
+  assert.equal((await records.list()).length,0);
+  const fleet = await (await post('/api/chat',{message:'I choose Mercedes-Benz E-Class for 4 passengers'})).json();
+  assert.equal(fleet.bookingVehicle,null);
+  assert.ok(fleet.cards.length && !fleet.cards.some(c => c.id === 'E_CLASS'));
+  const tour = await (await post('/api/chat',{message:'I choose Mercedes-Benz V-Class',history:[
+    {role:'user',content:'I want to book the Hallstatt tour for 4 passengers'}
+  ]})).json();
+  assert.deepEqual([tour.bookingVehicle,tour.bookingTour,tour.bookingPassengers],['V_CLASS','hallstatt',4]);
+  const webhook = '/api/stripe/webhook';
+  assert.equal((await post(webhook,{})).status,503);
+  const booking = {
+    requestId:randomUUID(), serviceType:'TOUR', tourKey:'salzburg-city', tourHours:3,
+    pickupAddress:'Salzburg Central Train Station (Hbf)',pickupLoc:{lat:47.8131,lng:13.0450},
+    dropoffAddress:'City Tour',flightNumber:'',waterPreference:'SPARKLING',babySeatsCount:1,
+    childSeatsCount:1,boosterSeatsCount:1,skiEquipmentCount:2,specialRequests:'Test Ü & < >',
+    pickupDateTime:'2099-05-12T11:45:00', passengerCount:2, vehicleCategory:'V_CLASS',
+    paymentMethod:'PAY_TO_DRIVER_CASH',expectedCents:19950,
+    customer:{fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000',
+      commChannel:'EMAIL_ONLY',isCompanyInvoice:true,companyName:'QA & Test',taxNumber:'QA',billingStreet:'Salzburg'}
+  };
+  for (const change of [{expectedCents:1},{passengerCount:7},{tourHours:2},{pickupDateTime:'2000-01-01T10:00:00'},
+    {vehicleCategory:'UNKNOWN'}, {pickupLoc:null}, {pickupAddress:'Salzburg Airport (SZG)'},
+    {waterPreference:'unknown'}, {customer:{...booking.customer,billingStreet:''}}, {intermediateStopsCount:1}]) {
+    assert.equal((await post('/api/bookings',{...booking,...change})).status,422);
+  }
+  for (const date of ['2027-03-28T02:30:00','2027-10-31T02:30:00']) {
+    await assert.rejects(require('../validate-booking')({...booking,pickupDateTime:date}),{statusCode:422});
+  }
+  const cashUpdate = records.update;
+  let cashWriteFailed = false;
+  records.update = async (before, changes) => {
+    if (changes.notification && !cashWriteFailed) {
+      cashWriteFailed = true;
+      throw Error('Isolated cash notification write failure');
+    }
+    return cashUpdate(before, changes);
+  };
+  try {
+    assert.equal((await post('/api/bookings',booking)).status,503);
+    const [savedCash] = await records.list();
+    assert.equal(savedCash.paymentStatus,'UNPAID');
+    assert.equal(savedCash.notification,undefined);
+  } finally {
+    records.update = cashUpdate;
+  }
+  const recovery = await post('/api/bookings',booking);
+  assert.equal(recovery.status,201);
+  const recoveredCash = (await recovery.json()).booking;
+  assert.equal((await records.list()).length,1);
+  assert.equal((await records.find(recoveredCash.reference)).notification.status,'NOT_SENT');
+  const repeated = await Promise.all([1,2].map(async()=> (await (await post('/api/bookings', booking)).json()).booking));
+  assert.equal(recoveredCash.pickupAtUtc,'2099-05-12T09:45:00.000Z');
+  assert.equal(recoveredCash.returnAtUtc,null);
+  assert.equal(repeated[0].reference,recoveredCash.reference);
+  assert.match(repeated[0].reference,/^PET-\d{6}-001$/);
+  assert.equal(repeated[0].reference,repeated[1].reference);
+  assert.ok(repeated.every(row => !row.notification && !row.requestId));
+  assert.equal((await post('/api/bookings',{...booking,specialRequests:'Different notes'})).status,409);
+  assert.equal((await records.list()).length,1);
+  const record = await records.find(repeated[0].reference);
+  assert.equal(record.notification.status,'NOT_SENT');
+  assert.equal(record.pickupAddress,booking.pickupAddress);
+  assert.equal(record.dropoffAddress,'Salzburg City Tour');
+  assert.equal(record.dropoffLoc,null);
+  assert.equal(record.pricing.grossTotal,199.50);
+  for (const [key,value] of Object.entries(booking.customer)) assert.equal(record.customer[key],value);
+  const manifest = record.notification.channels.ownerAlert.whatsAppManifest;
+  for (const detail of ['Salzburg Central Train Station (Hbf) → Salzburg City Tour · 3 h',
+    'Baby: 1','Child: 1','Booster: 1','Ski: 2','SPARKLING','EMAIL_ONLY','Test Ü & < >']) assert.ok(manifest.includes(detail));
+  assert.ok(!manifest.includes('QA & Test'));
+  const email = require('../notifications').buildCustomerEmail(record);
+  assert.ok(email.html.includes(booking.pickupAddress) && email.text.includes(booking.pickupAddress));
+  assert.equal((await post('/api/bookings',{...booking,paymentMethod:'STRIPE_ONLINE'})).status,503);
+  const fixture = randomUUID();
+  process.env.STRIPE_SECRET_KEY = ['sk','test',fixture].join('_');
+  process.env.STRIPE_PUBLISHABLE_KEY = ['pk','test',fixture].join('_');
+  process.env.STRIPE_WEBHOOK_SECRET = randomUUID();
+  const { liveModeEnabled } = require('../notifications');
+  process.env.VERCEL_ENV = 'production';
+  assert.equal(liveModeEnabled(),false);
+  assert.equal((await fetch(base + '/api/health')).headers.get('x-robots-tag'),'noindex');
+  assert.equal((await (await fetch(base + '/api/stripe/config')).json()).mode,'test');
+  process.env.PETRANS_LIVE_MODE = 'true';
+  assert.equal(liveModeEnabled(),true);
+  assert.equal((await (await fetch(base + '/api/stripe/config')).json()).configured,false);
+  process.env.VERCEL_ENV = 'preview';
+  assert.equal(liveModeEnabled(),false);
+  delete process.env.PETRANS_LIVE_MODE;
+  delete process.env.VERCEL_ENV;
+  const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
+  const card = (await (await post('/api/bookings',{...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000})).json()).booking;
+  const params = {bookingReference:card.reference, expectedCents:1};
+  const create = '/api/stripe/create-payment-intent';
+  assert.equal((await post(create,params)).status,404);
+  assert.equal((await post(create,params,{'X-Booking-Token':card.id})).status,409);
+  assert.equal(card.requestId,undefined);
+  const privateRecord = await records.find(card.reference);
+  assert.ok(privateRecord.requestId);
+  assert.equal(await records.update(privateRecord,{stripePaymentIntentId:'fixture'}),true);
+  const event = {type:'payment_intent.succeeded',data:{object:{
+    id:'fixture',livemode:false,metadata:{bookingReference:card.reference},amount:21000,
+    amount_received:21000,currency:'eur',status:'succeeded'
+  }}};
+  const send = data=>post(webhook,data,{'stripe-signature':stripe.webhooks.generateTestHeaderString({
+    payload:JSON.stringify(data),secret:process.env.STRIPE_WEBHOOK_SECRET
+  })});
+  assert.equal((await post(webhook,event)).status,400);
+  assert.equal((await send({...event,data:{object:{...event.data.object,metadata:{bookingReference:'PET-209912-999'}}}})).status,409);
+  for (const change of [{amount:1},{amount_received:1},{currency:'usd'},{id:'different'},{livemode:true}]) {
+    assert.equal((await send({...event,data:{object:{...event.data.object,...change}}})).status,409);
+  }
+  assert.equal((await records.find(card.reference)).paymentStatus,'PENDING_ONLINE_PAYMENT');
+  const originalUpdate = records.update;
+  let failedNotificationWrite = false;
+  records.update = async (before, changes) => {
+    if (changes.notification && !failedNotificationWrite) {
+      failedNotificationWrite = true;
+      throw Error('Isolated notification write failure');
+    }
+    return originalUpdate(before, changes);
+  };
+  try {
+    assert.equal((await send(event)).status,503);
+    const interrupted = await records.find(card.reference);
+    assert.equal(interrupted.paymentStatus,'PAID_TEST_MODE');
+    assert.equal(interrupted.notification,undefined);
+  } finally {
+    records.update = originalUpdate;
+  }
+  assert.equal((await send(event)).status,200);
+  const paid = await records.find(card.reference);
+  assert.equal(paid.paymentStatus,'PAID_TEST_MODE');
+  assert.equal(paid.status,'PENDING_OWNER_CONFIRMATION');
+  assert.equal((await send(event)).status,200);
+  assert.deepEqual(await records.find(card.reference),paid);
+  assert.equal(require('../notifications').loadOutbox().length,2);
+  await t.test('fresh process restores bookings and refuses production file fallback', () => {
+    const {execFileSync} = require('node:child_process');
+    const storePath = require.resolve('../booking-store');
+    const bookingFile = path.join(process.env.PETRANS_DATA_DIR,'bookings.json');
+    const beforeRestart = fs.readFileSync(bookingFile,'utf8');
+    const verify = `
+      const assert = require('node:assert/strict');
+      const records = require(process.argv[1]);
+      (async () => {
+        const paid = await records.find(process.argv[2]);
+        assert.equal(paid.paymentStatus, 'PAID_TEST_MODE');
+        assert.equal(paid.status, 'PENDING_OWNER_CONFIRMATION');
+        const rows = await records.list();
+        assert.equal(rows.length, 2);
+        const month = new Intl.DateTimeFormat('sv-SE', {
+          timeZone:'Europe/Vienna',year:'numeric',month:'2-digit'
+        }).format(new Date()).replace('-', '');
+        const prefix = 'PET-' + month + '-';
+        const maximum = Math.max(...rows.filter(b=>b.reference.startsWith(prefix)).map(b=>Number(b.reference.slice(prefix.length))));
+        const next = await records.nextReference();
+        assert.equal(Number(next.slice(prefix.length)), maximum + 1);
+        console.log('Restored records and sequence OK');
+      })().catch(() => process.exit(1));
+    `;
+    const env = {NODE_ENV:'test',PETRANS_DATA_DIR:process.env.PETRANS_DATA_DIR};
+    assert.match(execFileSync(process.execPath,['-e',verify,storePath,card.reference],
+      {env,encoding:'utf8',timeout:10000}),/Restored records and sequence OK/);
+    assert.equal(fs.readFileSync(bookingFile,'utf8'),beforeRestart);
+    const production = `
+      const assert = require('node:assert/strict');
+      const records = require(process.argv[1]);
+      (async () => {
+        await assert.rejects(records.list(), /Missing booking storage configuration/);
+        await assert.rejects(records.nextReference(), /Missing booking storage configuration/);
+        console.log('Production fallback blocked');
+      })().catch(() => process.exit(1));
+    `;
+    assert.match(execFileSync(process.execPath,['-e',production,storePath],
+      {env:{...env,NODE_ENV:'production'},encoding:'utf8',timeout:10000}),/Production fallback blocked/);
+    assert.equal(fs.readFileSync(bookingFile,'utf8'),beforeRestart);
+  });
+  await t.test('Brevo retries only the unaccepted channel with a stable key', async () => {
+    const {dispatchBookingNotifications} = require('../notifications');
+    const originalFetch = global.fetch;
+    const calls = [];
+    process.env.BREVO_API_KEY = 'isolated-fixture';
+    process.env.NOTIFICATIONS_ENABLED = 'true';
+    process.env.VERCEL_ENV = 'production';
+    process.env.PETRANS_LIVE_MODE = 'true';
+    global.fetch = async (url, options) => {
+      assert.equal(url,'https://api.brevo.com/v3/smtp/email');
+      assert.equal(options.headers['api-key'],'isolated-fixture');
+      const body = JSON.parse(options.body);
+      calls.push(body);
+      const rejected = body.to[0].email === 'test@example.com' && calls.length <= 2;
+      return new Response(JSON.stringify(rejected ? {} : {messageId:'fixture-' + calls.length}),
+        {status: rejected ? 503 : 201});
+    };
+    try {
+      await assert.rejects(dispatchBookingNotifications(record),/incomplete/);
+      const partial = await records.find(record.reference);
+      assert.equal(partial.notification.status,'DELIVERY_INCOMPLETE');
+      const result = await dispatchBookingNotifications(partial);
+      assert.equal(result.status,'ACCEPTED');
+      assert.equal(calls.length,3);
+      assert.equal(calls[0].headers.idempotencyKey,calls[2].headers.idempotencyKey);
+      assert.notEqual(calls[0].headers.idempotencyKey,calls[1].headers.idempotencyKey);
+      assert.equal(result.channels.ownerAlert.brevoMessageId,partial.notification.channels.ownerAlert.brevoMessageId);
+    } finally {
+      global.fetch = originalFetch;
+      for (const key of ['BREVO_API_KEY','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE']) delete process.env[key];
+    }
+  });
+});

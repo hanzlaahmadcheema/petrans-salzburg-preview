@@ -1,0 +1,146 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card v",
+  "breakdown": "Base Distance (82 km)€229.60Return incl. stops€229.60Child / Booster Seats (4)FreeSki / Snowboard Gear (2)FreeTolls, Vignette & 20% VATIncluded5% off return leg, then 5% off cash total-€33.87",
+  "buttonLabel": "Continue",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€425.33"
+    ],
+    [
+      "VITO",
+      "€394.95"
+    ],
+    [
+      "E_CLASS",
+      "€379.76"
+    ],
+    [
+      "RENAULT",
+      "€379.76"
+    ],
+    [
+      "SPRINTER",
+      "€531.67"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "€425.33",
+  "displayedRoute": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [
+    "Payment status unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.\nCheck payment status"
+  ],
+  "estimate": "Hallstatt Lahn Terminal • 82 km · about 1h 12m",
+  "expanded": "true",
+  "fieldMatches": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+  ],
+  "fixture": [
+    [
+      "local status response fixture",
+      "processing"
+    ]
+  ],
+  "focused": "",
+  "hours": 4,
+  "href": "/booking.html",
+  "invoice": true,
+  "km": 82,
+  "locations": true,
+  "locked": [
+    true,
+    true
+  ],
+  "maxlength": 120,
+  "method": "PAY_TO_DRIVER_CASH",
+  "mobile": "€425.33",
+  "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+  "pickupVisible": true,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "rects": {
+    "chat": {
+      "height": 44,
+      "width": 51,
+      "x": 263.203125,
+      "y": 96.625
+    },
+    "cta": {
+      "height": 48,
+      "width": 126.390625,
+      "x": 238.609375,
+      "y": 783.25
+    },
+    "popup": null,
+    "step": {
+      "height": 16.5,
+      "width": 237.703125,
+      "x": 17,
+      "y": 123.625
+    },
+    "total": {
+      "height": 74.5,
+      "width": 382,
+      "x": 0,
+      "y": 769.5
+    },
+    "whatsapp": {
+      "height": 44,
+      "width": 44,
+      "x": 321,
+      "y": 96.625
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 23:55 · Return 09 Aug 2027, 10:50",
+  "service": "RETURN",
+  "state": "complete",
+  "statusNotice": "Payment status unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.\nCheck payment status",
+  "step": 1,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€425.33",
+  "tour": "salzburg-city",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}

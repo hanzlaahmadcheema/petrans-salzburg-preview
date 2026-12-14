@@ -1,0 +1,26 @@
+{
+  "body": "PETRANS\nTAXI & TOUR SALZBURG\nReiseziele\nMercedes-Flotte\nTagestouren\nEuropatouren\nStreckenpreise\nFAQ\nEN\nDE\nFahrer buchen\nOFFIZIELLE ÖSTERREICHISCHE PERSONENBEFÖRDERUNG MIT KONZESSION\nSalzburg & Die Alpen in Mercedes-Luxus erleben\n\nSICHER • KOMFORTABEL • ZUVERLÄ",
+  "errors": [
+    "monitor attached loading"
+  ],
+  "km": 5.3,
+  "locations": true,
+  "resources": [
+    [
+      "http://127.0.0.1:4187/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989",
+      200
+    ]
+  ],
+  "state": "complete",
+  "step": 1,
+  "stripe": "undefined",
+  "viewport": [
+    1440,
+    900,
+    1432
+  ]
+}

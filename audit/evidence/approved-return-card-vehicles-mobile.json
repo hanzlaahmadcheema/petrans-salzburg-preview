@@ -1,0 +1,137 @@
+{
+  "addonViews": [
+    "1",
+    "2",
+    "1",
+    "2"
+  ],
+  "body": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n2\nCHOOSE VEHICLE\nStep 2 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by c",
+  "breakdown": "Base Distance (82 km)€229.60Return incl. stops€229.60Child / Booster Seats (4)FreeSki / Snowboard Gear (2)FreeTolls, Vignette & 20% VATIncludedReturn Discount (5%)-€22.96",
+  "buttonLabel": "Continue",
+  "cardPrices": [
+    [
+      "V_CLASS",
+      "€436.24"
+    ],
+    [
+      "VITO",
+      "€405.08"
+    ],
+    [
+      "E_CLASS",
+      "€389.50"
+    ],
+    [
+      "RENAULT",
+      "€389.50"
+    ],
+    [
+      "SPRINTER",
+      "€545.30"
+    ]
+  ],
+  "confirmation": null,
+  "ctaOverlap": false,
+  "desktop": "€436.24",
+  "displayedRoute": "Salzburg Airport (SZG) → Hallstatt Lahn Terminal",
+  "errors": [
+    "monitor attached loading",
+    [
+      "warn",
+      "cdn.tailwindcss.com should not be used in production. To use Tailwind CSS in production, install it as a PostCSS plugin "
+    ]
+  ],
+  "errorsShown": [],
+  "estimate": "Hallstatt Lahn Terminal • 82 km · about 1h 12m",
+  "expanded": "true",
+  "fieldMatches": [
+    false,
+    false,
+    false,
+    false,
+    false,
+    false,
+    false
+  ],
+  "focused": "",
+  "hours": 8,
+  "href": "/booking.html",
+  "invoice": true,
+  "km": 82,
+  "locations": true,
+  "maxlength": 120,
+  "method": "STRIPE_ONLINE",
+  "mobile": "€436.24",
+  "pickup": "Salzburg Airport (SZG)",
+  "pickupVisible": false,
+  "preferredChannel": "EMAIL_ONLY",
+  "ready": true,
+  "rects": {
+    "chat": {
+      "height": 44,
+      "width": 51,
+      "x": 263.203125,
+      "y": 96.625
+    },
+    "cta": {
+      "height": 48,
+      "width": 126.390625,
+      "x": 238.609375,
+      "y": 783.25
+    },
+    "popup": null,
+    "step": {
+      "height": 16.5,
+      "width": 237.703125,
+      "x": 17,
+      "y": 123.625
+    },
+    "total": {
+      "height": 74.5,
+      "width": 382,
+      "x": 0,
+      "y": 769.5
+    },
+    "whatsapp": {
+      "height": 44,
+      "width": 44,
+      "x": 321,
+      "y": 96.625
+    }
+  },
+  "resources": [
+    [
+      "https://js.stripe.com/v3/",
+      0
+    ],
+    [
+      "http://127.0.0.1:4190/locations.js",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ],
+    [
+      "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      200
+    ]
+  ],
+  "results": "",
+  "returnDateTime": "08 Aug 2027, 10:00 · Return 09 Aug 2027, 10:00",
+  "service": "RETURN",
+  "state": "complete",
+  "step": 2,
+  "stepOverlap": false,
+  "stops": 0,
+  "stripe": "function",
+  "summary": "€436.24",
+  "tour": "hallstatt",
+  "vehicle": "V_CLASS",
+  "viewport": [
+    390,
+    844,
+    382
+  ],
+  "water": "SPARKLING"
+}
