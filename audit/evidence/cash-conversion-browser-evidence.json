@@ -1,0 +1,36 @@
+{
+  "environment": "isolated Vercel branch Preview",
+  "deploymentId": "dpl_ACEDTuL71R7GmardqXD2zqYu8MmX",
+  "commit": "93e65ce932c1e3f852dfc200b0738ef4d4ae818a",
+  "url": "https://petrans-salzburg-preview-pjuhv1pt2-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo, desktop viewport",
+  "testData": "Test User, test@example.com, +43 660 000 0000; Stripe test card ending 9995",
+  "trip": "Salzburg Airport to Hallstatt, V-Class, 82 km, 15 December 2026 11:00",
+  "cardAttempt": {
+    "bookingReference": "PET-202612-008",
+    "displayedTotalEur": 229.6,
+    "visibleError": "Your card has insufficient funds. Try a different card."
+  },
+  "cashSwitch": {
+    "reviewTotalEur": 218.12,
+    "summaryTotalEur": 218.12,
+    "endpoint": "POST /api/stripe/switch-to-cash",
+    "resourceTimingHttpStatus": 200,
+    "confirmationReference": "PET-202612-008",
+    "confirmationTotalEur": 218.12,
+    "confirmationStatus": "PENDING OWNER CONFIRMATION"
+  },
+  "authenticatedStatusReadback": {
+    "endpoint": "GET /api/stripe/payment-intent-status",
+    "httpStatus": 200,
+    "paymentIntentId": "pi_3Umdx4RxJA6ZJT1I13TPRY1u",
+    "intentStatus": "canceled",
+    "bookingPaymentStatus": "UNPAID",
+    "bookingPaymentMethod": "PAY_TO_DRIVER_CASH",
+    "bookingTotalEur": 218.12,
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "mode": "test"
+  },
+  "screenshot": "preview-branch-cash-conversion-same-reference-desktop.webp",
+  "limits": "No Stripe dashboard or direct SQL row readback was collected for this attempt. This desktop pass does not prove mobile or German parity."
+}
