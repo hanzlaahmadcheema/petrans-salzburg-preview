@@ -1,16 +1,22 @@
 # PETRANS owner review drafts
 
-Keep these drafts out of the public site until completed and reviewed. Use [WKO guidance for a registered sole trader](https://www.wko.at/internetrecht/website-impressum-eu) to check which disclosures apply. Confirm legal identity, owner name and spelling, registered office and service address, company register number and court, trade authority, chamber, licensing and applicable trade rules, VAT identification if applicable, media owner and editorial purpose. The owner confirmed the street address on 14 December 2026. Its status as the registered office still needs checking against the register. Have an Austrian adviser check the final German and English text and cancellation/refund process.
+Keep these drafts out of the public site until completed and reviewed. Use [WKO guidance for a registered sole trader](https://www.wko.at/internetrecht/website-impressum-eu) to check which disclosures apply. The owner confirmed the registered business address and Omar Farooq spelling on 14 December 2026. The [public WKO company entry](https://firmen.wko.at/petrans-taxi-und-tour-salzburg-eu/salzburg/25b79c72-b2af-4356-bcae-e031af28cd9e) independently lists the proprietor, office, company register and trade authority below. Confirm VAT identification if applicable, media owner, editorial purpose, chamber and applicable trade rules. Have an Austrian adviser check the final German and English text and cancellation/refund process.
 
 ## Imprint / Impressum
 
 PETRANS Taxi & Tour Salzburg e.U. • Ignaz Harrer Strasse 45/8, 5020 Salzburg, Austria / Österreich
+
+Proprietor / Inhaber: Omar Farooq
+Firmenbuchnummer: FN 691542z • Firmengericht: Landesgericht Salzburg
+GISA-Zahl: 39923059 • Behörde gem. ECG: Magistrat der Stadt Salzburg
 
 Private taxi services, airport and intercity transfers and private day tours.
 Private Taxifahrten, Flughafen- und Städte­transfers sowie private Tagestouren.
 
 Telephone / Telefon & WhatsApp +43 660 1640064
 E-Mail info@petranstaxisalzburg.com
+
+WKO currently lists a taxi trade authorization with one passenger car. The website advertises several vehicle classes. The owner must substantiate whether additional vehicles are operated through licensed partners and approve accurate fleet wording before publication. Do not imply each model is owned or always available.
 
 ## Privacy / Datenschutz
 

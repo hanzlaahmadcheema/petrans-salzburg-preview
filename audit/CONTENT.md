@@ -2,6 +2,10 @@
 
 Workspace line numbers from 14 December. Entries are review candidates, including navigation, code, translations, destinations and repeated templates. A match alone does not prove a false claim. Cards and printable assets are outside booking checkout. The owner confirmed the published street address and authorized removal of the fabricated reviews on 14 December. All three testimonial cards, stars and verification badges were removed on each homepage. Card assets were outside this change. The former AI prompt at website/server.js:906 in the pre-handoff working copy included the street and now uses only Salzburg.
 
+## Official register check • 15 December 2026
+
+The [WKO company entry](https://firmen.wko.at/petrans-taxi-und-tour-salzburg-eu/salzburg/25b79c72-b2af-4356-bcae-e031af28cd9e), viewed in BrowserOS, lists Omar Farooq, PETRANS Taxi & Tour Salzburg e.U., FN 691542z, Landesgericht Salzburg, Ignaz-Harrer-Straße 45/Tür 8, GISA 39923059 and Magistrat der Stadt Salzburg as the ECG authority. Its taxi permit says **one passenger car**. This verifies the registered identity and office; it does not verify the website's five advertised vehicle classes or ownership/availability of specific models. Ask the owner to substantiate partner fleet arrangements and approve precise copy. [Register screenshot](evidence/wko-petrans-register-20261215.webp) · [trade details screenshot](evidence/wko-petrans-trade-permit-20261215.webp).
+
 ## Owner-confirmed street address • original source locations
 
 - website/public/card/petrans_card_design4_back.svg lines 57
