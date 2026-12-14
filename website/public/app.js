@@ -1898,7 +1898,7 @@ function appendInlineFormattedText(container, text) {
         a.className = 'text-gold underline font-semibold hover:text-amber-300';
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = 'WhatsApp Omer Farooq';
+        a.textContent = 'WhatsApp Omar Farooq';
       }
       container.appendChild(a);
       if (trailing) {

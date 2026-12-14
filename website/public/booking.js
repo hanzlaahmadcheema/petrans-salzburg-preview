@@ -1985,9 +1985,9 @@ function renderConfirmationView(booking, overrideTotal = null) {
     }
   }
 
-  const waText = encodeURIComponent(
-    `Hello Omer, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: €${totalAmount.toFixed(2)}.`
-  );
+  const waText = encodeURIComponent(window.PETRANS_I18N?.getLang() === 'de'
+    ? `Hallo Omar, ich habe die Buchungsanfrage ${booking.reference} für ${routeDisplay} gesendet. Fahrzeug: ${window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name}. Gesamtpreis: €${totalAmount.toFixed(2)}.`
+    : `Hello Omar, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: €${totalAmount.toFixed(2)}.`);
   if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 }
 
@@ -2268,7 +2268,7 @@ function appendInlineFormattedText(container, text) {
         a.className = "text-gold underline font-semibold hover:text-amber-300";
         a.target = "_blank";
         a.rel = "noopener noreferrer";
-        a.textContent = "WhatsApp Omer Farooq";
+        a.textContent = "WhatsApp Omar Farooq";
       }
       container.appendChild(a);
       if (trailing) {

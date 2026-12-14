@@ -354,7 +354,7 @@ app.post('/api/bookings', async (req, res) => {
           ? 'Kostenlose Stornierung bis 24 Stunden vor der geplanten Abholzeit.'
           : 'Free cancellation up to 24 hours prior to scheduled pickup time.',
         ownerContact: {
-          name: isDe ? 'Omer Farooq (Geschäftsführer & Fahrer)' : 'Omer Farooq (CEO & Lead Driver)',
+          name: isDe ? 'Omar Farooq (Geschäftsführer & Fahrer)' : 'Omar Farooq (CEO & Lead Driver)',
           phone: '+43 660 1640064',
           whatsapp: 'https://wa.me/436601640064',
           email: 'info@petranstaxisalzburg.com'
@@ -951,7 +951,7 @@ async function executeAiTool(name, args, uiState, context = {}) {
   return { ok: false, error: 'Unknown tool' };
 }
 
-const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead driver: Omer Farooq, location: Salzburg, Austria, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
+const PETRANS_SYSTEM_PROMPT = `You are the 24/7 interactive AI Concierge for PETRANS Taxi & Tour Salzburg — "Safe, Comfortable, Reliable" (owner & lead driver: Omar Farooq, location: Salzburg, Austria, website: petranstaxisalzburg.com, email: info@petranstaxisalzburg.com, phone/WhatsApp: +43 660 1640064).
 Respond concisely, warmly, and clearly in the user's language (English, German, Hindi, or Urdu).
 
 Formatting Rules (CRITICAL - compact chat bubble):
@@ -982,7 +982,7 @@ Key Facts:
 - Airport Pickup: SZG Arrival Hall with digital name board, 60 min free waiting after touchdown. Free child/infant seats & ski gear. Free cancellation 24h prior.
 
 Strict Rules:
-1. NEVER promise custom/arbitrary discounts or coupons (only the official 5% full Round Trip discount and official 5% Cash-to-Driver discount exist). Custom requests must go to Omer Farooq on WhatsApp (+43 660 1640064).`;
+1. NEVER promise custom/arbitrary discounts or coupons (only the official 5% full Round Trip discount and official 5% Cash-to-Driver discount exist). Custom requests must go to Omar Farooq on WhatsApp (+43 660 1640064).`;
 
 async function getFallbackChatReply(rawMessage, text, lang, history) {
   const pax = getRequestedPassengerCount([...history.filter(m => m?.role === 'user').map(m => String(m.content || '')), text]);
@@ -1076,7 +1076,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
     if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
       return { reply: 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.' };
     }
-    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omer Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain.' };
+    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omar Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain.' };
   }
 
   // Vehicle explicitly chosen -> move forward to trip details & contact
@@ -1151,7 +1151,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
     return { reply: 'Infant seats, child booster seats, and all ski/snowboard equipment are transported 100% FREE of charge in our Mercedes V-Class and Vito fleet.' };
   }
   if (text.includes('cancel') || text.includes('refund')) {
-    return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omer Farooq is reachable on WhatsApp: https://wa.me/436601640064' };
+    return { reply: 'We offer free cancellation up to 24 hours before your scheduled pickup. For custom adjustments, Omar Farooq is reachable on WhatsApp: https://wa.me/436601640064' };
   }
   return {
     reply: 'Welcome to PETRANS Salzburg! I can help you choose a Mercedes, explore fares and open the booking form. What would you like to book today?',
@@ -1168,7 +1168,7 @@ app.post('/api/chat', async (req, res) => {
   if (!checkChatRateLimit(clientIp)) {
     return res.status(429).json({
       success: false,
-      reply: 'Too many requests. Please wait a moment or contact Omer Farooq directly on WhatsApp (+43 660 1640064).',
+      reply: 'Too many requests. Please wait a moment or contact Omar Farooq directly on WhatsApp (+43 660 1640064).',
       hotline: '+43 660 1640064',
       whatsapp: 'https://wa.me/436601640064'
     });
@@ -1192,8 +1192,8 @@ app.post('/api/chat', async (req, res) => {
       : 'Please enter contact details only on the booking form. No request has been sent.';
   } else if ((text.includes('discount') && !text.includes('cash')) || text.includes('cheaper') || text.includes('deal') || text.includes('bargain') || (text.includes('rabatt') && !text.includes('bar')) || text.includes('billiger')) {
     reply = lang === 'de'
-      ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omer Farooq per WhatsApp (+43 660 1640064).'
-      : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omer Farooq on WhatsApp (+43 660 1640064).';
+      ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omar Farooq per WhatsApp (+43 660 1640064).'
+      : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omar Farooq on WhatsApp (+43 660 1640064).';
   } else if (process.env.GROQ_API_KEY && cleanMessage) {
     try {
       const safeHistory = Array.isArray(history)
