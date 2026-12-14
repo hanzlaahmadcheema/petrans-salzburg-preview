@@ -1,0 +1,14 @@
+{
+  "environment": "isolated Vercel branch Preview",
+  "deployment": "dpl_8r3SJXhQ2C2Y3f9afyqLV497saSc",
+  "commit": "ea9d524",
+  "page": "/de/booking.html",
+  "browser": "BrowserOS top-level desktop tab",
+  "scenario": "Fake cash booking, Salzburg Airport to Hallstatt, V-Class, 2026-12-17 11:00",
+  "bookingRequestHttpStatus": 201,
+  "bookingReference": "PET-202612-010",
+  "whatsAppTarget": "436601640064",
+  "whatsAppPrefill": "Hallo Omar, ich habe die Buchungsanfrage PET-202612-010 für Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal gesendet. Fahrzeug: Mercedes-Benz V-Class. Gesamtpreis: €218.12.",
+  "browserObservation": "Confirmation link was inspected but not clicked; no WhatsApp message was sent.",
+  "limits": "This verifies the deployed copy and link target, not delivery, owner notification or mobile presentation. No console trace was captured."
+}
