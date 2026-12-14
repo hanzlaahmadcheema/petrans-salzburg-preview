@@ -1907,16 +1907,23 @@ async function submitBooking() {
     const key = 'request:' + Array.from(new Uint8Array(digest)).join('.');
     payload.requestId = sessionStorage.getItem(key) || crypto.randomUUID();
     sessionStorage.setItem(key, payload.requestId);
-    const response = await fetch('/api/bookings', {
+    const switchToCash = !card && Boolean(stripePaymentBookingRef);
+    if (switchToCash) payload.bookingReference = stripePaymentBookingRef;
+    const response = await fetch(switchToCash ? '/api/stripe/switch-to-cash' : '/api/bookings', {
       method:'POST', signal:AbortSignal.timeout(25000),
-      headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)
+      headers:{'Content-Type':'application/json', ...(switchToCash ? {'X-Booking-Token':sessionStorage.getItem('payment:' + stripePaymentBookingRef) || ''} : {})},
+      body:JSON.stringify(payload)
     });
     const data = await response.json();
     if (!response.ok || !data.booking || data.booking.pricing.grossTotal !== quote.grossTotal) {
-      bookingError(localText('Could not verify the booking. Check your trip details and price before retrying.',
-        'Buchung konnte nicht geprüft werden. Bitte prüfen Sie Fahrtdaten und Preis.'));
+      bookingError(switchToCash ? localText(
+        'Could not safely switch this card booking to cash. Check the payment status before trying again or contact PETRANS.',
+        'Diese Kartenzahlung konnte nicht sicher auf Barzahlung umgestellt werden. Bitte prüfen Sie den Zahlungsstatus oder kontaktieren Sie PETRANS.')
+        : localText('Could not verify the booking. Check your trip details and price before retrying.',
+          'Buchung konnte nicht geprüft werden. Bitte prüfen Sie Fahrtdaten und Preis.'));
       return;
     }
+    if (switchToCash) stripePaymentBookingRef = null;
     if (card) {
       if (data.booking.paymentStatus === 'PENDING_ONLINE_PAYMENT') {
         await initEmbeddedStripePayment(data.booking, quote.grossTotal, cfg);

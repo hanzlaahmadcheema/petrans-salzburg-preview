@@ -295,6 +295,43 @@ test('booking and payment guards with signed local fixtures', async t => {
   delete process.env.VERCEL_ENV;
   const stripe = require('stripe')(process.env.STRIPE_SECRET_KEY);
   const card = (await (await post('/api/bookings',{...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000})).json()).booking;
+  const cashSwitchCard = (await (await post('/api/bookings',{
+    ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+  })).json()).booking;
+  const cashSwitchRecord = await records.find(cashSwitchCard.reference);
+  assert.equal(await records.update(cashSwitchRecord,{stripePaymentIntentId:'pi_fixture_cash'}),true);
+  const stripeModule = require.cache[require.resolve('stripe')];
+  const realStripeExport = stripeModule.exports;
+  let cancelCount = 0;
+  stripeModule.exports = () => ({paymentIntents:{
+    retrieve:async () => ({id:'pi_fixture_cash',currency:'eur',amount:21000,livemode:false,
+      metadata:{bookingReference:cashSwitchCard.reference},status:'requires_payment_method'}),
+    cancel:async () => { cancelCount++; return {status:'canceled'}; }
+  }});
+  try {
+    const switchBody = {...booking,paymentMethod:'PAY_TO_DRIVER_CASH',expectedCents:19950,
+      bookingReference:cashSwitchCard.reference};
+    const switchRoute = '/api/stripe/switch-to-cash';
+    assert.equal((await post(switchRoute,switchBody)).status,404);
+    assert.equal((await post(switchRoute,{...switchBody,expectedCents:1},
+      {'X-Booking-Token':cashSwitchCard.id})).status,422);
+    assert.equal((await post(switchRoute,{...switchBody,specialRequests:'Changed trip'},
+      {'X-Booking-Token':cashSwitchCard.id})).status,409);
+    assert.equal(cancelCount,0);
+    const switched = await post(switchRoute,switchBody,{'X-Booking-Token':cashSwitchCard.id});
+    assert.equal(switched.status,200);
+    const switchedBooking = (await switched.json()).booking;
+    assert.equal(switchedBooking.reference,cashSwitchCard.reference);
+    assert.equal(switchedBooking.pricing.grossTotal,199.50);
+    assert.equal(switchedBooking.paymentMethod,'PAY_TO_DRIVER_CASH');
+    assert.equal(switchedBooking.paymentStatus,'UNPAID');
+    assert.equal(cancelCount,1);
+    assert.equal((await post(switchRoute,switchBody,{'X-Booking-Token':cashSwitchCard.id})).status,200);
+    assert.equal(cancelCount,1);
+    assert.equal((await records.find(cashSwitchCard.reference)).notification.status,'NOT_SENT');
+  } finally {
+    stripeModule.exports = realStripeExport;
+  }
   const params = {bookingReference:card.reference, expectedCents:1};
   const create = '/api/stripe/create-payment-intent';
   assert.equal((await post(create,params)).status,404);
@@ -339,7 +376,7 @@ test('booking and payment guards with signed local fixtures', async t => {
   assert.equal(paid.status,'PENDING_OWNER_CONFIRMATION');
   assert.equal((await send(event)).status,200);
   assert.deepEqual(await records.find(card.reference),paid);
-  assert.equal(require('../notifications').loadOutbox().length,2);
+  assert.equal(require('../notifications').loadOutbox().length,3);
   await t.test('fresh process restores bookings and refuses production file fallback', () => {
     const {execFileSync} = require('node:child_process');
     const storePath = require.resolve('../booking-store');
@@ -353,7 +390,7 @@ test('booking and payment guards with signed local fixtures', async t => {
         assert.equal(paid.paymentStatus, 'PAID_TEST_MODE');
         assert.equal(paid.status, 'PENDING_OWNER_CONFIRMATION');
         const rows = await records.list();
-        assert.equal(rows.length, 2);
+        assert.equal(rows.length, 3);
         const month = new Intl.DateTimeFormat('sv-SE', {
           timeZone:'Europe/Vienna',year:'numeric',month:'2-digit'
         }).format(new Date()).replace('-', '');

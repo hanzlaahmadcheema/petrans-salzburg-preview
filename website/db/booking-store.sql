@@ -78,7 +78,7 @@ create function public.petrans_update_booking(previous jsonb, changes jsonb) ret
 language plpgsql security invoker set search_path = '' as $$
 begin
   if jsonb_typeof(changes) is distinct from 'object' or
-     changes - array['notification','stripePaymentIntentId','paymentStatus'] <> '{}'::jsonb then
+     changes - array['notification','stripePaymentIntentId','paymentStatus','paymentMethod','pricing'] <> '{}'::jsonb then
     raise exception 'Invalid booking update';
   end if;
   update petrans.bookings set record = record || changes

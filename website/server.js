@@ -42,6 +42,8 @@ app.use('/api', (req, res, next) => {
   if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
   if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent'].includes(req.path)
       && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
+  if (req.method === 'POST' && req.path === '/stripe/switch-to-cash'
+      && !checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
   if (req.method === 'POST' && req.path === '/locations/search'
       && !checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
   next();
@@ -180,7 +182,7 @@ app.post('/api/quote', (req, res) => {
 });
 
 // Only POST /api/bookings may create records, after validation and explicit checkout.
-async function createBookingRecord(data, schedule) {
+async function createBookingRecord(data, schedule, dryRun = false) {
   const passengers = parseInt(data.passengerCount) || 1;
   const luggage = parseInt(data.largeLuggageCount) || 0;
   const vehicleCategory = data.vehicleCategory || 'V_CLASS';
@@ -288,6 +290,7 @@ async function createBookingRecord(data, schedule) {
     pricing: quote
   };
 
+  if (dryRun) return {newBooking};
   const stored = await records.insert(newBooking, data.requestId);
   if (stored.id !== newBooking.id) {
     const generated = ['id','reference','createdAt','status','paymentStatus'];
@@ -410,6 +413,50 @@ function hasBookingToken(booking, token) {
   return typeof token === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token)
     && booking?.id === token;
 }
+
+app.post('/api/stripe/switch-to-cash', async (req, res) => {
+  try {
+    const data = req.body;
+    if (data?.paymentMethod !== 'PAY_TO_DRIVER_CASH') return res.sendStatus(422);
+    const booking = await records.find(data?.bookingReference);
+    if (!hasBookingToken(booking, req.get('X-Booking-Token'))) return res.sendStatus(404);
+    const schedule = await validateRequest(data);
+    const {newBooking: candidate} = await createBookingRecord(data, schedule, true);
+    const ignored = new Set(['id','reference','createdAt','status','paymentStatus','paymentMethod','pricing']);
+    if (Object.keys(candidate).some(key => !ignored.has(key) && !isDeepStrictEqual(candidate[key], booking[key])) ||
+        data.expectedCents !== Math.round(candidate.pricing.grossTotal * 100)) return res.sendStatus(409);
+    if (booking.paymentMethod === 'PAY_TO_DRIVER_CASH' && booking.paymentStatus === 'UNPAID') {
+      if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
+        await dispatchBookingNotifications(booking);
+      }
+      const {notification, requestId, ...publicBooking} = booking;
+      return res.json({success:true, booking:publicBooking});
+    }
+    if (booking.paymentMethod !== 'STRIPE_ONLINE' || booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT' ||
+        !booking.stripePaymentIntentId || !cardAvailable()) return res.sendStatus(409);
+    const stripe = getStripeClient();
+    const intent = await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId);
+    if (intent.id !== booking.stripePaymentIntentId || intent.currency !== 'eur' ||
+        intent.amount !== Math.round(booking.pricing.grossTotal * 100) ||
+        intent.metadata?.bookingReference !== booking.reference ||
+        intent.livemode !== (getStripeMode() === 'live')) return res.sendStatus(409);
+    if (intent.status !== 'canceled') {
+      if (!['requires_payment_method','requires_confirmation','requires_action'].includes(intent.status)) return res.sendStatus(409);
+      const canceled = await stripe.paymentIntents.cancel(intent.id, {cancellation_reason:'requested_by_customer'},
+        {idempotencyKey:'petrans-cash-' + booking.id});
+      if (canceled.status !== 'canceled') return res.sendStatus(409);
+    }
+    const changes = {paymentMethod:'PAY_TO_DRIVER_CASH', paymentStatus:'UNPAID', pricing:candidate.pricing};
+    if (!await records.update(booking, changes)) return res.sendStatus(409);
+    const converted = {...booking, ...changes};
+    await dispatchBookingNotifications(converted);
+    const {notification, requestId, ...publicBooking} = converted;
+    res.json({success:true, booking:publicBooking});
+  } catch (err) {
+    res.status(err.statusCode === 422 ? 422 : 503).json({success:false,
+      error:'Could not safely change payment method. Check payment status before retrying.'});
+  }
+});
 
 app.post('/api/stripe/create-payment-intent', async (req, res) => {
   if (!cardAvailable()) return res.sendStatus(503);
