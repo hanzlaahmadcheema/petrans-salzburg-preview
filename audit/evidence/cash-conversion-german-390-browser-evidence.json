@@ -1,0 +1,35 @@
+{
+  "environment": "isolated Vercel branch Preview",
+  "deployment": "dpl_ACEDTuL71R7GmardqXD2zqYu8MmX",
+  "page": "/de/booking.html",
+  "viewport": "390x844 CSS frame inside BrowserOS tab; inner document 386x840 after frame border",
+  "route": "Salzburg Airport to Hallstatt, 82 km, V-Class, four passengers, 2026-12-16 11:00",
+  "testData": "Test User, test@example.com, fake international phone, flight TEST123",
+  "card": "Stripe test card ending 9995",
+  "observations": {
+    "vehicleCardCashEur": 218.12,
+    "cardReviewAndStickyEur": 229.60,
+    "declineMessage": "Das Guthaben auf Ihrer Karte ist nicht ausreichend. Versuchen Sie es mit einer anderen Karte.",
+    "cashReviewAndStickyEur": 218.12,
+    "confirmationReference": "PET-202612-009",
+    "confirmationEur": 218.12,
+    "confirmationStatus": "BESTÄTIGUNG DURCH DEN INHABER AUSSTEHEND",
+    "networkResourceTiming": [
+      { "path": "/api/stripe/config", "httpStatus": 200 },
+      { "path": "/api/bookings", "httpStatus": 201 },
+      { "path": "/api/stripe/create-payment-intent", "httpStatus": 200 },
+      { "path": "/api/stripe/switch-to-cash", "httpStatus": 200 }
+    ],
+    "authenticatedStatusReadback": {
+      "httpStatus": 200,
+      "paymentIntentId": "pi_3Ume2KRxJA6ZJT1I1CWl4vLL",
+      "paymentIntentStatus": "canceled",
+      "mode": "test",
+      "bookingReference": "PET-202612-009",
+      "paymentMethod": "PAY_TO_DRIVER_CASH",
+      "paymentStatus": "UNPAID",
+      "bookingTotalEur": 218.12
+    }
+  },
+  "limits": "CSS viewport test, not a native phone. No separate Stripe dashboard or database row readback. BrowserOS console errors were not captured for this pass."
+}
