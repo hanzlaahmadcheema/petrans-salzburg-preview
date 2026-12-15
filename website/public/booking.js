@@ -203,11 +203,21 @@ window.appState = appState;
 // Initialize Application
 document.addEventListener('DOMContentLoaded', () => {
   initDateDefaults();
-  restoreBookingDraft();
+  const restoredDraft = restoreBookingDraft();
   restoreSessionState();
   setupBookingEventListeners();
   setupCustomLocationFields();
   hydrateBookingFromUrl();
+  const expiredDraftDate = normalizeDraftDates(restoredDraft);
+  updateAllSummaries();
+  if (expiredDraftDate) {
+    const error = document.getElementById('step1-error');
+    const errorText = document.getElementById('step1-error-text');
+    if (error && errorText) {
+      errorText.textContent = window.PETRANS_I18N?.t('expiredDraftDate') || 'Your saved pickup or return time has passed. Choose a new future date and time before continuing.';
+      error.classList.remove('hidden');
+    }
+  }
   checkCapacityWarning();
   initSpotlightCards();
   checkAndApplySavedCustomer();
@@ -228,7 +238,11 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('step1-return-date').value = appState.returnDate;
   document.getElementById('step1-return-time').value = appState.returnTime;
   for (const [id, key] of [['step1-return-date','returnDate'],['step1-return-time','returnTime']]) {
-    document.getElementById(id).addEventListener('change', e => { appState[key] = e.target.value; updateAllSummaries(); });
+    document.getElementById(id).addEventListener('change', e => {
+      appState[key] = e.target.value;
+      document.getElementById('step1-error')?.classList.add('hidden');
+      updateAllSummaries();
+    });
   }
   document.querySelector('.service-opt-btn[data-val="' + appState.serviceType + '"]')?.click();
   document.querySelector('input[name="payment-method"][value="' + appState.paymentMethod + '"]')?.click();
@@ -256,6 +270,39 @@ function initDateDefaults() {
   }
 }
 
+function normalizeDraftDates(restoredDraft) {
+  const pickupInput = document.getElementById('step1-date');
+  const returnInput = document.getElementById('step1-return-date');
+  const now = viennaNow();
+  const today = now.slice(0, 10);
+  let expired = false;
+
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(appState.pickupDate) || !Number.isFinite(Date.parse(appState.pickupDate + 'T00:00:00Z'))) {
+    appState.pickupDate = today;
+  } else if (restoredDraft) {
+    const pickupAt = appState.pickupTime ? ViennaTime.toUtc(appState.pickupDate + 'T' + appState.pickupTime + ':00') : null;
+    if (appState.pickupDate < today || (pickupAt && Date.parse(pickupAt) <= Date.now())) expired = true;
+    if (appState.pickupDate < today) appState.pickupDate = today;
+  }
+
+  if (!appState.returnDate || !/^\d{4}-\d{2}-\d{2}$/.test(appState.returnDate) || !Number.isFinite(Date.parse(appState.returnDate + 'T00:00:00Z'))) {
+    appState.returnDate = appState.pickupDate;
+  } else if (appState.returnDate < appState.pickupDate) {
+    appState.returnDate = appState.pickupDate;
+    if (restoredDraft) expired = true;
+  }
+
+  if (pickupInput) {
+    pickupInput.min = today;
+    pickupInput.value = appState.pickupDate;
+  }
+  if (returnInput) {
+    returnInput.min = appState.pickupDate;
+    returnInput.value = appState.returnDate;
+  }
+  return expired;
+}
+
 // Session State Restoration
 function restoreSessionState() {
   try {
@@ -270,7 +317,6 @@ function restoreSessionState() {
         if (parsed.largeLuggageCount !== undefined) appState.largeLuggageCount = parsed.largeLuggageCount;
         if (parsed.pickupAddress) appState.pickupAddress = parsed.pickupAddress;
         if (parsed.dropoffAddress) appState.dropoffAddress = parsed.dropoffAddress;
-        if (parsed.distanceKm) appState.distanceKm = parsed.distanceKm;
         if (parsed.serviceType) appState.serviceType = parsed.serviceType;
       }
     }
@@ -598,12 +644,14 @@ function setupBookingEventListeners() {
   if (step1Date) {
     step1Date.addEventListener('change', (e) => {
       appState.pickupDate = e.target.value;
+      document.getElementById('step1-error')?.classList.add('hidden');
       updateAllSummaries();
     });
   }
   if (step1Time) {
     step1Time.addEventListener('change', (e) => {
       appState.pickupTime = e.target.value;
+      document.getElementById('step1-error')?.classList.add('hidden');
       updateAllSummaries();
     });
   }
@@ -1305,12 +1353,12 @@ function saveBookingDraft() {
 function restoreBookingDraft() {
   try {
     const raw = localStorage.getItem('petrans-booking-draft');
-    if (!raw) return;
+    if (!raw) return false;
     const saved = JSON.parse(raw);
-    if (!saved || typeof saved !== 'object') return;
+    if (!saved || typeof saved !== 'object') return false;
     const customer = {...appState.customer, commChannel:saved.customer?.commChannel || 'WHATSAPP_EMAIL',
       isCompanyInvoice: saved.customer?.isCompanyInvoice === true};
-    Object.assign(appState, saved, { customer, currentStep: 1, routeReady:false, routeGeom:null, currentQuote:null,
+    Object.assign(appState, saved, { customer, currentStep: 1, routeReady:false, routeGeom:null, distanceKm:0, durationText:'', currentQuote:null,
       savedCityHours: saved.tourKey === 'salzburg-city' ? saved.tourHours : null });
     const pIn = document.getElementById('step1-pickup');
     const dIn = document.getElementById('step1-dropoff');
@@ -1327,7 +1375,8 @@ function restoreBookingDraft() {
     if (lugEl) lugEl.textContent = appState.largeLuggageCount;
     if (cabEl) cabEl.textContent = appState.cabinBagsCount;
     syncVehicleCardSelection();
-  } catch (e) {}
+    return true;
+  } catch (e) { return false; }
 }
 
 function setupCustomLocationFields() {
