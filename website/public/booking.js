@@ -547,6 +547,13 @@ function localText(en, de) {
   return document.documentElement.lang.startsWith('de') ? de : en;
 }
 
+function formatEuro(amount) {
+  const value = Number(amount);
+  if (!Number.isFinite(value)) return '—';
+  const locale = localText('en-IE', 'de-AT');
+  return new Intl.NumberFormat(locale, {style:'currency', currency:'EUR'}).format(value);
+}
+
 function getVehicleCapacityError(category) {
   const vehicle = VEHICLE_META[category];
   if (!vehicle) return localText('Choose an available vehicle.', 'Bitte wählen Sie ein verfügbares Fahrzeug.');
@@ -1566,13 +1573,13 @@ function buildBreakdownHtml(quote) {
   const baseLabel = appState.serviceType === 'TOUR'
     ? tourLabel(appState.tourKey, appState.tourHours)
     : (t ? t('baseDistance', appState.distanceKm) : `Base Distance (${appState.distanceKm} km)`);
-  lines.push(`<div class="flex justify-between"><span>${baseLabel}</span><span class="font-mono text-snow">€${quote.baseFare.toFixed(2)}</span></div>`);
+  lines.push(`<div class="flex justify-between"><span>${baseLabel}</span><span class="font-mono text-snow">${formatEuro(quote.baseFare)}</span></div>`);
   if (appState.serviceType !== 'TOUR' && appState.intermediateStops > 0) {
-    lines.push(`<div class="flex justify-between"><span>${t ? t('stopsLabel', appState.intermediateStops) : `Intermediate Stops (${appState.intermediateStops})`}</span><span class="font-mono text-snow">€${quote.stopsFee.toFixed(2)}</span></div>`);
+    lines.push(`<div class="flex justify-between"><span>${t ? t('stopsLabel', appState.intermediateStops) : `Intermediate Stops (${appState.intermediateStops})`}</span><span class="font-mono text-snow">${formatEuro(quote.stopsFee)}</span></div>`);
   }
   if (appState.serviceType === 'RETURN') {
     const label = localText('Return distance fare', 'Rückfahrt ohne zusätzliche Stopps');
-    lines.push('<div class="flex justify-between"><span>' + label + '</span><span>€' + quote.baseFare.toFixed(2) + '</span></div>');
+    lines.push('<div class="flex justify-between"><span>' + label + '</span><span>' + formatEuro(quote.baseFare) + '</span></div>');
   }
   const seatCount = (appState.childSeats.baby || 0) + (appState.childSeats.child || 0) + (appState.childSeats.booster || 0);
   if (seatCount > 0) {
@@ -1588,7 +1595,7 @@ function buildBreakdownHtml(quote) {
       : appState.paymentMethod === 'PAY_TO_DRIVER_CASH'
       ? (t ? t('cashDiscLabel') : 'Cash Payment Discount (5%)')
       : (t ? t('returnDiscLabel') : 'Return Discount (5%)');
-    lines.push(`<div class="flex justify-between text-emerald-400 font-semibold"><span>${discLabel}</span><span class="font-mono">-€${quote.discountAmount.toFixed(2)}</span></div>`);
+    lines.push(`<div class="flex justify-between text-emerald-400 font-semibold"><span>${discLabel}</span><span class="font-mono">-${formatEuro(quote.discountAmount)}</span></div>`);
   }
   return lines.join('');
 }
@@ -1620,7 +1627,7 @@ function updateAllSummaries() {
       formatFixedDateTime(appState.returnDate, appState.returnTime) : '');
   const paxDisplay = `${appState.passengerCount} ${t ? t('paxWord') : 'Passengers'} • ${appState.largeLuggageCount} ${t ? t('largeWord') : 'Large'} • ${appState.cabinBagsCount} ${t ? t('cabinWord') : 'Cabin'}`;
   const breakdownHtml = quote ? buildBreakdownHtml(quote) : '';
-  const totalStr = quote ? `€${quote.grossTotal.toFixed(2)}` : '—';
+  const totalStr = quote ? formatEuro(quote.grossTotal) : '—';
 
   // Step 1 Mini-Estimate
   const estLine = document.getElementById('step1-estimate-line');
@@ -1647,7 +1654,7 @@ function updateAllSummaries() {
       appState.tourHours,
       appState.paymentMethod
     );
-    el.textContent = vQuote ? `€${vQuote.grossTotal.toFixed(2)}` : '—';
+    el.textContent = vQuote ? formatEuro(vQuote.grossTotal) : '—';
   });
 
   // Desktop Sticky Summary
@@ -1843,10 +1850,10 @@ async function initEmbeddedStripePayment(booking, grossTotal, cfg) {
   const mobStickyBtn = document.getElementById('mobile-sticky-btn-label')?.closest('button');
 
   if (errBox) errBox.classList.add('hidden');
-  if (badge) badge.textContent = `€${Number(grossTotal).toFixed(2)}`;
+  if (badge) badge.textContent = formatEuro(grossTotal);
   if (confirmBtnText) {
     const i18n = window.PETRANS_I18N;
-    confirmBtnText.textContent = (i18n && i18n.t('stripePayBtn', Number(grossTotal).toFixed(2))) || `Pay €${Number(grossTotal).toFixed(2)} & Confirm`;
+    confirmBtnText.textContent = (i18n && i18n.t('stripePayBtn', formatEuro(grossTotal))) || localText(`${formatEuro(grossTotal)} & Confirm`, `${formatEuro(grossTotal)} bezahlen & buchen`);
   }
 
   sessionStorage.setItem('payment:' + bookingRef, booking.id);
@@ -2145,7 +2152,7 @@ function renderConfirmationView(booking, overrideTotal = null) {
     }
   }
   if (confVehicle) confVehicle.textContent = window.PETRANS_I18N?.getLang() === 'de' ? window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name : meta.name;
-  if (confTotal) confTotal.textContent = `€${totalAmount.toFixed(2)}`;
+  if (confTotal) confTotal.textContent = formatEuro(totalAmount);
 
   if (confPayRow && confPayBadge) {
     if (booking.paymentStatus === 'PAID' || booking.paymentStatus === 'PAID_TEST_MODE') {
@@ -2160,8 +2167,8 @@ function renderConfirmationView(booking, overrideTotal = null) {
   }
 
   const waText = encodeURIComponent(window.PETRANS_I18N?.getLang() === 'de'
-    ? `Hallo Omar, ich habe die Buchungsanfrage ${booking.reference} für ${routeDisplay} gesendet. Fahrzeug: ${window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name}. Gesamtpreis: €${totalAmount.toFixed(2)}.`
-    : `Hello Omar, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: €${totalAmount.toFixed(2)}.`);
+    ? `Hallo Omar, ich habe die Buchungsanfrage ${booking.reference} für ${routeDisplay} gesendet. Fahrzeug: ${window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name}. Gesamtpreis: ${formatEuro(totalAmount)}.`
+    : `Hello Omar, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: ${formatEuro(totalAmount)}.`);
   if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 }
 
