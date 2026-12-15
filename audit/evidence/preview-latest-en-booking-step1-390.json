@@ -1,0 +1,11 @@
+{
+  "environment":"isolated Vercel branch Preview",
+  "deployment":"dpl_H1DEB4i5rh4TecJEV4cG1QZET91t",
+  "commit":"68be8cc0804ef051d7dd78b8f78a869c7f88417a",
+  "url":"https://petrans-salzburg-preview-oy9p7j0tn-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport":"390x844 CSS iframe; inner document 386x840 after 2px border",
+  "step":"1, prefilled airport to Hallstatt route, 82 km; no submission",
+  "observed":{"stickyEstimateEur":218.12,"continueButtonBounds":[235,779,126,48],"stickyEstimateBounds":[17,779,102,48],"documentScrollWidth":378,"viewportWidth":386,"horizontalOverflow":false},
+  "screenshot":"preview-latest-en-booking-step1-390.webp",
+  "limits":"CSS viewport in BrowserOS desktop, not a native device. This checks initial English step only, not keyboard, dynamic validation or other wizard steps."
+}
