@@ -428,6 +428,10 @@ Local BrowserOS 390×844. Calculator removal and restoration were controlled pag
 
 ## Isolated branch Preview, commit 227b940
 
+## Latest deployment • commit 1a9788b
+
+- At BrowserOS 390×844 CSS, the four-passenger E-Class attempt was rejected and V-Class remained selected at €218.12 cash. The step-2 screenshot also shows current V-Class, Vito, E-Class, Renault and Sprinter fares; the additional Sprinter fare is outside the four approved rates. [Screenshot](evidence/preview-latest-en-capacity-blocked-390.webp) · [trace, expected values and console errors](evidence/preview-latest-en-capacity-blocked-390.json). The console exposed a `ResizeObserver` null-element TypeError at `booking.js:2219` and the Tailwind CDN production warning. This result is for READY deployment `dpl_8ywnfeX1cwRvunZL5DUxj7yKNgwu`, not the older deployment evidence above.
+
 - [E-Class capacity rejected for four passengers](evidence/preview-branch-capacity-eclass-rejected-desktop.webp): V-Class stayed selected at €218.12 cash. The [previous Preview](evidence/preview-branch-capacity-eclass-4pax-desktop.webp) selected the E-Class despite its warning. Both were BrowserOS desktop checks.
 - [Empty contact validation](evidence/preview-branch-empty-validation-desktop.webp): the step-3 submit was stopped before any booking request.
 - [Stripe Payment Element](evidence/preview-branch-stripe-4242-form-desktop.webp) and [test payment confirmation](evidence/preview-branch-stripe-4242-confirmation-desktop.webp): BrowserOS used fake contact data and card 4242. The confirmation showed PET-202612-005, €229.60 paid in Stripe test mode, and pending owner confirmation. PaymentIntent `pi_3UmdPPRxJA6ZJT1I0KSK706e` appeared in the succeeded redirect. No provider dashboard readback was obtained for this Preview attempt.

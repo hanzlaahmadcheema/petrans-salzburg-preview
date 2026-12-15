@@ -1,0 +1,36 @@
+{
+  "environment": "Vercel Preview deployment",
+  "deploymentId": "dpl_8ywnfeX1cwRvunZL5DUxj7yKNgwu",
+  "commit": "1a9788b1d6b281d784c7e67dda08ead4c4aca81a",
+  "url": "https://petrans-salzburg-preview-gi1ydexrq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px in a 390px iframe (inner page width 386px due 2px border)",
+  "capturedAt": "2026-12-15",
+  "test": {
+    "route": "Salzburg Airport to Hallstatt Lahn Terminal",
+    "routeDistanceKm": 82,
+    "passengers": 4,
+    "flightNumber": "TEST123",
+    "payment": "Cash to Driver",
+    "vehicleAttempted": "Mercedes-Benz E-Class",
+    "expectedBehavior": "Block a 4-passenger request because E-Class capacity is 3; preserve an eligible selection and its existing fare.",
+    "observed": "E-Class click did not change selection or fare. V-Class remained selected at €218.12 cash. A visible warning says E-Class fits up to 3 passengers and asks the user to choose another vehicle or reduce quantity.",
+    "result": "PASS"
+  },
+  "visiblePreviewVehicleOptions": {
+    "V-Class": "€218.12 cash",
+    "Vito": "€202.54 cash",
+    "E-Class": "€194.75 cash (ineligible at 4 passengers)",
+    "Renault": "€194.75 cash",
+    "Sprinter": "€272.65 cash; €3.50/km, outside the approved four-vehicle pricing rules"
+  },
+  "console": [
+    "TypeError at booking.js:2219:54: Cannot read properties of null (reading 'style') in ResizeObserver callback",
+    "Production warning: cdn.tailwindcss.com should not be used in production"
+  ],
+  "network": "No failed network request was observed for the reproduced TypeError; it is a client-side exception.",
+  "screenshot": "preview-latest-en-capacity-blocked-390.webp",
+  "screenshotSha256": "ab5fe4989c1c109da59011c770c4aa0122b6d762d1b8fede58f792ba54ce2fd3",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false
+}

@@ -1,8 +1,14 @@
-# PETRANS launch audit • 14 December 2026
+# PETRANS launch audit • 15 December 2026
 
 ## 1. Verdict
 
 **NO-GO.** The supplied Vercel alias remains an old build; its observed German Hallstatt review showed €45 for 5.5 km. The isolated branch Preview now serves the repaired address search and capacity guard, and BrowserOS completed one Stripe 4242 test payment there for €229.60 plus a German 390 px declined-card-to-cash recovery. The full deployed Stripe protocol, remaining 390×844 scenarios, legal disclosures and architecture requirements remain open. Production has not been published.
+
+### Latest BrowserOS pass • Vercel Preview commit 1a9788b
+
+Vercel reports deployment `dpl_8ywnfeX1cwRvunZL5DUxj7yKNgwu` READY at `https://petrans-salzburg-preview-gi1ydexrq-hanzla-ahmads-projects.vercel.app/`. At 390×844 CSS, Airport–Hallstatt (82 km) cash cards showed V-Class €218.12, Vito €202.54, E-Class €194.75, and Renault €194.75; independently, 5% off each approved per-km fare gives those exact cents. Four passengers attempting E-Class left V-Class selected at €218.12 with a visible 3-passenger capacity warning. The fifth Sprinter option remains outside the supplied four-vehicle pricing rules and needs an owner decision; its current displayed cash price is €272.65. [Screenshot](evidence/preview-latest-en-capacity-blocked-390.webp) · [BrowserOS trace](evidence/preview-latest-en-capacity-blocked-390.json).
+
+The latest build also reproduces a client-side `TypeError` at `booking.js:2219` in the `ResizeObserver` callback because `mobile-sticky-header` can be absent when the observer fires. It did not prevent the vehicle cards from rendering in this browser run, but it is an avoidable production console error. A null guard is being applied locally; Preview retest is required before closing this finding. The same console capture includes a production warning for loading Tailwind from its CDN. No booking or payment was submitted.
 
 ## Added architecture requirements
 

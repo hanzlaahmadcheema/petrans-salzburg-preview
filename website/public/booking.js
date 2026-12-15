@@ -2216,7 +2216,8 @@ function setupFloatingBarAndDrawer() {
     phone.addEventListener('change', positionHelp);
     compact.addEventListener('change', positionHelp);
     new ResizeObserver(() => {
-      document.getElementById('mobile-sticky-header').style.top = header.offsetHeight + 'px';
+      const mobileStickyHeader = document.getElementById('mobile-sticky-header');
+      if (mobileStickyHeader) mobileStickyHeader.style.top = header.offsetHeight + 'px';
     }).observe(header);
 
     const showChat = open => {
