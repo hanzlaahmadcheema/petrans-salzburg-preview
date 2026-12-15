@@ -543,6 +543,24 @@ app.get('/api/flight-status', (req, res) => {
   res.status(503).json({success:false, error:'Live flight status unavailable. Please contact dispatch.'});
 });
 
+async function fetchPhotonWithTransientRetry(url) {
+  const deadline = Date.now() + 8000;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const remainingMs = deadline - Date.now();
+    if (remainingMs <= 0) throw new Error('Photon request timed out');
+    const response = await fetch(url, {
+      headers:{Accept:'application/json'}, signal:AbortSignal.timeout(remainingMs)
+    });
+    if (attempt === 0 && response.status >= 500) {
+      await response.body?.cancel();
+      await new Promise(resolve => setTimeout(resolve, Math.min(150, Math.max(0, deadline - Date.now()))));
+      continue;
+    }
+    return response;
+  }
+  throw new Error('Photon request failed');
+}
+
 app.post('/api/locations/search', async (req, res) => {
   const query = typeof req.body?.query === 'string' ? req.body.query.trim() : '';
   const lang = req.body?.language === 'de' ? 'de' : 'en';
@@ -554,9 +572,7 @@ app.post('/api/locations/search', async (req, res) => {
     limit:'5', lat:'47.8095', lon:'13.055', zoom:'12', lang, q:query
   });
   try {
-    const response = await fetch('https://photon.komoot.io/api/?' + params.toString(), {
-      headers:{Accept:'application/json'}, signal:AbortSignal.timeout(8000)
-    });
+    const response = await fetchPhotonWithTransientRetry('https://photon.komoot.io/api/?' + params.toString());
     if (!response.ok) return res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
     const data = await response.json();
     if (!Array.isArray(data.features)) return res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
@@ -577,9 +593,7 @@ app.post('/api/locations/reverse', async (req, res) => {
 
   const params = new URLSearchParams({lat:String(lat), lon:String(lng), lang});
   try {
-    const response = await fetch('https://photon.komoot.io/reverse?' + params.toString(), {
-      headers:{Accept:'application/json'}, signal:AbortSignal.timeout(8000)
-    });
+    const response = await fetchPhotonWithTransientRetry('https://photon.komoot.io/reverse?' + params.toString());
     if (!response.ok) return res.status(503).json({success:false, error:'Address lookup is temporarily unavailable.'});
     const data = await response.json();
     if (!Array.isArray(data.features)) return res.status(503).json({success:false, error:'Address lookup is temporarily unavailable.'});

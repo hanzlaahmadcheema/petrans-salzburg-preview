@@ -72,6 +72,7 @@ function resolveRouteInfo(pickup, dropoff) {
 }
 
 window.selectQuickPickup = function(address) {
+  document.getElementById('pickup-pin-note')?.classList.add('hidden');
   const pInput = document.getElementById('step1-pickup');
   if (pInput) pInput.value = address;
   appState.pickupAddress = address;
@@ -89,6 +90,7 @@ window.selectQuickPickup = function(address) {
 };
 
 window.selectQuickDropoff = function(address, distance, duration) {
+  document.getElementById('dropoff-pin-note')?.classList.add('hidden');
   const dInput = document.getElementById('step1-dropoff');
   if (dInput) dInput.value = address;
   appState.dropoffAddress = address;
@@ -1337,6 +1339,7 @@ function setupCustomLocationFields() {
 
   const invalidateEditedLocation = (input, stateKey) => {
     input?.addEventListener('input', () => {
+      document.getElementById(stateKey === 'pickupLoc' ? 'pickup-pin-note' : 'dropoff-pin-note')?.classList.add('hidden');
       const location = appState[stateKey];
       if (!location || input.value.trim() !== location.label) {
         document.getElementById('step1-error').classList.add('hidden');
@@ -1357,6 +1360,7 @@ function setupCustomLocationFields() {
 
   if (locations && pIn && pList) {
     locations.attachLocationAutocomplete(pIn, pList, (loc) => {
+      document.getElementById('pickup-pin-note')?.classList.add('hidden');
       appState.pickupAddress = loc.label;
       appState.pickupLoc = loc;
       appState.pickupChosen = true;
@@ -1366,6 +1370,7 @@ function setupCustomLocationFields() {
   }
   if (locations && dIn && dList) {
     locations.attachLocationAutocomplete(dIn, dList, (loc) => {
+      document.getElementById('dropoff-pin-note')?.classList.add('hidden');
       appState.dropoffAddress = loc.label;
       appState.dropoffLoc = loc;
       appState.routeReady = false;
@@ -1417,6 +1422,11 @@ window.openPickupMapPin = function() {
     dropoffLoc: appState.serviceType === 'TOUR' ? null : appState.dropoffLoc,
     routeGeom: appState.routeGeom,
     onConfirm: (loc) => {
+      const note = document.getElementById('pickup-pin-note');
+      if (note) {
+        note.textContent = loc.reverseLookupUnavailable ? window.PETRANS_I18N?.t('pinReverseUnavailable') : '';
+        note.classList.toggle('hidden', !loc.reverseLookupUnavailable);
+      }
       appState.pickupLoc = loc;
       appState.pickupChosen = true;
       appState.pickupAddress = loc.label;
@@ -1436,6 +1446,11 @@ window.openDropoffMapPin = function() {
     dropoffLoc: appState.dropoffLoc,
     routeGeom: appState.routeGeom,
     onConfirm: (loc) => {
+      const note = document.getElementById('dropoff-pin-note');
+      if (note) {
+        note.textContent = loc.reverseLookupUnavailable ? window.PETRANS_I18N?.t('pinReverseUnavailable') : '';
+        note.classList.toggle('hidden', !loc.reverseLookupUnavailable);
+      }
       appState.dropoffLoc = loc;
       appState.dropoffAddress = loc.label;
       const dIn = document.getElementById('step1-dropoff');

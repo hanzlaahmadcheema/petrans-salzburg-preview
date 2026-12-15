@@ -360,16 +360,16 @@
         body: JSON.stringify({ lat, lng, language })
       });
       if (!res.ok) {
-        return { label: fallbackLabel, lat, lng, source: 'pin' };
+        return { label: fallbackLabel, lat, lng, source: 'pin', reverseLookupUnavailable: true };
       }
       const data = await res.json();
       if (data?.features?.length) {
         const result = formatPhotonFeature(data.features[0]);
         return { ...result, lat, lng, source: 'pin' };
       }
-      return { label: fallbackLabel, lat, lng, source: 'pin' };
+      return { label: fallbackLabel, lat, lng, source: 'pin', reverseLookupUnavailable: true };
     } catch {
-      return { label: fallbackLabel, lat, lng, source: 'pin' };
+      return { label: fallbackLabel, lat, lng, source: 'pin', reverseLookupUnavailable: true };
     }
   }
 

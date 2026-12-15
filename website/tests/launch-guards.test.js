@@ -99,6 +99,19 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(upstreamUrl,/lang=de/);
       assert.match(upstreamUrl,/q=Ignaz\+Harrer\+Stra%C3%9Fe\+45%2C\+Salzburg/);
 
+      let searchAttempts = 0;
+      global.fetch = async (input, options) => {
+        if (!String(input).startsWith('https://photon.komoot.io/api/')) return originalFetch(input, options);
+        searchAttempts++;
+        return searchAttempts === 1 ? new Response('{}',{status:503})
+          : new Response(JSON.stringify({features:[{geometry:{coordinates:[13.0273,47.8114]},properties:{name:'Recovered Search'}}]}),
+            {status:200,headers:{'Content-Type':'application/json'}});
+      };
+      const recoveredSearch = await post('/api/locations/search',{query:'Transient recovery',language:'en'});
+      assert.equal(recoveredSearch.status,200);
+      assert.equal((await recoveredSearch.json()).features[0].properties.name,'Recovered Search');
+      assert.equal(searchAttempts,2);
+
       assert.equal((await post('/api/locations/search',{query:'x'})).status,400);
       global.fetch = async (input, options) => String(input).startsWith('https://photon.komoot.io/')
         ? new Response('{}',{status:503}) : originalFetch(input, options);
@@ -121,6 +134,19 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(upstreamUrl,/lat=47\.7933/);
       assert.match(upstreamUrl,/lon=13\.0043/);
       assert.match(upstreamUrl,/lang=de/);
+
+      let reverseAttempts = 0;
+      global.fetch = async (input, options) => {
+        if (!String(input).startsWith('https://photon.komoot.io/reverse?')) return originalFetch(input, options);
+        reverseAttempts++;
+        return reverseAttempts === 1 ? new Response('{}',{status:503})
+          : new Response(JSON.stringify({features:[{geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Recovered Reverse'}}]}),
+            {status:200,headers:{'Content-Type':'application/json'}});
+      };
+      const recoveredReverse = await post('/api/locations/reverse',{lat:47.7933,lng:13.0043,language:'en'});
+      assert.equal(recoveredReverse.status,200);
+      assert.equal((await recoveredReverse.json()).features[0].properties.name,'Recovered Reverse');
+      assert.equal(reverseAttempts,2);
 
       assert.equal((await post('/api/locations/reverse',{lat:91,lng:13.0043})).status,400);
       global.fetch = async (input, options) => String(input).startsWith('https://photon.komoot.io/reverse?')
