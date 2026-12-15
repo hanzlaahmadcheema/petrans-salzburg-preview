@@ -285,13 +285,13 @@ function initDateDefaults() {
 function nextDefaultViennaTime(startMinutes) {
   const now = Date.now();
   for (let offset = startMinutes; offset <= startMinutes + 180; offset += 15) {
-    const wallTime = ViennaTime.wallTime(new Date(now + offset * 60 * 1000));
+    const wallTime = ViennaTime.wallTime(new Date(now + offset * 60 * 1000)).slice(0, 16);
     const utcTime = ViennaTime.toUtc(wallTime + ':00');
     if (utcTime && Date.parse(utcTime) > now) {
       return {date:wallTime.slice(0, 10), time:wallTime.slice(11, 16)};
     }
   }
-  const wallTime = ViennaTime.wallTime(new Date(now + 24 * 60 * 60 * 1000));
+  const wallTime = ViennaTime.wallTime(new Date(now + 24 * 60 * 60 * 1000)).slice(0, 16);
   return {date:wallTime.slice(0, 10), time:wallTime.slice(11, 16)};
 }
 
