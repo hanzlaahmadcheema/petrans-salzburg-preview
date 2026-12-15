@@ -9,6 +9,7 @@
 | Case | Screen | Evidence |
 |---|---|---|
 | preview-132e92a-currency-mobile-390 | [English step-1 estimate](evidence/preview-132e92a-en-currency-mobile-390.jpg) · [German step-1 estimate](evidence/preview-132e92a-de-currency-mobile-390.jpg) | [English observation](evidence/preview-132e92a-en-currency-mobile-390.json) · [German observation](evidence/preview-132e92a-de-currency-mobile-390.json) |
+| preview-23cd0dd-en-review-capacity-mobile-390 | [Capacity rejection](evidence/preview-23cd0dd-en-capacity-mobile-390.jpg) · [E-Class review](evidence/preview-23cd0dd-en-eclass-review-mobile-390.jpg) | [Capacity and review observations](evidence/preview-23cd0dd-en-capacity-mobile-390.json) · [Review total](evidence/preview-23cd0dd-en-eclass-review-mobile-390.json) |
 | preview-booking-desktop | [JPEG](evidence/preview-booking-desktop.jpg) | [JSON](evidence/preview-booking-desktop.json) |
 | preview-booking-mobile | [JPEG](evidence/preview-booking-mobile.jpg) | [JSON](evidence/preview-booking-mobile.json) |
 | preview-de-booking-desktop | [JPEG](evidence/preview-de-booking-desktop.jpg) | [JSON](evidence/preview-de-booking-desktop.json) |
