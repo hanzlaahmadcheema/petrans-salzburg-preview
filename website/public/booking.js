@@ -1803,6 +1803,22 @@ function cardUnavailable() {
     'Kartenzahlung ist nicht verfügbar. Barzahlung (−5 %) ist ausgewählt. Bitte prüfen Sie den neuen Preis vor dem Absenden.'));
 }
 
+async function readStripeBookingPaymentStatus(reference) {
+  if (!reference) return null;
+  const token = sessionStorage.getItem('payment:' + reference) || '';
+  const response = await fetch(`/api/stripe/payment-intent-status?ref=${encodeURIComponent(reference)}`, {
+    headers:{'X-Booking-Token':token}, signal:AbortSignal.timeout(12000)
+  });
+  const data = await response.json().catch(() => null);
+  return response.ok && data?.success && data.booking?.reference === reference ? data : null;
+}
+
+function isConfirmedStripeBooking(data, reference, expectedAmount) {
+  return data?.intentStatus === 'succeeded' && data.booking?.reference === reference &&
+    ['PAID','PAID_TEST_MODE'].includes(data.booking.paymentStatus) &&
+    Number(data.booking.pricing?.grossTotal) === Number(expectedAmount);
+}
+
 
 function hideStripePaymentPanel() {
   paymentElement?.destroy();
@@ -1900,7 +1916,11 @@ async function confirmEmbeddedStripePayment() {
   const i18n = window.PETRANS_I18N;
   const origLabel = btnText ? btnText.textContent : '';
 
-  if (errBox) errBox.classList.add('hidden');
+  if (errBox) {
+    errBox.classList.add('hidden');
+    errBox.classList.remove('flex-wrap');
+  }
+  document.getElementById('stripe-payment-status-recheck')?.remove();
   if (btn) btn.disabled = true;
   if (btnText) btnText.textContent = (i18n && i18n.t('stripeProcessing')) || 'Processing payment...';
 
@@ -1924,12 +1944,77 @@ async function confirmEmbeddedStripePayment() {
   }).catch(() => ({error:{message:localText('Payment status unknown. Check with PETRANS before trying again.', 'Zahlungsstatus unklar. Bitte vor einem neuen Versuch PETRANS kontaktieren.')}}));
   if (btn) delete btn.dataset.busy;
 
-  // If confirmPayment returns without redirecting, an error occurred (e.g. card declined)
-  if (error) {
-    if (errText) errText.textContent = error.message || 'Card payment could not be completed. Please try another card or switch to Cash.';
-    if (errBox) errBox.classList.remove('hidden');
-    if (btn) btn.disabled = false;
+  // Reconcile errors and non-redirect results with the server before showing failure.
+  {
+    const reference = stripePaymentBookingRef;
+    let paymentStatus = null;
+    try { paymentStatus = await readStripeBookingPaymentStatus(reference); } catch { /* Retry only after server status confirms no payment. */ }
+
+    if (isConfirmedStripeBooking(paymentStatus, reference, appState.currentQuote?.grossTotal)) {
+      document.getElementById('stripe-payment-status-recheck')?.remove();
+      renderConfirmationView(paymentStatus.booking);
+      await goToStep(4);
+      return;
+    }
+
+    const statusRetry = document.getElementById('stripe-payment-status-recheck');
+    if (paymentStatus?.intentStatus === 'requires_payment_method' &&
+        paymentStatus.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
+        Number(paymentStatus.booking.pricing?.grossTotal) === Number(appState.currentQuote?.grossTotal)) {
+      statusRetry?.remove();
+      errBox?.classList.remove('flex-wrap');
+      if (btn) btn.disabled = false;
+      if (btnText) btnText.textContent = origLabel;
+      if (errText) errText.textContent = error?.message || localText(
+        'Payment did not complete. Retry Stripe or switch to Cash (−5%).',
+        'Zahlung nicht abgeschlossen. Bitte erneut per Stripe versuchen oder bar beim Fahrer zahlen (−5 %).');
+      if (errBox) errBox.classList.remove('hidden');
+      return;
+    }
+
+    if (btn) btn.disabled = true;
     if (btnText) btnText.textContent = origLabel;
+    if (errText) errText.textContent = localText(
+      `Payment status for ${reference || 'this booking'} is unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.`,
+      `Der Zahlungsstatus für ${reference || 'diese Buchung'} ist unklar. Bitte nicht erneut zahlen. Prüfen Sie den Status oder rufen Sie PETRANS unter +43 660 1640064 an.`);
+    if (errBox) errBox.classList.remove('hidden');
+    errBox?.classList.add('flex-wrap');
+    let recheck = statusRetry;
+    if (!recheck && errBox) {
+      recheck = document.createElement('button');
+      recheck.id = 'stripe-payment-status-recheck';
+      recheck.type = 'button';
+      recheck.className = 'mt-2 w-full min-h-[44px] rounded-lg border border-rose-300/50 px-3 font-semibold text-snow';
+      errBox.append(recheck);
+    }
+    if (recheck) {
+      recheck.textContent = localText('Check payment status', 'Zahlungsstatus prüfen');
+      recheck.onclick = async () => {
+        recheck.disabled = true;
+        recheck.textContent = localText('Checking payment…', 'Zahlungsstatus wird geprüft…');
+        let checked = null;
+        try { checked = await readStripeBookingPaymentStatus(reference); } catch { /* Keep payment locked while status is unknown. */ }
+        if (isConfirmedStripeBooking(checked, reference, appState.currentQuote?.grossTotal)) {
+          recheck.remove();
+          renderConfirmationView(checked.booking);
+          await goToStep(4);
+          return;
+        }
+        if (checked?.intentStatus === 'requires_payment_method' && checked.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
+            Number(checked.booking.pricing?.grossTotal) === Number(appState.currentQuote?.grossTotal)) {
+          recheck.remove();
+          errBox?.classList.remove('flex-wrap');
+          if (btn) btn.disabled = false;
+          if (errText) errText.textContent = localText(
+            'Payment did not complete. Retry Stripe or switch to Cash (−5%).',
+            'Zahlung nicht abgeschlossen. Bitte erneut per Stripe versuchen oder bar beim Fahrer zahlen (−5 %).');
+          return;
+        }
+        recheck.disabled = false;
+        recheck.textContent = localText('Check payment status', 'Zahlungsstatus prüfen');
+      };
+    }
+    return;
   }
 }
 

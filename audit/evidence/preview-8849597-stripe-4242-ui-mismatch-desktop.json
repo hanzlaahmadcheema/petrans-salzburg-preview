@@ -1,0 +1,47 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deploymentId": "dpl_Cp2xk5SAgwwKCgF2W3TyjEvbkXwE",
+  "commit": "8849597972cd4303382f190a5bbf77ea84b431bc",
+  "url": "https://petrans-salzburg-preview-8h81k4tx6-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": "BrowserOS desktop viewport, 1668x1029",
+  "safety": {
+    "stripeConfig": {"configured": true, "mode": "test"},
+    "bookingStore": "supabase",
+    "liveMode": false,
+    "notificationsEnabled": false,
+    "customerData": {"name": "Test User", "email": "test@example.com", "phone": "+43 660 000 0000"}
+  },
+  "flow": {
+    "trip": "Salzburg Airport → Hallstatt",
+    "distanceKm": 82,
+    "vehicle": "Mercedes-Benz V-Class",
+    "dateTime": "2026-12-17T10:00",
+    "displayedAmountEUR": 229.6,
+    "elementOpened": true,
+    "apiRequests": [
+      {"method": "GET", "path": "/api/stripe/config", "status": 200},
+      {"method": "POST", "path": "/api/bookings", "status": 201},
+      {"method": "POST", "path": "/api/stripe/create-payment-intent", "status": 200},
+      {"method": "GET", "path": "/api/stripe/payment-intent-status", "status": 200}
+    ]
+  },
+  "payment": {
+    "paymentIntentId": "pi_3Un3xQRxJA6ZJT1I18VkF53Z",
+    "amountEUR": 229.6,
+    "currency": "eur",
+    "intentStatus": "succeeded",
+    "paymentStatus": "PAID_TEST_MODE",
+    "bookingReference": "PET-202612-013",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION"
+  },
+  "browserResult": {
+    "afterPayButton": "Stripe displayed a provider connectivity error and left the payment form visible",
+    "consoleErrors": [],
+    "recovery": "Reloading with stripe_return=1&ref=PET-202612-013 used the server status endpoint and rendered the paid test-mode confirmation",
+    "screenshots": [
+      "preview-8849597-stripe-4242-error-after-success-desktop.jpg",
+      "preview-8849597-stripe-4242-reconciled-confirmation-desktop.jpg"
+    ]
+  },
+  "status": "FAIL before fix: payment was recorded as succeeded and paid in QA, but the immediate browser flow showed an error instead of confirmation; manual return-flow status reconciliation succeeded"
+}

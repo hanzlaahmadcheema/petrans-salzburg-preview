@@ -1,0 +1,59 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deploymentId": "dpl_Cp2xk5SAgwwKCgF2W3TyjEvbkXwE",
+  "commit": "8849597972cd4303382f190a5bbf77ea84b431bc",
+  "url": "https://petrans-salzburg-preview-8h81k4tx6-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": "BrowserOS desktop viewport, 1668x1029",
+  "tests": [
+    {
+      "query": "Ignaz Harrer Straße 45, Salzburg",
+      "suggestionSelected": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+      "searchHttpStatus": 200,
+      "reverseHttpStatus": 200,
+      "searchDurationMs": 779,
+      "reverseDurationMs": 1492,
+      "result": {
+        "route": "Ignaz-Harrer-Straße 45 → Hallstatt Lahn Terminal",
+        "distanceKm": 85.8,
+        "vehicle": "Mercedes-Benz V-Class",
+        "baseEUR": 240.24,
+        "cashDiscountEUR": 12.01,
+        "cashEstimateEUR": 228.23,
+        "stickySummaryMatches": true
+      }
+    },
+    {
+      "query": "Mirabellplatz Salzburg",
+      "suggestions": [
+        "Mirabellplatz Salzburg, Austria",
+        "Mirabellplatz 5020 Salzburg, Salzburg, Austria",
+        "Mirabellplatz 5020 Salzburg, Salzburg, Austria",
+        "Mirabellplatz Schrannengasse, 5020 Salzburg, Salzburg, Austria",
+        "Salzburg Mirabellplatz Mirabellplatz, 5020 Salzburg, Salzburg, Austria"
+      ],
+      "searchHttpStatus": 200,
+      "searchDurationMs": 1168,
+      "screenshot": "preview-8849597-address-suggestions-desktop.jpg"
+    },
+    {
+      "query": "qzxv-not-a-place-13579",
+      "searchHttpStatus": 200,
+      "uiMessage": "No exact match found. Keep typing or use Pin on map.",
+      "suggestions": [],
+      "oldRouteCleared": true,
+      "estimatedTotalEUR": null,
+      "screenshot": "preview-8849597-nonsense-address-desktop.jpg"
+    }
+  ],
+  "console": [
+    "Tailwind CDN production warning"
+  ],
+  "limitations": [
+    "Both search attempts and one reverse-geocode attempt succeeded on this Preview; this does not establish dependable public-service availability.",
+    "A prior same-code Preview returned 503 for both endpoints; see preview-41977d8-location-failure-mobile-390.json.",
+    "Mirabellplatz produced near-duplicate suggestion rows.",
+    "The address query is used only for geocoder QA and is not evidence of the business address.",
+    "A separate nonsense query on the same latest deployment returned HTTP 200 with no match and cleared the estimate; another nonsense query immediately before it showed the unavailable message. This confirms intermittent behavior, not stable availability."
+  ],
+  "status": "latest Preview checks succeeded; reliability remains unproven after a prior 503"
+}

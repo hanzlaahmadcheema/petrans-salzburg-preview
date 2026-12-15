@@ -39,6 +39,8 @@
 | preview-41977d8-stale-draft-mobile-390 | [JPEG](evidence/preview-41977d8-expired-draft-warning-mobile-390.jpg) | [BrowserOS stale draft, warning and recomputed fare](evidence/preview-41977d8-stale-draft-mobile-390.json) |
 | preview-41977d8-cash-booking-mobile-390 | [Vehicle cards](evidence/preview-41977d8-vehicle-cards-mobile-390.jpg) · [review form](evidence/preview-41977d8-review-form-mobile-390.jpg) · [confirmation](evidence/preview-41977d8-cash-confirmation-mobile-390.jpg) | [BrowserOS booking receipt and API checks](evidence/preview-41977d8-cash-booking-mobile-390.json) |
 | preview-41977d8-location-failure-mobile-390 | [Search 503](evidence/preview-41977d8-address-search-503-mobile-390.jpg) · [pin fallback](evidence/preview-41977d8-pin-fallback-503-mobile-390.jpg) | [BrowserOS network statuses and page errors](evidence/preview-41977d8-location-failure-mobile-390.json) |
+| preview-8849597-address-search-desktop | [selected address and route](evidence/preview-8849597-address-search-desktop.jpg) · [suggestion list](evidence/preview-8849597-address-suggestions-desktop.jpg) · [nonsense address fallback](evidence/preview-8849597-nonsense-address-desktop.jpg) | [BrowserOS selections, route totals and fetch statuses](evidence/preview-8849597-address-search-desktop.json) |
+| preview-8849597-stripe-4242-recovery | [Payment Element](evidence/preview-8849597-stripe-element-desktop.jpg) · [error after successful test payment](evidence/preview-8849597-stripe-4242-error-after-success-desktop.jpg) · [reconciled confirmation](evidence/preview-8849597-stripe-4242-reconciled-confirmation-desktop.jpg) | [PaymentIntent, browser/API statuses and QA flags](evidence/preview-8849597-stripe-4242-ui-mismatch-desktop.json) |
 
 ## Local
 
