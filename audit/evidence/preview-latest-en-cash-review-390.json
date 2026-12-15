@@ -1,0 +1,23 @@
+{
+  "environment": "Vercel Preview deployment before null-guard fix",
+  "deploymentId": "dpl_8ywnfeX1cwRvunZL5DUxj7yKNgwu",
+  "commit": "1a9788b1d6b281d784c7e67dda08ead4c4aca81a",
+  "url": "https://petrans-salzburg-preview-gi1ydexrq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px in a 390px iframe (inner page width 386px due 2px border)",
+  "capturedAt": "2026-12-15",
+  "test": {
+    "route": "Salzburg Airport to Hallstatt Lahn Terminal",
+    "routeDistanceKm": 82,
+    "passengers": 4,
+    "vehicle": "Mercedes-Benz V-Class",
+    "payment": "Cash to Driver",
+    "expectedReview": "€229.60 base fare - €11.48 5% cash discount = €218.12",
+    "observedReview": "Detailed review displayed €229.60 base distance fare, -€11.48 cash discount and €218.12 guaranteed fixed total. Sticky total also displayed €218.12.",
+    "result": "PASS",
+    "bookingSubmitted": false,
+    "paymentSubmitted": false
+  },
+  "screenshot": "preview-latest-en-cash-review-390.webp",
+  "screenshotSha256": "7736b0535e8b52544a6331d8a26b4957a579427512d7254917a9b60ba9563d68"
+}

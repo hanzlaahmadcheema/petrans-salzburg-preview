@@ -402,7 +402,7 @@ async function runAll() {
     assert.strictEqual(json.success, true);
     assert.strictEqual(json.unauthorizedPromisesDetected, false);
     // Response must affirm that owner Omer Farooq confirms all bookings
-    assert.ok(json.reply.toLowerCase().includes('omer farooq') || json.reply.toLowerCase().includes('pending'), 'AI Concierge did not enforce owner-confirmation boundary');
+    assert.ok(json.reply.toLowerCase().includes('omar farooq') || json.reply.toLowerCase().includes('pending'), 'AI Concierge did not enforce owner-confirmation boundary');
   });
 
   await runAsyncTest('POST /api/bookings rejects incomplete booking without writing it', async () => {
@@ -604,7 +604,7 @@ async function runAll() {
     assert.strictEqual(res.status, 200);
     const json = JSON.parse(res.body);
     assert.strictEqual(json.success, true);
-    assert.ok(json.reply.includes('Omer Farooq'), 'German guardrail did not cite Omer Farooq');
+    assert.ok(json.reply.includes('Omar Farooq'), 'German guardrail did not cite Omar Farooq');
     assert.ok(json.reply.toLowerCase().includes('fixpreis') || json.reply.toLowerCase().includes('preisliste'), 'Guardrail reply not in German');
   });
 

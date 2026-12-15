@@ -1,0 +1,7 @@
+Verification: npm test
+Working directory: website/
+Environment: local Express on 127.0.0.1:3050 with isolated /tmp/petrans-qa-a7b64ae-data; Stripe credentials empty; PETRANS_LIVE_MODE=false; NOTIFICATIONS_ENABLED=false.
+Result: QA AUDIT COMPLETE: 163 / 163 TESTS PASSED.
+Provider PaymentIntent creation: SKIPPED because PETRANS_TEST_INTENT=true and an isolated provider run were not enabled.
+Safety: test suite rejected incomplete fake booking payloads only; no valid booking, payment, or notification was submitted.
+Note: this is local test evidence. It does not prove Preview API persistence or deployed Stripe behavior.

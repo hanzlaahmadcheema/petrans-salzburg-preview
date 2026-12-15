@@ -1,0 +1,33 @@
+{
+  "environment": "Vercel isolated QA branch Preview",
+  "deploymentId": "dpl_7UzeQ3x2LG9the6HbKbqbLF5D3BB",
+  "deploymentState": "READY",
+  "commit": "a7b64ae7eaff1324ddf547a05c89f1f8d5ec047a",
+  "url": "https://petrans-salzburg-preview-mquch5rw7-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-15",
+  "viewport": {
+    "outerBrowserCss": "1676x1029",
+    "mobileAuditFrameCss": "390x844",
+    "innerPageCss": "386x840",
+    "limitation": "Mobile audit frame embedded in desktop viewport; not native device emulation."
+  },
+  "test": {
+    "purpose": "Retest ResizeObserver null guard in deployed booking page.",
+    "initialDraft": "Airport to Hallstatt, 82 km, 4 passengers, Cash to Driver, displayed total €218.12; flight number empty.",
+    "faultInjection": "Removed #mobile-sticky-header from the mobile frame and changed observed header padding to trigger ResizeObserver; restored both DOM and styles after the check.",
+    "observed": "Observer callback completed with the sticky element absent; header remained connected. No booking or payment was submitted.",
+    "result": "PASS"
+  },
+  "console": {
+    "errors": [],
+    "warnings": [
+      "cdn.tailwindcss.com should not be used in production (repeated on page loads)."
+    ]
+  },
+  "network": "No failed request was observed as part of this fault injection.",
+  "screenshot": "preview-latest-en-mobile-null-guard-390.webp",
+  "screenshotSha256": "59f1bf6878e34210faa8165aa224c9f492634465d365e2d3559f637c036c2a3f",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false
+}
