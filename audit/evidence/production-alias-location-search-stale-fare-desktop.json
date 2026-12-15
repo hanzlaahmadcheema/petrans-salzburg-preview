@@ -1,0 +1,40 @@
+{
+  "environment": "Vercel alias currently on Production target",
+  "alias": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/booking.html",
+  "deploymentId": "dpl_Ea4UhwHuduExPWBpk4E9z3yzXDwx",
+  "deploymentUrl": "https://petrans-salzburg-preview-4jv6j9w2n-hanzla-ahmads-projects.vercel.app",
+  "deploymentCommit": "a1322dcac407e43c58ce75020b3a3c9d19f8cadb",
+  "deploymentTarget": "production",
+  "projectFrameworkSetting": "nextjs",
+  "browser": "BrowserOS neo",
+  "viewport": "desktop (1668x1029 screenshot)",
+  "scenario": "load booking page, enter Mirabellplatz, Salzburg in pickup field",
+  "visiblePickupInputAfterTyping": "Mirabellplatz, Salzburg",
+  "visibleSuggestions": [],
+  "summaryRemained": {
+    "route": "Salzburg Airport W. A. Mozart (SZG) to Hallstatt Lahn Terminal",
+    "distanceKm": 5.5,
+    "baseFareEur": 45.0,
+    "cashDiscountEur": 2.25,
+    "totalEur": 42.75
+  },
+  "browserResourceTimingAfterSearch": {
+    "locationsScript": { "status": 200, "transferSize": 300 },
+    "photonRequests": 0,
+    "sameOriginLocationSearchRequests": 0
+  },
+  "runtimeInspection": {
+    "windowPetransLocations": "undefined",
+    "windowKnownPlaces": "undefined",
+    "locationsScriptBytes": 32386,
+    "scriptReferencesKnownPlaces": true,
+    "scriptDefinesKnownPlaces": false
+  },
+  "alternateShortcutCheck": "Clicking the built-in Hallstatt (73 km) shortcut updated the cash total to EUR 194.18 in the other read-only tab.",
+  "screenshot": "production-alias-location-search-stale-fare-desktop.jpg",
+  "limitations": [
+    "This is a read-only visual and runtime inspection. No booking was submitted.",
+    "BrowserOS did not provide a console log for this pass. The unresolved identifier and absent location API are shown by loaded script/runtime inspection; no console line is claimed here.",
+    "The shortcut's 73 km preset was not a routed OSRM measurement."
+  ]
+}

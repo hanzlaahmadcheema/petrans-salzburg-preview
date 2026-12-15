@@ -1,0 +1,18 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deploymentId": "dpl_2YuBn63TrBjcCnaWJnCPaa6RduHp",
+  "deploymentUrl": "https://petrans-salzburg-preview-5e6es13ic-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "commit": "34f2a97613dba0b9401d1cf3ecb8083ede687171",
+  "browser": "BrowserOS neo",
+  "viewport": "desktop (1668x1029 screenshot)",
+  "scenario": "German booking, default Airport to Hallstatt, blank flight number, click Weiter",
+  "result": "stayed on step 1 and displayed the German message asking for the flight number",
+  "summaryVisible": "82 km, V-Class, EUR 218.12 cash",
+  "bookingSubmission": false,
+  "visibleTextLanguage": "German throughout captured booking labels, validation, summary and footer; vehicle names and proper nouns remain unchanged",
+  "screenshot": "preview-34f2a97-de-empty-flight-desktop.jpg",
+  "limitations": [
+    "This is a German desktop validation screen only. No complete German booking was submitted.",
+    "No console or network trace was recorded for this client-side validation-only action."
+  ]
+}

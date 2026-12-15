@@ -190,6 +190,9 @@
 
 | Case | Screen | Evidence |
 |---|---|---|
+| Preview 34f2a97 German empty airport flight validation | [JPEG](evidence/preview-34f2a97-de-empty-flight-desktop.jpg) | [BrowserOS JSON](evidence/preview-34f2a97-de-empty-flight-desktop.json) |
+| Production-target alias location search and stale fare | [JPEG](evidence/production-alias-location-search-stale-fare-desktop.jpg) | [BrowserOS and Vercel JSON](evidence/production-alias-location-search-stale-fare-desktop.json) |
+| Preview 34f2a97 empty airport flight validation | [JPEG](evidence/preview-34f2a97-empty-flight-desktop.jpg) | [BrowserOS JSON](evidence/preview-34f2a97-empty-flight-desktop.json) |
 | Preview 34f2a97 deployed Express API smoke | — | [BrowserOS JSON](evidence/preview-34f2a97-api-smoke-browseros.json) |
 | Preview 6c11ed6 post-fix 4242 success | [JPEG](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.jpg) | [JSON](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.json) |
 | stripe-3ds-abandon-form | [JPEG](evidence/stripe-3ds-abandon-form.jpg) | — |
