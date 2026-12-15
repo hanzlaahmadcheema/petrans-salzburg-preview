@@ -2,7 +2,9 @@
 
 ## 1. Verdict
 
-**NO-GO.** The supplied Vercel alias remains an old build; its observed German Hallstatt review showed €45 for 5.5 km. The isolated branch Preview now serves the repaired address search and capacity guard, and BrowserOS completed one Stripe 4242 test payment there for €229.60 plus a German 390 px declined-card-to-cash recovery. The full deployed Stripe protocol, remaining 390×844 scenarios, legal disclosures and architecture requirements remain open. Production has not been published.
+**NO-GO.** BrowserOS confirmed the supplied alias `petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app` points to Vercel target `production`, commit `a1322dc` on `main`. Its booking page currently throws `ReferenceError: KNOWN_PLACES is not defined`; the visible Airport → Hallstatt estimate is €42.75 even though the booking summary says the route is 5.5 km and the destination shortcut says 73 km. A direct BrowserOS request to `/api/stripe/config` returned HTTP 200, `configured: true`, `mode: test`, so missing Stripe keys are not the cause of the dead form on this alias. A repaired, isolated QA branch Preview is available separately. Production has not been deployed or changed. The deployed Stripe protocol on this production-target alias, full 390×844 scenarios, legal disclosures, and architecture requirements remain open.
+
+The original-alias screenshot, runtime console error, fetched script lines and redacted Stripe config response are recorded in [BrowserOS evidence](evidence/preview-original-alias-booking-step1-desktop.json). Do not take a booking through this alias: its price is incorrect and its booking behavior has not been verified.
 
 ### Latest BrowserOS pass • Vercel Preview commit a7b64ae
 

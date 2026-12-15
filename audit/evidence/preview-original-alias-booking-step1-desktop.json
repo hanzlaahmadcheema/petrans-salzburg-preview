@@ -1,0 +1,48 @@
+{
+  "environment": "User-supplied Vercel alias; Vercel identifies its target as production",
+  "requestedAlias": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/",
+  "deploymentId": "dpl_Ea4UhwHuduExPWBpk4E9z3yzXDwx",
+  "deploymentState": "READY",
+  "target": "production",
+  "branch": "main",
+  "commit": "a1322dcac407e43c58ce75020b3a3c9d19f8cadb",
+  "commitMessage": "fix(card): update Omar contact card and WhatsApp icon",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-15",
+  "viewport": "1668x1029 CSS px",
+  "page": "/booking.html",
+  "calculatorObservation": {
+    "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+    "destination": "Hallstatt Lahn Terminal",
+    "destinationShortcut": "Hallstatt (73 km)",
+    "bookingSummaryDistance": "5.5 km",
+    "passengers": 4,
+    "pickupDate": "Select Date",
+    "flightLabel": "FLIGHT NUMBER (OPTIONAL FOR AIRPORT TOUCHDOWN SYNC)",
+    "displayedBaseFare": "€45.00",
+    "displayedCashDiscount": "-€2.25",
+    "displayedTotal": "€42.75",
+    "expectedBySuppliedRules": "V-Class 82 km: €229.60 card; €218.12 cash",
+    "result": "FAIL"
+  },
+  "console": [
+    "warning: cdn.tailwindcss.com should not be used in production.",
+    "exception: ReferenceError: KNOWN_PLACES is not defined at locations.js:833:5; IIFE terminates at locations.js:843:3."
+  ],
+  "network": {
+    "GET /locations.js": "HTTP 200; 32386 bytes; response ends with bare KNOWN_PLACES shorthand at line 833.",
+    "GET /api/stripe/config": {
+      "httpStatus": 200,
+      "success": true,
+      "configured": true,
+      "mode": "test",
+      "publishableKey": "redacted; response contained a pk_test_ key"
+    },
+    "failedRequests": "None observed in the captured console. Detailed DevTools network panel capture was unavailable."
+  },
+  "paymentElementOpened": false,
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "preview-original-alias-booking-step1-desktop.webp",
+  "screenshotSha256": "4a4c8afe0b06df5c6d8e05f5e4b1604ed03929d2941fad8e81de1f8162febe92"
+}
