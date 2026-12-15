@@ -210,14 +210,6 @@ document.addEventListener('DOMContentLoaded', () => {
   hydrateBookingFromUrl();
   const expiredDraftDate = normalizeDraftDates(restoredDraft);
   updateAllSummaries();
-  if (expiredDraftDate) {
-    const error = document.getElementById('step1-error');
-    const errorText = document.getElementById('step1-error-text');
-    if (error && errorText) {
-      errorText.textContent = window.PETRANS_I18N?.t('expiredDraftDate') || 'Your saved pickup or return time has passed. Choose a new future date and time before continuing.';
-      error.classList.remove('hidden');
-    }
-  }
   checkCapacityWarning();
   initSpotlightCards();
   checkAndApplySavedCustomer();
@@ -251,6 +243,14 @@ document.addEventListener('DOMContentLoaded', () => {
   setupFloatingBarAndDrawer();
   updateAllSummaries();
   handleStripeReturnParams();
+  if (expiredDraftDate) {
+    const error = document.getElementById('step1-error');
+    const errorText = document.getElementById('step1-error-text');
+    if (error && errorText) {
+      errorText.textContent = window.PETRANS_I18N?.t('expiredDraftDate') || 'Your saved pickup or return time has passed. Choose a new future date and time before continuing.';
+      error.classList.remove('hidden');
+    }
+  }
 });
 
 // Default dates
