@@ -463,6 +463,7 @@ Local BrowserOS 390×844. Calculator removal and restoration were controlled pag
 - [Independent Supabase QA row readback](evidence/supabase-3ds-and-cash-status-readback.webp) · [sanitized result](evidence/supabase-3ds-and-cash-status-readback.json): PET-202612-008 and -009 unpaid cash, and PET-202612-011 paid in test mode; all remain pending owner confirmation.
 - Latest branch Preview German airport validation: [screenshot](evidence/preview-latest-de-flight-required-validation.webp) · [sanitized BrowserOS observation](evidence/preview-latest-de-flight-required-validation.json). Empty flight/contact data stayed on step 1 with localized errors; no submit.
 - Latest Preview English step 1 in a 390×844 CSS viewport: [screenshot](evidence/preview-latest-en-booking-step1-390.webp) · [measurements](evidence/preview-latest-en-booking-step1-390.json). No horizontal overflow; sticky estimate and Continue are present.
+- Map pin reverse-geocoding on isolated Preview commit `15b8a83`: [mobile screenshot](evidence/preview-15b8a83-location-pin-mobile-390.webp) · [BrowserOS/network trace](evidence/preview-15b8a83-location-pin-mobile-390.json). Reverse lookup returned intermittent HTTP 503; the pickup field retained raw coordinates. Not a pass.
 
 
 - supabase-city-de-confirmation-desktop [screen](evidence/supabase-city-de-confirmation-desktop.jpg) · [trace](evidence/supabase-city-de-confirmation-desktop.json)

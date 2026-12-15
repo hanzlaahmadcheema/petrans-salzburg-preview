@@ -1,0 +1,15 @@
+{
+  "environment": "Isolated Vercel Preview; no production alias or domain cutover",
+  "deploymentId": "dpl_Cvimzv9fCMJB6DGigjBE2nvAHYtM",
+  "commit": "15b8a83254c55ab209f91dbc50dfa4a69f0eb715",
+  "url": "https://petrans-salzburg-preview-oed1uqrhm-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo, page 16",
+  "viewport": "390x844 CSS viewport simulated in an iframe at the top-left of the BrowserOS desktop page",
+  "action": "Opened Pin pickup on map and confirmed the selected pin at 47.7933, 13.0043.",
+  "expected": "Reverse geocoding replaces the raw coordinates with a readable Salzburg address.",
+  "actual": "The booking field and app state retained 47.7933, 13.0043. A same-origin browser fetch to POST /api/locations/reverse returned HTTP 503 with {success:false,error:'Address lookup is temporarily unavailable.'}. A separate request from the outer page had returned HTTP 200 with a Salzburg Airport feature, so provider/proxy behavior was intermittent during this browser session.",
+  "routeState": "The frame retained Hallstatt Lahn Terminal, distance 82 km, and the previous cash total €218.12. No booking or payment was submitted.",
+  "console": "No console capture was taken for this state; do not treat console cleanliness as verified.",
+  "screenshot": "preview-15b8a83-location-pin-mobile-390.webp",
+  "result": "FAIL: readable reverse-geocoded label is not reliable on mobile. Raw coordinates are retained as fallback; investigate upstream reliability and ensure route totals recalculate for every newly selected pin."
+}
