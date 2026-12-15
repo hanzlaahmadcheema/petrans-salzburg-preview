@@ -256,18 +256,43 @@ document.addEventListener('DOMContentLoaded', () => {
 // Default dates
 function initDateDefaults() {
   const today = viennaNow().split('T')[0];
+  const defaultPickup = nextDefaultViennaTime(60);
+  const defaultReturn = nextDefaultViennaTime(180);
   const dateInput = document.getElementById('step1-date');
   if (dateInput && !dateInput.value) {
-    dateInput.value = today;
-    dateInput.min = today;
-    appState.pickupDate = today;
+    dateInput.value = defaultPickup.date;
+    appState.pickupDate = defaultPickup.date;
+  }
+  if (dateInput) dateInput.min = today;
+  const timeInput = document.getElementById('step1-time');
+  if (timeInput) {
+    timeInput.value = defaultPickup.time;
+    appState.pickupTime = defaultPickup.time;
   }
   const returnInput = document.getElementById('step1-return-date');
   if (returnInput && !returnInput.value) {
-    returnInput.value = today;
-    returnInput.min = today;
-    appState.returnDate = today;
+    returnInput.value = defaultReturn.date;
+    appState.returnDate = defaultReturn.date;
   }
+  if (returnInput) returnInput.min = appState.pickupDate || today;
+  const returnTimeInput = document.getElementById('step1-return-time');
+  if (returnTimeInput) {
+    returnTimeInput.value = defaultReturn.time;
+    appState.returnTime = defaultReturn.time;
+  }
+}
+
+function nextDefaultViennaTime(startMinutes) {
+  const now = Date.now();
+  for (let offset = startMinutes; offset <= startMinutes + 180; offset += 15) {
+    const wallTime = ViennaTime.wallTime(new Date(now + offset * 60 * 1000));
+    const utcTime = ViennaTime.toUtc(wallTime + ':00');
+    if (utcTime && Date.parse(utcTime) > now) {
+      return {date:wallTime.slice(0, 10), time:wallTime.slice(11, 16)};
+    }
+  }
+  const wallTime = ViennaTime.wallTime(new Date(now + 24 * 60 * 60 * 1000));
+  return {date:wallTime.slice(0, 10), time:wallTime.slice(11, 16)};
 }
 
 function normalizeDraftDates(restoredDraft) {
