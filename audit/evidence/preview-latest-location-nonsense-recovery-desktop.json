@@ -1,0 +1,26 @@
+{
+  "environment": "Vercel isolated QA branch Preview",
+  "deploymentId": "dpl_HpivByR6pDoSGj4PmkeTszYWguB7",
+  "deploymentState": "READY",
+  "commit": "c11f4dfe27af4e48b11942467927ebd6aaf08a8c",
+  "url": "https://petrans-salzburg-preview-7ba4db8o6-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-15",
+  "viewport": "1668x1029 CSS px desktop",
+  "test": {
+    "pickupInput": "zzqvxx-not-a-real-address-98765",
+    "observedMessage": "No exact match found. Keep typing or use Pin on map.",
+    "observedSummaryTotal": "—",
+    "routeDistance": "Not calculated; prior coordinates and route were cleared.",
+    "result": "PASS: graceful no-match; no stale price or frozen page."
+  },
+  "network": "The second same-origin /api/locations/search request returned HTTP 200; the UI displayed the no-match state.",
+  "console": [
+    "warning: cdn.tailwindcss.com should not be used in production.",
+    "No JavaScript errors captured."
+  ],
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "preview-latest-location-nonsense-recovery-desktop.webp",
+  "screenshotSha256": "391507c37ee5515b6ca5feb9a893a1211f8ef0e523aff8fa5efed6e0390c7cb4"
+}
