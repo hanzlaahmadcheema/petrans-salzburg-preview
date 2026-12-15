@@ -1,0 +1,11 @@
+{
+  "environment": "BrowserOS Supabase SQL Editor, dedicated petrans-preview-qa project wfzvevqoqjhcuqabzfae, Frankfurt",
+  "query": "select reference, stripe_intent, total_cents, paymentMethod, paymentStatus, status for PET-202612-008, PET-202612-009, PET-202612-011",
+  "readOnly": true,
+  "observedRows": [
+    {"reference":"PET-202612-008","paymentIntentId":"pi_3Umdx4RxJA6ZJT1I13TPRY1u","totalCents":21812,"paymentMethod":"PAY_TO_DRIVER_CASH","paymentStatus":"UNPAID","bookingStatus":"PENDING_OWNER_CONFIRMATION"},
+    {"reference":"PET-202612-009","paymentIntentId":"pi_3Ume2KRxJA6ZJT1I1CWl4vLL","totalCents":21812,"paymentMethod":"PAY_TO_DRIVER_CASH","paymentStatus":"UNPAID","bookingStatus":"PENDING_OWNER_CONFIRMATION"},
+    {"reference":"PET-202612-011","paymentIntentId":"pi_3UmegMRxJA6ZJT1I053ElDvj","totalCents":22960,"paymentMethod":"STRIPE_ONLINE","paymentStatus":"PAID_TEST_MODE","bookingStatus":"PENDING_OWNER_CONFIRMATION"}
+  ],
+  "screenshot": "supabase-3ds-and-cash-status-readback.webp"
+}
