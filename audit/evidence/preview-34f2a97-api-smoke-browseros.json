@@ -1,0 +1,22 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deploymentId": "dpl_2YuBn63TrBjcCnaWJnCPaa6RduHp",
+  "deploymentUrl": "https://petrans-salzburg-preview-5e6es13ic-hanzla-ahmads-projects.vercel.app/booking.html",
+  "commit": "34f2a97613dba0b9401d1cf3ecb8083ede687171",
+  "deploymentState": "READY",
+  "browser": "BrowserOS neo",
+  "method": "same-origin fetches from the loaded /booking.html page",
+  "results": [
+    { "path": "/api/health", "status": 200, "version": "1.0.0" },
+    { "path": "/api/stripe/config", "status": 200, "success": true, "configured": true, "mode": "test" },
+    { "path": "/api/pricing-config", "status": 200, "success": true },
+    { "path": "/api/quote", "status": 200, "serviceType": "ONE_WAY", "vehicleCategory": "V_CLASS", "paymentMethod": "STRIPE_ONLINE", "distanceKm": 82, "currency": "EUR", "total": 229.6 },
+    { "path": "/api/quote", "status": 200, "serviceType": "ONE_WAY", "vehicleCategory": "V_CLASS", "paymentMethod": "PAY_TO_DRIVER_CASH", "distanceKm": 82, "currency": "EUR", "total": 218.12 }
+  ],
+  "createdBooking": false,
+  "createdPaymentIntent": false,
+  "limitations": [
+    "This is a health/config/pricing/quote smoke check, not the complete booking matrix.",
+    "The Vercel project still reports framework nextjs; the observed deployed HTML and API responses establish that these endpoints work for this deployment, not that the project configuration is correctly documented or maintainable."
+  ]
+}

@@ -190,6 +190,7 @@
 
 | Case | Screen | Evidence |
 |---|---|---|
+| Preview 34f2a97 deployed Express API smoke | — | [BrowserOS JSON](evidence/preview-34f2a97-api-smoke-browseros.json) |
 | Preview 6c11ed6 post-fix 4242 success | [JPEG](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.jpg) | [JSON](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.json) |
 | stripe-3ds-abandon-form | [JPEG](evidence/stripe-3ds-abandon-form.jpg) | — |
 | stripe-3ds-abandon-result | [JPEG](evidence/stripe-3ds-abandon-result.jpg) | — |
