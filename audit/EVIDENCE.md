@@ -35,6 +35,10 @@
 | preview-search-ignaz-mobile | [JPEG](evidence/preview-search-ignaz-mobile.jpg) | [JSON](evidence/preview-search-ignaz-mobile.json) |
 | preview-aec4663-en-booking-mobile-390 | [capacity screen](evidence/preview-aec4663-en-capacity-mobile-390.webp) · [review screen](evidence/preview-aec4663-en-review-mobile-390.webp) | [BrowserOS flow, fare, capacity and refresh evidence](evidence/preview-aec4663-en-booking-mobile-390.json) |
 | preview-aec4663-location-pin-before-fix-mobile-390 | [map pin screen](evidence/preview-aec4663-location-pin-mobile-390.webp) · [after apply](evidence/preview-latest-location-pin-applied-mobile-390.webp) | [BrowserOS CORS failure evidence](evidence/preview-aec4663-location-pin-before-fix-mobile-390.json) |
+| preview-9163905-default-time-mobile-390 | [JPEG](evidence/preview-9163905-default-time-mobile-390.jpg) | [BrowserOS fresh default, local time and fare](evidence/preview-9163905-default-time-mobile-390.json) |
+| preview-41977d8-stale-draft-mobile-390 | [JPEG](evidence/preview-41977d8-expired-draft-warning-mobile-390.jpg) | [BrowserOS stale draft, warning and recomputed fare](evidence/preview-41977d8-stale-draft-mobile-390.json) |
+| preview-41977d8-cash-booking-mobile-390 | [Vehicle cards](evidence/preview-41977d8-vehicle-cards-mobile-390.jpg) · [review form](evidence/preview-41977d8-review-form-mobile-390.jpg) · [confirmation](evidence/preview-41977d8-cash-confirmation-mobile-390.jpg) | [BrowserOS booking receipt and API checks](evidence/preview-41977d8-cash-booking-mobile-390.json) |
+| preview-41977d8-location-failure-mobile-390 | [Search 503](evidence/preview-41977d8-address-search-503-mobile-390.jpg) · [pin fallback](evidence/preview-41977d8-pin-fallback-503-mobile-390.jpg) | [BrowserOS network statuses and page errors](evidence/preview-41977d8-location-failure-mobile-390.json) |
 
 ## Local
 

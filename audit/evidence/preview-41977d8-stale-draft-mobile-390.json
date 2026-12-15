@@ -1,0 +1,27 @@
+{
+  "environment": "isolated Vercel Preview",
+  "url": "https://petrans-salzburg-preview-ntemtarvz-hanzla-ahmads-projects.vercel.app/booking.html",
+  "deploymentId": "dpl_9AjR6Vx8WetCjfLZGjroLFTFgDPP",
+  "commit": "41977d86496b2bc0d32319b45a89bdd12c874d47",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
+  "browserObservedViennaTime": "2026-12-15T22:27:37+01:00",
+  "syntheticDraft": {
+    "savedPickup": "2026-12-14 10:00 Europe/Vienna",
+    "savedReturn": "2026-12-13 09:00 Europe/Vienna",
+    "savedDistanceKm": 73,
+    "savedFareEUR": 1
+  },
+  "actual": {
+    "pickupDateAfterRestore": "2026-12-15",
+    "returnDateAfterRestore": "2026-12-15",
+    "pickupTimeRetained": "10:00",
+    "warningVisible": true,
+    "warningText": "Your saved pickup or return time has passed. Choose a new future date and time before continuing.",
+    "routeReady": true,
+    "recalculatedDistanceKm": 82,
+    "recalculatedCashFareEUR": 218.12
+  },
+  "screenshot": "preview-41977d8-expired-draft-warning-mobile-390.jpg",
+  "status": "pass; stale fare discarded and recomputed, expired dates normalized, and clear warning visible",
+  "notes": "Only synthetic test data was inserted in the isolated Preview browser storage. No booking or payment was submitted."
+}

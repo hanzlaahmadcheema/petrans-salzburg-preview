@@ -1,0 +1,39 @@
+{
+  "environment": "isolated Vercel Preview",
+  "url": "https://petrans-salzburg-preview-ntemtarvz-hanzla-ahmads-projects.vercel.app/booking.html",
+  "deploymentId": "dpl_9AjR6Vx8WetCjfLZGjroLFTFgDPP",
+  "commit": "41977d86496b2bc0d32319b45a89bdd12c874d47",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
+  "testData": "Synthetic only: Test User, test@example.com, +43 660 000 0000; pickup flight OS123.",
+  "previewEnvironment": {
+    "PETRANS_BOOKING_STORE": "supabase",
+    "PETRANS_LIVE_MODE": false,
+    "NOTIFICATIONS_ENABLED": false,
+    "stripeConfig": { "httpStatus": 200, "configured": true, "mode": "test", "publishableKeyPresent": true }
+  },
+  "flow": {
+    "step1": "airport to Hallstatt, 82 km, cash fare EUR 218.12; future pickup time; airport flight number required and supplied",
+    "step2": "V-Class selected; card EUR 218.12; sticky total EUR 218.12",
+    "step3": "fake contact data accepted; cash selected; sticky total EUR 218.12",
+    "confirmation": {
+      "reference": "PET-202612-012",
+      "status": "PENDING_OWNER_CONFIRMATION",
+      "paymentStatus": "UNPAID",
+      "dispatch": "15-30 Minutes via WhatsApp / Email",
+      "totalEUR": 218.12,
+      "freeCancellation": "up to 24 hours before pickup"
+    }
+  },
+  "apiChecks": {
+    "POST /api/quote": { "httpStatus": 200, "cashTotalEUR": 218.12 },
+    "GET /api/stripe/config": { "httpStatus": 200, "mode": "test", "configured": true },
+    "GET /api/bookings": { "httpStatus": 403, "interpretation": "owner-only listing rejected without the owner token" },
+    "POST /api/bookings": "The browser completed the flow and rendered a server-issued booking reference and pending-owner-confirmation receipt; the exact response status was not separately captured."
+  },
+  "screenshots": [
+    "preview-41977d8-vehicle-cards-mobile-390.jpg",
+    "preview-41977d8-review-form-mobile-390.jpg",
+    "preview-41977d8-cash-confirmation-mobile-390.jpg"
+  ],
+  "notes": "Notifications and live payment are disabled in this Preview. Cash was selected; no card payment, real customer data, external message or owner notification was sent. Direct Supabase SQL readback was blocked by the connected Supabase tool's permission check, so database readback is not claimed."
+}

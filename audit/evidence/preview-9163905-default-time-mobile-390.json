@@ -1,0 +1,17 @@
+{
+  "environment": "isolated Vercel Preview",
+  "url": "https://petrans-salzburg-preview-n3ah7gyvq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "deploymentId": "dpl_ArUHsZuuBhdUxZUrpjbxG9D3nhbe",
+  "commit": "9163905d0829f3e1dec8b36c2a469d25ca2586b4",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
+  "browserObservedViennaTime": "2026-12-15T22:21:12+01:00",
+  "freshBooking": {
+    "pickup": "2026-12-15 23:22 Europe/Vienna",
+    "return": "2026-12-16 01:22 Europe/Vienna",
+    "route": "Salzburg Airport to Hallstatt, 82 km",
+    "cashEstimateEUR": 218.12,
+    "status": "pass; upcoming local times and matching route estimate shown"
+  },
+  "screenshot": "preview-9163905-default-time-mobile-390.jpg",
+  "notes": "Fresh Preview hostname with no saved booking draft. No booking or payment was submitted."
+}

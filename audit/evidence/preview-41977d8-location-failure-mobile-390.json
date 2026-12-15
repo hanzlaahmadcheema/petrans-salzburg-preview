@@ -1,0 +1,34 @@
+{
+  "environment": "isolated Vercel Preview",
+  "url": "https://petrans-salzburg-preview-ntemtarvz-hanzla-ahmads-projects.vercel.app/booking.html",
+  "deploymentId": "dpl_9AjR6Vx8WetCjfLZGjroLFTFgDPP",
+  "commit": "41977d86496b2bc0d32319b45a89bdd12c874d47",
+  "viewport": { "width": 390, "height": 844, "deviceScaleFactor": 1, "mobile": true },
+  "addressSearch": {
+    "query": "Ignaz Harrer Straße 45, Salzburg",
+    "request": "POST /api/locations/search",
+    "httpStatus": 503,
+    "durationMs": 852,
+    "uiMessage": "Address search is unavailable. Use a shortcut or pin the location on the map.",
+    "suggestions": [],
+    "fare": null
+  },
+  "mapPin": {
+    "action": "Use This Location at map center",
+    "request": "POST /api/locations/reverse",
+    "httpStatus": 503,
+    "durationMs": 1442,
+    "inputAfterApply": "47.8095, 13.0550",
+    "warning": "We could not find a readable address for this pin. The selected map coordinates will be used for routing.",
+    "osrmDistanceKm": 72.9,
+    "cashEstimateEUR": 193.91,
+    "routeReady": true
+  },
+  "consoleErrors": [],
+  "screenshots": [
+    "preview-41977d8-address-search-503-mobile-390.jpg",
+    "preview-41977d8-pin-fallback-503-mobile-390.jpg"
+  ],
+  "status": "fail for reliable address search and reverse lookup; graceful UI fallback preserved a coordinate-based route and price",
+  "notes": "BrowserOS instrumented same-origin fetch statuses plus page error and unhandled-rejection events. The endpoint retry exhausted and returned 503. No booking or payment was submitted."
+}
