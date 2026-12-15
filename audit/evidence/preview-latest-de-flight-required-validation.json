@@ -1,0 +1,13 @@
+{
+  "environment":"isolated Vercel branch Preview",
+  "deployment":"dpl_H1DEB4i5rh4TecJEV4cG1QZET91t",
+  "commit":"68be8cc0804ef051d7dd78b8f78a869c7f88417a",
+  "url":"https://petrans-salzburg-preview-oy9p7j0tn-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "browser":"BrowserOS top-level desktop tab; viewport not resized",
+  "setup":"Airport pickup to Hallstatt preset, four passengers, flight field empty",
+  "action":"Click Weiter",
+  "observed":"Remained on step 1; displayed German airport-flight requirement and complete-name/email/mobile requirement. No booking submission.",
+  "resourceFailures":[],
+  "screenshot":"preview-latest-de-flight-required-validation.webp",
+  "limits":"Desktop only; this single validation state does not prove every form format or mobile layout."
+}
