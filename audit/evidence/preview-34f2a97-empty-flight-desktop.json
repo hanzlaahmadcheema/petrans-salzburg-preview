@@ -1,0 +1,17 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deploymentId": "dpl_2YuBn63TrBjcCnaWJnCPaa6RduHp",
+  "deploymentUrl": "https://petrans-salzburg-preview-5e6es13ic-hanzla-ahmads-projects.vercel.app/booking.html",
+  "commit": "34f2a97613dba0b9401d1cf3ecb8083ede687171",
+  "browser": "BrowserOS neo",
+  "viewport": "desktop (1668x1029 screenshot)",
+  "scenario": "one-way Airport to Hallstatt, no flight number, click Continue",
+  "result": "stayed on step 1 and displayed the specific error 'Enter your flight number for airport pickup.'",
+  "summaryVisible": "V-Class, 82 km, EUR 218.12 cash",
+  "bookingSubmission": false,
+  "screenshot": "preview-34f2a97-empty-flight-desktop.jpg",
+  "limitations": [
+    "This verifies the English desktop flight-number validation only. It does not cover all empty fields, bad contact formats, mobile, German or server validation.",
+    "No console or network trace was recorded for this client-side validation-only action."
+  ]
+}
