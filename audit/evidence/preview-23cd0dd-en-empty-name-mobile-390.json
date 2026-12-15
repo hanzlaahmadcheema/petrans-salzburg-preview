@@ -1,0 +1,1 @@
+{"environment":"Vercel Preview","commit":"23cd0dd","url":"https://petrans-salzburg-preview-wmbhz716t-hanzla-ahmads-projects.vercel.app/booking.html#step-3","viewport":"390x844","case":"empty passenger name in step 3","expected":"inline validation prevents submission","observed":"Please enter your full name (at least 2 characters).","bookingSubmitted":false}
