@@ -1,0 +1,34 @@
+{
+  "environment": "Vercel isolated QA branch Preview",
+  "deploymentId": "dpl_HpivByR6pDoSGj4PmkeTszYWguB7",
+  "deploymentState": "READY",
+  "commit": "c11f4dfe27af4e48b11942467927ebd6aaf08a8c",
+  "url": "https://petrans-salzburg-preview-7ba4db8o6-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-15",
+  "viewport": "1668x1029 CSS px desktop",
+  "test": {
+    "searchQuery": "Mirabellplatz Salzburg",
+    "suggestionsShown": 5,
+    "selectedSuggestion": "Mirabellplatz, 5020 Salzburg, Salzburg, Austria",
+    "destination": "Hallstatt Lahn Terminal",
+    "routeDistance": "81.1 km shown in booking summary",
+    "vehicle": "Mercedes-Benz V-Class",
+    "fare": "81.1 km × €2.80/km = €227.08; 5% cash discount = €11.35; displayed total = €215.73",
+    "result": "PASS"
+  },
+  "network": [
+    "POST /api/locations/search returned HTTP 200 in 1322 ms.",
+    "OSRM route request from selected Mirabellplatz coordinates to Hallstatt returned HTTP 200 in 315 ms.",
+    "Independent BrowserOS OSRM read returned HTTP 200, 81.1254 km and 76.36 minutes; UI rounds distance to 81.1 km.",
+    "No failed requests appeared in the captured performance entries."
+  ],
+  "console": [
+    "warning: cdn.tailwindcss.com should not be used in production."
+  ],
+  "mapPinModal": "Not tested in this pass.",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "preview-latest-location-mirabellplatz-hallstatt-desktop.webp",
+  "screenshotSha256": "0fc4340bdbc9b6fe0d56284fc7e0637336236909f01a7486beb5411a00d58fc2"
+}
