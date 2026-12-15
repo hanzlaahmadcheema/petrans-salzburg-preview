@@ -1,0 +1,34 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "https://petrans-salzburg-preview-592g590ao-hanzla-ahmads-projects.vercel.app/booking.html",
+  "commit": "6c11ed6",
+  "browser": "BrowserOS neo",
+  "viewport": "desktop (BrowserOS screenshot 1668x1029)",
+  "test": "one-way Airport to Hallstatt, V-Class, Stripe test card 4242",
+  "customerData": "synthetic Test User / test@example.com / +43 660 000 0000",
+  "displayedAmount": "EUR 229.60",
+  "bookingReference": "PET-202612-014",
+  "paymentIntent": "pi_3Un4HHRxJA6ZJT1I0J4TROL6",
+  "paymentResult": "redirect_status=succeeded",
+  "authenticatedStatusReadback": {
+    "httpStatus": 200,
+    "mode": "test",
+    "intentStatus": "succeeded",
+    "bookingPaymentStatus": "PAID_TEST_MODE",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "amountEur": 229.6
+  },
+  "confirmationVisible": true,
+  "confirmationStatus": "Pending Owner Confirmation",
+  "confirmationPaymentLabel": "Paid Online (Stripe Test Mode)",
+  "dispatchSlaVisible": "15-30 Minutes via WhatsApp / Email",
+  "cancellationVisible": "Free cancellation up to 24 hours before pickup",
+  "notificationsEnabled": false,
+  "livePaymentsEnabled": false,
+  "screenshot": "preview-6c11ed6-stripe-4242-confirmation-desktop.jpg",
+  "limitations": [
+    "The authenticated same-origin status endpoint verified the PaymentIntent and stored booking status; no separate Stripe Dashboard or independent database readback was performed in this pass.",
+    "No 3DS, decline, tamper, refresh-during-challenge, duplicate-click, or back-during-payment case was exercised in this pass.",
+    "Console and request-level diagnostics were not captured for this post-fix successful pass."
+  ]
+}

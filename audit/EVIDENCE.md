@@ -190,6 +190,7 @@
 
 | Case | Screen | Evidence |
 |---|---|---|
+| Preview 6c11ed6 post-fix 4242 success | [JPEG](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.jpg) | [JSON](evidence/preview-6c11ed6-stripe-4242-confirmation-desktop.json) |
 | stripe-3ds-abandon-form | [JPEG](evidence/stripe-3ds-abandon-form.jpg) | — |
 | stripe-3ds-abandon-result | [JPEG](evidence/stripe-3ds-abandon-result.jpg) | — |
 | stripe-3ds-canceled | [JPEG](evidence/stripe-3ds-canceled.jpg) | [JSON](evidence/stripe-3ds-canceled.json) |
