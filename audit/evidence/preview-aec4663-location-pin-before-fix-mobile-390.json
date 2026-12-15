@@ -1,0 +1,31 @@
+{
+  "environment": "Vercel isolated QA branch Preview",
+  "deploymentId": "dpl_CZPX45i9TEutrbxTex9xj3Fhy3fe",
+  "deploymentState": "READY",
+  "branch": "qa/petrans-launch-preview-20261214",
+  "commit": "aec466392342e6fef29dbc790f57a95e9e6cdead",
+  "url": "https://petrans-salzburg-preview-83i9sh0on-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-16",
+  "viewport": {
+    "auditFrame": "390x844 CSS px",
+    "innerDocument": "386x840 CSS px within a 1676x1029 outer desktop tab"
+  },
+  "test": {
+    "action": "Opened Pin Pickup Location with the Salzburg Airport pin and clicked Use This Location.",
+    "selectedCoordinates": "47.7933, 13.0043",
+    "expected": "A readable address label should be placed in the pickup field after reverse geocoding.",
+    "actual": "Pickup field remained '47.7933, 13.0043'; current estimate stayed €218.12.",
+    "mapScreenshot": "preview-aec4663-location-pin-mobile-390.webp",
+    "appliedScreenshot": "preview-latest-location-pin-applied-mobile-390.webp",
+    "result": "FAIL before fix"
+  },
+  "network": [
+    "Browser Resource Timing showed https://photon.komoot.io/reverse with responseStatus null and 532 ms duration.",
+    "A direct in-page fetch to the same Photon reverse URL returned TypeError: Failed to fetch.",
+    "No same-origin reverse-lookup endpoint existed in this deployment. The application silently fell back to formatted coordinates."
+  ],
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "notificationsSent": false
+}

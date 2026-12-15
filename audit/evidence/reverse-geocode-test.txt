@@ -1,0 +1,4 @@
+Command: node website/tests/launch-guards.test.js
+Environment: isolated fixture server on an ephemeral 127.0.0.1 port; temporary data directory; Stripe, live mode, and notifications disabled.
+Result: PASS, 6 tests, 0 failures.
+Coverage added: Photon reverse lookup uses the server proxy; coordinates and German language are forwarded; invalid coordinates return 400; provider failure returns a safe 503.

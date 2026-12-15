@@ -353,12 +353,12 @@
   async function reverseGeocode(lat, lng) {
     const fallbackLabel = `${lat.toFixed(4)}, ${lng.toFixed(4)}`;
     try {
-      const params = new URLSearchParams({
-        lat: String(lat),
-        lon: String(lng),
-        lang: (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en'
+      const language = (global.PETRANS_I18N && global.PETRANS_I18N.getLang() === 'de') ? 'de' : 'en';
+      const res = await fetchWithTimeout('/api/locations/reverse', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat, lng, language })
       });
-      const res = await fetchWithTimeout(`https://photon.komoot.io/reverse?${params.toString()}`);
       if (!res.ok) {
         return { label: fallbackLabel, lat, lng, source: 'pin' };
       }

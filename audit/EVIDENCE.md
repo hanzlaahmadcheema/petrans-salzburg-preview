@@ -1,6 +1,6 @@
 # BrowserOS evidence
 
-14 December 2026. See [report](REPORT.md) for scope and interpretation. These captures span multiple local revisions. The first before-fix images remain for comparison. Only the browser frame or tab was exercised. JSON contains selected DOM, error and network fields where available. A missing diagnostic link means no paired trace was saved. Provider check results are in [test intents](evidence/stripe-test-intents.json). The guards file contains isolated Node test output.
+16 December 2026. See [report](REPORT.md) for scope and interpretation. These captures span multiple local revisions. The first before-fix images remain for comparison. Only the browser frame or tab was exercised. JSON contains selected DOM, error and network fields where available. A missing diagnostic link means no paired trace was saved. Provider check results are in [test intents](evidence/stripe-test-intents.json). The guards file contains isolated Node test output.
 
 [Deployment identity](evidence/vercel-deployment.json) · [Local fixture output](evidence/guards.txt)
 
@@ -33,6 +33,8 @@
 | preview-links | — | [JSON](evidence/preview-links.json) |
 | preview-mobile-performance | — | [JSON](evidence/preview-mobile-performance.json) |
 | preview-search-ignaz-mobile | [JPEG](evidence/preview-search-ignaz-mobile.jpg) | [JSON](evidence/preview-search-ignaz-mobile.json) |
+| preview-aec4663-en-booking-mobile-390 | [capacity screen](evidence/preview-aec4663-en-capacity-mobile-390.webp) · [review screen](evidence/preview-aec4663-en-review-mobile-390.webp) | [BrowserOS flow, fare, capacity and refresh evidence](evidence/preview-aec4663-en-booking-mobile-390.json) |
+| preview-aec4663-location-pin-before-fix-mobile-390 | [map pin screen](evidence/preview-aec4663-location-pin-mobile-390.webp) · [after apply](evidence/preview-latest-location-pin-applied-mobile-390.webp) | [BrowserOS CORS failure evidence](evidence/preview-aec4663-location-pin-before-fix-mobile-390.json) |
 
 ## Local
 
@@ -47,6 +49,7 @@
 | local-ai-de-retest-home | [JPEG](evidence/local-ai-de-retest-home.jpg) | [JSON](evidence/local-ai-de-retest-home.json) |
 | local-ai-de-retest-vehicle | [JPEG](evidence/local-ai-de-retest-vehicle.jpg) | [JSON](evidence/local-ai-de-retest-vehicle.json) |
 | local-ai-en-capacity | [JPEG](evidence/local-ai-en-capacity.jpg) | [JSON](evidence/local-ai-en-capacity.json) |
+| local-reverse-geocode-proxy | — | [isolated test output](evidence/reverse-geocode-test.txt) |
 | local-ai-en-hallstatt | [JPEG](evidence/local-ai-en-hallstatt.jpg) | [JSON](evidence/local-ai-en-hallstatt.json) |
 | local-ai-en-handoff | [JPEG](evidence/local-ai-en-handoff.jpg) | [JSON](evidence/local-ai-en-handoff.json) |
 | local-ai-en-home | [JPEG](evidence/local-ai-en-home.jpg) | [JSON](evidence/local-ai-en-home.json) |

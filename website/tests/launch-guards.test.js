@@ -105,6 +105,29 @@ test('booking and payment guards with signed local fixtures', async t => {
       const unavailable = await post('/api/locations/search',{query:'No Such Place Salzburg'});
       assert.equal(unavailable.status,503);
       assert.deepEqual(await unavailable.json(),{success:false,error:'Address search is temporarily unavailable.'});
+
+      global.fetch = async (input, options) => {
+        const url = String(input);
+        if (!url.startsWith('https://photon.komoot.io/reverse?')) return originalFetch(input, options);
+        upstreamUrl = url;
+        return new Response(JSON.stringify({features:[{geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',postcode:'5020',city:'Salzburg'}}]}),
+          {status:200,headers:{'Content-Type':'application/json'}});
+      };
+      const reverse = await post('/api/locations/reverse',{lat:47.7933,lng:13.0043,language:'de'},{Origin:base});
+      assert.equal(reverse.status,200);
+      const reverseData = await reverse.json();
+      assert.equal(reverseData.success,true);
+      assert.equal(reverseData.features[0].properties.name,'Salzburg Airport');
+      assert.match(upstreamUrl,/lat=47\.7933/);
+      assert.match(upstreamUrl,/lon=13\.0043/);
+      assert.match(upstreamUrl,/lang=de/);
+
+      assert.equal((await post('/api/locations/reverse',{lat:91,lng:13.0043})).status,400);
+      global.fetch = async (input, options) => String(input).startsWith('https://photon.komoot.io/reverse?')
+        ? new Response('{}',{status:503}) : originalFetch(input, options);
+      const reverseUnavailable = await post('/api/locations/reverse',{lat:47.7933,lng:13.0043});
+      assert.equal(reverseUnavailable.status,503);
+      assert.deepEqual(await reverseUnavailable.json(),{success:false,error:'Address lookup is temporarily unavailable.'});
     } finally {
       global.fetch = originalFetch;
     }

@@ -44,7 +44,7 @@ app.use('/api', (req, res, next) => {
       && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
   if (req.method === 'POST' && req.path === '/stripe/switch-to-cash'
       && !checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
-  if (req.method === 'POST' && req.path === '/locations/search'
+  if (req.method === 'POST' && ['/locations/search', '/locations/reverse'].includes(req.path)
       && !checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
   next();
 });
@@ -563,6 +563,29 @@ app.post('/api/locations/search', async (req, res) => {
     res.json({success:true, features:data.features});
   } catch {
     res.status(503).json({success:false, error:'Address search is temporarily unavailable.'});
+  }
+});
+
+app.post('/api/locations/reverse', async (req, res) => {
+  const lat = req.body?.lat;
+  const lng = req.body?.lng;
+  const lang = req.body?.language === 'de' ? 'de' : 'en';
+  if (typeof lat !== 'number' || !Number.isFinite(lat) || Math.abs(lat) > 90
+      || typeof lng !== 'number' || !Number.isFinite(lng) || Math.abs(lng) > 180) {
+    return res.status(400).json({success:false, error:'A valid map location is required.'});
+  }
+
+  const params = new URLSearchParams({lat:String(lat), lon:String(lng), lang});
+  try {
+    const response = await fetch('https://photon.komoot.io/reverse?' + params.toString(), {
+      headers:{Accept:'application/json'}, signal:AbortSignal.timeout(8000)
+    });
+    if (!response.ok) return res.status(503).json({success:false, error:'Address lookup is temporarily unavailable.'});
+    const data = await response.json();
+    if (!Array.isArray(data.features)) return res.status(503).json({success:false, error:'Address lookup is temporarily unavailable.'});
+    res.json({success:true, features:data.features});
+  } catch {
+    res.status(503).json({success:false, error:'Address lookup is temporarily unavailable.'});
   }
 });
 

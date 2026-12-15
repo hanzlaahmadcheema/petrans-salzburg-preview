@@ -1,0 +1,56 @@
+{
+  "environment": "Vercel isolated QA branch Preview",
+  "deploymentId": "dpl_CZPX45i9TEutrbxTex9xj3Fhy3fe",
+  "deploymentState": "READY",
+  "branch": "qa/petrans-launch-preview-20261214",
+  "commit": "aec466392342e6fef29dbc790f57a95e9e6cdead",
+  "url": "https://petrans-salzburg-preview-83i9sh0on-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "capturedAt": "2026-12-15",
+  "viewport": {
+    "auditFrame": "390x844 CSS px",
+    "innerDocument": "386x840 CSS px within a 1676x1029 outer desktop tab",
+    "documentWidth": 378,
+    "horizontalOverflow": false
+  },
+  "test": {
+    "trip": "Salzburg Airport W. A. Mozart (SZG) to Hallstatt Lahn Terminal",
+    "distance": "82 km shown; route coordinates matched approved airport and Hallstatt shortcuts",
+    "pickup": "2026-12-16 10:00 CET; TEST123",
+    "passengers": 4,
+    "fareMatrix": {
+      "Mercedes-Benz V-Class": { "expectedCash": "€218.12", "actualCash": "€218.12", "result": "PASS" },
+      "Mercedes-Benz Vito": { "expectedCash": "€202.54", "actualCash": "€202.54", "result": "PASS" },
+      "Mercedes-Benz E-Class": { "expectedCash": "€194.75", "actualCash": "€194.75", "result": "PASS" },
+      "Renault": { "expectedCash": "€194.75", "actualCash": "€194.75", "result": "PASS" },
+      "Sprinter (outside approved fleet price rules)": { "actualCash": "€272.65", "result": "OWNER DECISION REQUIRED" }
+    },
+    "capacity": {
+      "action": "Clicked the E-Class with four passengers",
+      "result": "E-Class remained unselected; V-Class remained selected at €218.12; visible warning said E-Class fits at most 3 and asked to choose another vehicle or reduce quantity",
+      "screenshot": "preview-aec4663-en-capacity-mobile-390.webp"
+    },
+    "review": {
+      "customer": "Test User (synthetic)",
+      "email": "test@example.com (synthetic)",
+      "phone": "+43 660 000 0000 (synthetic)",
+      "baseFare": "€229.60",
+      "cashDiscount": "−€11.48",
+      "reviewTotal": "€218.12",
+      "stickyTotal": "€218.12",
+      "statusCopy": "Subject to owner confirmation",
+      "cancellationCopy": "Free cancellation up to 24 hours before pickup",
+      "screenshot": "preview-aec4663-en-review-mobile-390.webp"
+    },
+    "refresh": "Reload returned to trip step 1 but restored trip, date, flight, and synthetic contact data. Continuing to review restored the same fare; step position itself was not restored.",
+    "validation": "The Confirm Booking action with empty fields was not run. The approval reviewer blocked that action because it could create a booking or trigger owner notifications. No booking was submitted.",
+    "payment": "No payment form was opened and no payment was attempted in this pass.",
+    "result": "Partial pass; full booking completion remains unverified"
+  },
+  "network": [
+    "BrowserOS Resource Timing recorded the OSRM route request returning HTTP 200 in 627 ms.",
+    "No payment, booking, or notification request was initiated in this pass."
+  ],
+  "runtimeErrors": "A window error and unhandled-rejection listener was attached after page load. It recorded zero events during Back/Continue navigation. This is not a complete browser console log.",
+  "submission": { "booking": false, "payment": false, "notifications": false }
+}
