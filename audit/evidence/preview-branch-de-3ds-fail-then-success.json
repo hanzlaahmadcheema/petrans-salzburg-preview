@@ -1,0 +1,32 @@
+{
+  "environment": "isolated Vercel branch Preview",
+  "deployment": "dpl_8r3SJXhQ2C2Y3f9afyqLV497saSc",
+  "commit": "ea9d524",
+  "browser": "BrowserOS top-level desktop tab",
+  "page": "/de/booking.html",
+  "testData": "Test User, test@example.com, fake international phone, flight TEST123",
+  "trip": "Salzburg Airport to Hallstatt, 82 km, V-Class, four passengers, 2026-12-18 11:00",
+  "card": "Stripe test card 4000 0025 0000 3155",
+  "paymentIntentId": "pi_3UmegMRxJA6ZJT1I053ElDvj",
+  "bookingReference": "PET-202612-011",
+  "amountEur": 229.60,
+  "currency": "EUR",
+  "challenge": "Stripe 3D Secure 2 test dialog displayed FAIL and COMPLETE",
+  "afterFail": {
+    "browserMessage": "Wir konnten Ihre Zahlungsmethode nicht authentifizieren. Wählen Sie eine andere Zahlungsmethode und versuchen Sie es erneut.",
+    "statusEndpointHttp": 200,
+    "intentStatus": "requires_payment_method",
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION"
+  },
+  "afterRetryAndComplete": {
+    "statusEndpointHttp": 200,
+    "intentStatus": "succeeded",
+    "paymentStatus": "PAID_TEST_MODE",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "bookingAmountEur": 229.60,
+    "testMode": true,
+    "browserConfirmationAmountEur": 229.60
+  },
+  "limits": "Direct Stripe Dashboard and database row readback were not captured. This is the embedded Payment Element flow; the later architecture document requires hosted Checkout. Refresh during the challenge and a duplicate webhook were not tested here."
+}
