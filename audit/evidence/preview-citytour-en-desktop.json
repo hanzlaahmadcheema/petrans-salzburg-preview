@@ -1,0 +1,52 @@
+{
+  "environment": "QA branch alias; existing application b0db87e runtime",
+  "viewport": [
+    1676,
+    1029
+  ],
+  "cases": [
+    {
+      "expectedBase": 210,
+      "expectedCash": 199.5,
+      "observed": {
+        "hours": "3",
+        "summary": [
+          "Your Booking Summary\nDAY TOUR\nROUTE\nSalzburg City Tour · 3 h\nDATE & TIME\n18 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nSalzburg City Tour · 3 h\n€210.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€10.50\nEstimated Total\nSubject to owner confirmation\n€199.50\nFree cancellation up to 24 hours before pickup"
+        ],
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html#step-1"
+      }
+    },
+    {
+      "expectedBase": 280,
+      "expectedCash": 266,
+      "observed": {
+        "hours": "4",
+        "summary": [
+          "Your Booking Summary\nDAY TOUR\nROUTE\nSalzburg City Tour · 4 h\nDATE & TIME\n18 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nSalzburg City Tour · 4 h\n€280.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€14.00\nEstimated Total\nSubject to owner confirmation\n€266.00\nFree cancellation up to 24 hours before pickup"
+        ]
+      }
+    },
+    {
+      "expectedBase": 560,
+      "expectedCash": 532,
+      "observed": {
+        "hours": "8",
+        "summary": [
+          "Your Booking Summary\nDAY TOUR\nROUTE\nSalzburg City Tour · 8 h\nDATE & TIME\n18 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nSalzburg City Tour · 8 h\n€560.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€28.00\nEstimated Total\nSubject to owner confirmation\n€532.00\nFree cancellation up to 24 hours before pickup"
+        ]
+      }
+    }
+  ],
+  "review8h": {
+    "network": [
+      {
+        "status": 200,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      }
+    ],
+    "text": "PETRANS\nSALZBURG DRIVER\nSSL 256-Bit Encrypted Reservation\nEN\nDE\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1. Your Trip\n2. Choose Vehicle\n3\n3. Details & Review\n3. Details & Review\nStep 3 of 3\nPassenger Contact Information\nLEAD PASSENGER FULL NAME\nEMAIL ADDRESS (FOR CONFIRMATION)\nMOBILE NUMBER (WHATSAPP / CALLS)\n+43 AT\n+49 DE\n+41 CH\n+44 UK\n+1 US\n+92 PK\nOther\nPREFERRED COMMUNICATION CHANNEL\nWhatsApp & Email\nEmail Only\nPhone Call / SMS\nFree Extras & Child Safety Seats\n100% Free of Charge (Austrian StVO Compliant)\nBaby Capsule (0–13 kg)\n-\n0\n+\nChild Seat (9–18 kg)\n-\n0\n+\nBooster (15–36 kg)\n-\n0\n+\nSki & Snowboard Equipment\nFree transport in V-Class / Vito / Renault\n-\n0\n+\nComplimentary Austrian Mineral Water (Day Tour Exclusive)\nStill Natural Alpine Water\nSparkling Mineral Water\nNeed a Business Invoice? (Austrian UStG § 11 Compliant)\nAdd Company Legal Name, UID / VAT ID, and Billing Address\nSPECIAL DRIVER REQUESTS (GREETING SIGNS, LUGGAGE NOTES)\n500 characters left\nSELECT PAYMENT METHOD\nMost Guests Choose Cash to Save 5%\nCash to Driver\nSAVE 5% • BEST VALUE\nInstant 5% fare discount. Pay EUR cash directly to your driver at pickup with zero online charges.\nCredit / Debit Card (Stripe)\nVisa • MC • Debit\nContinue to secure Stripe Checkout to enter your card details.\nSALZBURG CITY TOUR · 8 H\nMercedes-Benz V-Class\nSalzburg City Center / Old Town → Salzburg City Tour · 8 h\n18 Dec 2026, 14:30 • Flight: OS915\n4 Passengers • 4 Large • 2 Cabin\nSalzburg City Tour · 8 h\n€560.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€28.00\nGuaranteed Fixed Total\nFree cancellation up to 24 hours before pickup\n€532.00\nBack\nConfirm Booking\nYour Booking Summary\nDAY TOUR\nROUTE\nSalzburg City Center / Old Town → Salzburg City Tour · 8 h\nDATE & TIME\n18 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nSalzburg City Tour · 8 h\n€560.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€28.00\nEstimated Total\nSubject to owner confirmation\n€532.00\nFree cancellation up to 24 hours before pickup\nHome\n•\nDay Tours\n•\nMunich Airport Transfer\n•\nVienna Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.\n\nMercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG.\nAI Concierge",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html#step-3"
+  },
+  "submission": false,
+  "limits": "EN only. 3h/4h step-1 summary; 8h vehicle cards and review. German, other viewports, charged amounts and full 3h/4h flow pending. No console instrumentation in this pass."
+}
