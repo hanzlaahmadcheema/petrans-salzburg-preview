@@ -16,6 +16,13 @@ function decodeCursor(value) {
 
 module.exports = function registerAccountRoutes(app, {rateLimit, authenticate=auth.requireAccount, store=storage}) {
   if (typeof rateLimit !== 'function') throw Error('Account rate limiter required');
+  app.get('/api/account/config',(req,res)=>{
+    res.set('Cache-Control','no-store');
+    if (!rateLimit('account-config:' + req.ip,30)) return res.status(429).json({success:false});
+    const config=process.env.PETRANS_ACCOUNTS_ENABLED === 'true' && auth.authConfiguration();
+    res.json(config ? {success:true,configured:true,url:config.origin,publishableKey:config.key}
+      : {success:true,configured:false});
+  });
   const guarded = (operation, sessionOnly=false) => async (req,res) => {
     res.set('Cache-Control','no-store');
     if (!rateLimit('account:' + req.ip,30)) return res.status(429).json({success:false,error:'Please try again shortly.'});

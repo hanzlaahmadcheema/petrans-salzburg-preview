@@ -8,7 +8,7 @@ This extends the Express product under website/. Guest booking stays available. 
 
 Set `SUPABASE_URL` and the public `SUPABASE_PUBLISHABLE_KEY` in the selected environment. A secret key is never accepted as the publishable key. Existing server-only booking credentials are separate. Missing auth configuration fails closed; it does not affect guest booking.
 
-The profile, history and linking API handlers are also implemented but disabled unless `PETRANS_ACCOUNTS_ENABLED=true`. Keep that setting false until the schema and OAuth acceptance checks pass. There is no customer login UI yet. These components do not close the architecture account requirement.
+The profile, history and linking API handlers are disabled unless `PETRANS_ACCOUNTS_ENABLED=true`. Keep that setting false until schema/OAuth acceptance passes. English `/account.html` and German `/de/account.html` provide Google PKCE sign-in, profile editing, paginated history and local/remote sign-out handling. Unconfigured accounts show guest/contact alternatives and hide sign-in. They are not linked from the main guest flow yet. These components do not close the architecture account requirement.
 
 ## Account API contract
 
@@ -32,7 +32,7 @@ The RPC adapter expects the review draft's function signatures. No account reque
 ## Remaining configuration and verification
 
 - [Account schema review draft](PETRANS_ACCOUNT_SCHEMA_PROPOSAL.sql) is prepared with grants, RLS, constraints and a non-destructive disable-first rollback. It is not a migration and has not been applied. The Supabase CLI is unavailable in this workspace; generate the eventual migration with the CLI after review, as required by the Supabase skill.
-- Implement EN/DE account pages and callback handling in the existing theme. Do not add a nonfunctional sign-in button to the booking flow.
+- Browser-verify EN/DE account pages and callback handling. Keep the guest flow free of nonfunctional sign-in controls; add navigation after account acceptance.
 - Owner configures the Google OAuth client and consent screen in the intended business project, then enables it in the dedicated Supabase QA project. Keep its secret out of chat/source control.
 - Verify Google sign-in, sign-out, expired/revoked tokens, account separation, guest linking, pagination and private-data caching in BrowserOS on isolated Preview. Do not use real customer accounts or send external email during this audit.
 
@@ -46,3 +46,13 @@ Before applying the proposal, review permissions with the current Supabase roles
 - [getUser verification](https://supabase.com/docs/reference/javascript/auth-getuser): authenticated identity comes from the Auth server.
 - [Google sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-google).
 - [PKCE flow](https://supabase.com/docs/guides/auth/sessions/pkce-flow).
+- [Supabase Auth OpenAPI](https://github.com/supabase/auth/blob/master/openapi.yaml): authorize parameters, s256 challenge and `grant_type=pkce` token exchange.
+
+## OAuth deployment runbook
+
+1. Owner enables the Google provider for the dedicated QA project using the intended OAuth application. Use the Supabase Dashboard's exact provider callback URL in Google Cloud; do not guess it.
+2. In Supabase URL Configuration, allow the exact QA `/account.html` and `/de/account.html` callback paths with the `oauth_state` query parameter; use the narrowest supported matching rules. Repeat for the final domain only after cutover approval.
+3. Add only the project's public `SUPABASE_PUBLISHABLE_KEY` to the correct Preview environment; service credentials remain server-only. Keep `PETRANS_ACCOUNTS_ENABLED=false` until the reviewed schema and tests pass.
+4. After approval and database verification, enable the account feature in isolated QA and redeploy. Test real Google sign-in with an explicitly authorized QA identity, cancellation, wrong/expired state, expired tokens, sign-out and cross-account separation. No real customer account should be used by the audit agent.
+5. PKCE verifier/state live only in the initiating tab's sessionStorage and expire after ten minutes. Callback code/state are removed from the URL before exchange. The app stores only access token/expiry in sessionStorage, discards refresh/provider tokens, and requires sign-in again after expiry. Server authorization always calls Supabase Auth.
+6. On sign-out, the page immediately clears account data and browser session material, then attempts provider `logout?scope=local`. If that fails it explicitly reports that remote sign-out was not verified. Test this failure mode and token expiry; do not claim immediate invalidation of all already-issued JWTs.

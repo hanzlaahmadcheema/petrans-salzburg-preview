@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<title>Your PETRANS account | PETRANS Salzburg</title>
+<link rel="stylesheet" href="/account.css"><script src="/account.js" defer></script>
+</head>
+<body>
+<header><a class="brand" href="/">PETRANS</a><nav aria-label="Home"><a href="/">Home</a><a href="/de/account.html">DE</a></nav></header>
+<main>
+<h1>Your trips, in one place</h1><p class="muted">Sign in with Google to view your linked bookings. Every booking remains subject to owner confirmation.</p>
+<p id="status" role="status" aria-live="polite">Loading account options…</p>
+<section id="signed-out" class="panel"><div class="actions"><button id="google-sign-in" type="button" disabled>Continue with Google</button><a class="button secondary" href="/booking.html">Book as a guest</a></div></section>
+<section id="signed-in" hidden>
+<p>Signed in as <strong id="account-email"></strong></p><button type="button" id="sign-out" class="secondary">Sign out</button>
+<form id="profile-form" class="panel"><h2>Your details</h2><label for="full-name">Full name</label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="120"><label for="phone-number">Phone number</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" required maxlength="32"><button type="submit" id="save-profile">Save details</button></form>
+<section aria-labelledby="bookings-title"><h2 id="bookings-title">Your bookings</h2><div id="bookings"></div><button type="button" id="load-more" class="secondary" hidden>Load more</button></section>
+</section>
+<noscript><p>Book as a guest: <a href="/booking.html">PETRANS</a> · <a href="tel:+436601640064">+43 660 1640064</a></p></noscript>
+</main>
+<footer>Need help? <a href="tel:+436601640064">+43 660 1640064</a> · <a href="mailto:info@petranstaxisalzburg.com">info@petranstaxisalzburg.com</a></footer>
+</body></html>
