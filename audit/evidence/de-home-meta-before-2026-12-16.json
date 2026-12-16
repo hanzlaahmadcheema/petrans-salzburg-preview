@@ -1,0 +1,39 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deployment": "dpl_Hp9ZYR5iHE6nwoFWsaxKfYxanmgC",
+  "url": "https://petrans-salzburg-preview-3z25w7iel-hanzla-ahmads-projects.vercel.app/de/",
+  "viewport": "390x844 BrowserOS",
+  "documentLanguage": "de",
+  "observed": {
+    "descriptionMetaCount": 1,
+    "ogDescriptionCount": 1,
+    "twitterDescriptionCount": 1,
+    "descriptionMetaExtraMalformedAttributes": [
+      "s",
+      "premier",
+      "mercedes-benz",
+      "driver",
+      "service.",
+      "airport",
+      "transfers",
+      "&",
+      "private",
+      "alpine",
+      "day",
+      "tours",
+      "across",
+      "austria",
+      "and",
+      "bavaria.",
+      "fixed",
+      "rates,",
+      "zero",
+      "hidden",
+      "fees."
+    ],
+    "openGraphAndTwitterDescriptionExtraMalformedAttributes": "same English fragment parsed as stray attributes",
+    "hreflangCount": 6,
+    "duplicateHreflangTriplet": true
+  },
+  "evidence": "BrowserOS evaluate_in_page captured each meta element outerHTML and all hreflang links. Page visually loaded; this is a source-head defect, not a visible homepage rendering failure."
+}
