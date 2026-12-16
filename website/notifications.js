@@ -4,13 +4,15 @@
  * Handles automated dual-channel dispatch:
  * 1. Customer Confirmation Request Email (Branded HTML + Plaintext)
  * 2. Owner Operational Alert (WhatsApp Dispatch Manifest + Email)
- * 3. Outbox persistence in website/data/notifications.json
+ * 3. Durable per-booking delivery state, plus a local QA outbox file
  */
 
 const fs = require('fs');
 const { createHash } = require('node:crypto');
 const path = require('path');
 const ViennaTime = require('./public/vienna-time');
+const {isAirportPickup:airportPickup}=require('./validate-booking');
+const claimNotification=require('./notification-lease');
 
 const NOTIFICATIONS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'notifications.json');
 
@@ -67,12 +69,10 @@ function buildCustomerEmail(booking) {
         timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
       })
     : booking.pickupDateTime?.slice(11,16) || '—';
+  const pickupZone=instant?new Intl.DateTimeFormat(locale,{timeZone:'Europe/Vienna',timeZoneName:'short'})
+    .formatToParts(new Date(instant)).find(part=>part.type==='timeZoneName')?.value || 'Europe/Vienna':'Europe/Vienna';
 
-  const isAirportPickup = Boolean(
-    booking.pickupAddress?.toLowerCase().includes('airport') ||
-    booking.pickupAddress?.toLowerCase().includes('flughafen') ||
-    booking.flightNumber
-  );
+  const isAirportPickup = airportPickup(booking.pickupAddress);
 
   const html = `<!DOCTYPE html>
 <html lang="${isDe ? 'de' : 'en'}">
@@ -101,7 +101,7 @@ function buildCustomerEmail(booking) {
                 ${isDe ? 'Buchungsanfrage eingegangen — Wartet auf Bestätigung' : 'Booking Request Received — Pending Operator Confirmation'}
               </span>
               <p style="margin: 16px 0 0 0; font-size: 14px; color: #E2E8F0; line-height: 1.6;">
-                ${isDe ? `Guten Tag <strong>${escapeHtml(booking.customer?.fullName || 'Geschätzter Gast')}</strong>,<br>vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Geschäftsführer und Fahrer <strong>Omer Farooq</strong> übermittelt.` : `Dear <strong>${escapeHtml(booking.customer?.fullName || 'Valued Guest')}</strong>,<br>Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, <strong>Omer Farooq</strong>.`}
+                ${isDe ? `Guten Tag <strong>${escapeHtml(booking.customer?.fullName || 'Geschätzter Gast')}</strong>,<br>vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Geschäftsführer und Fahrer <strong>Omar Farooq</strong> übermittelt.` : `Dear <strong>${escapeHtml(booking.customer?.fullName || 'Valued Guest')}</strong>,<br>Thank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, <strong>Omar Farooq</strong>.`}
               </p>
               <div style="margin-top: 12px; font-size: 13px; color: #94A3B8;">
                 ${isDe ? 'Buchungsreferenz' : 'Booking Reference'}: <strong style="color: #F8FAFC; font-family: monospace; font-size: 15px;">${escapeHtml(booking.reference)}</strong>
@@ -123,7 +123,7 @@ function buildCustomerEmail(booking) {
                   <td style="padding: 12px 0; border-bottom: 1px solid #1E293B;">
                     <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Abholdatum &amp; Uhrzeit' : 'Pickup Date &amp; Time'}</div>
                     <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-top: 2px;">
-                      ${escapeHtml(pickupDateFormatted)} ${isDe ? 'um' : 'at'} ${escapeHtml(pickupTimeFormatted)} CET
+                      ${escapeHtml(pickupDateFormatted)} ${isDe ? 'um' : 'at'} ${escapeHtml(pickupTimeFormatted)} ${escapeHtml(pickupZone)}
                       ${booking.flightNumber ? `<span style="color: #34D399; margin-left: 8px;">(${isDe ? 'Flug' : 'Flight'}: ${escapeHtml(booking.flightNumber)})</span>` : ''}
                     </div>
                   </td>
@@ -176,9 +176,9 @@ function buildCustomerEmail(booking) {
           <!-- Direct WhatsApp Action Button -->
           <tr>
             <td style="padding: 12px 32px 28px 32px; text-align: center;">
-              <a href="https://wa.me/436601640064?text=${encodeURIComponent(isDe ? `Hallo Omer, ich habe die Bestätigung für meine Buchungsanfrage ${booking.reference} erhalten. Können Sie die Fahrt bitte bestätigen?` : `Hello Omer, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
+              <a href="https://wa.me/436601640064?text=${encodeURIComponent(isDe ? `Hallo Omar, ich habe die Bestätigung für meine Buchungsanfrage ${booking.reference} erhalten. Können Sie die Fahrt bitte bestätigen?` : `Hello Omar, I received confirmation for booking request ${booking.reference}. Could you please confirm dispatch?`)}"
                  style="display: inline-block; background-color: #25D366; color: #FFFFFF; font-weight: 700; font-size: 14px; text-decoration: none; padding: 12px 28px; border-radius: 8px; letter-spacing: 0.5px; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);">
-                ${isDe ? 'Direkt per WhatsApp mit Fahrer Omer chatten' : 'Chat Directly with Driver Omer on WhatsApp'}
+                ${isDe ? 'Direkt per WhatsApp mit Fahrer Omar chatten' : 'Chat Directly with Driver Omar on WhatsApp'}
               </a>
               <div style="margin-top: 10px; font-size: 12px; color: #94A3B8;">
                 ${isDe ? 'Telefon-Dispo' : 'Phone Dispatch'}: <a href="tel:+436601640064" style="color: #C5A059; text-decoration: none;">+43 660 1640064</a> • ${isDe ? '24/7 erreichbar' : 'Available 24/7'}
@@ -206,11 +206,11 @@ Status: WARTET AUF BESTÄTIGUNG
 
 Guten Tag ${booking.customer?.fullName || 'Geschätzter Gast'},
 
-vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Fahrer Omer Farooq weitergeleitet.
+vielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Fahrer Omar Farooq weitergeleitet.
 
 BUCHUNGSDETAILS:
 - Leistung / Strecke: ${routeText}
-- Datum & Uhrzeit: ${pickupDateFormatted} um ${pickupTimeFormatted} CET ${booking.flightNumber ? `(Flug: ${booking.flightNumber})` : ''}
+- Datum & Uhrzeit: ${pickupDateFormatted} um ${pickupTimeFormatted} ${pickupZone} ${booking.flightNumber ? `(Flug: ${booking.flightNumber})` : ''}
 - Fahrzeug: ${booking.vehicleCategory}
 - Passagiere: ${booking.passengerCount} | Koffer: ${booking.largeLuggageCount}
 - Gesamtpreis: €${grossTotal} (inkl. 20 % MwSt., Vignette & Maut)
@@ -232,11 +232,11 @@ Status: PENDING OWNER CONFIRMATION
 
 Dear ${booking.customer?.fullName || 'Valued Guest'},
 
-Thank you for choosing PETRANS Salzburg. Your booking request has been received and routed directly to our chief driver, Omer Farooq.
+Thank you for choosing PETRANS Salzburg. Your booking request has been received and routed directly to our chief driver, Omar Farooq.
 
 RESERVATION DETAILS:
 • Service / Route: ${routeText}
-• Date & Time: ${pickupDateFormatted} at ${pickupTimeFormatted} CET ${booking.flightNumber ? `(Flight: ${booking.flightNumber})` : ''}
+• Date & Time: ${pickupDateFormatted} at ${pickupTimeFormatted} ${pickupZone} ${booking.flightNumber ? `(Flight: ${booking.flightNumber})` : ''}
 • Vehicle: ${booking.vehicleCategory}
 • Passengers: ${booking.passengerCount} | Large Bags: ${booking.largeLuggageCount}
 • Total Fare: €${grossTotal} (Includes 20% Austrian VAT, Vignette & Tolls)
@@ -257,7 +257,7 @@ Phone Hotline: +43 660 1640064
 }
 
 /**
- * Generate formatted WhatsApp alert and email manifest for Omer Farooq
+ * Generate formatted WhatsApp alert and email manifest for Omar Farooq
  */
 function buildOwnerAlert(booking) {
   const isTour = booking.serviceType === 'TOUR';
@@ -311,12 +311,23 @@ function liveModeEnabled() {
     (process.env.VERCEL_ENV || process.env.NODE_ENV) === 'production';
 }
 
+async function persistAcceptedChannel(records,reference,leaseToken,channel,entry){
+  for(let attempt=0;attempt<3;attempt++){
+    const current=await records.find(reference);
+    if(current?.notification?.status==='ACCEPTED')return;
+    if(current?.notification?.leaseToken!==leaseToken)throw Error('Notification lease changed');
+    const notification={...current.notification,channels:{...current.notification.channels,[channel]:entry}};
+    if(await records.update(current,{notification}))return;
+  }
+  throw Error('Accepted notification channel not saved');
+}
+
 async function dispatchBookingNotifications(booking) {
   const customerEmail = buildCustomerEmail(booking);
   const ownerAlert = buildOwnerAlert(booking);
 
-  const notificationRecord = {
-    id: `notif_${Date.now()}_${booking.reference}`,
+  let notificationRecord = {
+    id: `notif_${booking.id}_request`,
     bookingReference: booking.reference,
     timestamp: new Date().toISOString(),
     status: 'NOT_SENT',
@@ -340,10 +351,14 @@ async function dispatchBookingNotifications(booking) {
   };
 
   const enabled = process.env.NOTIFICATIONS_ENABLED === 'true' && liveModeEnabled();
+  const records = require('./booking-store');
   if (enabled) {
     if (!process.env.BREVO_API_KEY) throw Error('Transactional email is not configured');
+    const claim=await claimNotification(records,booking.reference,notificationRecord);
+    if(claim.accepted)return claim.accepted;
+    notificationRecord=claim.notification;
     await Promise.all(Object.entries(notificationRecord.channels).map(async ([channel, entry]) => {
-      const prior = booking.notification?.channels?.[channel];
+      const prior = notificationRecord.channels[channel];
       if (prior?.dispatched) {
         notificationRecord.channels[channel] = prior;
         return;
@@ -375,8 +390,9 @@ async function dispatchBookingNotifications(booking) {
         if (!response.ok || typeof result.messageId !== 'string' || !result.messageId) throw Error('Delivery rejected');
         entry.dispatched = true;
         entry.brevoMessageId = result.messageId;
+        await persistAcceptedChannel(records,booking.reference,notificationRecord.leaseToken,channel,entry);
       } catch {
-        console.error('[Notifications] Email request failed', booking.reference, channel);
+        console.error(entry.dispatched ? '[Notifications] Accepted email state not saved' : '[Notifications] Email request failed', booking.reference, channel);
       }
     }));
     notificationRecord.status = Object.values(notificationRecord.channels).every(c => c.dispatched) ? 'ACCEPTED' : 'DELIVERY_INCOMPLETE';
@@ -384,14 +400,19 @@ async function dispatchBookingNotifications(booking) {
     console.warn('[Notifications] Email disabled', booking.reference);
   }
 
-  const records = require('./booking-store');
   const current = await records.find(booking.reference);
   if (current?.notification?.status === 'ACCEPTED') return current.notification;
+  if(enabled && current?.notification?.leaseToken!==notificationRecord.leaseToken)throw Error('Notification lease changed');
   for (const channel of Object.keys(notificationRecord.channels)) {
     const accepted = current?.notification?.channels?.[channel];
     if (accepted?.dispatched) notificationRecord.channels[channel] = accepted;
   }
   if (Object.values(notificationRecord.channels).every(entry => entry.dispatched)) notificationRecord.status = 'ACCEPTED';
+  if(enabled){
+    notificationRecord.leaseToken=null;notificationRecord.leaseExpiresAt=null;
+    notificationRecord.nextAttemptAt=notificationRecord.status==='DELIVERY_INCOMPLETE'
+      ? new Date(Date.now()+Math.min(3600000,60000*2**Math.min(notificationRecord.attemptCount-1,6))).toISOString():null;
+  }
   if (!current || !await records.update(current, {notification:notificationRecord})) {
     // A concurrent caller may already have recorded both accepted messages.
     const latest = await records.find(booking.reference);

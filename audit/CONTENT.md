@@ -389,3 +389,18 @@ Largest files in public/images on disk
 - website/public/images/maps/poland-map.png 633436 bytes
 - website/public/images/maps/Poland-with-cities.png 633436 bytes
 - website/public/images/renault-traffic-updated.png 628633 bytes
+
+## Email-template claims found in local BrowserOS preview (16 December)
+
+These remain decisions/verification gaps; they were not silently rewritten. Synthetic EN/DE previews use the actual template with a prominent no-email-sent banner. [Browser text/links/console](evidence/local-notification-template-browser.json). Line references below are website/notifications.js at this revision.
+
+| Location | Claim / evidence | Status and recommended replacement |
+|---|---|---|
+| 104, 209, 235 | Request already routed/forwarded to the driver; customer mail can be accepted while the independent owner channel fails. | Major factual claim awaiting owner copy approval. Recommend “Your request has been received and is awaiting owner confirmation”; describe the 15–30 minute response expectation without claiming delivery already succeeded. |
+| 144–145, 216 and owner manifest | 20% VAT breakdown; supplied rules confirm VAT inclusion, not the correct tax rate/treatment for each service. | Launch blocker pending business/tax adviser confirmation. Preserve approved gross fares; configure only confirmed tax treatment. No tax rule changed by this audit. |
+| 184 | Available 24/7 / 24/7 erreichbar. | Unverified operating-hours claim awaiting owner decision. Recommend verified contact details without an hours guarantee until confirmed. |
+| 192 | Blanket “In full compliance with Austrian FAGG § 8” / “Gemäß FAGG § 8”. | Launch blocker pending legal review. Recommend removing the blanket assurance and linking approved terms/privacy/imprint. No current legal research could be completed while network tools failed. |
+| 168 | Free schedule adjustment as well as cancellation up to 24 hours. | Owner decision: only free cancellation is confirmed in the supplied rules. Recommend cancellation-only wording unless free rescheduling is approved. |
+| 50–52, German rendering | German email still formats money with decimal dots (€199.50) rather than locale formatting. | Minor localization finding; amount is unchanged. Native mobile and inbox-client rendering remain unverified. |
+
+Fixed: residual Omer spelling is now Omar in HTML/plain text/WhatsApp targets; stale flight numbers no longer turn city pickup into airport instructions; actual Europe/Vienna summer/winter zone names replace hardcoded CET in the email. These targeted fixes do not approve the remaining claims above.

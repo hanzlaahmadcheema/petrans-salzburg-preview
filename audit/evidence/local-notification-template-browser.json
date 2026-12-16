@@ -1,0 +1,62 @@
+{
+  "en": {
+    "environment": "local generated email template; synthetic data; no email sent",
+    "horizontalOverflow": false,
+    "lang": "en",
+    "links": [
+      {
+        "href": "https://wa.me/436601640064?text=Hello%20Omar%2C%20I%20received%20confirmation%20for%20booking%20request%20PET-202607-001.%20Could%20you%20please%20confirm%20dispatch%3F",
+        "text": "Chat Directly with Driver Omar on WhatsApp"
+      },
+      {
+        "href": "tel:+436601640064",
+        "text": "+43 660 1640064"
+      }
+    ],
+    "resources": [],
+    "text": "LOCAL QA TEMPLATE PREVIEW — SYNTHETIC DATA — NO EMAIL SENT\nPETRANS\n\nTAXI & TOUR SALZBURG • DRIVER SERVICE\n\n\nBOOKING REQUEST RECEIVED — PENDING OPERATOR CONFIRMATION\n\nDear Test User,\nThank you for choosing PETRANS Salzburg. Your reservation request has been received and routed directly to our chief driver, Omar Farooq.\n\nBooking Reference: PET-202607-001\n\n\nSERVICE / ROUTE\nSalzburg Old Town → Salzburg City Tour · 3 h\n\n\nPICKUP DATE & TIME\nWed, 1 Jul 2026 at 14:00 CEST (Flight: OS915)\n\n\nFLEET & CAPACITY\nV CLASS • 4 Passengers • 2 Suitcases\n\n\nTOTAL FIXED PRICE (INCL. 20% VAT & TOLLS)\nNet: €166.25 + VAT (20%): €33.25\n€199.50\n\n\nDRIVER MEET & GREET POLICY\n\nDirect Hotel / Address Pickup: Your driver will meet you in the hotel lobby or at your doorstep at the confirmed time, with 10 minutes complimentary waiting included.\n\nFree cancellation or schedule adjustment is permitted up to 24 hours prior to scheduled pickup.\n\n\nChat Directly with Driver Omar on WhatsApp\nPhone Dispatch: +43 660 1640064 • Available 24/7\n\nPETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport.\nIn full compliance with Austrian FAGG § 8. Mercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG.",
+    "url": "http://127.0.0.1:45161/en",
+    "viewport": {
+      "height": 1029,
+      "width": 1676
+    },
+    "console": {
+      "count": 0,
+      "format": "console",
+      "page": 101
+    }
+  },
+  "de": {
+    "environment": "local generated email template; synthetic data; no email sent",
+    "horizontalOverflow": false,
+    "lang": "de",
+    "links": [
+      {
+        "href": "https://wa.me/436601640064?text=Hallo%20Omar%2C%20ich%20habe%20die%20Best%C3%A4tigung%20f%C3%BCr%20meine%20Buchungsanfrage%20PET-202607-001%20erhalten.%20K%C3%B6nnen%20Sie%20die%20Fahrt%20bitte%20best%C3%A4tigen%3F",
+        "text": "Direkt per WhatsApp mit Fahrer Omar chatten"
+      },
+      {
+        "href": "tel:+436601640064",
+        "text": "+43 660 1640064"
+      }
+    ],
+    "resources": [],
+    "text": "LOCAL QA TEMPLATE PREVIEW — SYNTHETIC DATA — NO EMAIL SENT\nPETRANS\n\nTAXI & TOUR SALZBURG • PRIVATFAHRSERVICE\n\n\nBUCHUNGSANFRAGE EINGEGANGEN — WARTET AUF BESTÄTIGUNG\n\nGuten Tag Test User,\nvielen Dank für Ihre Buchung bei PETRANS Salzburg. Ihre Anfrage wurde direkt an unseren Geschäftsführer und Fahrer Omar Farooq übermittelt.\n\nBuchungsreferenz: PET-202607-001\n\n\nLEISTUNG / STRECKE\nSalzburg Old Town → Salzburg City Tour · 3 h\n\n\nABHOLDATUM & UHRZEIT\nMi., 1. Juli 2026 um 14:00 MESZ (Flug: OS915)\n\n\nFAHRZEUG & PERSONEN\nV CLASS • 4 Passagiere • 2 Koffer\n\n\nGARANTIERTER FIXPREIS (INKL. 20 % MWST. & MAUT)\nNetto: €166.25 + MwSt. (20 %): €33.25\n€199.50\n\n\nTREFFPUNKT & WARTEZEIT\n\nDirekte Hotel-/Adressabholung: Ihr Fahrer erwartet Sie zur vereinbarten Zeit in der Hotellobby bzw. an Ihrer Haustür (10 Minuten kostenlose Wartezeit inklusive).\n\nKostenlose Stornierung oder Änderung bis 24 Stunden vor der vereinbarten Abholung.\n\n\nDirekt per WhatsApp mit Fahrer Omar chatten\nTelefon-Dispo: +43 660 1640064 • 24/7 erreichbar\n\nPETRANS Taxi & Tour Salzburg e.U. • Konzessioniertes österreichisches Personenbeförderungsunternehmen.\nGemäß FAGG § 8. Mercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG.",
+    "url": "http://127.0.0.1:45161/de",
+    "viewport": {
+      "height": 1029,
+      "width": 1676
+    },
+    "console": {
+      "count": 0,
+      "format": "console",
+      "page": 101
+    }
+  },
+  "limits": [
+    "Template component preview only, not sent email or complete booking flow.",
+    "Prices supplied as synthetic fixture values; this is not a calculator test.",
+    "No native 390x844 or 1440x900 viewport proof.",
+    "German decimal formatting, delivery-routing assertion, tax/legal/24-7 claims remain findings."
+  ]
+}

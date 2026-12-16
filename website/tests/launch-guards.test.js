@@ -660,6 +660,42 @@ test('booking and payment guards with signed local fixtures', async t => {
       for (const key of ['BREVO_API_KEY','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE']) delete process.env[key];
     }
   });
+  await t.test('concurrent live dispatch claims persist before provider calls and exclude a second sender',async()=>{
+    const {dispatchBookingNotifications}=require('../notifications');
+    const originalFetch=global.fetch;
+    const originalUpdate=records.update;
+    let release,progressSaved,providerCalls=0;
+    const gate=new Promise(resolve=>{release=resolve;});
+    const saved=new Promise(resolve=>{progressSaved=resolve;});
+    const fresh=await records.insert({...record,id:randomUUID(),notification:undefined},randomUUID());
+    process.env.BREVO_API_KEY='isolated-fixture';process.env.NOTIFICATIONS_ENABLED='true';
+    process.env.VERCEL_ENV='production';process.env.PETRANS_LIVE_MODE='true';
+    records.update=async(before,changes)=>{
+      const updated=await originalUpdate(before,changes);
+      if(updated && changes.notification?.status==='PENDING' && changes.notification.channels.ownerAlert.dispatched)progressSaved();
+      return updated;
+    };
+    global.fetch=async(url,options)=>{
+      assert.equal(url,'https://api.brevo.com/v3/smtp/email');const call=++providerCalls;
+      if(JSON.parse(options.body).to[0].email==='test@example.com')await gate;
+      return new Response(JSON.stringify({messageId:'accepted-'+call}),{status:201});
+    };
+    try{
+      const first=dispatchBookingNotifications(fresh);
+      await saved;
+      const claimed=await records.find(fresh.reference);
+      assert.equal(claimed.notification.status,'PENDING');assert.ok(claimed.notification.leaseToken);
+      assert.equal(claimed.notification.channels.ownerAlert.dispatched,true);
+      assert.equal(claimed.notification.channels.customerEmail.dispatched,false);
+      await assert.rejects(dispatchBookingNotifications(fresh),/already in progress/);
+      release();const result=await first;
+      assert.equal(providerCalls,2);assert.equal(result.status,'ACCEPTED');
+      assert.equal(result.leaseToken,null);assert.equal(result.nextAttemptAt,null);
+    }finally{
+      release();global.fetch=originalFetch;records.update=originalUpdate;
+      for(const key of ['BREVO_API_KEY','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE'])delete process.env[key];
+    }
+  });
 });
 
 test('trip option changes reuse only fresh verified routes for unchanged coordinates', async () => {
