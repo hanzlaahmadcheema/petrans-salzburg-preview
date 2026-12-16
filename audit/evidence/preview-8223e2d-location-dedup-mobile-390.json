@@ -1,0 +1,40 @@
+{
+  "environment": "Isolated Vercel Preview",
+  "commit": "8223e2d",
+  "url": "https://petrans-salzburg-preview-43mr1hou0-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "verifiedBy": "innerWidth/innerHeight/documentElement.clientWidth"
+  },
+  "performed": "Typed Mirabellplatz, Salzburg in pickup and selected the result; chose Hallstatt destination. No booking/payment submitted.",
+  "search": {
+    "uiSuggestionLabels": [
+      "Mirabellplatz Salzburg, Austria",
+      "Mirabellplatz 5020 Salzburg, Salzburg, Austria",
+      "Mirabellplatz Schrannengasse, 5020 Salzburg, Salzburg, Austria",
+      "Salzburg Mirabellplatz Mirabellplatz, 5020 Salzburg, Salzburg, Austria"
+    ],
+    "distinctVisibleLabels": 4,
+    "apiStatus": 200,
+    "rawPhotonFeatures": 5,
+    "rawLabelsWithRepeatedEntry": "Mirabellplatz 5020 Salzburg"
+  },
+  "route": {
+    "pickup": "Mirabellplatz, 5020 Salzburg, Salzburg, Austria",
+    "destination": "Hallstatt Lahn Terminal",
+    "distanceKm": 81.1,
+    "vehicle": "V-Class",
+    "cardBaseFareEUR": 227.08,
+    "cashDiscountEUR": 11.35,
+    "cashTotalEUR": 215.73,
+    "calculation": "81.1 × 2.80 = 227.08; 5% cash discount = 11.354, rounded to 11.35; total = 215.73"
+  },
+  "resourceTiming": "BrowserOS page performance listed same-origin POST /api/locations/search; direct same-origin read-only POST returned HTTP 200.",
+  "console": "Dedicated browser console entries were not available from the BrowserOS run output for this check.",
+  "screenshots": [
+    "preview-8223e2d-location-suggestions-mobile-390.jpg",
+    "preview-8223e2d-location-dedup-mobile-390.jpg"
+  ],
+  "mobileUsabilityObservation": "Before the follow-up fix, the fixed mobile total bar visually covered part of the suggestion list. BrowserOS selected the exact-label suggestion successfully; the overlay was raised in the next code change and requires Preview retest."
+}
