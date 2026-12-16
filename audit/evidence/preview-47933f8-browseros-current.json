@@ -1,0 +1,93 @@
+{
+  "checkedAt": "2026-12-16",
+  "deployment": {
+    "project": "petrans-salzburg-preview",
+    "id": "dpl_6GHddmKCnkb37WNPn6nAqG9aVEEh",
+    "url": "https://petrans-salzburg-preview-pq7w5wypw-hanzla-ahmads-projects.vercel.app",
+    "branch": "qa/petrans-launch-preview-20261214",
+    "commit": "47933f85",
+    "state": "READY",
+    "target": "isolated Preview"
+  },
+  "browser": "BrowserOS neo",
+  "testedCssViewports": [
+    { "width": 390, "height": 844 },
+    { "width": 1440, "height": 900, "screenshotCanvasWidth": 1432 }
+  ],
+  "testData": "Synthetic Test User only; no booking submitted and no payment attempted.",
+  "health": { "path": "/api/health", "status": 200, "bodyStatus": "ONLINE" },
+  "stripe": {
+    "path": "/api/stripe/config",
+    "httpStatus": 200,
+    "mode": "test",
+    "configured": false,
+    "userAction": "Clicking Pay Online selected cash and displayed a localized explanation.",
+    "browserRequests": [
+      { "method": "GET", "path": "/api/stripe/config", "status": 200 }
+    ],
+    "bookingPostObserved": false,
+    "amountBeforeFallback": "EUR 227.08",
+    "amountAfterFallback": "EUR 215.73",
+    "englishMessage": "Card payment is unavailable. Cash to Driver (−5%) is selected. Review the updated price before submitting.",
+    "germanMessage": "Kartenzahlung ist nicht verfügbar. Barzahlung (−5 %) ist ausgewählt. Bitte prüfen Sie den neuen Preis vor dem Absenden.",
+    "serverErrorLogs": [
+      "2026-12-16T03:56:45.071Z GET /api/stripe/config: [Stripe] Card payments unavailable. Check matching keys and webhook configuration.",
+      "2026-12-16T04:03:54.657Z GET /api/stripe/config: [Stripe] Card payments unavailable. Check matching keys and webhook configuration."
+    ],
+    "paymentProviderProtocol": "Not run: webhook signing secret is absent and config reports unconfigured. No PaymentIntent or Checkout Session was created."
+  },
+  "locationAndRouting": {
+    "query": "Mirabellplatz, Salzburg",
+    "selected": "Mirabellplatz 5020 Salzburg, Salzburg, Austria",
+    "suggestionCount": 4,
+    "providerProxy": { "path": "/api/locations/search", "status": 200 },
+    "routeProvider": "OSRM public routing endpoint",
+    "routeStatus": 200,
+    "routeDistanceKm": 81.1,
+    "vClassBase": "EUR 227.08",
+    "cashTotal": "EUR 215.73",
+    "nonsenseAddress": {
+      "result": "No exact match found. Keep typing or use Pin on map.",
+      "total": "—",
+      "screenshot": "preview-47933f8-location-nonsense-mobile-390.png"
+    },
+    "screenshots": [
+      "preview-47933f8-location-selected-mobile-390.png",
+      "preview-47933f8-location-nonsense-mobile-390.png"
+    ]
+  },
+  "vehicleCapacity": {
+    "fourPassengersSelectingEClass": "Rejected; V-Class remained selected; localized 3 passenger / 2 large bag / 2 cabin bag error displayed.",
+    "screenshot": "preview-47933f8-capacity-block-mobile-390.png"
+  },
+  "unapprovedFleetOffer": {
+    "vehicle": "Sprinter (or similar)",
+    "capacity": 12,
+    "ratePerKm": "EUR 3.50",
+    "selectable": true,
+    "cashEstimateAt81_1km": "EUR 269.66",
+    "screenshot": "preview-47933f8-sprinter-selected-mobile-390.png",
+    "status": "Launch blocker B10; owner decision required."
+  },
+  "german": {
+    "fullPageSample": "German trip, contact, payment, error, summary and button labels were shown; the address itself remained in the provider's returned language.",
+    "eclassCapacityError": "German; V-Class remained selected.",
+    "stripeFallbackError": "German; cash selected, total EUR 215.73.",
+    "screenshots": [
+      "preview-47933f8-de-step1-mobile-390.png",
+      "preview-47933f8-de-capacity-block-mobile-390.png",
+      "preview-47933f8-de-stripe-unconfigured-fallback-mobile-390.png"
+    ]
+  },
+  "desktop": {
+    "screen": "English step-3 review with unconfigured-card fallback at 1440x900 CSS viewport",
+    "horizontalOverflow": false,
+    "screenshot": "preview-47933f8-stripe-fallback-desktop-1440x900.png"
+  },
+  "console": "BrowserOS recorded the Tailwind CDN production warning only; no page errors were present in EN or DE.",
+  "remaining": [
+    "No full review-to-confirmation booking was submitted.",
+    "Hosted Stripe success, 3DS, decline, amount tampering, webhook idempotency and refresh/back recovery remain unverified on this revision.",
+    "Desktop was checked at review/fallback, not through a full desktop booking flow."
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "checkedAt": "2026-12-16",
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "id": "dpl_6GHddmKCnkb37WNPn6nAqG9aVEEh",
+    "commit": "47933f85f627d79b3fc6ae49f3e297048a85b032",
+    "url": "https://petrans-salzburg-preview-pq7w5wypw-hanzla-ahmads-projects.vercel.app"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": { "width": 390, "height": 844, "documentScrollWidth": 390 },
+  "syntheticDataOnly": true,
+  "noBookingSubmitted": true,
+  "route": {
+    "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+    "dropoff": "Hallstatt Lahn Terminal",
+    "distanceKm": 82,
+    "osrmRequests": [
+      { "status": 200, "durationMs": 5410 },
+      { "status": 200, "durationMs": 992 }
+    ]
+  },
+  "independentFareMatrix": [
+    { "vehicle": "Mercedes V-Class", "ratePerKm": 2.8, "cardExpected": 229.6, "cardObserved": 229.6, "cashExpected": 218.12, "cashObserved": 218.12, "result": "PASS" },
+    { "vehicle": "Mercedes Vito", "ratePerKm": 2.6, "cardExpected": 213.2, "cardObserved": 213.2, "cashExpected": 202.54, "cashObserved": 202.54, "result": "PASS" },
+    { "vehicle": "Mercedes E-Class", "ratePerKm": 2.5, "cardExpected": 205, "cardObserved": 205, "cashExpected": 194.75, "cashObserved": 194.75, "result": "PASS" },
+    { "vehicle": "Renault", "ratePerKm": 2.5, "cardExpected": 205, "cardObserved": 205, "cashExpected": 194.75, "cashObserved": 194.75, "result": "PASS" }
+  ],
+  "cashRule": "round(82 * rate * 0.95, 2)",
+  "screenshots": {
+    "vehicleCardsAndStickyCashTotal": "preview-47933f8-hallstatt-vclass-vehicles-mobile-390.jpg",
+    "cardSelectedReviewTotal": "preview-47933f8-hallstatt-vclass-card-review-mobile-390.jpg",
+    "cashFallbackReviewTotal": "preview-47933f8-hallstatt-vclass-review-mobile-390.jpg"
+  },
+  "stripeFallback": {
+    "configHttp": 200,
+    "configured": false,
+    "mode": "test",
+    "attemptedRequest": { "method": "GET", "path": "/api/stripe/config", "status": 200 },
+    "bookingOrCheckoutPost": false,
+    "observedAfterClick": "Card CTA returned to cash; estimate changed from EUR 229.60 to EUR 218.12.",
+    "result": "PASS: safe unconfigured fallback; provider payment protocol remains unavailable"
+  }
+}
