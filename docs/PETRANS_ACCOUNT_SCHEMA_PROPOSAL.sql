@@ -1,4 +1,6 @@
--- REVIEW DRAFT ONLY. Not a migration and not applied to any database.
+-- Reviewed source; tested in disposable local PostgreSQL and owner-approved QA.
+-- Applied to wfzvevqoqjhcuqabzfae on 2026-12-16; never applied to production.
+-- Do not rerun blindly: table/function creation is intentionally not idempotent.
 -- Generate a migration through the Supabase CLI after review/explicit approval.
 -- Requires the existing petrans booking schema and Supabase Auth.
 begin;
@@ -75,6 +77,12 @@ begin
   saved := public.petrans_book(booking);
   select a.user_id into linked_user from petrans.booking_accounts a
     where a.booking_reference=saved->>'reference';
+  if linked_user is not null then
+    if linked_user is distinct from verified_user_id then
+      raise exception 'Booking request conflict';
+    end if;
+    return saved;
+  end if;
   if saved->>'id' is distinct from booking->>'id' then
     if linked_user is distinct from verified_user_id then
       raise exception 'Booking request conflict';

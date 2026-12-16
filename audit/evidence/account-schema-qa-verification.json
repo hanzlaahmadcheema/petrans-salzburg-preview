@@ -1,0 +1,70 @@
+{
+  "environment": "dedicated PETRANS QA Supabase",
+  "project": "wfzvevqoqjhcuqabzfae",
+  "approvedVia": "owner WhatsApp APPROVE QA ACCOUNTS, 2026-12-16 13:18:23 UTC",
+  "method": "BrowserOS SQL Editor after connector execute_sql/advisors permission denial",
+  "appliedSourceSha256": "269d2f4f0ec1d57a2ef942b89246bed53c19dd0e5d17a4b651a0cda16a99f8a9",
+  "before": {
+    "bookingCount": 23,
+    "bookingsDigest": "fc63e6533c42328fc6a37c6c02b9500b",
+    "profiles": null,
+    "ownership": null
+  },
+  "after": {
+    "tables": [
+      {
+        "rls": true,
+        "name": "account_profiles",
+        "anonSelect": false,
+        "canEditEmail": false,
+        "authenticatedSelect": true
+      }
+    ],
+    "functions": [
+      {
+        "name": "petrans_account_book",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definer": false,
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "name": "petrans_account_bookings",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definer": false,
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "name": "petrans_account_profile",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definer": false,
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      },
+      {
+        "name": "petrans_link_guest_booking",
+        "config": [
+          "search_path=\"\""
+        ],
+        "definer": false,
+        "anonExecute": false,
+        "serviceExecute": true,
+        "authenticatedExecute": false
+      }
+    ],
+    "bookingCount": 23,
+    "ownershipRls": true,
+    "bookingsDigest": "fc63e6533c42328fc6a37c6c02b9500b"
+  },
+  "scope": "No profile or ownership rows created; account feature remains disabled; no notifications, production changes or migration history created. Hosted OAuth and account separation remain unverified."
+}

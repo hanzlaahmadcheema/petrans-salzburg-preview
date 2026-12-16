@@ -1,5 +1,20 @@
 # Calculator evidence
 
+## Native desktop tour regression • QA b0ff3f5 • 16 December 2026
+
+BrowserOS CDP device metrics were set to **1440×900**, mobile false, and `innerWidth`/`innerHeight` readback confirmed those dimensions. These are native viewport checks, not resized screenshots or iframe emulation. The existing synthetic City Tour draft used Old Town pickup, 23 December 10:00, V-Class and four passengers. No booking/payment was submitted during this regression.
+
+| Case | Independent expectation | Browser observation | Evidence / limit |
+|---|---:|---:|---|
+| EN City Tour 4h, card | 70 × 4 = €280.00 | All five visible vehicle cards €280.00; visible review and desktop summary €280.00 | [Cards](evidence/calc-city-tour-4h-desktop-b0f.jpg), [review](evidence/calc-city-tour-4h-review-desktop-b0f.jpg). Sprinter remains unapproved. |
+| EN City Tour 4h, cash | 280 × 0.95 = €266.00 | Review and both sticky DOM totals €266.00 | Direct BrowserOS observation; transition screenshot is step 1, not a cash-review screenshot. |
+| EN City Tour 8h, card | 70 × 8 = €560.00 | Five cards, visible review and summary €560.00 | [Cards](evidence/calc-city-tour-8h-cards-desktop-b0f.jpg), [review](evidence/calc-city-tour-8h-review-desktop-b0f.jpg). |
+| EN City Tour 8h, cash | 560 × 0.95 = €532.00 | Visible review/summary €532.00; five hidden vehicle-price DOM fields €532.00 | [Cash review](evidence/calc-city-tour-8h-cash-desktop-b0f.jpg). Hidden card readings do not certify a visible cash-card screen. |
+| EN City Tour 3h, card / cash | €210.00 / €199.50 | Visible review/summary match both amounts | [Card review](evidence/calc-city-tour-3h-review-desktop-b0f.jpg), [cash review](evidence/calc-city-tour-3h-cash-desktop-b0f.jpg). |
+| DE City Tour 3h, card / cash | €210.00 / €199.50 | Visible review/summary €210,00 / €199,50 | [Card review](evidence/calc-city-tour-3h-review-de-desktop-b0f.jpg), [cash review](evidence/calc-city-tour-3h-cash-de-desktop-b0f.jpg). |
+
+Reload of the EN card draft returned to step 1 by the existing initialization policy, retaining the date, pickup, 3h duration and €210 quote. Continuing through both steps restored the review at €210. Switching EN→DE likewise returned to step 1 and retained that quote. The DE route retained the English shortcut address “Salzburg City Center / Old Town”; language parity is therefore **not** certified. Browser console readbacks before and after the language switch contained zero errors/warnings. Resource Timing on the DE page showed no `/api/` requests during these client-side calculations; these checks prove neither server amounts nor charged totals. Mobile sticky fields were observed in the DOM but hidden at this desktop viewport. Full native desktop transfer/return/stop matrix, German 4h/8h, and desktop submission/payment remain open.
+
 ## Current deployed BrowserOS matrix • READY isolated Preview • commit 2b9448e
 
 BrowserOS drove the actual Preview UI at 390×844 (English) and captured the screens linked below. No booking or payment was submitted. Arithmetic is independently calculated from the supplied rules and owner decisions: full per-km fare, 5% return discount over the whole two-leg fare, one €20 charge per selected stop across the booking before discounts, then 5% cash discount. See the [complete sanitized observations](evidence/preview-2b9448e-calculator-mobile-390.json).
