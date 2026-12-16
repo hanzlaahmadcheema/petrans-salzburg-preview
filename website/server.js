@@ -74,8 +74,10 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
   } catch {
     return res.sendStatus(400);
   }
-  if(event.type==='charge.refunded'){
-    if(!await recordRefund({charge:event.data.object,eventId:event.id,stripe,records,
+  if(['charge.refunded','refund.updated','refund.failed'].includes(event.type)){
+    const object=event.data.object;
+    const charge=event.type==='charge.refunded' ? object : {id:object.charge,payment_intent:object.payment_intent};
+    if(!await recordRefund({charge,eventId:event.id,stripe,records,
       live:getStripeMode()==='live',validCheckoutSession}))return res.sendStatus(409);
   } else if (event.type === 'payment_intent.succeeded') {
     const intent = event.data.object;

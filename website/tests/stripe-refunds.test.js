@@ -8,17 +8,22 @@ function fixture(){
     amount_captured:21000,amount_refunded:1000,currency:'eur',livemode:false};
   const intent={id:'pi_fixture',status:'succeeded',amount:21000,amount_received:21000,currency:'eur',livemode:false,
     metadata:{bookingReference:booking.reference},latest_charge:charge};
-  let writes=0,conflicts=0;
+  let writes=0,conflicts=0,refundPages;
   const records={find:async ref=>ref===booking.reference?structuredClone(booking):null,update:async(before,changes)=>{
     if(conflicts-->0)return false;
     if(JSON.stringify(before)!==JSON.stringify(booking))return false;
     booking={...booking,...changes};writes++;return true;
   }};
-  const stripe={paymentIntents:{retrieve:async(id,options)=>{
+  const stripe={refunds:{list:async params=>{
+    assert.equal(params.charge,'ch_fixture');
+    if(refundPages)return refundPages(params);
+    return {has_more:false,data:[{id:'re_fixture',charge:'ch_fixture',payment_intent:'pi_fixture',currency:'eur',
+      amount:charge.amount_refunded,status:'succeeded'}]};
+  }},paymentIntents:{retrieve:async(id,options)=>{
     assert.equal(id,'pi_fixture');assert.deepEqual(options,{expand:['latest_charge']});return structuredClone(intent);
   }},checkout:{sessions:{retrieve:async()=>({id:'cs_fixture',payment_status:'paid',payment_intent:'pi_fixture'})}}};
   return {charge,intent,records,stripe,get booking(){return booking;},get writes(){return writes;},
-    setBooking:patch=>{booking={...booking,...patch};},conflict:n=>{conflicts=n;},
+    setBooking:patch=>{booking={...booking,...patch};},conflict:n=>{conflicts=n;},refundPages:fn=>{refundPages=fn;},
     send:(eventId='evt_refund_fixture')=>recordRefund({charge:{id:'ch_fixture',payment_intent:'pi_fixture',amount_refunded:1},
       eventId,stripe,records,live:false,validCheckoutSession:(b,s)=>b.stripeCheckoutSessionId===s.id})};
 }
@@ -33,6 +38,22 @@ test('refunds use current provider totals, preserve booking status and deduplica
   assert.equal(await f.send('evt_delayed_partial'),true);assert.equal(f.booking.paymentStatus,'REFUNDED_TEST_MODE');
   assert.equal(f.writes,2);
   assert.deepEqual(f.booking.stripeWebhookEvents,['evt_refund_fixture','evt_refund_full']);
+});
+
+test('only succeeded refund records count, including paginated records',async()=>{
+  const make=(id,amount,status='succeeded')=>({id,amount,status,charge:'ch_fixture',payment_intent:'pi_fixture',currency:'eur'});
+  const pending=fixture();pending.charge.amount_refunded=21000;
+  pending.refundPages(()=>({has_more:false,data:[make('re_pending',21000,'pending')]}));
+  assert.equal(await pending.send(),true);assert.equal(pending.writes,0);assert.equal(pending.booking.paymentStatus,'PAID_TEST_MODE');
+  const mixed=fixture();mixed.charge.amount_refunded=21000;
+  mixed.refundPages(params=>params.starting_after?{has_more:false,data:[make('re_pending',20000,'pending')]}:
+    {has_more:true,data:[make('re_ok',1000)]});
+  assert.equal(await mixed.send(),true);assert.equal(mixed.booking.paymentStatus,'PARTIALLY_REFUNDED_TEST_MODE');
+  const failed=fixture();failed.charge.amount_refunded=0;
+  failed.refundPages(()=>({has_more:false,data:[make('re_failed',21000,'failed')]}));
+  assert.equal(await failed.send(),true);assert.equal(failed.writes,0);
+  const truncated=fixture();truncated.refundPages(()=>({has_more:true,data:[make('re_duplicate',1000)]}));
+  assert.equal(await truncated.send(),false);assert.equal(truncated.writes,0);
 });
 test('refunds reject mismatched provider data and retry unrecorded compare-and-swap conflicts',async()=>{
   for(const patch of [{currency:'usd'},{livemode:true},{amount:1},{amount_captured:1},{amount_refunded:0},

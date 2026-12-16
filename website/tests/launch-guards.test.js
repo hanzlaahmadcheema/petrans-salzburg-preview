@@ -429,6 +429,8 @@ test('booking and payment guards with signed local fixtures', async t => {
   let lastCheckoutParams;
   let checkoutRefundedCents=0;
   stripeModule.exports = () => ({
+    refunds:{list:async params=>({has_more:false,data:[{id:'re_'+params.charge,charge:params.charge,
+      payment_intent:params.charge.slice(3),currency:'eur',amount:checkoutRefundedCents,status:'succeeded'}]})},
     checkout:{sessions:{
       create:async params => {
         checkoutCreateCount++;
@@ -525,6 +527,8 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal((await records.find(checkoutCard.reference)).paymentStatus,'PARTIALLY_REFUNDED_TEST_MODE');
     checkoutRefundedCents=21000;
     assert.equal((await sendCheckout({...refundEvent,id:'evt_checkout_full_refund'})).status,200);
+    assert.equal((await sendCheckout({id:'evt_refund_updated_fixture',type:'refund.updated',data:{object:{
+      id:'re_fixture',charge:'ch_'+paidSession.payment_intent,payment_intent:paidSession.payment_intent,status:'succeeded'}}})).status,200);
     assert.equal((await sendCheckout(checkoutEvent)).status,200); // Late success must not restore PAID.
     const refundedCheckout=await records.find(checkoutCard.reference);
     assert.equal(refundedCheckout.paymentStatus,'REFUNDED_TEST_MODE');

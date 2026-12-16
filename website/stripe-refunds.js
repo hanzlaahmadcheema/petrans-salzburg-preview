@@ -11,6 +11,24 @@ async function recordRefund({charge,eventId,stripe,records,live,validCheckoutSes
   const currentCharge=intent.latest_charge;
   if(intent.id!==charge.payment_intent || !currentCharge || typeof currentCharge!=='object' ||
     currentCharge.id!==charge.id || currentCharge.payment_intent!==intent.id)return false;
+  let confirmedCents=0,cursor,complete=false;
+  const seen=new Set();
+  // Bound provider work and fail for manual reconciliation rather than silently
+  // truncate a payment with an unusually large refund history.
+  for(let page=0;page<10;page++){
+    const result=await stripe.refunds.list({charge:currentCharge.id,limit:100,...(cursor?{starting_after:cursor}:{})});
+    if(!Array.isArray(result.data) || typeof result.has_more!=='boolean' || result.data.length>100)return false;
+    for(const refund of result.data){
+      if(typeof refund.id!=='string' || seen.has(refund.id) || refund.charge!==currentCharge.id ||
+        refund.payment_intent!==intent.id || refund.currency!=='eur' || !Number.isSafeInteger(refund.amount) || refund.amount<=0 ||
+        !['succeeded','pending','requires_action','failed','canceled'].includes(refund.status))return false;
+      seen.add(refund.id);if(refund.status==='succeeded')confirmedCents+=refund.amount;
+    }
+    if(!result.has_more){complete=true;break;}
+    if(!result.data.length)return false;
+    cursor=result.data.at(-1).id;
+  }
+  if(!complete || !Number.isSafeInteger(confirmedCents) || confirmedCents>currentCharge.amount_refunded)return false;
   for(let attempt=0;attempt<3;attempt++){
     const booking=await records.find(reference);
     if(!booking || booking.paymentMethod!=='STRIPE_ONLINE')return false;
@@ -19,7 +37,7 @@ async function recordRefund({charge,eventId,stripe,records,live,validCheckoutSes
       intent.currency!=='eur' || intent.livemode!==live || intent.amount!==cents || intent.amount_received!==cents ||
       currentCharge.currency!=='eur' || currentCharge.livemode!==live || !currentCharge.paid || !currentCharge.captured ||
       currentCharge.amount!==cents || currentCharge.amount_captured!==cents ||
-      !Number.isSafeInteger(currentCharge.amount_refunded) || currentCharge.amount_refunded<=0 || currentCharge.amount_refunded>cents)return false;
+      !Number.isSafeInteger(currentCharge.amount_refunded) || currentCharge.amount_refunded<0 || currentCharge.amount_refunded>cents)return false;
     if(booking.stripePaymentIntentId){
       if(booking.stripePaymentIntentId!==intent.id)return false;
     }else{
@@ -29,7 +47,9 @@ async function recordRefund({charge,eventId,stripe,records,live,validCheckoutSes
       if(!validCheckoutSession(booking,session) || session.payment_status!=='paid' || session.payment_intent!==intent.id)return false;
     }
     if(!['PENDING_ONLINE_PAYMENT','PAID','PAID_TEST_MODE'].includes(booking.paymentStatus) && !isRefunded(booking.paymentStatus))return false;
-    const full=currentCharge.amount_refunded===cents;
+    // Pending/failed refunds do not establish a completed refund.
+    if(confirmedCents===0)return currentCharge.amount_refunded===0 || seen.size>0;
+    const full=confirmedCents===cents;
     const paymentStatus=(full?'REFUNDED':'PARTIALLY_REFUNDED')+(live?'':'_TEST_MODE');
     // A delayed/stale partial observation must never undo a full refund.
     if(['REFUNDED','REFUNDED_TEST_MODE'].includes(booking.paymentStatus) && !full)return true;
