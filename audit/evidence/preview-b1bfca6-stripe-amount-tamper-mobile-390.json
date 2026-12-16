@@ -1,0 +1,64 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_C7ZU3HChZdcfkQeABEjvFA93t2tE",
+  "commit": "b1bfca61a6438105b593c35ac6a2cafdb51ab5ec",
+  "url": "https://petrans-salzburg-preview-2hxcmh7dh-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "language": "English",
+  "qaFence": {
+    "stripeMode": "test",
+    "PETRANS_LIVE_MODE": "false",
+    "NOTIFICATIONS_ENABLED": "false",
+    "bookingStore": "Dedicated Frankfurt PETRANS QA Supabase project"
+  },
+  "syntheticCustomer": {
+    "name": "Test User",
+    "email": "test@example.com",
+    "phone": "+43 660 000 0000"
+  },
+  "bookingReference": "PET-202612-018",
+  "trip": {
+    "pickup": "Salzburg Airport (SZG)",
+    "dropoff": "Salzburg Old Town",
+    "vehicle": "Mercedes-Benz V-Class",
+    "currency": "EUR"
+  },
+  "tamper": {
+    "correctExpectedCents": 4500,
+    "clientRequestExpectedCentsAfterTampering": 100,
+    "createPaymentIntentHttp": 409,
+    "authenticatedIntentStatusProbeHttp": 404,
+    "paymentIntentCreatedByTamperedRequest": false,
+    "chargedAmountEur": 0,
+    "uiTotalStayedEur": 45,
+    "uiError": "Could not verify the request. Retry with the same details or contact PETRANS."
+  },
+  "networkEvidence": [
+    { "path": "/api/stripe/config", "http": 200 },
+    { "path": "/api/bookings", "http": 201 },
+    { "path": "/api/stripe/create-payment-intent", "http": 409, "tamperedExpectedCents": 100 },
+    { "path": "/api/stripe/payment-intent-status?ref=PET-202612-018", "http": 404, "authenticated": true, "meaning": "No PaymentIntent was attached after the tampered request." },
+    { "path": "/api/stripe/create-payment-intent", "http": 200, "retryExpectedCents": 4500 },
+    { "path": "/api/stripe/payment-intent-status?ref=PET-202612-018", "http": 200, "authenticated": true, "afterRetry": true }
+  ],
+  "safeRetry": {
+    "paymentIntentId": "pi_3Un5ctRxJA6ZJT1I1kgCnjts",
+    "requestedAmountEur": 45,
+    "receivedAmountEur": 0,
+    "intentStatus": "requires_payment_method",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "bookingAmountEur": 45,
+    "cardDetailsEntered": false
+  },
+  "screenshots": [
+    "preview-b1bfca6-stripe-amount-tamper-mobile-390.jpg",
+    "preview-b1bfca6-stripe-amount-tamper-retry-mobile-390.jpg"
+  ],
+  "consoleEvidence": {
+    "browserOsRunLogs": [],
+    "limitation": "The connected BrowserOS surface did not expose a dedicated DevTools console transcript; page console error inventory remains unverified."
+  },
+  "noRealPaymentOrExternalNotification": true
+}

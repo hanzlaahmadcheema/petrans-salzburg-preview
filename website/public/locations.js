@@ -330,8 +330,14 @@
       if (!res.ok) throw Error('Search unavailable');
       const data = await res.json();
       if (!Array.isArray(data.features)) throw Error('Invalid search response');
-      const formatted = data.features.map(formatPhotonFeature).filter(item =>
-        Number.isFinite(item.lat) && Math.abs(item.lat) <= 90 && Number.isFinite(item.lng) && Math.abs(item.lng) <= 180);
+      const seenLabels = new Set();
+      const formatted = data.features.map(formatPhotonFeature).filter(item => {
+        if (!Number.isFinite(item.lat) || Math.abs(item.lat) > 90 || !Number.isFinite(item.lng) || Math.abs(item.lng) > 180) return false;
+        const labelKey = item.label.trim().normalize('NFKC').toLocaleLowerCase(language);
+        if (seenLabels.has(labelKey)) return false;
+        seenLabels.add(labelKey);
+        return true;
+      });
       searchCache.set(cacheKey, formatted);
       return formatted;
     } catch {

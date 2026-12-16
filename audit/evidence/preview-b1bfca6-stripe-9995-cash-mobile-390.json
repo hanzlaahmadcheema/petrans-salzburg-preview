@@ -1,0 +1,86 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_C7ZU3HChZdcfkQeABEjvFA93t2tE",
+  "commit": "b1bfca61a6438105b593c35ac6a2cafdb51ab5ec",
+  "url": "https://petrans-salzburg-preview-2hxcmh7dh-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "language": "English",
+  "syntheticCustomer": {
+    "name": "Test User",
+    "email": "test@example.com",
+    "phone": "+43 660 000 0000"
+  },
+  "qaFence": {
+    "stripeConfigEndpoint": {
+      "http": 200,
+      "configured": true,
+      "mode": "test"
+    },
+    "previewEnvironment": {
+      "PETRANS_LIVE_MODE": "false",
+      "NOTIFICATIONS_ENABLED": "false",
+      "PETRANS_BOOKING_STORE": "supabase",
+      "bookingStoreComment": "Dedicated Frankfurt PETRANS QA database for isolated preview only."
+    },
+    "noRealPaymentOrExternalNotification": true
+  },
+  "trip": {
+    "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+    "dropoff": "Salzburg City Center / Old Town",
+    "pickupDate": "2026-12-18",
+    "pickupTime": "10:00",
+    "vehicle": "Mercedes-Benz V-Class",
+    "currency": "EUR"
+  },
+  "browserFlow": {
+    "cardReviewTotal": 45,
+    "declineVisibleText": "Your card has insufficient funds. Try a different card.",
+    "afterDecline": {
+      "bookingReference": "PET-202612-017",
+      "paymentIntentId": "pi_3Un5KpRxJA6ZJT1I05hBz7Yj",
+      "amountEur": 45,
+      "intentStatus": "requires_payment_method",
+      "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+      "paymentStatus": "PENDING_ONLINE_PAYMENT",
+      "authenticatedStatusReadHttp": 200
+    },
+    "cashConversion": {
+      "switchToCashPostHttp": 200,
+      "paymentIntentStatus": "canceled",
+      "bookingReferenceUnchanged": true,
+      "cashTotalEur": 42.75,
+      "paymentMethod": "PAY_TO_DRIVER_CASH",
+      "paymentStatus": "UNPAID",
+      "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+      "authenticatedStatusReadHttp": 200,
+      "confirmationVisible": true
+    },
+    "confirmationText": [
+      "PET-202612-017",
+      "PENDING OWNER CONFIRMATION",
+      "15–30 Minutes via WhatsApp / Email",
+      "€42.75",
+      "Free cancellation up to 24 hours before pickup."
+    ]
+  },
+  "browserNetworkEvidence": [
+    { "path": "/api/stripe/config", "method": "GET", "http": 200 },
+    { "path": "/api/bookings", "method": "POST", "http": 201 },
+    { "path": "/api/stripe/create-payment-intent", "method": "POST", "http": 200 },
+    { "path": "/api/stripe/payment-intent-status?ref=PET-202612-017", "method": "GET", "http": 200, "authenticated": true },
+    { "path": "/api/stripe/switch-to-cash", "method": "POST", "http": 200 },
+    { "path": "/api/stripe/payment-intent-status?ref=PET-202612-017", "method": "GET", "http": 200, "authenticated": true, "afterConversion": true },
+    { "path": "/api/stripe/payment-intent-status?ref=PET-202612-017", "method": "GET", "http": 404, "note": "One deliberate unauthenticated status probe; token guard correctly hides the record. This was not part of the checkout flow." }
+  ],
+  "consoleEvidence": {
+    "browserOsRunLogs": [],
+    "limitation": "The connected BrowserOS surface did not expose a dedicated DevTools console transcript; page console error inventory remains unverified."
+  },
+  "screenshots": [
+    "preview-b1bfca6-stripe-decline-mobile-390.png",
+    "preview-b1bfca6-stripe-decline-cash-confirmation-mobile-390.jpg",
+    "preview-b1bfca6-stripe-decline-cash-details-mobile-390.jpg"
+  ],
+  "independentDatabaseCount": "Not independently read; the authenticated status endpoint returned one record with the same reference before and after conversion."
+}

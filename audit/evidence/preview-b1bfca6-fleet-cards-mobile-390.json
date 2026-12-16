@@ -1,0 +1,32 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_C7ZU3HChZdcfkQeABEjvFA93t2tE",
+  "commit": "b1bfca61a6438105b593c35ac6a2cafdb51ab5ec",
+  "url": "https://petrans-salzburg-preview-2hxcmh7dh-hanzla-ahmads-projects.vercel.app/booking.html#step-2",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px; full-page capture",
+  "language": "English",
+  "route": "Salzburg Airport (SZG) to Salzburg Old Town; UI route estimate 5.3 km / about 10m",
+  "approvedFleetSource": [
+    { "vehicle": "Mercedes V-Class", "perKmEur": 2.8, "maxPassengers": 6 },
+    { "vehicle": "Mercedes Vito", "perKmEur": 2.6, "maxPassengers": 8 },
+    { "vehicle": "Mercedes E-Class", "perKmEur": 2.5, "maxPassengers": 3 },
+    { "vehicle": "Renault", "perKmEur": 2.5, "maxPassengers": 8 }
+  ],
+  "observedCards": [
+    { "vehicle": "Mercedes-Benz V-Class", "perKmEur": 2.8, "maxPassengers": 6, "cashTotalEur": 42.75 },
+    { "vehicle": "Mercedes-Benz Vito (or similar van)", "perKmEur": 2.6, "maxPassengers": 8, "cashTotalEur": 42.75 },
+    { "vehicle": "Mercedes-Benz E-Class", "perKmEur": 2.5, "maxPassengers": 3, "cashTotalEur": 42.75 },
+    { "vehicle": "Renault (or similar van)", "perKmEur": 2.5, "maxPassengers": 8, "cashTotalEur": 42.75 },
+    { "vehicle": "Sprinter (or similar)", "perKmEur": 3.5, "maxPassengers": 12, "cashTotalEur": 42.75 }
+  ],
+  "cityFareCheck": {
+    "expectedCardEur": 45,
+    "expectedCashEur": 42.75,
+    "observedCashInAllFiveDisplayedCardsEur": 42.75,
+    "observedSelectedVClassCardTotalEur": 45,
+    "result": "Fare matches. Only V-Class was selected for the card-mode check; other card-mode vehicles were not reselected in this live run."
+  },
+  "finding": "The live Preview presents a fifth Sprinter option at €3.50/km for up to 12 passengers, which is absent from the four-vehicle approved source of truth. Do not remove or approve it without the owner's fleet decision.",
+  "screenshot": "preview-b1bfca6-fleet-cards-mobile-390.webp"
+}

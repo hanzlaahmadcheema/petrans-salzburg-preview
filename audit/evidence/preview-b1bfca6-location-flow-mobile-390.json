@@ -1,0 +1,54 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_C7ZU3HChZdcfkQeABEjvFA93t2tE",
+  "commit": "b1bfca61a6438105b593c35ac6a2cafdb51ab5ec",
+  "url": "https://petrans-salzburg-preview-2hxcmh7dh-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "language": "English",
+  "provider": "Photon through same-origin /api/locations/search; OSRM for route distance; Leaflet with OpenStreetMap tiles for pinning.",
+  "realAddressSearch": {
+    "query": "Mirabellplatz, Salzburg",
+    "searchHttp": 200,
+    "results": 5,
+    "visibleDuplicate": "Two rows rendered as Mirabellplatz, 5020 Salzburg, Salzburg, Austria, with OSM IDs 79505908 and 162773273 at nearby but different coordinates.",
+    "selected": "Mirabellplatz, 5020 Salzburg, Salzburg, Austria",
+    "destination": "Hallstatt Lahn Terminal",
+    "osrmHttp": 200,
+    "routeDistanceKm": 81.1,
+    "routeDuration": "about 1h 16m",
+    "cardFareEur": 227.08,
+    "fareCheck": "81.1 × €2.80 = €227.08"
+  },
+  "invalidSearch": {
+    "query": "zzqvxx-not-a-real-address-98765",
+    "searchHttp": 200,
+    "message": "No exact match found. Keep typing or use Pin on map.",
+    "estimate": null,
+    "pageRemainedInteractive": true
+  },
+  "mapPin": {
+    "initialSelectedCoordinates": "47.8095,13.0550",
+    "clickedMapAtViewportCss": [185, 447],
+    "selectedCoordinatesAfterClick": "47.7980,13.0514",
+    "reverseGeocodeHttp": 200,
+    "reverseGeocodedAddress": "Basteigasse 7, 5020 Salzburg, Salzburg, Austria",
+    "destination": "Hallstatt Lahn Terminal",
+    "osrmHttp": 200,
+    "routeDistanceKm": 79.3,
+    "routeDuration": "about 1h 14m",
+    "cardFareEur": 222.04,
+    "fareCheck": "79.3 × €2.80 = €222.04",
+    "note": "The first immediate DOM snapshot still showed an em dash while reverse lookup/routing completed; the later settled BrowserOS screenshot and state showed €222.04. No persistent incorrect quote remained."
+  },
+  "screenshots": [
+    "preview-b1bfca6-location-suggestions-mobile-390.jpg",
+    "preview-b1bfca6-location-route-mobile-390.jpg",
+    "preview-b1bfca6-location-nonsense-mobile-390.jpg",
+    "preview-b1bfca6-map-pin-route-mobile-390.jpg"
+  ],
+  "consoleEvidence": {
+    "browserOsRunLogs": [],
+    "limitation": "The connected BrowserOS surface did not expose a dedicated DevTools console transcript; page console error inventory remains unverified."
+  }
+}
