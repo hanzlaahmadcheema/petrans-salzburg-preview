@@ -1,0 +1,42 @@
+{
+  "checkedAt": "2026-12-16",
+  "environment": "local Express at http://localhost:3050",
+  "source": "working tree based on commit 39979961; changes not yet pushed",
+  "browser": "BrowserOS neo",
+  "viewportCssPx": { "width": 390, "height": 844 },
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "locationSearch": {
+    "query": "Mirabellplatz, Salzburg",
+    "suggestionSelected": "Mirabellplatz 5020 Salzburg, Salzburg, Austria",
+    "api": { "path": "/api/locations/search", "status": 200 },
+    "routing": { "provider": "OSRM public endpoint", "status": 200 },
+    "displayedCashEstimate": "EUR 215.73",
+    "screenshot": "local-current-route-search-mobile-390.png"
+  },
+  "vehicleStep": {
+    "displayedCashPrices": {
+      "V-Class": "EUR 215.73",
+      "Vito": "EUR 200.32",
+      "E-Class": "EUR 192.61",
+      "Renault": "EUR 192.61",
+      "Sprinter": "EUR 269.66"
+    },
+    "unapprovedOffer": {
+      "vehicle": "Sprinter (or similar)",
+      "capacity": 12,
+      "ratePerKm": "EUR 3.50",
+      "selectedSuccessfully": true,
+      "summaryAfterSelection": "EUR 269.66",
+      "screenshot": "local-sprinter-selectable-mobile-390.png"
+    }
+  },
+  "console": [
+    "Tailwind CDN production warning"
+  ],
+  "limits": [
+    "This is source-local evidence, not a deployed behavior check.",
+    "The displayed amount is a cash estimate. A standalone route-distance label was not captured in this pass.",
+    "No desktop or German check was made in this pass."
+  ]
+}

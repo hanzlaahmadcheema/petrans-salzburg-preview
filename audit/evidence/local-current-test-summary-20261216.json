@@ -1,0 +1,26 @@
+{
+  "date": "2026-12-16",
+  "environment": "isolated local Express QA server; PETRANS_BOOKING_STORE=legacy; temporary data directory under /tmp",
+  "payments": "disabled; Stripe variables empty; provider Checkout skipped",
+  "notifications": "disabled",
+  "commands": [
+    {
+      "command": "npm test",
+      "result": "PASS",
+      "passed": 164,
+      "failed": 0,
+      "scope": "existing static, route, metadata, quote, guardrail, simulator-retirement and smoke checks; no valid booking submitted"
+    },
+    {
+      "command": "node tests/launch-guards.test.js && node tests/postgres-bookings.test.js",
+      "result": "PASS",
+      "passed": 7,
+      "failed": 0,
+      "breakdown": "6 launch guard tests and 1 isolated PostgreSQL store test"
+    }
+  ],
+  "notes": [
+    "The first npm test attempt exposed a GET fixture that incorrectly included a body; the fixture was corrected to send a body only for POST and the full suite then passed.",
+    "No real booking, client notification, live payment, or external Stripe request was made."
+  ]
+}

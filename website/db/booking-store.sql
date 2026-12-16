@@ -18,6 +18,7 @@ create table petrans.bookings (
   request_id uuid generated always as ((record->>'requestId')::uuid) stored unique,
   reference text generated always as (record->>'reference') stored not null unique,
   stripe_intent text generated always as (record->>'stripePaymentIntentId') stored unique,
+  stripe_checkout_session text generated always as (record->>'stripeCheckoutSessionId') stored unique,
   created_at timestamptz not null,
   pickup_at timestamptz not null,
   return_at timestamptz,
@@ -78,7 +79,8 @@ create function public.petrans_update_booking(previous jsonb, changes jsonb) ret
 language plpgsql security invoker set search_path = '' as $$
 begin
   if jsonb_typeof(changes) is distinct from 'object' or
-     changes - array['notification','stripePaymentIntentId','paymentStatus','paymentMethod','pricing'] <> '{}'::jsonb then
+     changes - array['notification','stripePaymentIntentId','stripeCheckoutSessionId','stripeCheckoutAttempts',
+       'stripeWebhookEvents','paymentStatus','paymentMethod','pricing'] <> '{}'::jsonb then
     raise exception 'Invalid booking update';
   end if;
   update petrans.bookings set record = record || changes

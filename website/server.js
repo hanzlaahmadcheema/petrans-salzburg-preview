@@ -8,6 +8,7 @@ const { dispatchBookingNotifications, loadOutbox, liveModeEnabled } = require('.
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+app.set('trust proxy', 1);
 
 function getStripeMode() {
   const secret = process.env.STRIPE_SECRET_KEY?.trim();
@@ -40,10 +41,12 @@ app.use('/api', (req, res, next) => {
     } catch { return res.sendStatus(403); }
   }
   if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
-  if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent'].includes(req.path)
+  if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent', '/stripe/create-checkout-session'].includes(req.path)
       && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
   if (req.method === 'POST' && req.path === '/stripe/switch-to-cash'
       && !checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
+  if (req.method === 'GET' && ['/stripe/session-status','/stripe/payment-intent-status'].includes(req.path)
+      && !checkChatRateLimit('stripe-status:' + req.ip, 60)) return res.status(429).json({success:false,error:'Payment status checks are busy. Please try again shortly.'});
   if (req.method === 'POST' && ['/locations/search', '/locations/reverse'].includes(req.path)
       && !checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
   next();
@@ -57,7 +60,8 @@ function ownerOnly(req, res, next) {
 
 app.use('/api/customers', ownerOnly);
 app.get(['/api/bookings','/api/notifications'], ownerOnly);
-app.all(['/stripe-test-checkout.html', '/api/stripe/confirm-test-payment'], (req, res) => res.sendStatus(410));
+app.all('/stripe-test-checkout.html', (req, res) => res.sendStatus(410));
+app.all('/api/stripe/confirm-test-payment', express.json({ limit: '32kb' }), (req, res) => res.sendStatus(410));
 
 app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async (req, res) => {
   const stripe = getStripeClient();
@@ -73,6 +77,15 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
     const intent = event.data.object;
     const booking = await records.find(intent.metadata?.bookingReference);
     if (intent.metadata?.bookingReference && (!booking || !await recordPayment(booking, intent))) return res.sendStatus(409);
+  } else if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) {
+    const session = event.data.object;
+    if (session.payment_status === 'paid') {
+      const reference = session.metadata?.bookingReference;
+      if (reference) {
+        const booking = await records.find(reference);
+        if (!booking || !await recordCheckoutSessionPayment(booking,session,event.id)) return res.sendStatus(409);
+      }
+    }
   }
   res.json({ received: true });
 });
@@ -363,7 +376,11 @@ app.post('/api/bookings', async (req, res) => {
     });
   } catch (err) {
     console.error('[PETRANS] Booking rejected', err.statusCode || 503);
-    res.status(err.statusCode || 503).json({ success:false, error:err.statusCode === 422 ? err.message : 'Booking unavailable. Please check your details or contact PETRANS.' });
+    const error = err.statusCode === 422 ? err.message : err.code === 'ROUTE_UNAVAILABLE'
+      ? 'We could not verify this route right now. Please retry shortly.'
+      : 'Booking unavailable. Please check your details or contact PETRANS.';
+    res.status(err.statusCode || 503).json({ success:false, error,
+      ...(err.code === 'ROUTE_UNAVAILABLE' ? {code:'ROUTE_UNAVAILABLE'} : {}) });
   }
 });
 
@@ -375,15 +392,13 @@ app.get('/api/bookings', async (req, res) => {
 
 // A booking reference is public. Payment operations also require the private booking ID.
 function cardAvailable() {
-  return getStripeMode() !== 'unconfigured' &&
-    (getStripeMode() === 'test' || Boolean(process.env.STRIPE_WEBHOOK_SECRET));
+  return getStripeMode() !== 'unconfigured' && Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
 }
 
 app.get('/api/stripe/config', (req, res) => {
   const configured = cardAvailable();
   if (!configured) console.error('[Stripe] Card payments unavailable. Check matching keys and webhook configuration.');
-  res.json({success:true, configured, mode:getStripeMode(),
-    publishableKey:configured ? process.env.STRIPE_PUBLISHABLE_KEY.trim() : null});
+  res.json({success:true, configured, mode:getStripeMode()});
 });
 
 async function recordPayment(booking, intent) {
@@ -405,6 +420,57 @@ async function recordPayment(booking, intent) {
     return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
   }
   await dispatchBookingNotifications({...booking, paymentStatus});
+  return true;
+}
+
+function checkoutTripSummary(booking) {
+  return `${booking.pickupAddress} → ${booking.dropoffAddress}`;
+}
+
+function validCheckoutSession(booking, session) {
+  return booking?.paymentMethod === 'STRIPE_ONLINE' &&
+    session?.id === booking.stripeCheckoutSessionId &&
+    session.currency === 'eur' && session.mode === 'payment' &&
+    session.livemode === (getStripeMode() === 'live') &&
+    session.amount_total === Math.round(booking.pricing.grossTotal * 100) &&
+    session.client_reference_id === booking.reference &&
+    session.metadata?.bookingReference === booking.reference &&
+    session.metadata?.customerName === booking.customer.fullName.slice(0,500) &&
+    session.metadata?.customerPhone === booking.customer.phoneNumber.slice(0,500) &&
+    session.metadata?.tripSummary === checkoutTripSummary(booking).slice(0,450);
+}
+
+async function recordCheckoutSessionPayment(booking, session, eventId = null) {
+  if (!validCheckoutSession(booking, session) || session.payment_status !== 'paid' ||
+      typeof session.payment_intent !== 'string') return false;
+  const stripe = getStripeClient();
+  if (!stripe) return false;
+  const intent = await stripe.paymentIntents.retrieve(session.payment_intent);
+  const cents = Math.round(booking.pricing.grossTotal * 100);
+  if (intent.status !== 'succeeded' || intent.currency !== 'eur' || intent.livemode !== session.livemode ||
+      intent.amount !== cents || intent.amount_received !== cents ||
+      intent.metadata?.bookingReference !== booking.reference ||
+      intent.metadata?.customerName !== booking.customer.fullName.slice(0,500) ||
+      intent.metadata?.customerPhone !== booking.customer.phoneNumber.slice(0,500) ||
+      intent.metadata?.tripSummary !== checkoutTripSummary(booking).slice(0,450)) return false;
+
+  const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
+  if (booking.paymentStatus === paymentStatus) {
+    if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
+      await dispatchBookingNotifications(booking);
+    }
+    return true;
+  }
+  if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT') return false;
+  const stripeWebhookEvents = eventId
+    ? [...new Set([...(booking.stripeWebhookEvents || []), eventId])].slice(-100)
+    : booking.stripeWebhookEvents;
+  const changes = {paymentStatus, stripePaymentIntentId:intent.id};
+  if (stripeWebhookEvents) changes.stripeWebhookEvents = stripeWebhookEvents;
+  if (!await records.update(booking, changes)) {
+    return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
+  }
+  await dispatchBookingNotifications({...booking, ...changes});
   return true;
 }
 
@@ -432,21 +498,38 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
       const {notification, requestId, ...publicBooking} = booking;
       return res.json({success:true, booking:publicBooking});
     }
-    if (booking.paymentMethod !== 'STRIPE_ONLINE' || booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT' ||
-        !booking.stripePaymentIntentId || !cardAvailable()) return res.sendStatus(409);
+    if (booking.paymentMethod !== 'STRIPE_ONLINE' || booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT') return res.sendStatus(409);
     const stripe = getStripeClient();
-    const intent = await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId);
-    if (intent.id !== booking.stripePaymentIntentId || intent.currency !== 'eur' ||
-        intent.amount !== Math.round(booking.pricing.grossTotal * 100) ||
-        intent.metadata?.bookingReference !== booking.reference ||
-        intent.livemode !== (getStripeMode() === 'live')) return res.sendStatus(409);
-    if (intent.status !== 'canceled') {
-      if (!['requires_payment_method','requires_confirmation','requires_action'].includes(intent.status)) return res.sendStatus(409);
-      const canceled = await stripe.paymentIntents.cancel(intent.id, {cancellation_reason:'requested_by_customer'},
-        {idempotencyKey:'petrans-cash-' + booking.id});
-      if (canceled.status !== 'canceled') return res.sendStatus(409);
+    if (booking.stripeCheckoutSessionId) {
+      if (!stripe) return res.sendStatus(409);
+      const session = await stripe.checkout.sessions.retrieve(booking.stripeCheckoutSessionId);
+      if (!validCheckoutSession(booking, session)) return res.sendStatus(409);
+      if (session.payment_status === 'paid') {
+        await recordCheckoutSessionPayment(booking, session);
+        return res.sendStatus(409);
+      }
+      if (session.status === 'open') {
+        const expired = await stripe.checkout.sessions.expire(session.id);
+        if (expired.status !== 'expired') return res.sendStatus(409);
+      } else if (session.status !== 'expired') {
+        return res.sendStatus(409);
+      }
+    } else if (booking.stripePaymentIntentId) {
+      if (!stripe) return res.sendStatus(409);
+      const intent = await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId);
+      if (intent.id !== booking.stripePaymentIntentId || intent.currency !== 'eur' ||
+          intent.amount !== Math.round(booking.pricing.grossTotal * 100) ||
+          intent.metadata?.bookingReference !== booking.reference ||
+          intent.livemode !== (getStripeMode() === 'live')) return res.sendStatus(409);
+      if (intent.status !== 'canceled') {
+        if (!['requires_payment_method','requires_confirmation','requires_action'].includes(intent.status)) return res.sendStatus(409);
+        const canceled = await stripe.paymentIntents.cancel(intent.id, {cancellation_reason:'requested_by_customer'},
+          {idempotencyKey:'petrans-cash-' + booking.id});
+        if (canceled.status !== 'canceled') return res.sendStatus(409);
+      }
     }
-    const changes = {paymentMethod:'PAY_TO_DRIVER_CASH', paymentStatus:'UNPAID', pricing:candidate.pricing};
+    const changes = {paymentMethod:'PAY_TO_DRIVER_CASH', paymentStatus:'UNPAID', pricing:candidate.pricing,
+      stripeCheckoutSessionId:null};
     if (!await records.update(booking, changes)) return res.sendStatus(409);
     const converted = {...booking, ...changes};
     await dispatchBookingNotifications(converted);
@@ -458,30 +541,7 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
   }
 });
 
-app.post('/api/stripe/create-payment-intent', async (req, res) => {
-  if (!cardAvailable()) return res.sendStatus(503);
-  const booking = await records.find(req.body?.bookingReference);
-  if (!hasBookingToken(booking,req.get('X-Booking-Token'))) return res.sendStatus(404);
-  if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT' || booking.paymentMethod !== 'STRIPE_ONLINE') return res.sendStatus(409);
-  const quote = calculateQuote({...booking, distanceKm:booking.pricing.distanceKm});
-  const amount = Math.round(quote.grossTotal * 100);
-  if (!Number.isSafeInteger(amount) || amount < 50 || quote.grossTotal !== booking.pricing.grossTotal ||
-      req.body.expectedCents !== amount) return res.sendStatus(409);
-  const stripe = getStripeClient();
-  const trip = booking.serviceType === 'TOUR' ? quote.appliedRules[0] : booking.pickupAddress + ' → ' + booking.dropoffAddress;
-  const intent = booking.stripePaymentIntentId
-    ? await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId)
-    : await stripe.paymentIntents.create({
-      amount, currency:'eur',
-      metadata:{bookingReference:booking.reference, customerName:booking.customer.fullName,
-        customerPhone:booking.customer.phoneNumber, tripSummary:trip.slice(0,450)}
-    }, {idempotencyKey:'petrans-' + booking.id});
-  if (intent.amount !== amount || intent.currency !== 'eur' || intent.metadata.bookingReference !== booking.reference ||
-      !['requires_payment_method','requires_confirmation','requires_action'].includes(intent.status)) return res.sendStatus(409);
-  if (!booking.stripePaymentIntentId && !await records.update(booking, {stripePaymentIntentId:intent.id})) return res.sendStatus(409);
-  res.json({success:true, clientSecret:intent.client_secret, paymentIntentId:intent.id,
-    bookingReference:booking.reference, amountEur:quote.grossTotal, mode:getStripeMode()});
-});
+app.all('/api/stripe/create-payment-intent', (req,res) => res.sendStatus(410));
 
 app.get('/api/stripe/payment-intent-status', async (req, res) => {
   const booking = await records.find(req.query.ref);
@@ -495,8 +555,91 @@ app.get('/api/stripe/payment-intent-status', async (req, res) => {
   res.json({success:true, intentStatus:intent.status, mode:getStripeMode(), booking:publicBooking});
 });
 
-// Retired Checkout routes previously allowed a second payment path for the same booking.
-app.all(['/api/stripe/create-checkout-session','/api/stripe/session-status'], (req,res) => res.sendStatus(410));
+app.post('/api/stripe/create-checkout-session', async (req, res) => {
+  try {
+    if (!cardAvailable()) return res.sendStatus(503);
+    const booking = await records.find(req.body?.bookingReference);
+    if (!hasBookingToken(booking, req.get('X-Booking-Token'))) return res.sendStatus(404);
+    if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT' || booking.paymentMethod !== 'STRIPE_ONLINE' ||
+        booking.stripePaymentIntentId) return res.sendStatus(409);
+    const quote = calculateQuote({...booking, distanceKm:booking.pricing.distanceKm});
+    const amount = Math.round(quote.grossTotal * 100);
+    if (!Number.isSafeInteger(amount) || amount < 50 || quote.grossTotal !== booking.pricing.grossTotal ||
+        req.body.expectedCents !== amount) return res.sendStatus(409);
+
+    const stripe = getStripeClient();
+    let current = booking;
+    if (current.stripeCheckoutSessionId) {
+      const existing = await stripe.checkout.sessions.retrieve(current.stripeCheckoutSessionId);
+      if (!validCheckoutSession(current, existing)) return res.sendStatus(409);
+      if (existing.status === 'open') {
+        return res.json({success:true, sessionId:existing.id, url:existing.url, mode:getStripeMode(), amountEur:quote.grossTotal});
+      }
+      if (existing.payment_status === 'paid') {
+        if (!await recordCheckoutSessionPayment(current, existing)) return res.sendStatus(409);
+        const paid = await records.find(current.reference);
+        return res.json({success:true, paid:true, booking:paid, mode:getStripeMode(), amountEur:quote.grossTotal});
+      }
+      if (existing.status !== 'expired') return res.sendStatus(409);
+      current = await records.find(booking.reference);
+    }
+
+    const attempt = Number(current.stripeCheckoutAttempts || 0) + 1;
+    const lang = req.body?.language === 'de' ? 'de' : 'en';
+    const isTour = current.serviceType === 'TOUR';
+    const trip = checkoutTripSummary(current).slice(0, 450);
+    const successPath = lang === 'de' ? '/de/booking.html' : '/booking.html';
+    const session = await stripe.checkout.sessions.create({
+      mode:'payment', payment_method_types:['card'], currency:'eur',
+      client_reference_id:current.reference,
+      customer_email:current.customer.email,
+      locale:lang === 'de' ? 'de' : 'en',
+      expires_at:Math.floor(Date.now()/1000) + 45*60,
+      line_items:[{quantity:1,price_data:{currency:'eur',unit_amount:amount,
+        product_data:{name:isTour ? 'PETRANS private tour' : 'PETRANS private transfer',description:trip}}}],
+      metadata:{bookingReference:current.reference,customerName:current.customer.fullName.slice(0,500),
+        customerPhone:current.customer.phoneNumber.slice(0,500),tripSummary:trip},
+      payment_intent_data:{metadata:{bookingReference:current.reference,customerName:current.customer.fullName.slice(0,500),
+        customerPhone:current.customer.phoneNumber.slice(0,500),tripSummary:trip}},
+      success_url:`${req.protocol}://${req.get('host')}${successPath}?stripe_return=1&ref=${encodeURIComponent(current.reference)}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url:`${req.protocol}://${req.get('host')}${successPath}?stripe_cancel=1&ref=${encodeURIComponent(current.reference)}`
+    }, {idempotencyKey:`petrans-checkout-${current.id}-${attempt}`});
+    if (session.mode !== 'payment' || session.currency !== 'eur' || session.amount_total !== amount ||
+        session.client_reference_id !== current.reference || session.metadata?.bookingReference !== current.reference ||
+        session.livemode !== (getStripeMode() === 'live') || !session.url || session.status !== 'open') return res.sendStatus(409);
+    const updated = await records.update(current,{stripeCheckoutSessionId:session.id,stripeCheckoutAttempts:attempt});
+    if (!updated) {
+      const winner = await records.find(current.reference);
+      if (!winner?.stripeCheckoutSessionId) return res.sendStatus(409);
+      const winnerSession = await stripe.checkout.sessions.retrieve(winner.stripeCheckoutSessionId);
+      if (!validCheckoutSession(winner,winnerSession) || winnerSession.status !== 'open') return res.sendStatus(409);
+      return res.json({success:true,sessionId:winnerSession.id,url:winnerSession.url,mode:getStripeMode(),amountEur:quote.grossTotal});
+    }
+    res.json({success:true,sessionId:session.id,url:session.url,mode:getStripeMode(),amountEur:quote.grossTotal});
+  } catch (err) {
+    console.error('[Stripe] Could not create hosted Checkout session.');
+    res.status(503).json({success:false,error:'Secure card checkout is temporarily unavailable. Choose Cash to Driver or try again shortly.'});
+  }
+});
+
+app.get('/api/stripe/session-status', async (req, res) => {
+  try {
+    const booking = await records.find(req.query.ref);
+    if (!hasBookingToken(booking,req.get('X-Booking-Token')) || !booking.stripeCheckoutSessionId ||
+        req.query.session_id !== booking.stripeCheckoutSessionId) return res.sendStatus(404);
+    const stripe = getStripeClient();
+    if (!stripe) return res.sendStatus(503);
+    const session = await stripe.checkout.sessions.retrieve(booking.stripeCheckoutSessionId);
+    if (!validCheckoutSession(booking,session)) return res.sendStatus(409);
+    if (session.payment_status === 'paid' && !await recordCheckoutSessionPayment(booking,session)) return res.sendStatus(409);
+    const latest = await records.find(booking.reference);
+    const {notification,requestId,...publicBooking} = latest;
+    res.json({success:true,status:session.payment_status === 'paid' ? 'paid' : session.status,
+      mode:getStripeMode(),booking:publicBooking});
+  } catch {
+    res.status(503).json({success:false,error:'Payment status is temporarily unavailable.'});
+  }
+});
 
 // 3a. Customer Profile Database Endpoints (Autofill for Returning Clients)
 app.use('/api/customers', (req, res, next) => {

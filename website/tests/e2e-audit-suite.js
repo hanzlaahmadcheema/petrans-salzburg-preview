@@ -46,7 +46,7 @@ function fetchUrl(pathname, options = {}) {
       });
     });
 
-    req.on('error', reject);
+    req.on('error', error => reject(new Error(`${reqOptions.method} ${url.pathname} failed: ${error.message}`)));
 
     if (options.body) {
       req.write(typeof options.body === 'string' ? options.body : JSON.stringify(options.body));
@@ -662,56 +662,67 @@ async function runAll() {
   // -------------------------------------------------------------
   console.log('\n--- 8. Stripe Checkout (Test Mode) & Simulator Route ---');
 
-  await runAsyncTest('Retired simulator and checkout routes return 410', async () => {
-    for (const route of ['/stripe-test-checkout.html','/api/stripe/session-status',
-      '/api/stripe/create-checkout-session','/api/stripe/confirm-test-payment']) {
-      const res = await fetchUrl(route);
-      assert.strictEqual(res.status, 410, route);
+  await runAsyncTest('Simulator and legacy PaymentIntent creation are retired; hosted Checkout fails explicitly when unavailable', async () => {
+    for (const route of ['/stripe-test-checkout.html','/api/stripe/confirm-test-payment',
+      '/api/stripe/create-payment-intent']) {
+      const method = route.includes('/api/') ? 'POST' : 'GET';
+      const request = { method, headers:{'Content-Type':'application/json'} };
+      if (method === 'POST') request.body = {};
+      const res = await fetchUrl(route,request);
+      assert.strictEqual(res.status,410,route);
     }
+    assert.strictEqual((await fetchUrl('/api/stripe/session-status')).status,404);
+    const checkout = await fetchUrl('/api/stripe/create-checkout-session',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:{}});
+    assert.ok([404,503].includes(checkout.status),String(checkout.status));
   });
 
-  await runAsyncTest('GET /api/stripe/config reports test mode or unavailable in QA', async () => {
+  await runAsyncTest('GET /api/stripe/config reports mode without exposing a publishable key', async () => {
     const res = await fetchUrl('/api/stripe/config');
-    assert.strictEqual(res.status, 200);
+    assert.strictEqual(res.status,200);
     const json = JSON.parse(res.body);
-    assert.strictEqual(json.success, true);
-    assert.ok(['unconfigured', 'test'].includes(json.mode));
-    if (!json.configured) assert.strictEqual(json.publishableKey, null);
+    assert.strictEqual(json.success,true);
+    assert.ok(['unconfigured','test'].includes(json.mode));
+    assert.strictEqual(Object.hasOwn(json,'publishableKey'),false);
+    assert.doesNotMatch(JSON.stringify(json),/sk_(?:test|live)_/);
   });
 
-  if (process.env.PETRANS_TEST_INTENT === 'true') {
-    await runAsyncTest('Create a test-only EUR PaymentIntent with verified booking total', async () => {
+  if (process.env.PETRANS_TEST_CHECKOUT === 'true') {
+    await runAsyncTest('Create a test-only EUR hosted Checkout Session from the server quote', async () => {
       assert.ok(['127.0.0.1','localhost'].includes(new URL(BASE_URL).hostname));
       const cfg = JSON.parse((await fetchUrl('/api/stripe/config')).body);
-      assert.ok(cfg.configured && cfg.mode === 'test' && cfg.publishableKey.startsWith('pk_test_'));
-      assert.doesNotMatch(JSON.stringify(cfg), /sk_(?:test|live)_/);
+      assert.ok(cfg.configured && cfg.mode === 'test');
       const bkRes = await fetchUrl('/api/bookings', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: {
-          requestId: require('node:crypto').randomUUID(), serviceType: 'TOUR',
-          tourKey: 'salzburg-city', tourHours: 3, pickupDateTime: '2099-05-12T11:45:00',
-          pickupAddress: 'Salzburg Central Train Station (Hbf)', pickupLoc: {lat:47.8131,lng:13.0450},
-          dropoffAddress: 'Salzburg City Tour', flightNumber: '', vehicleCategory: 'V_CLASS',
-          passengerCount: 2, expectedCents: 21000, paymentMethod: 'STRIPE_ONLINE',
-          customer: {fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000'}
+        method:'POST',headers:{'Content-Type':'application/json'},body:{
+          requestId:require('node:crypto').randomUUID(),serviceType:'TOUR',tourKey:'salzburg-city',tourHours:3,
+          pickupDateTime:'2099-05-12T11:45:00',pickupAddress:'Salzburg Central Train Station (Hbf)',
+          pickupLoc:{lat:47.8131,lng:13.0450},dropoffAddress:'Salzburg City Tour',flightNumber:'',
+          vehicleCategory:'V_CLASS',passengerCount:2,expectedCents:21000,paymentMethod:'STRIPE_ONLINE',
+          customer:{fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000'}
         }
       });
-      assert.strictEqual(bkRes.status, 201);
-      const {booking} = JSON.parse(bkRes.body);
-      assert.strictEqual(booking.paymentStatus, 'PENDING_ONLINE_PAYMENT');
-      const piRes = await fetchUrl('/api/stripe/create-payment-intent', {
-        method: 'POST', headers: { 'Content-Type':'application/json','X-Booking-Token':booking.id },
-        body: {bookingReference:booking.reference,expectedCents:21000}
+      assert.strictEqual(bkRes.status,201);
+      const {booking}=JSON.parse(bkRes.body);
+      assert.strictEqual(booking.paymentStatus,'PENDING_ONLINE_PAYMENT');
+      const checkout=await fetchUrl('/api/stripe/create-checkout-session',{
+        method:'POST',headers:{'Content-Type':'application/json','X-Booking-Token':booking.id},
+        body:{bookingReference:booking.reference,expectedCents:21000,language:'en'}
       });
-      assert.strictEqual(piRes.status, 200);
-      const pi = JSON.parse(piRes.body);
-      assert.strictEqual(pi.mode, 'test');
-      assert.ok(pi.clientSecret && pi.clientSecret.startsWith('pi_'));
-      assert.strictEqual(pi.amountEur, 210);
-      assert.doesNotMatch(piRes.body, /sk_(?:test|live)_/);
+      assert.strictEqual(checkout.status,200,checkout.body);
+      const session=JSON.parse(checkout.body);
+      assert.strictEqual(session.mode,'test');
+      assert.strictEqual(session.amountEur,210);
+      assert.ok(session.sessionId.startsWith('cs_test_'));
+      assert.ok(new URL(session.url).hostname.endsWith('stripe.com'));
+      assert.doesNotMatch(checkout.body,/sk_(?:test|live)_/);
+      const status=await fetchUrl('/api/stripe/session-status?ref='+encodeURIComponent(booking.reference)+
+        '&session_id='+encodeURIComponent(session.sessionId),{headers:{'X-Booking-Token':booking.id}});
+      assert.strictEqual(status.status,200,status.body);
+      assert.strictEqual(JSON.parse(status.body).status,'open');
+      assert.strictEqual((await require('../booking-store').find(booking.reference)).paymentStatus,'PENDING_ONLINE_PAYMENT');
     });
   } else {
-    console.log('  SKIP provider PaymentIntent. Requires an isolated local sandbox and PETRANS_TEST_INTENT=true.');
+    console.log('  SKIP provider Checkout. Requires an isolated local test Stripe sandbox and PETRANS_TEST_CHECKOUT=true.');
   }
 
   runTest('Zero Stripe secret keys anywhere in public client files', () => {

@@ -56,8 +56,9 @@ test('booking and payment guards with signed local fixtures', async t => {
   await require('node:events').once(server,'listening');
   t.after(() => server.close());
   const base = 'http://127.0.0.1:' + server.address().port;
+  let isolatedClient = 1;
   const post = (route, data, headers={}) => fetch(base + route, {
-    method:'POST', headers:{'Content-Type':'application/json',...headers}, body:JSON.stringify(data)
+    method:'POST', headers:{'Content-Type':'application/json','X-Forwarded-For':headers['X-Forwarded-For'] || `198.51.100.${isolatedClient++}`,...headers}, body:JSON.stringify(data)
   });
   const quoteRequest = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
   const calculator = require('../pricing-config').calculatePetransQuote;
@@ -234,10 +235,12 @@ test('booking and payment guards with signed local fixtures', async t => {
   for (const page of ['booking.html','de/booking.html']) {
     const html = fs.readFileSync(path.join(__dirname,'../public',page),'utf8');
     assert.doesNotMatch(html, /<button[^>]*aria-label=[^>]*aria-label=/i);
+    assert.doesNotMatch(html,/https:\/\/js\.stripe\.com\/v3|stripe-payment-panel|stripe-payment-element/i);
   }
   assert.equal((await post('/api/stripe/confirm-test-payment',{})).status,410);
-  assert.equal((await post('/api/stripe/create-checkout-session',{})).status,410);
-  assert.equal((await fetch(base + '/api/stripe/session-status')).status,410);
+  assert.equal((await post('/api/stripe/create-checkout-session',{})).status,503);
+  assert.equal((await fetch(base + '/api/stripe/session-status')).status,404);
+  assert.equal((await post('/api/stripe/create-payment-intent',{})).status,410);
   assert.equal((await fetch(base + '/api/flight-status')).status,503);
   assert.equal((await (await fetch(base + '/api/health')).json()).version,require('../package.json').version);
   const transfer = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
@@ -273,6 +276,19 @@ test('booking and payment guards with signed local fixtures', async t => {
     customer:{fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000',
       commChannel:'EMAIL_ONLY',isCompanyInvoice:true,companyName:'QA & Test',taxNumber:'QA',billingStreet:'Salzburg'}
   };
+  const routeBooking = {...booking,serviceType:'ONE_WAY',tourKey:null,tourHours:null,distanceKm:82,
+    pickupAddress:'Salzburg Airport W. A. Mozart (SZG)',dropoffAddress:'Hallstatt Lahn Terminal',
+    pickupLoc:{lat:47.7933,lng:13.0043},dropoffLoc:{lat:47.5622,lng:13.6493},flightNumber:'OS123',expectedCents:21812};
+  const originalRouteFetch=global.fetch;
+  global.fetch=async (input,options) => String(input).startsWith('https://router.project-osrm.org/')
+    ? Promise.reject(new TypeError('isolated outbound route failure')) : originalRouteFetch(input,options);
+  try {
+    const routeFailure=await post('/api/bookings',routeBooking);
+    assert.equal(routeFailure.status,503);
+    assert.deepEqual(await routeFailure.json(),{success:false,
+      error:'We could not verify this route right now. Please retry shortly.',code:'ROUTE_UNAVAILABLE'});
+  } finally { global.fetch=originalRouteFetch; }
+  assert.equal((await records.list()).length,0);
   for (const change of [{expectedCents:1},{passengerCount:7},{tourHours:2},{pickupDateTime:'2000-01-01T10:00:00'},
     {vehicleCategory:'UNKNOWN'}, {pickupLoc:null}, {pickupAddress:'Salzburg Airport (SZG)'},
     {waterPreference:'unknown'}, {customer:{...booking.customer,billingStreet:''}}, {intermediateStopsCount:1}]) {
@@ -381,14 +397,121 @@ test('booking and payment guards with signed local fixtures', async t => {
   } finally {
     stripeModule.exports = realStripeExport;
   }
+  const unstartedCard = (await (await post('/api/bookings',{
+    ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+  })).json()).booking;
+  const fallbackToCash = await post('/api/stripe/switch-to-cash',{
+    ...booking,paymentMethod:'PAY_TO_DRIVER_CASH',expectedCents:19950,bookingReference:unstartedCard.reference
+  },{'X-Booking-Token':unstartedCard.id});
+  assert.equal(fallbackToCash.status,200);
+  assert.equal((await fallbackToCash.json()).booking.pricing.grossTotal,199.50);
+  const checkoutBookingResponse = await post('/api/bookings',{
+    ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+  });
+  assert.equal(checkoutBookingResponse.status,201,JSON.stringify(await checkoutBookingResponse.clone().json()));
+  const checkoutCard = (await checkoutBookingResponse.json()).booking;
+  const sessions = new Map();
+  let checkoutCreateCount = 0;
+  let lastCheckoutParams;
+  stripeModule.exports = () => ({
+    checkout:{sessions:{
+      create:async params => {
+        checkoutCreateCount++;
+        lastCheckoutParams=params;
+        const id='cs_test_fixture_' + checkoutCreateCount;
+        const session={id,status:'open',payment_status:'unpaid',mode:params.mode,currency:params.currency,
+          livemode:false,amount_total:params.line_items[0].price_data.unit_amount,
+          client_reference_id:params.client_reference_id,metadata:params.metadata,
+          url:'https://checkout.stripe.com/c/pay/' + id,payment_intent:'pi_checkout_fixture_' + checkoutCreateCount};
+        sessions.set(id,session);
+        return session;
+      },
+      retrieve:async id=>sessions.get(id),
+      expire:async id=>{const session={...sessions.get(id),status:'expired'};sessions.set(id,session);return session;}
+    }},
+    paymentIntents:{retrieve:async id=>({id,status:'succeeded',livemode:false,currency:'eur',amount:21000,
+      amount_received:21000,metadata:[...sessions.values()].find(session=>session.payment_intent===id)?.metadata})},
+    webhooks:stripe.webhooks
+  });
+  try {
+    const checkoutRoute='/api/stripe/create-checkout-session';
+    const checkoutHeaders={'X-Booking-Token':checkoutCard.id};
+    assert.equal((await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:1},checkoutHeaders)).status,409);
+    const checkoutResponse=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},checkoutHeaders);
+    assert.equal(checkoutResponse.status,200);
+    const checkoutResult=await checkoutResponse.json();
+    assert.equal(checkoutResult.mode,'test');
+    assert.equal(checkoutResult.amountEur,210);
+    assert.match(checkoutResult.url,/^https:\/\/checkout\.stripe\.com\//);
+    assert.equal(lastCheckoutParams.line_items[0].price_data.unit_amount,21000);
+    assert.equal(lastCheckoutParams.payment_intent_data.metadata.bookingReference,checkoutCard.reference);
+    assert.equal(lastCheckoutParams.metadata.customerName,'Test User');
+    assert.equal(lastCheckoutParams.metadata.customerPhone,'+43 660 000 0000');
+    assert.equal(lastCheckoutParams.locale,'en');
+    assert.equal((await (await records.find(checkoutCard.reference)).paymentStatus),'PENDING_ONLINE_PAYMENT');
+    const repeatedCheckout=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},checkoutHeaders);
+    assert.equal((await repeatedCheckout.json()).sessionId,checkoutResult.sessionId);
+    assert.equal(checkoutCreateCount,1);
+    const checkoutStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
+      '&session_id='+encodeURIComponent(checkoutResult.sessionId),{headers:checkoutHeaders});
+    assert.equal(checkoutStatus.status,200);
+    assert.equal((await checkoutStatus.json()).status,'open');
+
+    sessions.set(checkoutResult.sessionId,{...sessions.get(checkoutResult.sessionId),status:'expired'});
+    const retryCheckout=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},checkoutHeaders);
+    assert.equal(retryCheckout.status,200);
+    const retryCheckoutResult=await retryCheckout.json();
+    assert.notEqual(retryCheckoutResult.sessionId,checkoutResult.sessionId);
+    assert.equal(checkoutCreateCount,2);
+    assert.equal((await records.find(checkoutCard.reference)).stripeCheckoutAttempts,2);
+
+    const cashCheckoutCard=(await (await post('/api/bookings',{
+      ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+    })).json()).booking;
+    const cashSessionResponse=await post(checkoutRoute,{bookingReference:cashCheckoutCard.reference,expectedCents:21000,language:'en'},
+      {'X-Booking-Token':cashCheckoutCard.id});
+    assert.equal(cashSessionResponse.status,200);
+    const cashSession=await cashSessionResponse.json();
+    const switchBody={...booking,paymentMethod:'PAY_TO_DRIVER_CASH',expectedCents:19950,
+      bookingReference:cashCheckoutCard.reference};
+    const switchedCheckout=await post('/api/stripe/switch-to-cash',switchBody,{'X-Booking-Token':cashCheckoutCard.id});
+    assert.equal(switchedCheckout.status,200);
+    const switchedBooking=(await switchedCheckout.json()).booking;
+    assert.equal(switchedBooking.paymentStatus,'UNPAID');
+    assert.equal(switchedBooking.paymentMethod,'PAY_TO_DRIVER_CASH');
+    assert.equal(switchedBooking.pricing.grossTotal,199.50);
+    assert.equal(switchedBooking.stripeCheckoutSessionId,null);
+    assert.equal(sessions.get(cashSession.sessionId).status,'expired');
+
+    const paidSession={...sessions.get(retryCheckoutResult.sessionId),status:'complete',payment_status:'paid'};
+    sessions.set(retryCheckoutResult.sessionId,paidSession);
+    const checkoutEvent={id:'evt_checkout_fixture_1',type:'checkout.session.completed',data:{object:paidSession}};
+    const checkoutOutboxCount=require('../notifications').loadOutbox().length;
+    const sendCheckout=event=>post('/api/stripe/webhook',event,{'stripe-signature':stripe.webhooks.generateTestHeaderString({
+      payload:JSON.stringify(event),secret:process.env.STRIPE_WEBHOOK_SECRET
+    })});
+    assert.equal((await sendCheckout(checkoutEvent)).status,200);
+    assert.equal((await sendCheckout(checkoutEvent)).status,200);
+    const paidCheckout=await records.find(checkoutCard.reference);
+    assert.equal(paidCheckout.paymentStatus,'PAID_TEST_MODE');
+    assert.equal(paidCheckout.status,'PENDING_OWNER_CONFIRMATION');
+    assert.deepEqual(paidCheckout.stripeWebhookEvents,['evt_checkout_fixture_1']);
+    assert.equal(require('../notifications').loadOutbox().length,checkoutOutboxCount+1);
+    const paidStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
+      '&session_id='+encodeURIComponent(retryCheckoutResult.sessionId),{headers:checkoutHeaders});
+    assert.equal((await paidStatus.json()).status,'paid');
+  } finally {
+    stripeModule.exports=realStripeExport;
+  }
   const params = {bookingReference:card.reference, expectedCents:1};
   const create = '/api/stripe/create-payment-intent';
-  assert.equal((await post(create,params)).status,404);
-  assert.equal((await post(create,params,{'X-Booking-Token':card.id})).status,409);
+  assert.equal((await post(create,params)).status,410);
+  assert.equal((await post(create,params,{'X-Booking-Token':card.id})).status,410);
   assert.equal(card.requestId,undefined);
   const privateRecord = await records.find(card.reference);
   assert.ok(privateRecord.requestId);
   assert.equal(await records.update(privateRecord,{stripePaymentIntentId:'fixture'}),true);
+  const paymentOutboxCount=require('../notifications').loadOutbox().length;
   const event = {type:'payment_intent.succeeded',data:{object:{
     id:'fixture',livemode:false,metadata:{bookingReference:card.reference},amount:21000,
     amount_received:21000,currency:'eur',status:'succeeded'
@@ -425,12 +548,13 @@ test('booking and payment guards with signed local fixtures', async t => {
   assert.equal(paid.status,'PENDING_OWNER_CONFIRMATION');
   assert.equal((await send(event)).status,200);
   assert.deepEqual(await records.find(card.reference),paid);
-  assert.equal(require('../notifications').loadOutbox().length,3);
-  await t.test('fresh process restores bookings and refuses production file fallback', () => {
+  assert.equal(require('../notifications').loadOutbox().length,paymentOutboxCount+1);
+  await t.test('fresh process restores bookings and refuses production file fallback', async () => {
     const {execFileSync} = require('node:child_process');
     const storePath = require.resolve('../booking-store');
     const bookingFile = path.join(process.env.PETRANS_DATA_DIR,'bookings.json');
     const beforeRestart = fs.readFileSync(bookingFile,'utf8');
+    const expectedRows = records.list().then(rows => rows.length);
     const verify = `
       const assert = require('node:assert/strict');
       const records = require(process.argv[1]);
@@ -439,7 +563,7 @@ test('booking and payment guards with signed local fixtures', async t => {
         assert.equal(paid.paymentStatus, 'PAID_TEST_MODE');
         assert.equal(paid.status, 'PENDING_OWNER_CONFIRMATION');
         const rows = await records.list();
-        assert.equal(rows.length, 3);
+        assert.equal(rows.length, Number(process.argv[3]));
         const month = new Intl.DateTimeFormat('sv-SE', {
           timeZone:'Europe/Vienna',year:'numeric',month:'2-digit'
         }).format(new Date()).replace('-', '');
@@ -451,7 +575,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       })().catch(() => process.exit(1));
     `;
     const env = {NODE_ENV:'test',PETRANS_DATA_DIR:process.env.PETRANS_DATA_DIR};
-    assert.match(execFileSync(process.execPath,['-e',verify,storePath,card.reference],
+    assert.match(execFileSync(process.execPath,['-e',verify,storePath,card.reference,String(await expectedRows)],
       {env,encoding:'utf8',timeout:10000}),/Restored records and sequence OK/);
     assert.equal(fs.readFileSync(bookingFile,'utf8'),beforeRestart);
     const production = `

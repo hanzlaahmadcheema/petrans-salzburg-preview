@@ -68,11 +68,16 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const updates = await Promise.all([1,2].map(() => records.update(stored,{stripePaymentIntentId:'qa_intent'})));
   assert.deepEqual(updates.sort(),[false,true]);
   const withIntent = await records.find(stored.reference);
-  assert.equal(await records.update(withIntent,{paymentStatus:'PAID_TEST_MODE'}),true);
+  assert.equal(await records.update(withIntent,{stripeCheckoutSessionId:'cs_test_qa',stripeCheckoutAttempts:1}),true);
+  const withCheckout = await records.find(stored.reference);
+  assert.equal(await records.update(withCheckout,{stripeWebhookEvents:['evt_qa_1']}),true);
+  const withEvent = await records.find(stored.reference);
+  assert.equal(await records.update(withEvent,{paymentStatus:'PAID_TEST_MODE'}),true);
   assert.equal((await records.list())[0].status,'PENDING_OWNER_CONFIRMATION');
   const other = await records.insert(booking,randomUUID());
   await assert.rejects(records.update(other,{stripePaymentIntentId:'qa_intent'}),/unique constraint/);
-  await assert.rejects(records.update(other,{pricing:{grossTotal:1}}),/Invalid booking update/);
+  await assert.rejects(records.update(other,{stripeCheckoutSessionId:'cs_test_qa'}),/unique constraint/);
+  await assert.rejects(records.update(other,{pricing:{grossTotal:1}}),/constraint|Invalid booking update/);
   assert.equal((await records.find(other.reference)).pricing.grossTotal,218.12);
   for (const role of ['anon','authenticated']) {
     assert.equal(await sql("select has_function_privilege('" + role +

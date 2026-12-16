@@ -4,6 +4,9 @@
 
 [Deployment identity](evidence/vercel-deployment.json) · [Local fixture output](evidence/guards.txt)
 
+- AI transfer-intent fix, READY Preview commit `3997996`: [English desktop screenshot](evidence/preview-3997996-ai-transfer-en-desktop.jpg) · [German desktop screenshot](evidence/preview-3997996-ai-transfer-de-desktop.jpg) · [English 390×844 CSS iframe screenshot](evidence/preview-3997996-ai-transfer-en-mobile-390.jpg) · [German 390×844 CSS iframe screenshot](evidence/preview-3997996-ai-transfer-de-mobile-390.jpg) · [BrowserOS/network/console record](evidence/preview-3997996-ai-transfer-desktop.json). All four `/api/chat` requests returned HTTP 200 with the corrected localized transfer answer. Native-device behavior and target desktop 1440×900 remain unverified.
+- AI tour-intent regression, same Preview commit: [English 390×844 Hallstatt tour](evidence/preview-3997996-ai-hallstatt-tour-en-mobile-390.jpg) · [German 390×844 Hallstatt tour](evidence/preview-3997996-ai-hallstatt-tour-de-mobile-390.jpg) · [responses and HTTP timings](evidence/preview-3997996-ai-transfer-desktop.json). Both `/api/chat` replies and the displayed tour cards retained the €450 flat 8-hour tour offer.
+
 ## Preview
 
 | Case | Screen | Evidence |
@@ -61,6 +64,7 @@
 
 | Case | Screen | Evidence |
 |---|---|---|
+| local-current-browseros-mobile-390 | [Pickup search and fare](evidence/local-current-route-search-mobile-390.png) · [vehicle step](evidence/local-current-vehicle-cards-mobile-390.png) · [unapproved Sprinter selected](evidence/local-sprinter-selectable-mobile-390.png) | [BrowserOS addresses, resource statuses, card prices and console note](evidence/local-current-browseros-mobile-390.json) · [current local test summary](evidence/local-current-test-summary-20261216.json) |
 | local-ai-de-capacity | [JPEG](evidence/local-ai-de-capacity.jpg) | [JSON](evidence/local-ai-de-capacity.json) |
 | local-ai-de-hallstatt | [JPEG](evidence/local-ai-de-hallstatt.jpg) | [JSON](evidence/local-ai-de-hallstatt.json) |
 | local-ai-de-handoff | [JPEG](evidence/local-ai-de-handoff.jpg) | [JSON](evidence/local-ai-de-handoff.json) |

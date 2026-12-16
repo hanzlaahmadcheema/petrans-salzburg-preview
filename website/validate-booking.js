@@ -51,9 +51,14 @@ async function validateRequest(data) {
     requireValid(data.pickupAddress.trim() !== data.dropoffAddress.trim() &&
       (Math.abs(a.lat-b.lat) >= 0.0005 || Math.abs(a.lng-b.lng) >= 0.0005));
     const route = [a,b].map(loc=>loc.lng + ',' + loc.lat).join(';');
-    const response = await fetch('https://router.project-osrm.org/route/v1/driving/' + route + '?overview=false', {signal:AbortSignal.timeout(8000)});
-    if (!response.ok) throw Error('Route unavailable');
-    const metres = (await response.json()).routes?.[0]?.distance;
+    let metres;
+    try {
+      const response = await fetch('https://router.project-osrm.org/route/v1/driving/' + route + '?overview=false', {signal:AbortSignal.timeout(8000)});
+      if (!response.ok) throw Error('Route unavailable');
+      metres = (await response.json()).routes?.[0]?.distance;
+    } catch {
+      throw Object.assign(Error('Route verification temporarily unavailable.'), {statusCode:503,code:'ROUTE_UNAVAILABLE'});
+    }
     requireValid(Number.isFinite(metres) && metres > 0 && data.distanceKm === Math.max(1, Math.round(metres / 100) / 10));
   }
   const quote = calculatePetransQuote(data);

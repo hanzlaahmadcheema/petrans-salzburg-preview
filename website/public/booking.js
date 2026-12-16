@@ -778,27 +778,11 @@ function setupBookingEventListeners() {
       if (radio) {
         radio.checked = true;
         appState.paymentMethod = radio.value;
-        if (radio.value === 'PAY_TO_DRIVER_CASH') {
-          hideStripePaymentPanel();
-        }
         updateStep3CtaLabel();
         updateAllSummaries();
       }
     });
   });
-
-  const stripeConfirmBtn = document.getElementById('btn-stripe-confirm');
-  if (stripeConfirmBtn) {
-    stripeConfirmBtn.addEventListener('click', confirmEmbeddedStripePayment);
-  }
-  const stripeSwitchCashBtn = document.getElementById('btn-stripe-switch-cash');
-  if (stripeSwitchCashBtn) {
-    stripeSwitchCashBtn.addEventListener('click', () => {
-      const cashCard = document.querySelector('input[name="payment-method"][value="PAY_TO_DRIVER_CASH"]')?.closest('.payment-option-card');
-      if (cashCard) cashCard.click();
-      hideStripePaymentPanel();
-    });
-  }
 
   // Next and Prev Step Buttons
   const nextBtn = document.getElementById('btn-step-next');
@@ -1021,7 +1005,6 @@ async function goToStep(step, pushHistory = true) {
     }
   }
 
-  if (step !== 3) hideStripePaymentPanel();
   const previousStep = appState.currentStep;
 
   for (let i = 1; i <= 4; i++) {
@@ -1790,12 +1773,10 @@ function toggleCompanyInvoice() {
   }
 }
 
-let stripeInstance = null;
-let stripeElements = null;
-let stripePaymentBookingRef = null;
+let stripePaymentBookingRef = (() => { try { return sessionStorage.getItem('stripeBookingRef'); } catch { return null; } })();
 let submitting = false;
 let checkingPayment = false;
-let paymentElement = null;
+let redirectingToStripe = false;
 
 function bookingError(message) {
   const banner = document.getElementById('step3-error');
@@ -1810,219 +1791,51 @@ function cardUnavailable() {
     'Kartenzahlung ist nicht verfügbar. Barzahlung (−5 %) ist ausgewählt. Bitte prüfen Sie den neuen Preis vor dem Absenden.'));
 }
 
-async function readStripeBookingPaymentStatus(reference) {
-  if (!reference) return null;
+function clearStripeBookingSession(reference = stripePaymentBookingRef) {
+  if (!reference) return;
+  try {
+    sessionStorage.removeItem('payment:' + reference);
+    sessionStorage.removeItem('stripeSession:' + reference);
+    if (sessionStorage.getItem('stripeBookingRef') === reference) sessionStorage.removeItem('stripeBookingRef');
+  } catch {}
+  if (stripePaymentBookingRef === reference) stripePaymentBookingRef = null;
+}
+
+async function startHostedStripeCheckout(booking, grossTotal) {
+  const bookingRef = booking.reference;
+  sessionStorage.setItem('payment:' + bookingRef, booking.id);
+  sessionStorage.setItem('stripeBookingRef', bookingRef);
+  stripePaymentBookingRef = bookingRef;
+  const response = await fetch('/api/stripe/create-checkout-session', {
+    method:'POST', signal:AbortSignal.timeout(25000),
+    headers:{'Content-Type':'application/json','X-Booking-Token':booking.id},
+    body:JSON.stringify({bookingReference:bookingRef,expectedCents:Math.round(grossTotal * 100),
+      language:window.PETRANS_I18N?.getLang() === 'de' ? 'de' : 'en'})
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok || !data?.success) throw new Error(data?.error || 'Secure card checkout is temporarily unavailable.');
+  if (data.amountEur !== grossTotal || appState.currentQuote?.grossTotal !== grossTotal ||
+      appState.currentStep !== 3 || appState.paymentMethod !== 'STRIPE_ONLINE') throw Error('Review changed');
+  if (data.paid && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
+    clearStripeBookingSession(bookingRef);
+    renderConfirmationView(data.booking);
+    await goToStep(4);
+    return;
+  }
+  const checkout = new URL(data.url);
+  if (checkout.protocol !== 'https:' || !data.sessionId) throw Error('Stripe returned an invalid checkout link.');
+  sessionStorage.setItem('stripeSession:' + bookingRef, data.sessionId);
+  redirectingToStripe = true;
+  window.location.assign(checkout.href);
+}
+
+async function checkHostedCheckout(reference, sessionId) {
   const token = sessionStorage.getItem('payment:' + reference) || '';
-  const response = await fetch(`/api/stripe/payment-intent-status?ref=${encodeURIComponent(reference)}`, {
-    headers:{'X-Booking-Token':token}, signal:AbortSignal.timeout(12000)
+  const response = await fetch(`/api/stripe/session-status?ref=${encodeURIComponent(reference)}&session_id=${encodeURIComponent(sessionId)}`, {
+    headers:{'X-Booking-Token':token}, signal:AbortSignal.timeout(15000)
   });
   const data = await response.json().catch(() => null);
   return response.ok && data?.success && data.booking?.reference === reference ? data : null;
-}
-
-function isConfirmedStripeBooking(data, reference, expectedAmount) {
-  return data?.intentStatus === 'succeeded' && data.booking?.reference === reference &&
-    ['PAID','PAID_TEST_MODE'].includes(data.booking.paymentStatus) &&
-    Number(data.booking.pricing?.grossTotal) === Number(expectedAmount);
-}
-
-
-function hideStripePaymentPanel() {
-  paymentElement?.destroy();
-  paymentElement = null;
-  stripeElements = null;
-  const panel = document.getElementById('stripe-payment-panel');
-  const nextBtn = document.getElementById('btn-step-next');
-  const mobStickyBtn = document.getElementById('mobile-sticky-btn-label')?.closest('button');
-  if (panel) panel.classList.add('hidden');
-  if (nextBtn) nextBtn.classList.remove('hidden');
-  if (mobStickyBtn) mobStickyBtn.classList.remove('hidden');
-}
-
-async function initEmbeddedStripePayment(booking, grossTotal, cfg) {
-  const bookingRef = booking.reference;
-  const panel = document.getElementById('stripe-payment-panel');
-  const errBox = document.getElementById('stripe-payment-error');
-  const errText = document.getElementById('stripe-payment-error-text');
-  const badge = document.getElementById('stripe-amount-badge');
-  const confirmBtnText = document.getElementById('btn-stripe-confirm-text');
-  const nextBtn = document.getElementById('btn-step-next');
-  const mobStickyBtn = document.getElementById('mobile-sticky-btn-label')?.closest('button');
-
-  if (errBox) errBox.classList.add('hidden');
-  if (badge) badge.textContent = formatEuro(grossTotal);
-  if (confirmBtnText) {
-    const i18n = window.PETRANS_I18N;
-    confirmBtnText.textContent = (i18n && i18n.t('stripePayBtn', formatEuro(grossTotal))) || localText(`${formatEuro(grossTotal)} & Confirm`, `${formatEuro(grossTotal)} bezahlen & buchen`);
-  }
-
-  sessionStorage.setItem('payment:' + bookingRef, booking.id);
-  const piRes = await fetch('/api/stripe/create-payment-intent', {
-    method:'POST', signal:AbortSignal.timeout(25000),
-    headers:{'Content-Type':'application/json','X-Booking-Token':booking.id},
-    body:JSON.stringify({bookingReference:bookingRef, expectedCents:Math.round(grossTotal * 100)})
-  });
-  const piData = await piRes.json();
-  if (!piData.success || !piData.clientSecret) {
-    throw new Error(piData.error || 'Could not initialize Stripe payment.');
-  }
-
-  stripePaymentBookingRef = bookingRef;
-  if (piData.amountEur !== grossTotal || appState.currentQuote?.grossTotal !== grossTotal ||
-      appState.currentStep !== 3 || appState.paymentMethod !== 'STRIPE_ONLINE') throw Error('Review changed');
-
-  const lang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
-  if (!stripeInstance) {
-    stripeInstance = window.Stripe(cfg.publishableKey, { locale: lang === 'de' ? 'de' : 'en' });
-  }
-
-  const mountEl = document.getElementById('stripe-payment-element');
-  if (mountEl) mountEl.innerHTML = '';
-
-  stripeElements = stripeInstance.elements({
-    clientSecret: piData.clientSecret,
-    appearance: {
-      theme: 'night',
-      variables: {
-        colorPrimary: '#C5A059',
-        colorBackground: '#0B0F19',
-        colorText: '#F8FAFC',
-        colorDanger: '#FB7185',
-        borderRadius: '10px'
-      }
-    }
-  });
-
-  paymentElement?.destroy();
-  paymentElement = stripeElements.create('payment', {
-    defaultValues: {
-      billingDetails: {
-        name: appState.customer.fullName || '',
-        email: appState.customer.email || '',
-        phone: appState.customer.phoneNumber || ''
-      }
-    }
-  });
-  paymentElement.on('loaderror', cardUnavailable);
-  paymentElement.mount('#stripe-payment-element');
-
-  if (panel) {
-    panel.classList.remove('hidden');
-    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  }
-  if (nextBtn) nextBtn.classList.add('hidden');
-  if (mobStickyBtn) mobStickyBtn.classList.add('hidden');
-}
-
-async function confirmEmbeddedStripePayment() {
-  if (!stripeInstance || !stripeElements) return;
-  const btn = document.getElementById('btn-stripe-confirm');
-  const btnText = document.getElementById('btn-stripe-confirm-text');
-  const errBox = document.getElementById('stripe-payment-error');
-  const errText = document.getElementById('stripe-payment-error-text');
-  const i18n = window.PETRANS_I18N;
-  const origLabel = btnText ? btnText.textContent : '';
-
-  if (errBox) {
-    errBox.classList.add('hidden');
-    errBox.classList.remove('flex-wrap');
-  }
-  document.getElementById('stripe-payment-status-recheck')?.remove();
-  if (btn) btn.disabled = true;
-  if (btnText) btnText.textContent = (i18n && i18n.t('stripeProcessing')) || 'Processing payment...';
-
-  const isDe = (i18n && i18n.getLang() === 'de');
-  const returnUrl = `${window.location.origin}${isDe ? '/de/booking.html' : '/booking.html'}?stripe_return=1&ref=${encodeURIComponent(stripePaymentBookingRef || '')}`;
-
-  if (stripeInstance && btn && btn.dataset.busy) return;
-  if (btn) btn.dataset.busy = 'true';
-  const { error } = await stripeInstance.confirmPayment({
-    elements: stripeElements,
-    confirmParams: {
-      return_url: returnUrl,
-      payment_method_data: {
-        billing_details: {
-          name: appState.customer.fullName || 'Guest',
-          email: appState.customer.email || '',
-          phone: appState.customer.phoneNumber || ''
-        }
-      }
-    }
-  }).catch(() => ({error:{message:localText('Payment status unknown. Check with PETRANS before trying again.', 'Zahlungsstatus unklar. Bitte vor einem neuen Versuch PETRANS kontaktieren.')}}));
-  if (btn) delete btn.dataset.busy;
-
-  // Reconcile errors and non-redirect results with the server before showing failure.
-  {
-    const reference = stripePaymentBookingRef;
-    let paymentStatus = null;
-    try { paymentStatus = await readStripeBookingPaymentStatus(reference); } catch { /* Retry only after server status confirms no payment. */ }
-
-    if (isConfirmedStripeBooking(paymentStatus, reference, appState.currentQuote?.grossTotal)) {
-      document.getElementById('stripe-payment-status-recheck')?.remove();
-      renderConfirmationView(paymentStatus.booking);
-      await goToStep(4);
-      return;
-    }
-
-    const statusRetry = document.getElementById('stripe-payment-status-recheck');
-    if (paymentStatus?.intentStatus === 'requires_payment_method' &&
-        paymentStatus.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
-        Number(paymentStatus.booking.pricing?.grossTotal) === Number(appState.currentQuote?.grossTotal)) {
-      statusRetry?.remove();
-      errBox?.classList.remove('flex-wrap');
-      if (btn) btn.disabled = false;
-      if (btnText) btnText.textContent = origLabel;
-      if (errText) errText.textContent = error?.message || localText(
-        'Payment did not complete. Retry Stripe or switch to Cash (−5%).',
-        'Zahlung nicht abgeschlossen. Bitte erneut per Stripe versuchen oder bar beim Fahrer zahlen (−5 %).');
-      if (errBox) errBox.classList.remove('hidden');
-      return;
-    }
-
-    if (btn) btn.disabled = true;
-    if (btnText) btnText.textContent = origLabel;
-    if (errText) errText.textContent = localText(
-      `Payment status for ${reference || 'this booking'} is unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.`,
-      `Der Zahlungsstatus für ${reference || 'diese Buchung'} ist unklar. Bitte nicht erneut zahlen. Prüfen Sie den Status oder rufen Sie PETRANS unter +43 660 1640064 an.`);
-    if (errBox) errBox.classList.remove('hidden');
-    errBox?.classList.add('flex-wrap');
-    let recheck = statusRetry;
-    if (!recheck && errBox) {
-      recheck = document.createElement('button');
-      recheck.id = 'stripe-payment-status-recheck';
-      recheck.type = 'button';
-      recheck.className = 'mt-2 w-full min-h-[44px] rounded-lg border border-rose-300/50 px-3 font-semibold text-snow';
-      errBox.append(recheck);
-    }
-    if (recheck) {
-      recheck.textContent = localText('Check payment status', 'Zahlungsstatus prüfen');
-      recheck.onclick = async () => {
-        recheck.disabled = true;
-        recheck.textContent = localText('Checking payment…', 'Zahlungsstatus wird geprüft…');
-        let checked = null;
-        try { checked = await readStripeBookingPaymentStatus(reference); } catch { /* Keep payment locked while status is unknown. */ }
-        if (isConfirmedStripeBooking(checked, reference, appState.currentQuote?.grossTotal)) {
-          recheck.remove();
-          renderConfirmationView(checked.booking);
-          await goToStep(4);
-          return;
-        }
-        if (checked?.intentStatus === 'requires_payment_method' && checked.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
-            Number(checked.booking.pricing?.grossTotal) === Number(appState.currentQuote?.grossTotal)) {
-          recheck.remove();
-          errBox?.classList.remove('flex-wrap');
-          if (btn) btn.disabled = false;
-          if (errText) errText.textContent = localText(
-            'Payment did not complete. Retry Stripe or switch to Cash (−5%).',
-            'Zahlung nicht abgeschlossen. Bitte erneut per Stripe versuchen oder bar beim Fahrer zahlen (−5 %).');
-          return;
-        }
-        recheck.disabled = false;
-        recheck.textContent = localText('Check payment status', 'Zahlungsstatus prüfen');
-      };
-    }
-    return;
-  }
 }
 
 // Stage 6: Booking Submission & Status Confirmation
@@ -2076,12 +1889,11 @@ async function submitBooking() {
   label.textContent = button.textContent = localText('Processing…', 'Wird bearbeitet…');
   try {
     const card = payload.paymentMethod === 'STRIPE_ONLINE';
-    let cfg;
     if (card) {
       try {
         const response = await fetch('/api/stripe/config', {signal:AbortSignal.timeout(8000)});
-        cfg = await response.json();
-        if (!response.ok || !cfg.configured || !cfg.publishableKey || typeof window.Stripe !== 'function') return cardUnavailable();
+        const cfg = await response.json();
+        if (!response.ok || !cfg.configured || !['test','live'].includes(cfg.mode)) return cardUnavailable();
       } catch { return cardUnavailable(); }
     }
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)));
@@ -2097,31 +1909,45 @@ async function submitBooking() {
     });
     const data = await response.json();
     if (!response.ok || !data.booking || data.booking.pricing.grossTotal !== quote.grossTotal) {
-      bookingError(switchToCash ? localText(
+      bookingError(!switchToCash && data?.code === 'ROUTE_UNAVAILABLE' ? localText(
+        'Route verification is temporarily unavailable. No booking was created; retry shortly.',
+        'Die Routenprüfung ist vorübergehend nicht verfügbar. Es wurde keine Buchung erstellt; bitte versuchen Sie es später erneut.')
+        : switchToCash ? localText(
         'Could not safely switch this card booking to cash. Check the payment status before trying again or contact PETRANS.',
         'Diese Kartenzahlung konnte nicht sicher auf Barzahlung umgestellt werden. Bitte prüfen Sie den Zahlungsstatus oder kontaktieren Sie PETRANS.')
         : localText('Could not verify the booking. Check your trip details and price before retrying.',
           'Buchung konnte nicht geprüft werden. Bitte prüfen Sie Fahrtdaten und Preis.'));
       return;
     }
-    if (switchToCash) stripePaymentBookingRef = null;
+    if (switchToCash) {
+      clearStripeBookingSession(stripePaymentBookingRef);
+    }
     if (card) {
       if (data.booking.paymentStatus === 'PENDING_ONLINE_PAYMENT') {
-        await initEmbeddedStripePayment(data.booking, quote.grossTotal, cfg);
+        await startHostedStripeCheckout(data.booking, quote.grossTotal);
         return;
       }
       if (!['PAID','PAID_TEST_MODE'].includes(data.booking.paymentStatus)) throw Error('Payment unavailable');
     }
     renderConfirmationView(data.booking);
     goToStep(4);
-  } catch {
-    bookingError(localText('Could not verify the request. Retry with the same details or contact PETRANS.',
-      'Anfrage konnte nicht geprüft werden. Mit denselben Daten erneut versuchen oder PETRANS kontaktieren.'));
+  } catch (err) {
+    if (payload.paymentMethod === 'STRIPE_ONLINE') {
+      cardUnavailable();
+      if (err?.message) document.getElementById('step3-error-text').textContent = localText(
+        'Stripe checkout could not be opened. Cash to Driver (−5%) is selected; review the updated price, or retry card payment.',
+        'Stripe Checkout konnte nicht geöffnet werden. Barzahlung (−5 %) ist ausgewählt. Prüfen Sie den neuen Preis oder versuchen Sie die Kartenzahlung erneut.');
+    } else {
+      bookingError(localText('Could not verify the request. Retry with the same details or contact PETRANS.',
+        'Anfrage konnte nicht geprüft werden. Mit denselben Daten erneut versuchen oder PETRANS kontaktieren.'));
+    }
   } finally {
-    submitting = false;
-    button.disabled = false;
-    mobile.disabled = false;
-    if (appState.currentStep === 3) updateStep3CtaLabel();
+    if (!redirectingToStripe) {
+      submitting = false;
+      button.disabled = false;
+      mobile.disabled = false;
+      if (appState.currentStep === 3) updateStep3CtaLabel();
+    }
   }
 }
 
@@ -2174,62 +2000,61 @@ function renderConfirmationView(booking, overrideTotal = null) {
 
 async function handleStripeReturnParams() {
   const params = new URLSearchParams(window.location.search);
-  const ref = params.get('ref');
-  const piId = params.get('payment_intent');
+  const returned = params.get('stripe_return') === '1' || params.get('stripe_cancel') === '1';
+  if (!returned || checkingPayment) return;
+  const ref = params.get('ref') || sessionStorage.getItem('stripeBookingRef');
+  const sessionId = params.get('session_id') || sessionStorage.getItem('stripeSession:' + ref);
+  if (!ref || !sessionId) return;
 
-  if (params.get('stripe_return') === '1' && !checkingPayment) {
-    // Keep refresh pointed at the same booking, without keeping the redirect secret in history.
-    params.delete('payment_intent_client_secret');
-    history.replaceState(history.state, '', location.pathname + '?' + params);
-    checkingPayment = true;
-    const buttons = ['btn-step-next','mobile-sticky-continue-btn'].map(id => document.getElementById(id));
-    buttons.forEach(button => { button.disabled = true; });
-    const notice = document.createElement('div');
-    notice.id = 'payment-status-notice';
-    notice.setAttribute('role','alert');
-    notice.className = 'p-4 mb-4 rounded-xl bg-midnight border border-gold text-snow text-base';
-    notice.textContent = localText('Checking your payment…', 'Zahlungsstatus wird geprüft…');
-    document.getElementById('step-pane-1').prepend(notice);
-    notice.scrollIntoView({block:'center'});
-    const unlock = () => {
-      checkingPayment = false;
-      notice.remove();
-      buttons.forEach(button => { button.disabled = false; });
-    };
-    let data;
-    try {
-      const res = await fetch(`/api/stripe/payment-intent-status?payment_intent=${encodeURIComponent(piId || '')}&ref=${encodeURIComponent(ref || '')}`, {headers:{'X-Booking-Token':sessionStorage.getItem('payment:' + ref) || ''},signal:AbortSignal.timeout(15000)});
-      if (res.ok) data = await res.json();
-    } catch { /* Unknown status must stay locked until verified. */ }
-    if (data?.success && data.intentStatus === 'succeeded' && data.booking?.reference === ref &&
-        ['PAID','PAID_TEST_MODE'].includes(data.booking.paymentStatus)) {
-      renderConfirmationView(data.booking);
-      unlock();
-      return goToStep(4, false);
-    }
-    if (data?.success && data.intentStatus === 'requires_payment_method') {
-      unlock();
-      history.replaceState(history.state, '', location.pathname);
-      await goToStep(3, false);
-      if (appState.currentStep === 3) bookingError(localText(
-        'Payment did not complete. Retry Stripe or choose Cash to Driver (−5%).',
-        'Zahlung nicht abgeschlossen. Bitte erneut per Stripe versuchen oder bar beim Fahrer zahlen (−5 %).'));
-      return;
-    }
-    notice.textContent = localText(
-      'Payment status unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.',
-      'Zahlungsstatus unklar. Bitte nicht erneut zahlen. Status prüfen oder PETRANS unter +43 660 1640064 anrufen.');
-    const recheck = document.createElement('button');
-    recheck.type = 'button';
-    recheck.className = 'block mt-3 btn-outline-gold px-4 min-h-[48px]';
-    recheck.textContent = localText('Check payment status', 'Zahlungsstatus prüfen');
-    recheck.addEventListener('click', () => { unlock(); handleStripeReturnParams(); }, {once:true});
-    notice.append(recheck);
-    recheck.focus();
+  checkingPayment = true;
+  const buttons = ['btn-step-next','mobile-sticky-continue-btn'].map(id => document.getElementById(id));
+  buttons.forEach(button => { if (button) button.disabled = true; });
+  const notice = document.createElement('div');
+  notice.id = 'payment-status-notice';
+  notice.setAttribute('role','alert');
+  notice.className = 'p-4 mb-4 rounded-xl bg-midnight border border-gold text-snow text-base';
+  notice.textContent = localText('Checking your payment…', 'Zahlungsstatus wird geprüft…');
+  document.getElementById('step-pane-1').prepend(notice);
+  notice.scrollIntoView({block:'center'});
+  const unlock = () => {
+    checkingPayment = false;
+    notice.remove();
+    buttons.forEach(button => { if (button) button.disabled = false; });
+  };
+
+  const data = await checkHostedCheckout(ref,sessionId).catch(() => null);
+  if (data?.status === 'paid' && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
+    history.replaceState(history.state,'',location.pathname + location.hash);
+    clearStripeBookingSession(reference);
+    renderConfirmationView(data.booking);
+    unlock();
+    return goToStep(4,false);
   }
+  if (data?.success && data.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
+      ['open','expired','unpaid'].includes(data.status)) {
+    history.replaceState(history.state,'',location.pathname + location.hash);
+    unlock();
+    await goToStep(3,false);
+    if (appState.currentStep === 3) bookingError(localText(
+      'Payment was not completed. Retry secure Stripe Checkout or switch to Cash to Driver (−5%).',
+      'Zahlung wurde nicht abgeschlossen. Versuchen Sie Stripe Checkout erneut oder wechseln Sie zur Barzahlung beim Fahrer (−5 %).'));
+    return;
+  }
+
+  notice.textContent = localText(
+    'Payment status unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.',
+    'Zahlungsstatus unklar. Bitte nicht erneut zahlen. Status prüfen oder PETRANS unter +43 660 1640064 anrufen.');
+  const recheck = document.createElement('button');
+  recheck.type = 'button';
+  recheck.className = 'block mt-3 btn-outline-gold px-4 min-h-[48px]';
+  recheck.textContent = localText('Check payment status','Zahlungsstatus prüfen');
+  recheck.addEventListener('click',() => { unlock(); handleStripeReturnParams(); },{once:true});
+  notice.append(recheck);
+  recheck.focus();
 }
 
 function resetBookingEngine() {
+  clearStripeBookingSession();
   try {
     sessionStorage.removeItem('petrans_booking_state');
     localStorage.removeItem('petrans-booking-draft');

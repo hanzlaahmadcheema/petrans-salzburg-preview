@@ -1,0 +1,99 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "id": "dpl_8QDqboGToSdfpLHNX8xv3M8QWpFy",
+    "commit": "39979961b7a8ab5517213f90b377701502b12d81",
+    "state": "READY",
+    "url": "https://petrans-salzburg-preview-7jaclllpc-hanzla-ahmads-projects.vercel.app"
+  },
+  "browser": {
+    "tool": "BrowserOS",
+    "desktopViewportCssPixels": "1676x1029",
+    "devicePixelRatio": 1,
+    "desktopScreenshotFileDimensions": "1668x1029",
+    "mobileViewport": "390x844 CSS iframe in BrowserOS desktop; inner site viewport 386x840 after 2px border",
+    "mobileScreenshotFileDimensions": "1676x1029",
+    "nativeMobileDeviceVerified": false
+  },
+  "tests": [
+    {
+      "language": "en",
+      "page": "/",
+      "query": "We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?",
+      "api": "/api/chat",
+      "httpStatus": 200,
+      "durationMs": 455.2,
+      "transferSizeBytes": 847,
+      "encodedBodySizeBytes": 547,
+      "mobile390x844": {
+        "httpStatus": 200,
+        "durationMs": 712.5,
+        "transferSizeBytes": 847,
+        "encodedBodySizeBytes": null,
+        "screenshot": "preview-3997996-ai-transfer-en-mobile-390.jpg"
+      },
+      "visibleAnswer": "For a one-way transfer with 4 passengers, suitable vehicles are V-Class (max 6; €2.80/km), Vito (max 8; €2.60/km), or Renault (max 8; €2.50/km). The exact EUR fare depends on the routed distance. Open the booking form for a current route quote; cash payment is 5% off.",
+      "result": "PASS"
+    },
+    {
+      "language": "de",
+      "page": "/de/",
+      "query": "Wir sind 4 Personen und fahren vom Flughafen Salzburg nach Hallstatt. Welches Fahrzeug passt uns, und wie hoch ist der Fahrpreis?",
+      "api": "/api/chat",
+      "httpStatus": 200,
+      "durationMs": 353.9,
+      "transferSizeBytes": 892,
+      "encodedBodySizeBytes": 592,
+      "mobile390x844": {
+        "httpStatus": 200,
+        "durationMs": 652.5,
+        "transferSizeBytes": 892,
+        "encodedBodySizeBytes": 592,
+        "screenshot": "preview-3997996-ai-transfer-de-mobile-390.jpg"
+      },
+      "visibleAnswer": "Für eine einfache Transferfahrt mit 4 Fahrgästen passen V-Class (max. 6; €2,80/km), Vito (max. 8; €2,60/km) oder Renault (max. 8; €2,50/km). Der genaue EUR-Festpreis hängt von der berechneten Strecke ab. Bitte öffnen Sie das Buchungsformular für die aktuelle Routenberechnung; bei Barzahlung gilt 5 % Rabatt.",
+      "result": "PASS"
+    }
+  ],
+  "tourRegression": [
+    {
+      "language": "de",
+      "viewport": "390x844 CSS iframe; inner site viewport 386x840",
+      "query": "Wir möchten eine 8-stündige Hallstatt-Tagestour machen. Was kostet sie?",
+      "api": "/api/chat",
+      "httpStatus": 200,
+      "durationMs": 1090.4,
+      "transferSizeBytes": 1224,
+      "visibleAnswer": "Unsere private 8-Stunden-Tagestour nach Hallstatt & ins Salzkammergut kostet pauschal €450.00 für bis zu 8 Gäste (inkl. Maut, Vignette, MwSt., WLAN, Wasser & Kindersitzen). Wie viele Personen reisen mit und welches Datum wünschen Sie?",
+      "tourCardPrice": "€450.00",
+      "screenshot": "preview-3997996-ai-hallstatt-tour-de-mobile-390.jpg",
+      "result": "PASS"
+    },
+    {
+      "language": "en",
+      "viewport": "390x844 CSS iframe; inner site viewport 386x840",
+      "query": "We would like an 8-hour Hallstatt day tour. What is the fixed price?",
+      "api": "/api/chat",
+      "httpStatus": 200,
+      "durationMs": 681.5,
+      "transferSizeBytes": 1269,
+      "encodedBodySizeBytes": 969,
+      "visibleAnswer": "Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a suitable van (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?",
+      "tourCardPrice": "€450.00",
+      "screenshot": "preview-3997996-ai-hallstatt-tour-en-mobile-390.jpg",
+      "result": "PASS"
+    }
+  ],
+  "console": {
+    "errors": [],
+    "warnings": [
+      "Tailwind CDN warning: cdn.tailwindcss.com should not be used in production."
+    ]
+  },
+  "notVerified": [
+    "1440x900 desktop viewport",
+    "Browser response JSON/provider field; visible UI and PerformanceResourceTiming verified HTTP 200 and response text only.",
+    "Native mobile device behavior; the responsive 390x844 case used a CSS-sized same-origin iframe in BrowserOS desktop."
+  ],
+  "sideEffects": "No booking, payment, or external contact was submitted."
+}
