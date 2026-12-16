@@ -1,0 +1,32 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_JCHbvcZTrQhZ8qRniv8rb7vYmUE5",
+  "deploymentUrl": "https://petrans-salzburg-preview-9vdkoq2s5-hanzla-ahmads-projects.vercel.app",
+  "commit": "ce770d2e749b5c6facfff9c85500cb4de1f04b63",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "documentWidth": 390
+  },
+  "de": {
+    "path": "/de/",
+    "label": "Offizielle österreichische Personenbeförderung mit Konzession",
+    "labelWhiteSpace": "normal",
+    "badgeClientWidth": 354,
+    "badgeScrollWidth": 354,
+    "badgeHeight": 39.375,
+    "screenshot": "de-home-badge-after-390-2026-12-16.jpg"
+  },
+  "en": {
+    "path": "/",
+    "label": "Official Licensed Austrian Passenger Transport",
+    "labelWhiteSpace": "normal",
+    "badgeClientWidth": 320,
+    "badgeScrollWidth": 320,
+    "badgeHeight": 24.938,
+    "screenshot": "en-home-badge-after-390-2026-12-16.jpg"
+  },
+  "result": "German badge now wraps onto two centered lines and fits its container. English badge remains on one line and fits. Document width equals viewport for both pages.",
+  "consoleCapture": "Not captured in this pass",
+  "bookingOrPaymentSubmitted": false
+}

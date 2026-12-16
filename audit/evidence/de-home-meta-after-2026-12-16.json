@@ -1,0 +1,42 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_GS6hAGA8s4YCHrJNHdDJPy7JaWft",
+  "deploymentUrl": "https://petrans-salzburg-preview-q42j4olm0-hanzla-ahmads-projects.vercel.app/de/",
+  "commit": "b016153580a3b4d878dc0c9dba260cf25e835981",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "documentWidth": 390
+  },
+  "documentLanguage": "de",
+  "descriptions": [
+    {
+      "name": "description",
+      "content": "Salzburgs exklusiver Mercedes-Benz Fahrservice. Flughafentransfers & private Alpentouren in Österreich und Bayern. Fixpreise ohne versteckte Kosten.",
+      "extraAttributes": []
+    },
+    {
+      "property": "og:description",
+      "content": "Salzburgs exklusiver Mercedes-Benz Fahrservice. Flughafentransfers & private Alpentouren durch Österreich und Bayern. Fixpreise ohne versteckte Kosten.",
+      "extraAttributes": []
+    },
+    {
+      "name": "twitter:description",
+      "content": "Salzburgs exklusiver Mercedes-Benz Fahrservice. Flughafentransfers & private Alpentouren durch Österreich und Bayern. Fixpreise ohne versteckte Kosten.",
+      "extraAttributes": []
+    }
+  ],
+  "hreflang": [
+    ["en", "https://petranstaxisalzburg.com/"],
+    ["de", "https://petranstaxisalzburg.com/de/"],
+    ["x-default", "https://petranstaxisalzburg.com/"]
+  ],
+  "failedResourcesWithKnownHttpStatus": [],
+  "consoleCapture": "Not captured in this pass",
+  "contactTargetsObserved": [
+    "tel:+436601640064",
+    "https://wa.me/436601640064",
+    "mailto:info@petranstaxisalzburg.com"
+  ],
+  "screenshot": "de-home-meta-after-390-2026-12-16.jpg"
+}
