@@ -1,0 +1,53 @@
+{
+  "checkedAt": "2026-12-16",
+  "source": "Authenticated Vercel dashboard via BrowserOS; project-scoped Usage and deployment Resources",
+  "project": "petrans-salzburg-preview",
+  "teamPlan": "Hobby",
+  "usageRange": "2026-11-16 through 2026-12-16",
+  "functionsStorage": "8.44 GB / 10 GB",
+  "deploymentStorage": "479.12 MB / 10 GB",
+  "functionsStorageLastUpdated": "6 minutes before readback",
+  "latestReadyPreview": {
+    "id": "dpl_5N4RwiZ8KGDK5yVhbY5aBKaKJTJD",
+    "commit": "9d2e25790e6233240685380043c88829759d26bc",
+    "branch": "qa/petrans-launch-preview-20261214",
+    "url": "https://petrans-salzburg-preview-2q4vsy3bo-hanzla-ahmads-projects.vercel.app"
+  },
+  "latestFunction": {
+    "path": "/website/server.js",
+    "size": "1.21 MB",
+    "runtime": "Node.js 26.x",
+    "region": "IAD1"
+  },
+  "latest100Deployments": {
+    "dateSpan": "2026-12-10 through 2026-12-16",
+    "ready": 97,
+    "canceled": 3,
+    "qaBranch": 86,
+    "mainBranch": 14
+  },
+  "retentionCurrent": {
+    "canceled": "30 days",
+    "errored": "30 days",
+    "preProduction": "30 days",
+    "production": "30 days"
+  },
+  "retentionProposedButNotSaved": {
+    "canceled": "1 day",
+    "errored": "1 week",
+    "preProduction": "1 week",
+    "production": "30 days"
+  },
+  "approvalStatus": "Save rejected by automatic approval review because shorter retention can irreversibly delete Preview history. Settings reloaded; no Vercel settings or deployments were deleted.",
+  "browserEvidence": {
+    "mobileBookingScreenshot": "latest-preview-german-mobile-390-2026-12-16.jpg",
+    "usageScreenshot": "vercel-functions-storage-2026-12-16.jpg",
+    "retentionCurrentScreenshot": "vercel-retention-policy-2026-12-16.jpg",
+    "retentionUnsavedProposalScreenshot": "vercel-retention-selection-2026-12-16.jpg"
+  },
+  "limitations": [
+    "The 8.44 GB metric does not attribute usage to individual deployments.",
+    "Older deployments require Resources review to identify historic bundle sizes.",
+    "Current function size does not establish that accrued storage has already been reclaimed."
+  ]
+}
