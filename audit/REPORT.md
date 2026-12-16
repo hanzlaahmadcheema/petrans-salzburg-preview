@@ -389,3 +389,9 @@ The uninitialized HTML displayed a hardcoded €204.40 Airport–Hallstatt estim
 ### Initial fare placeholders fixed • pending deployed browser proof
 
 Replaced all five vehicle-card totals plus the review, desktop-summary and mobile-summary totals with “—” in both booking HTML files. Approved rate labels remain unchanged. This prevents the hardcoded Airport–Hallstatt fare being presented while scripts load or fail. The focused HTML/route-cache regression command passed: `node --test --test-name-pattern='booking HTML never|trip option changes reuse' website/tests/launch-guards.test.js`. This is a source/test result; deployed BrowserOS verification is still required. A new branch-alias tab also initially returned an empty accessibility snapshot; no success is inferred from HTTP 200.
+
+### Route reuse verified in Preview BrowserOS • application b0db87e
+
+The branch alias loaded fully on a fresh attempt (document complete; new cached-route implementation present). With Airport → Old Town, three stops and cash, BrowserOS clicked One-Way then Return. OSRM Resource Timing remained exactly one successful request (HTTP 200, 2515 ms) throughout; routeReady stayed true. Summary changed to the independently expected €99.75 one-way and €135.38 return. No new provider request, loading fare gap or booking submission occurred. This closes the repeated-route-request defect for this tested EN desktop-size path. Expiry, coordinate change, reversal and approximate-route retry remain unit-test evidence, not browser proof. Earlier immutable-host loading failures remain unresolved; recovery does not establish their root cause.
+
+[One-way screenshot](evidence/preview-b0db87e-route-reuse-oneway.jpg) · [Return screenshot](evidence/preview-b0db87e-route-reuse-return.jpg) · [Resource Timing and summaries](evidence/preview-b0db87e-route-reuse.json).

@@ -1,0 +1,40 @@
+{
+  "environment": "QA branch alias; runtime recalculateCustomRoute contains cache logic",
+  "viewport": [
+    1676,
+    1029
+  ],
+  "oneway": {
+    "network": [
+      {
+        "duration": 2514.89999999851,
+        "status": 200,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      }
+    ],
+    "routeReady": true,
+    "summary": [
+      "Your Booking Summary\nONE-WAY\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (3)\n€60.00\nTolls, Vignette & 20% VAT\nIncluded\nCash Payment Discount (5%)\n-€5.25\nEstimated Total\nSubject to owner confirmation\n€99.75\nFree cancellation up to 24 hours before pickup"
+    ]
+  },
+  "return": {
+    "network": [
+      {
+        "duration": 2514.89999999851,
+        "status": 200,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      }
+    ],
+    "routeReady": true,
+    "summary": [
+      "Your Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (3)\n€60.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€14.62\nEstimated Total\nSubject to owner confirmation\n€135.38\nFree cancellation up to 24 hours before pickup"
+    ],
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html"
+  },
+  "expected": {
+    "oneway": 99.75,
+    "return": 135.38
+  },
+  "submission": false,
+  "limitation": "No fresh console capture; successful provider request and unchanged request count recorded in Resource Timing."
+}
