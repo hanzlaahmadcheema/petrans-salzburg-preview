@@ -651,3 +651,12 @@ test('trip option changes reuse only fresh verified routes for unchanged coordin
   await recalc(); assert.equal(state.routeReady,false);
   await recalc(); assert.equal(calls,6, 'approximate fallback must not be cached');
 });
+
+test('booking HTML never shows a fare before the calculator initializes', () => {
+  for (const language of ['', 'de/']) {
+    const html = fs.readFileSync(path.join(__dirname, '../public', language, 'booking.html'), 'utf8');
+    const amounts = [...html.matchAll(/<span\b[^>]*(?:data-veh-price="[^"]+"|id="(?:sum-gross-total|sticky-total-desktop|sticky-total-mobile)")[^>]*>([^<]*)<\/span>/g)];
+    assert.equal(amounts.length,8,language);
+    for (const amount of amounts) assert.equal(amount[1],'—',language + ' initial fare must be unavailable');
+  }
+});

@@ -1,0 +1,41 @@
+{
+  "deployment": "dpl_3cRWvre2UzYB3Yd2UAkTCro3V8kE",
+  "commit": "b0db87e",
+  "diagnostic": {
+    "url": "/pricing-config.js",
+    "timeoutMs": 10000,
+    "result": "TimeoutError: signal timed out",
+    "durationMs": 10001
+  },
+  "observation": {
+    "bookingLoaded": "undefined",
+    "pricingLoaded": "undefined",
+    "ready": "loading",
+    "resources": [
+      {
+        "duration": 7239.19999999553,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-kjf766gm8-hanzla-ahmads-projects.vercel.app/style.css"
+      },
+      {
+        "duration": 10000.20000000298,
+        "status": 0,
+        "url": "https://petrans-salzburg-preview-kjf766gm8-hanzla-ahmads-projects.vercel.app/pricing-config.js"
+      }
+    ],
+    "scripts": [
+      "",
+      "https://cdn.tailwindcss.com/",
+      "",
+      "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js",
+      "https://petrans-salzburg-preview-kjf766gm8-hanzla-ahmads-projects.vercel.app/pricing-config.js"
+    ],
+    "url": "https://petrans-salzburg-preview-kjf766gm8-hanzla-ahmads-projects.vercel.app/booking.html",
+    "viewport": [
+      1676,
+      1029
+    ],
+    "visibleText": "rms your fixed price before you travel. Tolls, vignettes & 20% VAT included.\n\nIntermediate En-Route Stops (+€20 / stop)\nGrocery, ski hire pickup, or scenic photo pause\n-\n0\n+\nPICKUP DATE\nPICKUP TIME (CET)\nFLIGHT NUMBER (REQUIRED FOR AIRPORT PICKUPS)\n60m Free Waiting\nPassengers\n-\n4\n+\nLarge Suitcases\n-\n4\n+\nCabin Bags\n-\n2\n+\nContinue\nYour Booking Summary\nONE-WAY\nROUTE\nSalzburg Airport → Hallstatt Lahn Terminal\nDATE & TIME\nSelect Date, 10:00\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nEstimated Total\nSubject to owner confirmation\n€204.40\nFree cancellation up to 24 hours before pickup\nHome\n•\nDay Tours\n•\nMunich Airport Transfer\n•\nVienna Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.\n\nMercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG."
+  },
+  "limitation": "Browser transport or deployment root cause not isolated; no route-cache browser pass claimed."
+}
