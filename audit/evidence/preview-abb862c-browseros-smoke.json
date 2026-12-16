@@ -1,0 +1,18 @@
+{
+  "checkedAt": "2026-12-16",
+  "environment": "Vercel isolated Preview, current QA branch alias",
+  "deployment": {
+    "id": "dpl_Dim6avayrKc6XLnXv6fJ4GGfc1WL",
+    "commit": "abb862c51634f87e90f707904ab4d4e3c1128321",
+    "url": "https://petrans-salzburg-preview-ltmj8qsml-hanzla-ahmads-projects.vercel.app",
+    "state": "READY",
+    "changeType": "Audit report and evidence only; no application source changes after 47933f8."
+  },
+  "browser": "BrowserOS neo",
+  "checks": [
+    { "path": "/api/health", "status": 200, "response": "ONLINE" },
+    { "path": "/booking.html", "status": 200, "result": "Express booking HTML and step-1 controls rendered." },
+    { "path": "/api/stripe/config", "status": 200, "response": { "success": true, "configured": false, "mode": "test" } }
+  ],
+  "boundary": "Smoke test only; no booking or payment submitted. Full user-facing matrix remains tied to the application commit 47933f8 and is recorded separately."
+}

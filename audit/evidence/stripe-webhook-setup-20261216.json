@@ -1,0 +1,37 @@
+{
+  "checkedAt": "2026-12-16",
+  "environment": "Stripe sandbox / test mode",
+  "dashboardIdentity": "Hanzla Ahmad sandbox",
+  "destination": {
+    "id": "we_1Un9rpRxJA6ZJT1IZAHHaovf",
+    "name": "PETRANS QA Preview - test mode",
+    "active": true,
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/api/stripe/webhook",
+    "events": [
+      "checkout.session.completed",
+      "checkout.session.async_payment_succeeded",
+      "payment_intent.succeeded"
+    ],
+    "secretScreenshot": "stripe-test-webhook-destination-20261216.jpg",
+    "secretVisible": false
+  },
+  "branchAliasHealth": {
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/api/health",
+    "browserStatus": 200,
+    "response": "ONLINE"
+  },
+  "stripeConnector": {
+    "available": true,
+    "listedContext": "acct_1UlAUnRoY3zPRX3Z",
+    "livemode": false,
+    "dashboardSandboxContext": "acct_1UlAGDRxJA6ZJT1I",
+    "accountMatch": "Unverified; no account-specific Stripe connector operations performed."
+  },
+  "stripeConfig": {
+    "previewResponse": { "httpStatus": 200, "mode": "test", "configured": false },
+    "webhookDeliveryCountAtSetup": 0,
+    "noPaymentOrBookingCreated": true,
+    "remainingOwnerAction": "Set STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY and STRIPE_WEBHOOK_SECRET as test-mode values in Vercel Preview, scoped to qa/petrans-launch-preview-20261214. Do not send values in chat. Redeploy the branch, then request a fresh BrowserOS verification."
+  },
+  "credentialHandling": "Credential extraction from Dashboard clipboard was blocked by security review. No key or signing secret was read or exposed; no alternate extraction was attempted."
+}
