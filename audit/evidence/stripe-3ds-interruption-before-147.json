@@ -1,0 +1,94 @@
+{
+  "environment": "isolated QA Preview",
+  "commit": "14749b9b25ad55f3b559b713ab30e9ba0453b952",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "providerIntent": "pi_3UnHUlRxJA6ZJT1I0Ke3by5f",
+  "providerDisplayedStatus": "Incomplete",
+  "amountCents": 21000,
+  "currency": "eur",
+  "actions": [
+    "Double-click PETRANS Pay (clickCount 2): one booking POST and one Checkout session POST observed.",
+    "3155 challenge: CANCEL; Stripe showed authentication failure/retry.",
+    "Retried same Checkout session: challenge appeared.",
+    "Reloaded during challenge, accepted beforeunload: Checkout reopened blank card fields, retry available.",
+    "Reentered test 3155, challenge appeared; Browser Back, accepted beforeunload.",
+    "Back restored app from page cache with submitting/redirecting flags true and Processing buttons disabled."
+  ],
+  "observations": {
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "buttonDisabled": true,
+    "buttonText": "Processing…",
+    "events": [
+      {
+        "booking": {
+          "paymentStatus": "PENDING_ONLINE_PAYMENT",
+          "reference": "PET-202612-023",
+          "status": "PENDING_OWNER_CONFIRMATION",
+          "total": 210
+        },
+        "http": 201,
+        "path": "/api/bookings",
+        "success": true,
+        "time": "2026-12-16T12:38:54.867Z"
+      },
+      {
+        "amountEur": 210,
+        "http": 200,
+        "mode": "test",
+        "path": "/api/stripe/create-checkout-session",
+        "sessionId": "cs_test_a0qo34tmQJZcoCudAejPciaY3y1Vmw1Ey3Pcq2BPcJainpf7EAdVNH7nCs",
+        "success": true,
+        "time": "2026-12-16T12:38:56.914Z"
+      },
+      {
+        "booking": {
+          "paymentStatus": "PENDING_ONLINE_PAYMENT",
+          "reference": "PET-202612-023",
+          "status": "PENDING_OWNER_CONFIRMATION",
+          "total": 210
+        },
+        "http": 200,
+        "mode": "test",
+        "path": "/api/stripe/session-status",
+        "success": true,
+        "time": "2026-12-16T12:44:26.863Z"
+      }
+    ],
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "reference": "PET-202612-023",
+    "status": "open",
+    "statusHttp": 200,
+    "tamperExpectedCents": 1,
+    "tamperHttp": 409,
+    "total": 210
+  },
+  "invalidSignature": {
+    "confirmationHidden": true,
+    "invalidSignatureHttp": 400,
+    "method": "POST",
+    "path": "/api/stripe/webhook",
+    "visibleReference": ""
+  },
+  "consoleBeforeApiNegativeTests": "0 errors/warnings in fresh tab 111",
+  "providerLogs": [
+    {
+      "path": "payment_pages/session/confirm",
+      "status": 200,
+      "at": "2026-12-16T12:39:47Z"
+    },
+    {
+      "path": "payment_intents/pi_3UnHUlRxJA6ZJT1I0Ke3by5f/source_cancel",
+      "status": 200,
+      "at": "2026-12-16T12:40:08Z"
+    },
+    {
+      "path": "payment_pages/session/confirm",
+      "status": 200,
+      "at": "2026-12-16T12:40:39Z"
+    }
+  ],
+  "finding": "Browser Back during 3DS causes a dead Processing state; pageshow reconciliation fix locally tested, deployed verification pending."
+}

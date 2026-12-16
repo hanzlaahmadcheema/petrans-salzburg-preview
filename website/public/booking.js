@@ -1807,6 +1807,16 @@ let submitting = false;
 let checkingPayment = false;
 let redirectingToStripe = false;
 
+function resumeHostedCheckoutFromHistory(event) {
+  if (!event.persisted || !redirectingToStripe) return;
+  // A cached page resumes with its old disabled/redirecting flags. Reconcile
+  // the existing session before allowing a retry or showing a paid receipt.
+  redirectingToStripe = false;
+  submitting = false;
+  return handleStripeReturnParams(true);
+}
+window.addEventListener('pageshow',resumeHostedCheckoutFromHistory);
+
 function bookingError(message) {
   const banner = document.getElementById('step3-error');
   document.getElementById('step3-error-text').textContent = message;
@@ -2063,10 +2073,11 @@ function renderConfirmationView(booking, overrideTotal = null) {
   if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 }
 
-async function handleStripeReturnParams() {
+async function handleStripeReturnParams(resumePending = false) {
   const params = new URLSearchParams(window.location.search);
   const receiptRef = params.get('receipt');
-  const returned = params.get('stripe_return') === '1' || params.get('stripe_cancel') === '1' || Boolean(receiptRef);
+  const returned = params.get('stripe_return') === '1' || params.get('stripe_cancel') === '1' || Boolean(receiptRef) ||
+    (resumePending && Boolean(sessionStorage.getItem('stripeBookingRef')));
   if (!returned || checkingPayment) return;
   const ref = receiptRef || params.get('ref') || sessionStorage.getItem('stripeBookingRef');
   const sessionId = params.get('session_id') || sessionStorage.getItem('stripeSession:' + ref) ||
@@ -2124,7 +2135,7 @@ async function handleStripeReturnParams() {
   recheck.type = 'button';
   recheck.className = 'block mt-3 btn-outline-gold px-4 min-h-[48px]';
   recheck.textContent = localText('Check payment status','Zahlungsstatus prüfen');
-  recheck.addEventListener('click',() => { unlock(); handleStripeReturnParams(); },{once:true});
+  recheck.addEventListener('click',() => { unlock(); handleStripeReturnParams(resumePending); },{once:true});
   notice.append(recheck);
   recheck.focus();
 }

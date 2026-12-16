@@ -82,7 +82,7 @@ test('refund before success requires verified active Checkout ownership',async()
 test('refunded Checkout returns show localized guidance and prevent paying again',async()=>{
   const fs=require('node:fs'),vm=require('node:vm');
   const source=fs.readFileSync(require.resolve('../public/booking.js'),'utf8');
-  const method=source.slice(source.indexOf('async function handleStripeReturnParams()'),source.indexOf('function resetBookingEngine()'));
+  const method=source.slice(source.indexOf('async function handleStripeReturnParams('),source.indexOf('function resetBookingEngine()'));
   for(const language of ['en','de'])for(const status of ['refunded','partially_refunded']){
     const buttons=[{},{}];let notice,confirmed=false;
     const element=()=>({setAttribute(){},scrollIntoView(){},remove(){},append(){},addEventListener(){},focus(){}});

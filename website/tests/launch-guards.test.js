@@ -771,7 +771,7 @@ test('booking HTML never shows a fare before the calculator initializes', () => 
 test('paid hosted checkout return clears the matching session and renders confirmation', async () => {
   const vm = require('node:vm');
   const source = fs.readFileSync(path.join(__dirname, '../public/booking.js'), 'utf8');
-  const start = source.indexOf('async function handleStripeReturnParams()');
+  const start = source.indexOf('async function handleStripeReturnParams(');
   const end = source.indexOf('\nfunction resetBookingEngine()',start);
   const calls = [];
   const storage=new Map();
@@ -817,6 +817,22 @@ test('receipt status uses private tab proof and still requires a successful serv
   ok=false;
   assert.equal(await vm.runInContext('checkHostedCheckout("PET-202612-020","cs_test_fixture")',context),null);
   assert.equal(requests,2);
+});
+
+test('cached Stripe back navigation reconciles the same session once before retry',async()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const snippet=source.slice(source.indexOf('function resumeHostedCheckoutFromHistory('),source.indexOf('function bookingError('));
+  let listener;const calls=[];
+  const context=vm.createContext({submitting:true,redirectingToStripe:true,
+    window:{addEventListener:(event,handler)=>{assert.equal(event,'pageshow');listener=handler;}},
+    handleStripeReturnParams:async resume=>calls.push(resume)
+  });
+  vm.runInContext(snippet,context);
+  await listener({persisted:false});assert.equal(context.submitting,true);assert.deepEqual(calls,[]);
+  await listener({persisted:true});assert.equal(context.submitting,false);assert.equal(context.redirectingToStripe,false);
+  assert.deepEqual(calls,[true]);
+  await listener({persisted:true});assert.deepEqual(calls,[true]);
 });
 
 test('confirmed receipt summaries use the server booking and stored fare instead of the default draft',()=>{
