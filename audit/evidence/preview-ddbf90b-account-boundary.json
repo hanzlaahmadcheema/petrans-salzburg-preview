@@ -1,0 +1,20 @@
+{
+  "deployment": "dpl_4rTu4XLFwcbQ2KN9RAcsGDeUVopV",
+  "commit": "ddbf90b",
+  "environment": "QA branch Preview; BrowserOS same-origin API requests",
+  "observations": [
+    {
+      "body": "{\"success\":false,\"error\":\"Sign in again to continue.\"}",
+      "cache": "no-store",
+      "name": "unsigned",
+      "status": 401
+    },
+    {
+      "body": "{\"success\":false,\"error\":\"Sign in again to continue.\"}",
+      "cache": "no-store",
+      "name": "malformed-token",
+      "status": 401
+    }
+  ],
+  "limits": "Unsigned/malformed rejection only; no successful Supabase sign-in, profile access, ownership linking or OAuth browser flow tested. No database mutation."
+}
