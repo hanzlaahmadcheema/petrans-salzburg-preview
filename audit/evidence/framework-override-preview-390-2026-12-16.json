@@ -1,0 +1,50 @@
+{
+  "environment": "Vercel isolated Preview deployment",
+  "deploymentId": "dpl_Hp9ZYR5iHE6nwoFWsaxKfYxanmgC",
+  "deploymentUrl": "https://petrans-salzburg-preview-3z25w7iel-hanzla-ahmads-projects.vercel.app",
+  "commit": "e6df8c62c48629d93bedd17708049d5be14ca330",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "documentWidth": 390,
+    "bodyWidth": 390
+  },
+  "page": "/de/booking.html",
+  "title": "Fahrer & Alpentouren buchen | PETRANS Salzburg",
+  "apiChecks": [
+    {
+      "path": "/api/health",
+      "status": 200,
+      "body": {
+        "service": "PETRANS Taxi & Tour Salzburg Website",
+        "status": "ONLINE"
+      }
+    },
+    {
+      "path": "/api/stripe/config",
+      "status": 200,
+      "body": {
+        "configured": true,
+        "mode": "test"
+      }
+    },
+    {
+      "path": "/api/account/config",
+      "status": 200,
+      "body": {
+        "configured": false,
+        "success": true
+      }
+    }
+  ],
+  "failedResourcesWithKnownHttpStatus": [],
+  "bookingOrPaymentSubmitted": false,
+  "screenshot": "framework-override-preview-mobile-390-2026-12-16.jpg",
+  "deploymentResourcesObservedInVercelDashboard": {
+    "expressFunctionPath": "/website/server.js",
+    "functionSize": "1.21 MB",
+    "runtime": "Node.js 26.x",
+    "region": "IAD1"
+  },
+  "frameworkCaveat": "Vercel deployment metadata and the dashboard still show project framework nextjs even with framework:null in root vercel.json. The Express function and routes work in Preview, but the project-wide framework preset remains unchanged."
+}
