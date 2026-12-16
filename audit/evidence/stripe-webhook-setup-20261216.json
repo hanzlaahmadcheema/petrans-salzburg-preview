@@ -31,7 +31,9 @@
     "previewResponse": { "httpStatus": 200, "mode": "test", "configured": false },
     "webhookDeliveryCountAtSetup": 0,
     "noPaymentOrBookingCreated": true,
-    "remainingOwnerAction": "Set STRIPE_SECRET_KEY, STRIPE_PUBLISHABLE_KEY and STRIPE_WEBHOOK_SECRET as test-mode values in Vercel Preview, scoped to qa/petrans-launch-preview-20261214. Do not send values in chat. Redeploy the branch, then request a fresh BrowserOS verification."
+    "recognizedMode": "The running Preview reports mode=test, so the Express app recognizes the configured Stripe key pair as test-mode by prefix. The key values were not read or validated with a Stripe API call.",
+    "missingEnvironmentKey": "STRIPE_WEBHOOK_SECRET is absent from the Vercel Preview environment list.",
+    "remainingOwnerAction": "Add only STRIPE_WEBHOOK_SECRET, using the signing secret for this Stripe test destination, in Vercel Preview scoped to qa/petrans-launch-preview-20261214. Do not send the secret in chat. Redeploy the branch, then request a fresh BrowserOS verification."
   },
   "credentialHandling": "Credential extraction from Dashboard clipboard was blocked by security review. No key or signing secret was read or exposed; no alternate extraction was attempted."
 }
