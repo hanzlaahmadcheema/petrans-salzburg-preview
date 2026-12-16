@@ -1,0 +1,36 @@
+{
+  "deployment": "dpl_HSEbgdxHStDRYPBNFdbHBmp4zXR8",
+  "commit": "1ed3e48",
+  "environment": "QA branch Preview; BrowserOS same-origin requests",
+  "observations": [
+    {
+      "body": "{\"success\":false,\"error\":\"Sign in again to continue.\"}",
+      "cache": "no-store",
+      "method": "GET",
+      "path": "/api/account/session",
+      "status": 401
+    },
+    {
+      "body": "{\"success\":false,\"error\":\"Account services are temporarily unavailable. You can still book as a guest.\"}",
+      "cache": "no-store",
+      "method": "GET",
+      "path": "/api/account/bookings",
+      "status": 503
+    },
+    {
+      "body": "{\"success\":false,\"error\":\"Account services are temporarily unavailable. You can still book as a guest.\"}",
+      "cache": "no-store",
+      "method": "POST",
+      "path": "/api/account/profile",
+      "status": 503
+    },
+    {
+      "body": "{\"success\":false,\"error\":\"Account services are temporarily unavailable. You can still book as a guest.\"}",
+      "cache": "no-store",
+      "method": "POST",
+      "path": "/api/account/link-booking",
+      "status": 503
+    }
+  ],
+  "limits": "Disabled-state/session rejection proof only. Profile/bookings/link success, actual RLS and OAuth remain unverified. No account schema applied or write made."
+}
