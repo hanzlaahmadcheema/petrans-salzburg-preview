@@ -1,0 +1,267 @@
+{
+  "environment": "Isolated Vercel Preview",
+  "deploymentId": "dpl_3xcw7dCJP5tPNEBwhNqcY6EudBFu",
+  "commit": "2b9448ea56119c6fda1a03fe3f6778dc369f1968",
+  "url": "https://petrans-salzburg-preview-gt66s3j19-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "verifiedBy": "BrowserOS innerWidth/innerHeight"
+  },
+  "boundary": "Synthetic UI state only; no booking was submitted, no payment intent created, and no real customer information entered.",
+  "cityFlat": {
+    "route": "Salzburg Airport → Salzburg Old Town",
+    "routeDistanceKm": 5.3,
+    "expectedEUR": {
+      "card": 45,
+      "cash": 42.75
+    },
+    "observedEUR": {
+      "step1Cash": 42.75,
+      "allFiveVehicleCardsCash": 42.75,
+      "step3VClassCard": 45,
+      "step3VClassCash": 42.75
+    },
+    "result": "PASS for the city flat and 5% cash reduction. The Preview also offered a fifth, unapproved Sprinter card; see B10.",
+    "screenshots": [
+      "preview-2b9448e-city-airport-oldtown-cash-mobile-390.jpg",
+      "preview-2b9448e-city-vehicles-mobile-390.jpg",
+      "preview-2b9448e-city-review-card-mobile-390.jpg",
+      "preview-2b9448e-city-review-cash-mobile-390.jpg"
+    ]
+  },
+  "hallstatt82km": {
+    "route": "Salzburg Airport → Hallstatt",
+    "distanceKm": 82,
+    "results": [
+      {
+        "vehicle": "V-Class",
+        "rate": 2.8,
+        "expectedCard": 229.6,
+        "actualCard": 229.6,
+        "expectedCash": 218.12,
+        "actualCash": 218.12,
+        "screenshots": [
+          "preview-2b9448e-hallstatt-vclass-card-review-mobile-390.jpg",
+          "preview-2b9448e-hallstatt-vclass-cash-review-mobile-390.jpg"
+        ]
+      },
+      {
+        "vehicle": "Vito",
+        "rate": 2.6,
+        "expectedCard": 213.2,
+        "actualCard": 213.2,
+        "expectedCash": 202.54,
+        "actualCash": 202.54,
+        "screenshots": [
+          "preview-2b9448e-hallstatt-vito-card-review-mobile-390.jpg",
+          "preview-2b9448e-hallstatt-vito-cash-review-mobile-390.jpg"
+        ]
+      },
+      {
+        "vehicle": "E-Class",
+        "rate": 2.5,
+        "passengers": 2,
+        "largeBags": 2,
+        "cabinBags": 2,
+        "expectedCard": 205,
+        "actualCard": 205,
+        "expectedCash": 194.75,
+        "actualCash": 194.75,
+        "screenshots": [
+          "preview-2b9448e-hallstatt-eclass-card-review-mobile-390.jpg",
+          "preview-2b9448e-hallstatt-eclass-cash-review-mobile-390.jpg"
+        ]
+      },
+      {
+        "vehicle": "Renault",
+        "rate": 2.5,
+        "expectedCard": 205,
+        "actualCard": 205,
+        "expectedCash": 194.75,
+        "actualCash": 194.75,
+        "screenshots": [
+          "preview-2b9448e-hallstatt-renault-card-review-mobile-390.jpg",
+          "preview-2b9448e-hallstatt-renault-cash-review-mobile-390.jpg"
+        ]
+      }
+    ],
+    "vehicleCardsScreenshot": "preview-2b9448e-hallstatt-card-vehicles-mobile-390.jpg",
+    "capacity": {
+      "passengers": 4,
+      "attempt": "Select E-Class",
+      "result": "The selection was blocked with a message stating E-Class fits at most 3 passengers, 2 large bags and 2 cabin bags.",
+      "screenshot": "preview-2b9448e-eclass-capacity-block-mobile-390.jpg"
+    },
+    "result": "PASS for the four supplied vehicles on this mobile route. The Preview also exposes an unapproved Sprinter as a fifth vehicle."
+  },
+  "longRoutes": {
+    "vienna": {
+      "distanceKm": 302.9,
+      "vehicle": "V-Class",
+      "expectedCard": 848.12,
+      "actualCard": 848.12,
+      "expectedCash": 805.71,
+      "actualCash": 805.71,
+      "screenshots": [
+        "preview-2b9448e-vienna-route-mobile-390.jpg",
+        "preview-2b9448e-vienna-vclass-card-review-mobile-390.jpg",
+        "preview-2b9448e-vienna-vclass-cash-review-mobile-390.jpg"
+      ]
+    },
+    "prague": {
+      "distanceKm": 380,
+      "vehicle": "V-Class",
+      "expectedCard": 1064,
+      "actualCard": 1064,
+      "expectedCash": 1010.8,
+      "actualCash": 1010.8,
+      "screenshots": [
+        "preview-2b9448e-prague-route-mobile-390.jpg",
+        "preview-2b9448e-prague-vclass-card-review-mobile-390.jpg",
+        "preview-2b9448e-prague-vclass-cash-review-mobile-390.jpg"
+      ]
+    },
+    "result": "PASS for these two routed destinations and V-Class card/cash fares; route distance and displayed totals matched independent arithmetic."
+  },
+  "returnAndStops": {
+    "route": "Airport ↔ Hallstatt, 82 km each direction; Renault €2.50/km; return pickup date 18 December after 17 December pickup",
+    "returnCardExpected": 389.5,
+    "returnCardActual": 389.5,
+    "returnCashExpected": 370.03,
+    "returnCashActual": 370.03,
+    "stopAmountsBeforeDiscountEUR": {
+      "1": 20,
+      "2": 40,
+      "3": 60
+    },
+    "cardTotalsByStopsEUR": {
+      "1": 408.5,
+      "2": 427.5,
+      "3": 446.5
+    },
+    "threeStopsCashExpected": 424.18,
+    "threeStopsCashActual": 424.18,
+    "arithmetic": "Fare = (2 × 82 × €2.50 + €20 × selected stops) × 0.95 return × 0.95 cash, rounded to cents once per stage.",
+    "screenshots": [
+      "preview-2b9448e-hallstatt-return-card-vehicles-mobile-390.jpg",
+    "preview-2b9448e-return-before-pickup-validation-mobile-390.jpg",
+      "preview-2b9448e-hallstatt-return-one-stop-mobile-390.jpg",
+      "preview-2b9448e-hallstatt-return-two-stops-mobile-390.jpg",
+      "preview-2b9448e-hallstatt-return-three-stops-mobile-390.jpg",
+      "preview-2b9448e-hallstatt-renault-return-cash-review-mobile-390.jpg",
+      "preview-2b9448e-hallstatt-renault-return-3stops-cash-review-mobile-390.jpg"
+    ],
+    "returnDateValidation": {
+      "pickupDate": "2026-12-17",
+      "returnDate": "2026-12-16",
+      "actual": "Continue kept the user on step 1 and displayed “Select a return after pickup.”",
+      "screenshot": "preview-2b9448e-return-before-pickup-validation-mobile-390.jpg"
+    },
+    "result": "PASS for full-return discount, selected stops charged once across booking before discounts, and cash stacking in this case. Other stop/payment combinations and cent-boundary cases remain open."
+  },
+  "toursCash": {
+    "basis": "Cash totals shown in the Preview; card base is independently compared to the approved flat/hourly price and cash expected as 95% of that base.",
+    "rows": [
+      {
+        "key": "hallstatt",
+        "base": 450,
+        "expectedCash": 427.5,
+        "actualCash": 427.5,
+        "screenshot": "preview-2b9448e-tour-hallstatt-cash-mobile-390.jpg"
+      },
+      {
+        "key": "sound-of-music",
+        "base": 450,
+        "expectedCash": 427.5,
+        "actualCash": 427.5,
+        "screenshot": "preview-2b9448e-tour-sound-of-music-cash-mobile-390.jpg"
+      },
+      {
+        "key": "salzburg-city-3h",
+        "base": 210,
+        "expectedCash": 199.5,
+        "actualCash": 199.5,
+        "screenshot": "preview-2b9448e-citytour-3h-cash-mobile-390.jpg"
+      },
+      {
+        "key": "salzburg-city-4h",
+        "base": 280,
+        "expectedCash": 266,
+        "actualCash": 266,
+        "screenshot": "preview-2b9448e-citytour-4h-cash-mobile-390.jpg"
+      },
+      {
+        "key": "salzburg-city-8h",
+        "base": 560,
+        "expectedCash": 532,
+        "actualCash": 532,
+        "screenshot": "preview-2b9448e-citytour-8h-cash-mobile-390.jpg"
+      },
+      {
+        "key": "innsbruck-swarovski",
+        "base": 600,
+        "expectedCash": 570,
+        "actualCash": 570,
+        "screenshot": "preview-2b9448e-tour-innsbruck-swarovski-cash-mobile-390.jpg"
+      },
+      {
+        "key": "kaprun-zell-am-see",
+        "base": 500,
+        "expectedCash": 475,
+        "actualCash": 475,
+        "screenshot": "preview-2b9448e-tour-kaprun-zell-am-see-cash-mobile-390.jpg"
+      },
+      {
+        "key": "eagles-nest",
+        "base": 450,
+        "expectedCash": 427.5,
+        "actualCash": 427.5,
+        "screenshot": "preview-2b9448e-tour-eagles-nest-cash-mobile-390.jpg"
+      },
+      {
+        "key": "grossglockner",
+        "base": 550,
+        "expectedCash": 522.5,
+        "actualCash": 522.5,
+        "screenshot": "preview-2b9448e-tour-grossglockner-cash-mobile-390.jpg"
+      },
+      {
+        "key": "werfen-ice-caves",
+        "base": 450,
+        "expectedCash": 427.5,
+        "actualCash": 427.5,
+        "screenshot": "preview-2b9448e-tour-werfen-ice-caves-cash-mobile-390.jpg"
+      },
+      {
+        "key": "zell-am-see",
+        "base": 500,
+        "expectedCash": 475,
+        "actualCash": 475,
+        "screenshot": "preview-2b9448e-tour-zell-am-see-cash-mobile-390.jpg"
+      },
+      {
+        "key": "bad-gastein",
+        "base": 500,
+        "expectedCash": 475,
+        "actualCash": 475,
+        "screenshot": "preview-2b9448e-tour-bad-gastein-cash-mobile-390.jpg"
+      },
+      {
+        "key": "swarovski-crystal-worlds",
+        "base": 550,
+        "expectedCash": 522.5,
+        "actualCash": 522.5,
+        "screenshot": "preview-2b9448e-tour-swarovski-crystal-worlds-cash-mobile-390.jpg"
+      },
+      {
+        "key": "innsbruck",
+        "base": 600,
+        "expectedCash": 570,
+        "actualCash": 570,
+        "screenshot": "preview-2b9448e-tour-innsbruck-cash-mobile-390.jpg"
+      }
+    ],
+    "result": "PASS on the mobile English step-1 price display. The 3-hour City Tour has €210 card base, with €280 at 4h and €560 at 8h. Flat tour totals match supplied prices after cash discount. Tour step-3 review and DE tour totals still need verification."
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "case": "German booking draft refresh and restore",
+  "environment": "isolated Vercel Preview",
+  "deploymentCommit": "2b9448ea56119c6fda1a03fe3f6778dc369f1968",
+  "url": "https://petrans-salzburg-preview-gt66s3j19-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "viewport": "390x844 CSS px",
+  "performedInBrowserOS": true,
+  "testData": {
+    "name": "Test User",
+    "email": "test@example.com",
+    "phone": "+43 660 000 0000",
+    "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+    "dropoff": "Hallstatt Lahn Terminal",
+    "pickupDate": "2026-12-17",
+    "flight": "OS123"
+  },
+  "steps": [
+    "Opened the German 3-step booking, chose Airport to Hallstatt and continued to vehicle selection.",
+    "Selected the V-Class, advanced to step 3 and entered only the supplied synthetic contact values.",
+    "Reloaded the same tab. The app returned to step 1, retained the trip/date/flight fields and current €218.12 cash estimate; it intentionally rebuilds the route and price rather than trusting a saved quote.",
+    "Continued through vehicle selection and returned to step 3. Test User, test@example.com and the phone number were restored from the tab-scoped contact draft. The German review showed 82 km x €2.80 = €229.60, 5% cash discount = €11.48, total €218.12, and 24-hour cancellation wording.",
+    "Used browser back to return to step 2, then browser forward to step 3. The review total and all three synthetic contact fields remained present."
+  ],
+  "expected": {
+    "routeKm": 82,
+    "vClassBaseEUR": 229.6,
+    "cashDiscountEUR": 11.48,
+    "cashTotalEUR": 218.12
+  },
+  "actual": {
+    "routeKm": 82,
+    "vClassBaseEUR": 229.6,
+    "cashDiscountEUR": 11.48,
+    "cashTotalEUR": 218.12,
+    "reviewLanguage": "German"
+  },
+  "result": "PASS for draft route/date/flight retention, contact-draft restoration after continuing, recalculated fare consistency, and browser back/forward retention. Reload returns the user to step 1 by design. Exact same-step restoration is not the implemented behavior.",
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "evidence": "preview-2b9448e-de-draft-restored-mobile-390.jpg"
+}

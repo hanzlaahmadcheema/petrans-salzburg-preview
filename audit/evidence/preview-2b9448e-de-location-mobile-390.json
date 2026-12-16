@@ -1,0 +1,44 @@
+{
+  "environment": "Isolated Vercel Preview",
+  "deploymentId": "dpl_3xcw7dCJP5tPNEBwhNqcY6EudBFu",
+  "commit": "2b9448ea56119c6fda1a03fe3f6778dc369f1968",
+  "url": "https://petrans-salzburg-preview-gt66s3j19-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "verifiedBy": "innerWidth/innerHeight"
+  },
+  "performed": "Searched Mirabellplatz, Salzburg; inspected German suggestions at a viewport scroll position that keeps the list fully above the sticky fare bar; selected Mirabellplatz and checked Hallstatt route/fare. No booking or payment submitted.",
+  "suggestionPopup": {
+    "visibleUniqueChoices": 4,
+    "allFourVisible": true,
+    "top": 484.09,
+    "bottom": 736.84,
+    "stickyFareBarTop": 769.5,
+    "zIndex": 50,
+    "screenshot": "preview-2b9448e-de-location-suggestions-mobile-390.jpg"
+  },
+  "locationSearch": {
+    "sameOriginPostStatus": 200,
+    "rawProviderFeatures": 5,
+    "duplicateRawLabel": "Mirabellplatz 5020 Salzburg"
+  },
+  "selectedRoute": {
+    "pickup": "Mirabellplatz, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "distanceKm": 81.1,
+    "vClassCashTotal": "€ 215,73",
+    "independent": "81.1 × €2.80 = €227.08; discount 5% -> €215.73"
+  },
+  "language": {
+    "searchHeader": "PASSENDE ADRESSEN",
+    "addressCountry": "Österreich",
+    "englishCopyDetected": false,
+    "scope": "Location suggestions and visible booking headings/labels in this check only; not a full DE parity audit."
+  },
+  "screenshots": [
+    "preview-2b9448e-de-location-suggestions-mobile-390.jpg",
+    "preview-2b9448e-de-location-route-mobile-390.jpg"
+  ],
+  "console": "BrowserOS run output did not expose a dedicated console event stream for this case; no console-clean claim made."
+}

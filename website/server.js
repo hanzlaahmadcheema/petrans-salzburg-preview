@@ -692,6 +692,10 @@ function getRequestedPassengerCount(messages = []) {
   return null;
 }
 
+function isExplicitTransferIntent(text = '') {
+  return /\btransfer\b|\bairport\s+(?:to|from|pickup)\b|\b(?:from|von|vom)\b.{0,120}\b(?:to|nach)\b/i.test(text);
+}
+
 function selectedTour(messages) {
   for (const text of messages.slice().reverse()) {
     if (/transfer|taxi/i.test(text)) return null;
@@ -1000,7 +1004,7 @@ Formatting Rules (CRITICAL - compact chat bubble):
 Booking guidance:
 - Guide the customer step by step, moving FORWARD on every turn (NEVER repeat a step or re-ask for details the user already gave in earlier messages!):
   1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options.
-  2. The moment they select or name a specific tour (like Hallstatt or Innsbruck) or a transfer route, acknowledge their choice and price, DO NOT call show_tour_options again—instead call show_vehicle_options ONLY if they haven't picked a vehicle yet.
+  2. A route such as Salzburg Airport to Hallstatt is a transfer unless the user explicitly asks for a tour/day trip. Never show a tour card or flat tour price for a transfer. For transfer totals, direct the guest to the booking form's routed calculator; never invent a route distance or total. For a named tour, acknowledge its approved flat price and show_vehicle_options ONLY if they haven't picked a vehicle yet.
   3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers).
   4. If the user asks for destination or drop-off suggestions, IMMEDIATELY call show_destination_suggestions so they get clickable destination buttons.
 - Never collect contact or payment details, create a reservation or invent a booking reference. Guide the guest to the booking form for the exact total and submission. The site supplies the link.
@@ -1035,6 +1039,12 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
       return {
         reply: `Bitte prüfen Sie Ihre Auswahl (${chosen}) im Buchungsformular. Es wurde noch keine Anfrage gesendet.`
       };
+    }
+    if (isExplicitTransferIntent(text)) {
+      const reply = pax
+        ? `Für eine einfache Transferfahrt mit ${pax} Fahrgästen passen ${pax <= 3 ? 'E-Class (max. 3; €2,50/km), V-Class (max. 6; €2,80/km), Vito (max. 8; €2,60/km) oder Renault (max. 8; €2,50/km)' : pax <= 6 ? 'V-Class (max. 6; €2,80/km), Vito (max. 8; €2,60/km) oder Renault (max. 8; €2,50/km)' : pax <= 8 ? 'Vito (max. 8; €2,60/km) oder Renault (max. 8; €2,50/km)' : 'kontaktieren Sie bitte den Dispatch für mehrere Fahrzeuge'}. Der genaue EUR-Festpreis hängt von der berechneten Strecke ab. Bitte öffnen Sie das Buchungsformular für die aktuelle Routenberechnung; bei Barzahlung gilt 5 % Rabatt.`
+        : 'Für einen Transfer benötige ich Abholort, Ziel und Passagierzahl. Das Buchungsformular berechnet den genauen EUR-Festpreis anhand der Route und des gewählten Fahrzeugs.';
+      return { reply };
     }
     if (text.includes('ich möchte die') || ((text.includes('hallstatt') || text.includes('kehlsteinhaus') || text.includes('zell am see') || text.includes('innsbruck')) && text.includes('buchen'))) {
       return {
@@ -1128,6 +1138,13 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
     return {
       reply: `Review your selection (${chosen}) on the booking form. No request has been sent.`
     };
+  }
+
+  if (isExplicitTransferIntent(text)) {
+    const reply = pax
+      ? `For a one-way transfer with ${pax} passengers, suitable vehicles are ${pax <= 3 ? 'E-Class (max 3; €2.50/km), V-Class (max 6; €2.80/km), Vito (max 8; €2.60/km), or Renault (max 8; €2.50/km)' : pax <= 6 ? 'V-Class (max 6; €2.80/km), Vito (max 8; €2.60/km), or Renault (max 8; €2.50/km)' : pax <= 8 ? 'Vito (max 8; €2.60/km) or Renault (max 8; €2.50/km)' : 'please contact dispatch for multiple vehicles'}. The exact EUR fare depends on the routed distance. Open the booking form for a current route quote; cash payment is 5% off.`
+      : 'For a transfer quote, I need the pickup, destination and passenger count. The booking form calculates the exact EUR fare from the routed distance and selected vehicle.';
+    return { reply };
   }
 
   // Specific tour selected -> move forward to vehicle choice

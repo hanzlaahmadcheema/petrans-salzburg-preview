@@ -405,6 +405,43 @@ async function runAll() {
     assert.ok(json.reply.toLowerCase().includes('omar farooq') || json.reply.toLowerCase().includes('pending'), 'AI Concierge did not enforce owner-confirmation boundary');
   });
 
+  await runAsyncTest('AI distinguishes a Hallstatt transfer from the flat-price Hallstatt tour', async () => {
+    const transferRes = await fetchUrl('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { message: 'We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?' }
+    });
+    assert.strictEqual(transferRes.status, 200);
+    const transfer = JSON.parse(transferRes.body);
+    assert.strictEqual(transfer.provider, 'fallback');
+    assert.strictEqual(transfer.bookingPassengers, 4);
+    assert.strictEqual(transfer.bookingTour, null);
+    assert.match(transfer.reply, /one-way transfer/i);
+    assert.match(transfer.reply, /V-Class.*Vito.*Renault/i);
+    assert.match(transfer.reply, /€2\.60\/km/);
+    assert.doesNotMatch(transfer.reply, /tour|€450/i);
+    assert.ok(!transfer.cards.some(card => card.type === 'tour'));
+
+    const germanRes = await fetchUrl('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { lang: 'de', message: 'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt, keine Tour. Welche Fahrzeuge passen und wie hoch ist der Preis?' }
+    });
+    const german = JSON.parse(germanRes.body);
+    assert.strictEqual(germanRes.status, 200);
+    assert.match(german.reply, /einfache Transferfahrt/i);
+    assert.match(german.reply, /V-Class.*Vito.*Renault/i);
+    assert.doesNotMatch(german.reply, /Tagestour|€450/i);
+
+    const tourRes = await fetchUrl('/api/chat', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: { message: 'I want the 8-hour Hallstatt tour for 4 passengers' }
+    });
+    const tour = JSON.parse(tourRes.body);
+    assert.strictEqual(tourRes.status, 200);
+    assert.strictEqual(tour.bookingTour, 'hallstatt');
+    assert.match(tour.reply, /€450/);
+    assert.ok(tour.cards.some(card => card.type === 'tour'));
+  });
+
   await runAsyncTest('POST /api/bookings rejects incomplete booking without writing it', async () => {
     const res = await fetchUrl('/api/bookings', {
       method: 'POST',

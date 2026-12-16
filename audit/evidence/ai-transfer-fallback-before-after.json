@@ -1,0 +1,58 @@
+{
+  "case": "AI transfer-versus-tour intent and four-passenger capacity",
+  "previewBefore": {
+    "environment": "Vercel isolated QA Preview",
+    "commit": "2b9448ea56119c6fda1a03fe3f6778dc369f1968",
+    "url": "https://petrans-salzburg-preview-gt66s3j19-hanzla-ahmads-projects.vercel.app/",
+    "viewport": "390x844 CSS px",
+    "browserOS": true,
+    "prompts": [
+      "We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?",
+      "I mean a one-way transfer, not a tour: Salzburg Airport to Hallstatt for 4 passengers. Which vehicle can carry 4, and what is the transfer fare?",
+      "I need a private transfer from Salzburg Airport to Hallstatt for 4 passengers, please quote the fare."
+    ],
+    "observed": {
+      "httpStatus": 200,
+      "provider": "fallback",
+      "bookingPassengers": 4,
+      "bookingTour": null,
+      "reply": "Our 8-hour private Hallstatt & Salzkammergut Lakes tour is €450.00 flat for up to 8 guests in a suitable van (tolls, VAT, Wi-Fi, water & child seats included). How many passengers are traveling and what date would you like?",
+      "result": "FAIL: a transfer question was answered with the flat tour price, and the assistant re-asked a passenger count already supplied.",
+      "networkResources": [
+        {"path": "/api/chat", "status": 200, "durationMs": 705, "transferSize": 1179, "encodedBodySize": 879},
+        {"path": "/api/chat", "status": 200, "durationMs": 950, "transferSize": 1179, "encodedBodySize": 879}
+      ],
+      "console": "Only the Tailwind CDN production warning was captured; no JavaScript error was observed."
+    },
+    "screenshot": "preview-2b9448e-ai-transfer-misroute-mobile-390.jpg"
+  },
+  "localAfterFix": {
+    "environment": "isolated local Express app on loopback",
+    "viewport": "390x844 CSS px",
+    "browserOS": true,
+    "serverConfiguration": "NODE_ENV=test, dedicated /tmp data directory, GROQ_API_KEY and Stripe keys blank, notifications disabled, Redis and Vercel env unset",
+    "english": {
+      "httpStatus": 200,
+      "provider": "fallback",
+      "bookingPassengers": 4,
+      "bookingTour": null,
+      "reply": "For a one-way transfer with 4 passengers, suitable vehicles are V-Class (max 6; €2.80/km), Vito (max 8; €2.60/km), or Renault (max 8; €2.50/km). The exact EUR fare depends on the routed distance. Open the booking form for a current route quote; cash payment is 5% off.",
+      "bookingLink": "/booking.html?pax=4",
+      "screenshot": "local-ai-transfer-en-mobile-390.jpg"
+    },
+    "german": {
+      "httpStatus": 200,
+      "provider": "fallback",
+      "bookingPassengers": 4,
+      "bookingTour": null,
+      "reply": "Für eine einfache Transferfahrt mit 4 Fahrgästen passen V-Class (max. 6; €2,80/km), Vito (max. 8; €2,60/km) oder Renault (max. 8; €2,50/km). Der genaue EUR-Festpreis hängt von der berechneten Strecke ab. Bitte öffnen Sie das Buchungsformular für die aktuelle Routenberechnung; bei Barzahlung gilt 5 % Rabatt.",
+      "bookingLink": "/de/booking.html?pax=4",
+      "screenshot": "local-ai-transfer-de-mobile-390.jpg"
+    },
+    "regressionSuite": "BASE_URL=http://127.0.0.1:3174 npm test — 164/164 passed, including EN/DE transfer intent and preserving the €450 Hallstatt-tour response for an explicit tour prompt.",
+    "bookingSubmitted": false,
+    "paymentAttempted": false,
+    "notificationsSent": false
+  },
+  "currentPreviewRetest": "Pending isolated branch Preview deployment of the fix."
+}
