@@ -624,3 +624,30 @@ test('booking and payment guards with signed local fixtures', async t => {
     }
   });
 });
+
+test('trip option changes reuse only fresh verified routes for unchanged coordinates', async () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../public/booking.js'), 'utf8');
+  const snippet = source.slice(source.indexOf('let routeVersion = 0;'), source.indexOf('window.openPickupMapPin ='));
+  let now = 1000;
+  let calls = 0;
+  let approximate = false;
+  const state = {serviceType:'ONE_WAY',pickupLoc:{lat:47.79,lng:13.00},dropoffLoc:{lat:47.80,lng:13.05}};
+  const context = vm.createContext({appState:state, Date:{now:()=>now},updateAllSummaries:()=>{},
+    document:{getElementById:()=>({classList:{add:()=>{}}})},window:{PETRANS_LOCATIONS:{
+      routeBetween:async()=>{calls++;return {distanceKm:5.3,durationText:'10m',geometry:{},approx:approximate};},
+      renderRoutePreviewMap:()=>{}
+    }}});
+  vm.runInContext(snippet,context);
+  const recalc = () => vm.runInContext('recalculateCustomRoute()',context);
+  await recalc(); assert.equal(calls,1); assert.equal(state.routeReady,true);
+  state.serviceType='RETURN'; await recalc(); assert.equal(calls,1);
+  now += 299999; await recalc(); assert.equal(calls,1);
+  now += 1; await recalc(); assert.equal(calls,2, 'cache hits must not extend expiry');
+  state.dropoffLoc.lng=13.06; await recalc(); assert.equal(calls,3);
+  [state.pickupLoc,state.dropoffLoc]=[state.dropoffLoc,state.pickupLoc];
+  await recalc(); assert.equal(calls,4, 'reverse direction requires its own route');
+  approximate=true; state.dropoffLoc.lng=13.07;
+  await recalc(); assert.equal(state.routeReady,false);
+  await recalc(); assert.equal(calls,6, 'approximate fallback must not be cached');
+});

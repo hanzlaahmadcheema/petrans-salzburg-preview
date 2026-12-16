@@ -1445,6 +1445,9 @@ function setupCustomLocationFields() {
 
 let routeVersion = 0;
 let routing = false;
+// Reuse only a recent successful route for the exact ordered coordinate pair.
+// Trip options affect the fare, not the road distance. Never cache failures.
+let lastVerifiedRoute = null;
 async function recalculateCustomRoute() {
   const version = ++routeVersion;
   document.getElementById('step1-error').classList.add('hidden');
@@ -1461,11 +1464,16 @@ async function recalculateCustomRoute() {
   routing = !!window.PETRANS_LOCATIONS && appState.pickupLoc?.lat != null && appState.dropoffLoc?.lat != null;
   updateAllSummaries();
   if (routing) {
-    const routed = await window.PETRANS_LOCATIONS.routeBetween(appState.pickupLoc, appState.dropoffLoc);
+    const routeKey = JSON.stringify([appState.pickupLoc.lat, appState.pickupLoc.lng, appState.dropoffLoc.lat, appState.dropoffLoc.lng]);
+    const cachedRoute = lastVerifiedRoute?.key === routeKey && Date.now() - lastVerifiedRoute.at < 300000;
+    const routed = cachedRoute
+      ? lastVerifiedRoute.route
+      : await window.PETRANS_LOCATIONS.routeBetween(appState.pickupLoc, appState.dropoffLoc);
     if (version !== routeVersion || !appState.pickupLoc || !appState.dropoffLoc) return;
     routing = false;
     appState.routeApprox = Boolean(routed?.approx);
     if (routed && !routed.approx) {
+      if (!cachedRoute) lastVerifiedRoute = { key: routeKey, at: Date.now(), route: routed };
       appState.distanceKm = routed.distanceKm;
       appState.durationText = routed.durationText;
       appState.routeGeom = routed.geometry;
