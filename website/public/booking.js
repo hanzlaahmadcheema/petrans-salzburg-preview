@@ -2033,7 +2033,7 @@ async function handleStripeReturnParams() {
   const data = await checkHostedCheckout(ref,sessionId).catch(() => null);
   if (data?.status === 'paid' && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
     history.replaceState(history.state,'',location.pathname + location.hash);
-    clearStripeBookingSession(reference);
+    clearStripeBookingSession(ref);
     renderConfirmationView(data.booking);
     unlock();
     return goToStep(4,false);

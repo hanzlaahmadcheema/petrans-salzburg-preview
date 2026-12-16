@@ -660,3 +660,27 @@ test('booking HTML never shows a fare before the calculator initializes', () => 
     for (const amount of amounts) assert.equal(amount[1],'—',language + ' initial fare must be unavailable');
   }
 });
+
+test('paid hosted checkout return clears the matching session and renders confirmation', async () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../public/booking.js'), 'utf8');
+  const start = source.indexOf('async function handleStripeReturnParams()');
+  const end = source.indexOf('\nfunction resetBookingEngine()',start);
+  const calls = [];
+  const buttons = [{disabled:false},{disabled:false}];
+  const notice = {setAttribute:()=>{},scrollIntoView:()=>{},remove:()=>calls.push('notice removed')};
+  const context = vm.createContext({URLSearchParams,checkingPayment:false,
+    window:{location:{search:'?stripe_return=1&ref=PET-202612-TEST&session_id=cs_test_fixture'}},
+    location:{pathname:'/booking.html',hash:'#step-1'},history:{state:{stage:1},replaceState:()=>{}},
+    sessionStorage:{getItem:()=>null},localText:en=>en,
+    document:{getElementById:id=>id==='step-pane-1'?{prepend:()=>{}}:buttons[id==='btn-step-next'?0:1],createElement:()=>notice},
+    checkHostedCheckout:async(ref,session)=>{assert.equal(ref,'PET-202612-TEST');assert.equal(session,'cs_test_fixture');return {status:'paid',booking:{paymentStatus:'PAID_TEST_MODE'}};},
+    clearStripeBookingSession:ref=>calls.push(ref),renderConfirmationView:booking=>calls.push(booking.paymentStatus),
+    goToStep:async step=>calls.push(step)
+  });
+  // Isolate the handler; the following global event registration is unrelated.
+  vm.runInContext(source.slice(start,end),context);
+  await vm.runInContext('handleStripeReturnParams()',context);
+  assert.deepEqual(calls,['PET-202612-TEST','PAID_TEST_MODE','notice removed',4]);
+  assert.ok(buttons.every(button=>!button.disabled));
+});
