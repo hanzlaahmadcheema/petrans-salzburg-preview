@@ -1,0 +1,60 @@
+{
+  "environment": "QA branch Preview",
+  "viewport": [
+    1676,
+    1029
+  ],
+  "returnWithoutStops": {
+    "network": [
+      {
+        "duration": 8003.70000000298,
+        "status": 0,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      },
+      {
+        "duration": 2755.5,
+        "status": 200,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      }
+    ],
+    "text": "PETRANS\nSALZBURG DRIVER\nSSL 256-Bit Encrypted Reservation\nEN\nDE\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1. Your Trip\n2\n2. Choose Vehicle\n3\n3. Details & Review\n\nMercedes-Benz E-Class fits up to 3 passengers, 2 large bags and 2 cabin bags. Choose another vehicle or reduce the selected quantity.\n\n2. Choose Your Vehicle\nStep 2 of 3\nLUXURY VAN\nMercedes-Benz V-Class\n\nVIP flagship luxury van with nappa leather seating.\n\nMax 6 Passengers • 6 Large Suitcases\nFree Cancellation\nFlight Tracking\nChild Seats Free\n€2.80 / km\n€81.23\nPREMIUM VAN\nBEST VALUE\nMercedes-Benz Vito (or similar van)\n\n4MATIC all-wheel drive van for alpine ski transport and large groups.\n\nMax 8 Passengers • 4MATIC All-Wheel\nFree Cancellation\nFlight Tracking\nChild Seats Free\n€2.60 / km\n€81.23\nPREMIUM CAR\nMercedes-Benz E-Class\n\nExecutive sedan for solo travelers, couples & corporate guests.\n\nMax 3 Passengers • 2 Large + 2 Cabin\nFree Cancellation\nFlight Tracking\nChild Seats Free\n€2.50 / km\n€81.23\nSTANDARD VAN\nRenault (or similar van)\n\nSpacious 8-passenger standard van ideal for families, luggage & ski gear.\n\nMax 8 Passengers • 8 Large Suitcases\nFree Cancellation\nFlight Tracking\nChild Seats Free\n€2.50 / km\n€81.23\nGROUP MINIBUS\nSprinter (or similar)\n\nSpacious 12-passenger group minibus ideal for larger groups, ski teams & tour delegations.\n\nMax 12 Passengers • 12 Large Suitcases\nFree Cancellation\nFlight Tracking\nChild Seats Free\n€3.50 / km\n€81.23\nBack\nContinue\nYour Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€8.77\nEstimated Total\nSubject to owner confirmation\n€81.23\nFree cancellation up to 24 hours before pickup\nHome\n•\nDay Tours\n•\nMunich Airport Transfer\n•\nVienna Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.\n\nMercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG.\nAI Concierge",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html#step-2",
+    "viewport": [
+      1676,
+      1029
+    ]
+  },
+  "stopCases": [
+    {
+      "stops": 1,
+      "expectedCash": 99.28,
+      "observation": {
+        "stops": "1",
+        "summary": [
+          "Your Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (1)\n€20.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€10.72\nEstimated Total\nSubject to owner confirmation\n€99.28\nFree cancellation up to 24 hours before pickup"
+        ],
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html#step-1"
+      }
+    },
+    {
+      "expectedCash": 117.33,
+      "observation": {
+        "stops": "2",
+        "summary": [
+          "Your Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (2)\n€40.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€12.67\nEstimated Total\nSubject to owner confirmation\n€117.33\nFree cancellation up to 24 hours before pickup"
+        ]
+      }
+    },
+    {
+      "expectedCash": 135.38,
+      "observation": {
+        "stops": "3",
+        "summary": [
+          "Your Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (3)\n€60.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€14.62\nEstimated Total\nSubject to owner confirmation\n€135.38\nFree cancellation up to 24 hours before pickup"
+        ]
+      }
+    }
+  ],
+  "submission": false,
+  "limits": "Cash summary checks only; step-3 and charged amount unverified for these combinations."
+}
