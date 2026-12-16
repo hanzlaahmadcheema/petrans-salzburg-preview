@@ -239,7 +239,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('.service-opt-btn[data-val="' + appState.serviceType + '"]')?.click();
   document.querySelector('input[name="payment-method"][value="' + appState.paymentMethod + '"]')?.click();
   syncTourDuration();
-  history.replaceState({ stage: 1 }, '', location.href);
+  history.replaceState({ stage: 1 }, '', location.pathname + location.search + '#step-1');
   setupFloatingBarAndDrawer();
   updateAllSummaries();
   handleStripeReturnParams();
