@@ -3,10 +3,26 @@
   "builds": [
     {
       "src": "server.js",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "excludeFiles": "public/{images,card,logo,fonts}/**"
+      }
+    },
+    {
+      "src": "public/{images,card,logo,fonts}/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/(images|card|logo|fonts)/(.*)",
+      "dest": "/public/$1/$2",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      }
+    },
     {
       "src": "/(.*)",
       "dest": "server.js"

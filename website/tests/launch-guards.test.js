@@ -443,6 +443,10 @@ test('booking and payment guards with signed local fixtures', async t => {
       payment_intent:params.charge.slice(3),currency:'eur',amount:checkoutRefundedCents,status:'succeeded'}]})},
     checkout:{sessions:{
       create:async params => {
+        // Endive rejects the retired Checkout creation parameter. Do not let
+        // this provider fixture accept requests the deployed Stripe API rejects.
+        assert.equal(Object.hasOwn(params,'payment_method_types'),false);
+        assert.deepEqual(params.allowed_payment_method_types,['card']);
         checkoutCreateCount++;
         lastCheckoutParams=params;
         const id='cs_test_fixture_' + checkoutCreateCount;

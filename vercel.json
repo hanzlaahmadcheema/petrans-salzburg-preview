@@ -1,12 +1,29 @@
 {
   "version": 2,
+  "ignoreCommand": "if [ -z \"$VERCEL_GIT_PREVIOUS_SHA\" ] || [ -z \"$VERCEL_GIT_COMMIT_SHA\" ] || [ \"$VERCEL_GIT_PREVIOUS_SHA\" = \"$VERCEL_GIT_COMMIT_SHA\" ]; then exit 1; fi; git diff --quiet \"$VERCEL_GIT_PREVIOUS_SHA\" \"$VERCEL_GIT_COMMIT_SHA\" -- website vercel.json",
   "builds": [
     {
       "src": "website/server.js",
-      "use": "@vercel/node"
+      "use": "@vercel/node",
+      "config": {
+        "excludeFiles": "website/public/{images,card,logo,fonts}/**"
+      }
+    },
+    {
+      "src": "website/public/{images,card,logo,fonts}/**",
+      "use": "@vercel/static"
     }
   ],
   "routes": [
+    {
+      "src": "/(images|card|logo|fonts)/(.*)",
+      "dest": "/website/public/$1/$2",
+      "headers": {
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "SAMEORIGIN",
+        "Referrer-Policy": "strict-origin-when-cross-origin"
+      }
+    },
     {
       "src": "/(.*)",
       "dest": "website/server.js"

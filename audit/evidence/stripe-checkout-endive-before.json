@@ -1,0 +1,60 @@
+{
+  "environment": "isolated Preview",
+  "commit": "81c08e8873cf539688c187be4a0dfd0b6c54a606",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "error": "Stripe checkout could not be opened. Cash to Driver (−5%) is selected; review the updated price, or retry card payment.",
+  "events": [
+    {
+      "booking": {
+        "paymentStatus": "PENDING_ONLINE_PAYMENT",
+        "reference": "PET-202612-020",
+        "status": "PENDING_OWNER_CONFIRMATION",
+        "total": 210
+      },
+      "http": 201,
+      "path": "/api/bookings",
+      "success": true,
+      "time": "2026-12-16T11:50:46.890Z"
+    },
+    {
+      "error": "Secure card checkout is temporarily unavailable. Choose Cash to Driver or try again shortly.",
+      "http": 503,
+      "path": "/api/stripe/create-checkout-session",
+      "success": false,
+      "time": "2026-12-16T11:50:47.883Z"
+    }
+  ],
+  "failed": [
+    {
+      "duration": 1204,
+      "path": "/api/stripe/config",
+      "status": 200
+    },
+    {
+      "duration": 1699,
+      "path": "/api/bookings",
+      "status": 201
+    },
+    {
+      "duration": 992,
+      "path": "/api/stripe/create-checkout-session",
+      "status": 503
+    }
+  ],
+  "consoleErrors": [],
+  "provider": {
+    "requestId": "req_kzcg47tdSuSWUC",
+    "status": 400,
+    "version": "2026-11-18.endive",
+    "errorType": "invalid_request_error",
+    "param": "payment_method_types",
+    "reason": "Checkout creation no longer accepts payment_method_types; allowed_payment_method_types is required.",
+    "expectedCents": 21000,
+    "currency": "eur"
+  },
+  "paymentIntentId": null,
+  "paid": false
+}

@@ -139,3 +139,12 @@ The QA pooler required the Supabase root CA for hostname verification. Download 
 ## Static assets build
 
 From website/, run npm ci then npm run build:css after changing utility classes in HTML/JS or the centralized theme. Commit public/tailwind.css with the source change; the legacy Vercel function build serves this committed artifact. The static-assets test compares a clean temporary build byte-for-byte. Fonts are served locally under public/fonts with included licenses and SOURCES.json; do not replace them without reviewing license/provenance. The production browser must request /tailwind.css and local fonts successfully and make no cdn.tailwindcss.com or Google Fonts requests. Verify representative EN/DE/mobile layouts after deployment; a successful build alone is not UI acceptance.
+
+
+## Function storage control
+
+The root and website-root configurations emit `public/images`, `public/card`, `public/logo` and `public/fonts` as CDN assets, excluding the same directories from the Node function. URLs remain unchanged. HTML, API routes and `public/vienna-time.js` remain in Express. Before approving a release, compare Deployment → Resources function size with the 69.1 MB baseline and browse representative images, font loads, card PDF, EN/DE booking and API responses. Roll back the QA configuration if any asset is missing.
+
+The root ignored-build command compares VERCEL_GIT_PREVIOUS_SHA (previous successful project/branch deployment) with the pushed commit. It skips documentation-only changes; missing/unknown history, code changes, and same-SHA manual environment redeploys build. Do not replace this with HEAD^: a code-plus-documentation multi-commit push would be incorrectly skipped.
+
+Review retention for this project only after preserving current production, current branch alias, a verified rollback and evidence-dependent deployments. Obtain explicit owner approval for deletion/retention changes; never apply team-wide cleanup to unrelated projects. Function storage counts retained bundles even without traffic. Vercel's metric is accrued GB-month using daily maxima, so deleting historical bundles does not erase already accrued usage or guarantee an immediate meter drop. See [deployment storage](https://vercel.com/docs/deployment-storage). No deployment deletion or paid plan change has been performed.

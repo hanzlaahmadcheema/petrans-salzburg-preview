@@ -48,3 +48,44 @@ test('self-hosted fonts retain their source checksums and redistribution license
   assert.ok(!/https?:/.test(fs.readFileSync(path.join(dir,'fonts.css'),'utf8')));
   assert.ok(!/@import[^;]*https?:/.test(fs.readFileSync(path.join(publicDir,'style.css'),'utf8')));
 });
+
+test('large public assets use CDN outputs while HTML and APIs retain Express routing',()=>{
+  for(const [dir,prefix] of [[path.join(root,'..'),'website/'],[root,'']]){
+    const config=JSON.parse(fs.readFileSync(path.join(dir,'vercel.json'),'utf8'));
+    const node=config.builds.find(build=>build.use==='@vercel/node');
+    const assets=config.builds.find(build=>build.use==='@vercel/static');
+    assert.equal(node.src,prefix+'server.js');
+    assert.equal(node.config.excludeFiles,prefix+'public/{images,card,logo,fonts}/**');
+    assert.equal(assets.src,node.config.excludeFiles);
+    const [cdn,fallback]=config.routes;
+    for(const file of ['images/salzburg-hero.jpg','card/petrans_card_design2_complete.pdf','logo/brand.svg','fonts/cinzel.woff2']){
+      const route=new RegExp('^'+cdn.src+'$');assert.ok(route.test('/'+file));
+      assert.equal(('/'+file).replace(route,cdn.dest),'/'+prefix+'public/'+file);
+    }
+    for(const url of ['/','/de/booking.html','/api/bookings','/api/stripe/webhook','/vienna-time.js']){
+      assert.ok(!new RegExp('^'+cdn.src+'$').test(url));
+      assert.equal(fallback.dest,node.src);
+    }
+    assert.equal(cdn.headers['X-Content-Type-Options'],'nosniff');
+  }
+});
+
+test('ignored build step skips docs only, preserves multi-commit code changes and environment redeploys',()=>{
+  const {spawnSync}=require('node:child_process');
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrans-build-ignore-'));
+  const git=(...args)=>execFileSync('git',args,{cwd:dir,encoding:'utf8',stdio:['ignore','pipe','pipe']}).trim();
+  git('init','--quiet');git('config','user.name','QA Fixture');git('config','user.email','test@example.com');
+  fs.mkdirSync(path.join(dir,'website'));fs.writeFileSync(path.join(dir,'website/server.js'),'initial');
+  const commit=()=>{git('add','.');git('commit','--quiet','-m','fixture');return git('rev-parse','HEAD');};
+  const initial=commit();fs.writeFileSync(path.join(dir,'notes.md'),'docs');const docs=commit();
+  const command=JSON.parse(fs.readFileSync(path.join(root,'..','vercel.json'),'utf8')).ignoreCommand;
+  const ignored=(previous,current)=>spawnSync('/bin/sh',['-c',command],{cwd:dir,
+    env:{...process.env,VERCEL_GIT_PREVIOUS_SHA:previous,VERCEL_GIT_COMMIT_SHA:current}}).status;
+  assert.equal(ignored(initial,docs),0);
+  fs.writeFileSync(path.join(dir,'website/server.js'),'changed');commit();
+  fs.writeFileSync(path.join(dir,'notes.md'),'later docs');const codeAndDocs=commit();
+  assert.equal(ignored(docs,codeAndDocs),1);
+  assert.equal(ignored(codeAndDocs,codeAndDocs),1);
+  assert.equal(ignored('',codeAndDocs),1);
+  assert.notEqual(ignored('missing-previous-sha',codeAndDocs),0);
+});

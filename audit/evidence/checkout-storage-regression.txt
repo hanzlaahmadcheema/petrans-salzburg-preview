@@ -1,0 +1,13 @@
+2026-12-16 isolated regression verification
+Command: node --test website/tests/launch-guards.test.js website/tests/static-assets.test.js
+Result: 20 tests passed; 0 failed; 0 skipped. Exit 0.
+The initial sandboxed invocation failed at test-file level; the rerun with
+localhost/child-process permissions passed. These tests make no provider calls.
+
+Coverage added: Checkout creation rejects the retired payment_method_types
+parameter and requires card-only allowed_payment_method_types; static assets
+map to CDN outputs in both deployment roots while HTML/API/shared Vienna code
+remain with Express; documentation-only build skip compares the last successful
+branch SHA and does not skip code-plus-docs pushes or same-SHA env redeploys.
+
+This is fixture/config evidence, not successful deployed payment evidence.

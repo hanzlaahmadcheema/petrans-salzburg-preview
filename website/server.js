@@ -619,7 +619,7 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     const trip = checkoutTripSummary(current).slice(0, 450);
     const successPath = lang === 'de' ? '/de/booking.html' : '/booking.html';
     const session = await stripe.checkout.sessions.create({
-      mode:'payment', payment_method_types:['card'], currency:'eur',
+      mode:'payment', allowed_payment_method_types:['card'], currency:'eur',
       client_reference_id:current.reference,
       customer_email:current.customer.email,
       locale:lang === 'de' ? 'de' : 'en',
@@ -646,7 +646,13 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     }
     res.json({success:true,sessionId:session.id,url:session.url,mode:getStripeMode(),amountEur:quote.grossTotal});
   } catch (err) {
-    console.error('[Stripe] Could not create hosted Checkout session.');
+    // Provider request IDs let the owner find the failure in Stripe without
+    // exposing card/customer data, credentials or raw provider messages.
+    console.error('[Stripe] Could not create hosted Checkout session.', {
+      requestId: /^req_[a-zA-Z0-9]+$/.test(err?.requestId || '') ? err.requestId : undefined,
+      code: /^[a-z_]{1,80}$/.test(err?.code || '') ? err.code : undefined,
+      param: /^[a-z_\.\[\]0-9]{1,80}$/.test(err?.param || '') ? err.param : undefined
+    });
     res.status(503).json({success:false,error:'Secure card checkout is temporarily unavailable. Choose Cash to Driver or try again shortly.'});
   }
 });
