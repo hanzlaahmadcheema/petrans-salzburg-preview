@@ -1,5 +1,5 @@
 const express = require('express');
-const { randomUUID } = require('node:crypto');
+const { randomUUID, createHash } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('path');
 const fs = require('fs');
@@ -614,25 +614,29 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     }
 
     const attempt = Number(current.stripeCheckoutAttempts || 0) + 1;
-    const lang = req.body?.language === 'de' ? 'de' : 'en';
+    const lang = current.customer.preferredLanguage === 'de' ? 'de' : 'en';
     const isTour = current.serviceType === 'TOUR';
     const trip = checkoutTripSummary(current).slice(0, 450);
     const successPath = lang === 'de' ? '/de/booking.html' : '/booking.html';
+    const origin = `${req.protocol}://${req.get('host')}`;
+    const originKey = createHash('sha256').update(origin).digest('hex').slice(0,16);
     const session = await stripe.checkout.sessions.create({
       mode:'payment', allowed_payment_method_types:['card'], currency:'eur',
       client_reference_id:current.reference,
       customer_email:current.customer.email,
       locale:lang === 'de' ? 'de' : 'en',
-      expires_at:Math.floor(Date.now()/1000) + 45*60,
       line_items:[{quantity:1,price_data:{currency:'eur',unit_amount:amount,
         product_data:{name:isTour ? 'PETRANS private tour' : 'PETRANS private transfer',description:trip}}}],
       metadata:{bookingReference:current.reference,customerName:current.customer.fullName.slice(0,500),
         customerPhone:current.customer.phoneNumber.slice(0,500),tripSummary:trip},
       payment_intent_data:{metadata:{bookingReference:current.reference,customerName:current.customer.fullName.slice(0,500),
         customerPhone:current.customer.phoneNumber.slice(0,500),tripSummary:trip}},
-      success_url:`${req.protocol}://${req.get('host')}${successPath}?stripe_return=1&ref=${encodeURIComponent(current.reference)}&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url:`${req.protocol}://${req.get('host')}${successPath}?stripe_cancel=1&ref=${encodeURIComponent(current.reference)}`
-    }, {idempotencyKey:`petrans-checkout-${current.id}-${attempt}`});
+      success_url:`${origin}${successPath}?stripe_return=1&ref=${encodeURIComponent(current.reference)}&session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url:`${origin}${successPath}?stripe_cancel=1&ref=${encodeURIComponent(current.reference)}`
+    // All parameters stay identical across retries, including after an ambiguous
+    // provider timeout. Stripe supplies its default expiry; a moving expires_at
+    // or request-language change would invalidate the same idempotency key.
+    }, {idempotencyKey:`petrans-checkout-v2-${current.id}-${attempt}-${originKey}`});
     if (session.mode !== 'payment' || session.currency !== 'eur' || session.amount_total !== amount ||
         session.client_reference_id !== current.reference || session.metadata?.bookingReference !== current.reference ||
         session.livemode !== (getStripeMode() === 'live') || !session.url || session.status !== 'open') return res.sendStatus(409);

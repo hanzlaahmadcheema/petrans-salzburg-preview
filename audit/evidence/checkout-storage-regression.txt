@@ -11,3 +11,8 @@ remain with Express; documentation-only build skip compares the last successful
 branch SHA and does not skip code-plus-docs pushes or same-SHA env redeploys.
 
 This is fixture/config evidence, not successful deployed payment evidence.
+
+Follow-up after deployed retry failure:
+node --test website/tests/launch-guards.test.js
+15 passed; 0 failed; 0 skipped; exit 0.
+Includes provider-created-but-response-timeout replay with identical parameters.

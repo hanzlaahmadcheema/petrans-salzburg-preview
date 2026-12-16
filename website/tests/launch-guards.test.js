@@ -438,15 +438,20 @@ test('booking and payment guards with signed local fixtures', async t => {
   let checkoutCreateCount = 0;
   let lastCheckoutParams;
   let checkoutRefundedCents=0;
+  const checkoutRequests = new Map();
+  let checkoutTimeoutAfterCreate=false;
   stripeModule.exports = () => ({
     refunds:{list:async params=>({has_more:false,data:[{id:'re_'+params.charge,charge:params.charge,
       payment_intent:params.charge.slice(3),currency:'eur',amount:checkoutRefundedCents,status:'succeeded'}]})},
     checkout:{sessions:{
-      create:async params => {
+      create:async (params,options) => {
         // Endive rejects the retired Checkout creation parameter. Do not let
         // this provider fixture accept requests the deployed Stripe API rejects.
         assert.equal(Object.hasOwn(params,'payment_method_types'),false);
         assert.deepEqual(params.allowed_payment_method_types,['card']);
+        assert.equal(Object.hasOwn(params,'expires_at'),false);
+        const previous=checkoutRequests.get(options.idempotencyKey);
+        if(previous){assert.deepEqual(params,previous.params);return previous.session;}
         checkoutCreateCount++;
         lastCheckoutParams=params;
         const id='cs_test_fixture_' + checkoutCreateCount;
@@ -455,6 +460,8 @@ test('booking and payment guards with signed local fixtures', async t => {
           client_reference_id:params.client_reference_id,metadata:params.metadata,
           url:'https://checkout.stripe.com/c/pay/' + id,payment_intent:'pi_checkout_fixture_' + checkoutCreateCount};
         sessions.set(id,session);
+        checkoutRequests.set(options.idempotencyKey,{params,session});
+        if(checkoutTimeoutAfterCreate){checkoutTimeoutAfterCreate=false;throw Error('Synthetic provider response timeout');}
         return session;
       },
       retrieve:async id=>sessions.get(id),
@@ -551,6 +558,19 @@ test('booking and payment guards with signed local fixtures', async t => {
     const refundedStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
       '&session_id='+encodeURIComponent(retryCheckoutResult.sessionId),{headers:checkoutHeaders});
     assert.equal((await refundedStatus.json()).status,'refunded');
+    const timeoutCard=(await (await post('/api/bookings',{
+      ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+    })).json()).booking;
+    const timeoutHeaders={'X-Booking-Token':timeoutCard.id};
+    const beforeTimeoutCount=checkoutCreateCount;
+    checkoutTimeoutAfterCreate=true;
+    assert.equal((await post(checkoutRoute,{bookingReference:timeoutCard.reference,expectedCents:21000,language:'de'},timeoutHeaders)).status,503);
+    assert.equal((await records.find(timeoutCard.reference)).paymentStatus,'PENDING_ONLINE_PAYMENT');
+    const retryAfterTimeout=await post(checkoutRoute,{bookingReference:timeoutCard.reference,expectedCents:21000,language:'en'},timeoutHeaders);
+    assert.equal(retryAfterTimeout.status,200);
+    assert.equal(checkoutCreateCount,beforeTimeoutCount+1);
+    assert.equal(lastCheckoutParams.locale,'en'); // Stored booking language, not mutable request input.
+    assert.equal((await records.find(timeoutCard.reference)).stripeCheckoutSessionId,(await retryAfterTimeout.json()).sessionId);
   } finally {
     stripeModule.exports=realStripeExport;
   }
