@@ -1,0 +1,26 @@
+{
+  "environment": "isolated QA Preview",
+  "revision": "b0ff3f535cf6e63e0eb8055ea730073c6661af91",
+  "deployment": "dpl_3WkFKZ4PK5Sr5iGKJouwEerF6pkG",
+  "viewport": {"width": 390, "height": 844},
+  "reference": "PET-202612-023",
+  "session": "cs_test_a0qo34tmQJZcoCudAejPciaY3y1Vmw1Ey3Pcq2BPcJainpf7EAdVNH7nCs",
+  "providerIntent": "pi_3UnHUlRxJA6ZJT1I0Ke3by5f",
+  "actions": ["Reloaded PETRANS to load deployed recovery handler", "Advanced restored draft and retried card checkout", "Verified the same existing sandbox session reopened", "Entered test 3155 and observed the 3DS challenge", "Used Browser Back during challenge and accepted beforeunload"],
+  "afterBack": {
+    "stage": 3,
+    "total": 210,
+    "buttonDisabled": false,
+    "buttonLabel": "Pay Online (Stripe)",
+    "submitting": false,
+    "redirectingToStripe": false,
+    "checkingPayment": false,
+    "message": "Payment was not completed. Retry secure Stripe Checkout or switch to Cash to Driver (−5%).",
+    "statusRequestHttp": 200,
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION"
+  },
+  "consoleErrorsAndWarnings": 0,
+  "newCharge": false,
+  "limits": ["This retest covers pending-session cached Back recovery in EN mobile", "Paid-session cached Back and DE/desktop interruption variants remain to verify", "Explicit challenge FAIL remains untested"]
+}

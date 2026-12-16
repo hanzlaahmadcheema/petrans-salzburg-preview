@@ -764,3 +764,10 @@ Targeted fix listens for persisted pageshow after Stripe redirection, clears sta
 [Challenge before abandon](evidence/stripe-3ds-before-abandon-mobile-147.jpg) · [authentication error/retry](evidence/stripe-3ds-abandoned-retry-mobile-147.jpg) · [challenge before refresh](evidence/stripe-3ds-before-refresh-mobile-147.jpg) · [blank form after refresh](evidence/stripe-3ds-after-refresh-mobile-147.jpg) · [sanitized observations](evidence/stripe-3ds-interruption-before-147.json).
 
 Vercel documentation-only commit 73ad7b1 deployment `dpl_HV5Xp1QX6JVKCAbAptMzDeSCHUnz` is CANCELED. Its build logs explicitly say Ignored Build Step returned exit code 0. The last successful deployment remains 14749b9; no extra function bundle was built for the evidence-only push.
+
+
+### Cached-Back correction verified — b0ff3f5
+
+READY deployment `dpl_3WkFKZ4PK5Sr5iGKJouwEerF6pkG`. Loaded the new code in the same legitimate PET-023 tab, restored its 23 December City Tour draft, retried checkout and verified the same existing cs_test session. Entered 3155, saw the challenge, then used Browser Back and accepted beforeunload. The cached PETRANS page now made session-status **200**, kept €210, reset submitting/redirecting/checking flags, enabled Pay Online and showed Payment was not completed / retry or cash. Fresh tab console remains zero warnings/errors. A further legitimate status GET confirms the same reference/session, PENDING_ONLINE_PAYMENT, PENDING_OWNER_CONFIRMATION and €210; no new payment or booking reference. [After screenshot](evidence/stripe-back-recovered-mobile-b0f.jpg) · [sanitized observations](evidence/stripe-back-recovered-b0f.json). The combined fixture command passed 31 tests as recorded above; no source edit followed that check.
+
+This closes the reproduced EN-mobile pending-session bfcache blocker. It does not certify paid-return bfcache, explicit challenge FAIL or the full DE/desktop interruption protocol. Cash receipt refresh also remains separate from the Stripe receipt restoration fix.
