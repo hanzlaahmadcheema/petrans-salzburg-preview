@@ -1,0 +1,22 @@
+{
+  "deployment": "dpl_6AMD3UiBFT4w5SJu46SeUr8d24LK",
+  "commit": "fec276f",
+  "observation": {
+    "alerts": [
+      "Bitte geben Sie für die Salzburg Stadttour eine ganze Stundenzahl von 3 bis 24 ein."
+    ],
+    "errors": [],
+    "hours": "2",
+    "ready": "complete",
+    "requests": [
+      {
+        "duration": 51285.5,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.js"
+      }
+    ],
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=duration-fec276f#step-1"
+  },
+  "submission": false,
+  "limits": "German desktop-size only; error hooks attached during document loading, before action. No claim about earlier console messages."
+}
