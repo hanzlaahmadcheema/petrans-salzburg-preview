@@ -1,0 +1,28 @@
+{
+  "environment": "QA branch Preview; requests issued within BrowserOS page",
+  "observation": {
+    "expectedBaseCents": 21000,
+    "expectedCashCents": 19950,
+    "results": [
+      {
+        "body": "{\"success\":false,\"error\":\"Check your booking details.\"}",
+        "ms": 1080,
+        "name": "amount-tamper",
+        "status": 422
+      },
+      {
+        "body": "{\"success\":false,\"error\":\"Check your booking details.\"}",
+        "ms": 1177,
+        "name": "capacity-tamper",
+        "status": 422
+      },
+      {
+        "body": "{\"success\":false,\"error\":\"Check your booking details.\"}",
+        "ms": 824,
+        "name": "duration-tamper",
+        "status": 422
+      }
+    ]
+  },
+  "limits": "API rejection only. No PaymentIntent created or inspected. No record-count readback was obtained in this pass; rejection before insertion is code evidence. No valid submission."
+}

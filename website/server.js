@@ -337,7 +337,7 @@ app.post('/api/bookings', async (req, res) => {
     const schedule = await validateRequest(data);
     const { newBooking, notificationRecord } = await createBookingRecord(data, schedule);
     const isDe = (newBooking.customer?.preferredLanguage === 'de');
-    const isAirportPickup = Boolean(data.pickupAddress?.toLowerCase().includes('airport') || data.pickupAddress?.toLowerCase().includes('flughafen') || data.flightNumber);
+    const isAirportPickup = validateRequest.isAirportPickup(data.pickupAddress);
 
     const { notification, requestId, ...publicBooking } = newBooking;
     res.status(201).json({

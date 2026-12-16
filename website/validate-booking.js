@@ -6,6 +6,10 @@ function requireValid(condition, message = 'Check your booking details.') {
   if (!condition) throw Object.assign(Error(message), { statusCode:422 });
 }
 
+function isAirportPickup(address) {
+  return /\b(airport|flughafen|szg|muc)\b/i.test(address || '');
+}
+
 async function validateRequest(data) {
   requireValid(data && ['ONE_WAY','RETURN','TOUR'].includes(data.serviceType));
   requireValid(['STRIPE_ONLINE','PAY_TO_DRIVER_CASH'].includes(data.paymentMethod));
@@ -36,7 +40,7 @@ async function validateRequest(data) {
   if (data.serviceType === 'RETURN') requireValid(returnAtUtc && returnAtUtc > pickupAtUtc);
   requireValid(text(data.pickupAddress,300) && text(data.dropoffAddress,300));
   requireValid(text(data.flightNumber,16,0));
-  if (/\b(airport|flughafen|szg|muc)\b/i.test(data.pickupAddress)) requireValid(data.flightNumber.trim().length >= 2);
+  if (isAirportPickup(data.pickupAddress)) requireValid(data.flightNumber.trim().length >= 2);
   const validLocation = loc => Number.isFinite(loc?.lat) && Math.abs(loc.lat) <= 90 &&
     Number.isFinite(loc?.lng) && Math.abs(loc.lng) <= 180;
   requireValid(validLocation(data.pickupLoc));
@@ -66,6 +70,7 @@ async function validateRequest(data) {
   return {pickupAtUtc, returnAtUtc};
 }
 module.exports = validateRequest;
+module.exports.isAirportPickup = isAirportPickup;
 
 // Quotes may omit customer and trip details, but never infer a distance or destination.
 module.exports.previewQuote = function previewQuote(input) {

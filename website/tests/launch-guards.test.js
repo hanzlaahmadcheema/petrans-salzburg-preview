@@ -730,3 +730,15 @@ test('booking startup offers a contact fallback and unlocks navigation only afte
   // Payment-return processing must be able to lock controls again after startup.
   assert.ok(source.indexOf('  finishBookingInitialization();') < source.indexOf('  handleStripeReturnParams();'));
 });
+
+test('meeting and waiting policies classify pickup address rather than a stale flight number', () => {
+  const {isAirportPickup} = require('../validate-booking');
+  for (const address of ['Salzburg Airport W. A. Mozart (SZG)','Flughafen Salzburg','SZG','Munich Airport (MUC)']) {
+    assert.equal(isAirportPickup(address),true,address);
+  }
+  for (const address of ['Salzburg City Center / Old Town','Hotel Sacher Salzburg','Salzburg Hbf','Airportstraße 12 Salzburg']) {
+    assert.equal(isAirportPickup(address),false,address);
+  }
+  // A leftover flight field must never drive airport meeting instructions for a hotel.
+  assert.equal(isAirportPickup({pickupAddress:'Hotel Sacher Salzburg',flightNumber:'OS915'}.pickupAddress),false);
+});
