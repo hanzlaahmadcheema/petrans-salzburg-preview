@@ -111,6 +111,18 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const records = require('./booking-store');
 const validateRequest = require('./validate-booking');
+const accountAuth = require('./account-auth');
+
+app.get('/api/account/session', async (req, res) => {
+  if (!checkChatRateLimit('account:' + req.ip, 30)) return res.status(429).json({success:false,error:'Please try again shortly.'});
+  try {
+    res.json({success:true, account:await accountAuth.requireAccount(req)});
+  } catch (error) {
+    const status = error.statusCode === 401 ? 401 : 503;
+    res.status(status).json({success:false,error:status === 401
+      ? 'Sign in again to continue.' : 'Account sign-in is temporarily unavailable.'});
+  }
+});
 
 // Persistent customers store (Autofill & Returning Client CRM)
 const CUSTOMERS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'customers.json');
