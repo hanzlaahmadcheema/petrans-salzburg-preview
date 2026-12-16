@@ -877,6 +877,9 @@ function updateStep3CtaLabel() {
 
 // 3-Step Navigation State Machine (+ Step 4 Confirmation)
 async function goToStep(step, pushHistory = true) {
+  // Submitted bookings are receipts. Start a separate booking with the explicit
+  // reset control rather than reopening a paid request as an editable draft.
+  if (appState.currentStep === 4 && step !== 4) return;
   if (checkingPayment) {
     document.getElementById('payment-status-notice')?.scrollIntoView({block:'center'});
     return;
@@ -1039,6 +1042,7 @@ async function goToStep(step, pushHistory = true) {
 
   const displayStep = Math.min(step, 3);
   document.querySelectorAll('.step-indicator').forEach(ind => {
+    ind.disabled = step === 4;
     const s = parseInt(ind.getAttribute('data-step'), 10);
     const bubble = ind.querySelector('.step-bubble');
     const label = ind.querySelector('span');
@@ -1610,7 +1614,8 @@ function updateAllSummaries() {
   const validTour = Object.hasOwn(TOURS_DB, appState.tourKey) && (appState.tourKey !== 'salzburg-city' ||
     (Number.isInteger(appState.tourHours) && appState.tourHours >= 3 && appState.tourHours <= 24));
   const validTransfer = ['ONE_WAY','RETURN'].includes(appState.serviceType) && appState.routeReady;
-  const quote = (appState.serviceType === 'TOUR' ? validTour : validTransfer) ? calculateClientPrice(
+  const quote = appState.currentStep === 4 && appState.confirmedQuote ? appState.confirmedQuote
+    : (appState.serviceType === 'TOUR' ? validTour : validTransfer) ? calculateClientPrice(
     appState.serviceType,
     appState.distanceKm,
     appState.intermediateStops,
@@ -1993,7 +1998,20 @@ async function submitBooking() {
   }
 }
 
+function applyConfirmedBookingToState(booking) {
+  for (const key of ['serviceType','pickupAddress','dropoffAddress','vehicleCategory','tourKey','tourHours',
+    'passengerCount','largeLuggageCount','cabinBagsCount','paymentMethod','flightNumber']) {
+    if (Object.hasOwn(booking,key)) appState[key] = booking[key];
+  }
+  const [date,time=''] = (booking.pickupDateTime || '').split('T');
+  const [returnDate,returnTime=''] = (booking.returnDateTime || '').split('T');
+  Object.assign(appState,{pickupDate:date,pickupTime:time.slice(0,5),returnDate:returnDate || '',
+    returnTime:returnTime.slice(0,5),intermediateStops:booking.intermediateStopsCount || 0,
+    distanceKm:booking.pricing.distanceKm,routeReady:true,confirmedQuote:booking.pricing});
+}
+
 function renderConfirmationView(booking, overrideTotal = null) {
+  applyConfirmedBookingToState(booking);
   try { window.PETRANS_BOOKING_PROOF?.remember(sessionStorage,booking); } catch {}
   const confRef = document.getElementById('conf-ref');
   const confRoute = document.getElementById('conf-route');

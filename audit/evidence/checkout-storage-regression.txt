@@ -21,3 +21,8 @@ Paid receipt refresh correction:
 node --test website/tests/launch-guards.test.js website/tests/account-booking-client.test.js website/tests/static-assets.test.js
 23 passed; 0 failed; 0 skipped; exit 0.
 Receipt refresh resolves via server using existing tab-only expiring private proof.
+
+Desktop receipt sidebar mismatch correction and final navigation guard:
+node --test website/tests/launch-guards.test.js website/tests/account-booking-client.test.js website/tests/static-assets.test.js
+25 passed; 0 failed; 0 skipped; exit 0.
+Stored server fare/route/date replace stale default receipt sidebar state.

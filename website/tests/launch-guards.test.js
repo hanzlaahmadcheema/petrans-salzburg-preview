@@ -819,6 +819,42 @@ test('receipt status uses private tab proof and still requires a successful serv
   assert.equal(requests,2);
 });
 
+test('confirmed receipt summaries use the server booking and stored fare instead of the default draft',()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const stateSnippet=source.slice(source.indexOf('function applyConfirmedBookingToState('),source.indexOf('function renderConfirmationView('));
+  const summarySnippet=source.slice(source.indexOf('function updateAllSummaries('),source.indexOf('function updateStep5Summary('));
+  const elements=new Map();
+  const element=id=>{if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',setAttribute:()=>{},classList:{add:()=>{},remove:()=>{}}});return elements.get(id);};
+  const context=vm.createContext({appState:{currentStep:4,serviceType:'ONE_WAY',pickupAddress:'Airport',dropoffAddress:'Hallstatt',
+    pickupDate:'2026-12-16',paymentMethod:'PAY_TO_DRIVER_CASH',flightNumber:'',vehicleCategory:'V_CLASS'},
+    window:{},TOURS_DB:{'salzburg-city':{}},VEHICLE_META:{V_CLASS:{name:'V-Class',subtitle:'Luxury Van'}},routing:false,
+    document:{getElementById:element,querySelectorAll:()=>[]},localText:en=>en,
+    formatFixedDateTime:(date,time)=>date+' '+time,tourLabel:()=> 'City Tour 3h',formatEuro:value=>'€'+value.toFixed(2),
+    buildBreakdownHtml:quote=>String(quote.grossTotal),saveBookingDraft:()=>{},
+    calculateClientPrice:()=>{throw Error('A settled receipt must not be repriced from the calculator');}
+  });
+  vm.runInContext(stateSnippet+summarySnippet,context);
+  vm.runInContext(`applyConfirmedBookingToState({serviceType:'TOUR',pickupAddress:'Old Town',dropoffAddress:'City Tour',
+    tourKey:'salzburg-city',tourHours:3,vehicleCategory:'V_CLASS',paymentMethod:'STRIPE_ONLINE',
+    pickupDateTime:'2026-12-20T10:00:00',passengerCount:4,largeLuggageCount:4,cabinBagsCount:2,
+    pricing:{grossTotal:210,distanceKm:0}}); updateAllSummaries();`,context);
+  for(const id of ['sticky-total-desktop','sticky-total-mobile','sum-gross-total'])assert.equal(element(id).textContent,'€210.00');
+  assert.equal(element('sticky-route').textContent,'Old Town → City Tour 3h');
+  assert.equal(element('sticky-datetime').textContent,'2026-12-20 10:00');
+  assert.equal(element('sticky-service-badge').textContent,'Day Tour');
+});
+
+test('submitted receipt cannot reopen an editable draft through step navigation',async()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const snippet=source.slice(source.indexOf('async function goToStep('),source.indexOf('function validateAndSubmitStep3('));
+  const context=vm.createContext({appState:{currentStep:4},document:{getElementById:()=>{throw Error('Receipt navigation must stop before editing');}}});
+  vm.runInContext(snippet,context);
+  for(const step of [1,2,3])await vm.runInContext(`goToStep(${step})`,context);
+  assert.equal(context.appState.currentStep,4);
+});
+
 test('invalid City Tour hours explain the allowed range in both languages before navigation', async () => {
   const vm = require('node:vm');
   const source = fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
