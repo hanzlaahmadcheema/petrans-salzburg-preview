@@ -2075,7 +2075,12 @@ async function handleStripeReturnParams() {
     return;
   }
 
-  notice.textContent = localText(
+  const refunded=['refunded','partially_refunded'].includes(data?.status);
+  notice.textContent = refunded ? (data.status==='refunded' ? localText(
+    'Stripe reports this payment as refunded. Do not pay again. Contact PETRANS at +43 660 1640064 to review your booking.',
+    'Stripe meldet diese Zahlung als erstattet. Bitte nicht erneut zahlen. Kontaktieren Sie PETRANS unter +43 660 1640064, um Ihre Buchung zu prüfen.') : localText(
+    'Stripe reports a partial refund. Do not pay again. Contact PETRANS at +43 660 1640064 to review the payment and booking.',
+    'Stripe meldet eine Teilerstattung. Bitte nicht erneut zahlen. Kontaktieren Sie PETRANS unter +43 660 1640064, um Zahlung und Buchung zu prüfen.')) : localText(
     'Payment status unconfirmed. Do not pay again. Check the status or call PETRANS at +43 660 1640064.',
     'Zahlungsstatus unklar. Bitte nicht erneut zahlen. Status prüfen oder PETRANS unter +43 660 1640064 anrufen.');
   const recheck = document.createElement('button');

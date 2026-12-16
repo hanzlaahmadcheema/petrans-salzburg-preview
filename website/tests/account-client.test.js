@@ -1,7 +1,14 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {webcrypto,createHash}=require('node:crypto');
-const {oauthRequest,sessionValue,consumeVerifier}=require('../public/account');
+const {oauthRequest,sessionValue,consumeVerifier,paymentLabel}=require('../public/account');
+
+test('account payment labels distinguish refunds from paid and unpaid in both languages',()=>{
+  assert.equal(paymentLabel('REFUNDED_TEST_MODE',en=>en),'Refunded in test mode');
+  assert.equal(paymentLabel('PARTIALLY_REFUNDED',(en,de)=>de),'Teilweise erstattet');
+  assert.equal(paymentLabel('PAID_TEST_MODE',en=>en),'Paid in test mode');
+  assert.equal(paymentLabel('UNPAID',(en,de)=>de),'Nicht bezahlt');
+});
 
 test('Google OAuth uses a tab-bound expiring PKCE verifier and exact account callback',async()=>{
   const values=new Map();const storage={setItem:(k,v)=>values.set(k,v),getItem:k=>values.get(k),removeItem:k=>values.delete(k)};

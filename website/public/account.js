@@ -28,7 +28,14 @@
         now-pending.createdAt>600000 || !/^[A-Za-z0-9_-]{43}$/.test(pending.verifier)) throw Error('Sign in again');
     return pending.verifier;
   }
-  if(typeof module==='object' && module.exports){module.exports={oauthRequest,sessionValue,consumeVerifier};return;}
+  function paymentLabel(status,text){
+    const labels={PAID:['Paid','Bezahlt'],PAID_TEST_MODE:['Paid in test mode','Im Testmodus bezahlt'],
+      REFUNDED:['Refunded','Erstattet'],REFUNDED_TEST_MODE:['Refunded in test mode','Im Testmodus erstattet'],
+      PARTIALLY_REFUNDED:['Partially refunded','Teilweise erstattet'],
+      PARTIALLY_REFUNDED_TEST_MODE:['Partially refunded in test mode','Im Testmodus teilweise erstattet']};
+    return text(...(labels[status] || ['Not paid','Nicht bezahlt']));
+  }
+  if(typeof module==='object' && module.exports){module.exports={oauthRequest,sessionValue,consumeVerifier,paymentLabel};return;}
 
   const de=document.documentElement.lang==='de';
   const text=(en,german)=>de?german:en;
@@ -71,7 +78,7 @@
       [text('Total','Gesamtpreis'),new Intl.NumberFormat(de?'de-AT':'en-IE',{style:'currency',currency:'EUR'}).format(row.totalCents/100)],
       [text('Status','Status'),row.status==='PENDING_OWNER_CONFIRMATION'?text('Pending owner confirmation','Bestätigung durch den Inhaber ausstehend'):
         row.status==='CONFIRMED'?text('Confirmed','Bestätigt'):text('Check with PETRANS','Bitte bei PETRANS nachfragen')],
-      [text('Payment','Zahlung'),row.paymentStatus==='PAID'?text('Paid','Bezahlt'):row.paymentStatus==='PAID_TEST_MODE'?text('Paid in test mode','Im Testmodus bezahlt'):text('Not paid','Nicht bezahlt')]
+      [text('Payment','Zahlung'),paymentLabel(row.paymentStatus,text)]
     ];
     const list=document.createElement('dl');
     for(const [label,value]of fields){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;list.append(dt,dd);}

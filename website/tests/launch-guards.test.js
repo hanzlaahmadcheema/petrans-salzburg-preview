@@ -427,6 +427,7 @@ test('booking and payment guards with signed local fixtures', async t => {
   const sessions = new Map();
   let checkoutCreateCount = 0;
   let lastCheckoutParams;
+  let checkoutRefundedCents=0;
   stripeModule.exports = () => ({
     checkout:{sessions:{
       create:async params => {
@@ -444,7 +445,9 @@ test('booking and payment guards with signed local fixtures', async t => {
       expire:async id=>{const session={...sessions.get(id),status:'expired'};sessions.set(id,session);return session;}
     }},
     paymentIntents:{retrieve:async id=>({id,status:'succeeded',livemode:false,currency:'eur',amount:21000,
-      amount_received:21000,metadata:[...sessions.values()].find(session=>session.payment_intent===id)?.metadata})},
+      amount_received:21000,metadata:[...sessions.values()].find(session=>session.payment_intent===id)?.metadata,
+      latest_charge:{id:'ch_'+id,payment_intent:id,paid:true,captured:true,amount:21000,amount_captured:21000,
+        amount_refunded:checkoutRefundedCents,currency:'eur',livemode:false}})},
     webhooks:stripe.webhooks
   });
   try {
@@ -514,6 +517,22 @@ test('booking and payment guards with signed local fixtures', async t => {
     const paidStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
       '&session_id='+encodeURIComponent(retryCheckoutResult.sessionId),{headers:checkoutHeaders});
     assert.equal((await paidStatus.json()).status,'paid');
+    const refundEvent={id:'evt_checkout_partial_refund',type:'charge.refunded',data:{object:{
+      id:'ch_'+paidSession.payment_intent,payment_intent:paidSession.payment_intent,amount_refunded:1}}};
+    checkoutRefundedCents=1000;
+    assert.equal((await sendCheckout(refundEvent)).status,200);
+    assert.equal((await sendCheckout(refundEvent)).status,200);
+    assert.equal((await records.find(checkoutCard.reference)).paymentStatus,'PARTIALLY_REFUNDED_TEST_MODE');
+    checkoutRefundedCents=21000;
+    assert.equal((await sendCheckout({...refundEvent,id:'evt_checkout_full_refund'})).status,200);
+    assert.equal((await sendCheckout(checkoutEvent)).status,200); // Late success must not restore PAID.
+    const refundedCheckout=await records.find(checkoutCard.reference);
+    assert.equal(refundedCheckout.paymentStatus,'REFUNDED_TEST_MODE');
+    assert.equal(refundedCheckout.status,'PENDING_OWNER_CONFIRMATION');
+    assert.equal(require('../notifications').loadOutbox().length,checkoutOutboxCount+1);
+    const refundedStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
+      '&session_id='+encodeURIComponent(retryCheckoutResult.sessionId),{headers:checkoutHeaders});
+    assert.equal((await refundedStatus.json()).status,'refunded');
   } finally {
     stripeModule.exports=realStripeExport;
   }

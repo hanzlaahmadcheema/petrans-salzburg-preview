@@ -5,6 +5,7 @@ const path = require('path');
 const fs = require('fs');
 const { PETRANS_PRICING, calculatePetransQuote } = require('./pricing-config.js');
 const { dispatchBookingNotifications, loadOutbox, liveModeEnabled } = require('./notifications.js');
+const {recordRefund,isRefunded}=require('./stripe-refunds');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -73,7 +74,10 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
   } catch {
     return res.sendStatus(400);
   }
-  if (event.type === 'payment_intent.succeeded') {
+  if(event.type==='charge.refunded'){
+    if(!await recordRefund({charge:event.data.object,eventId:event.id,stripe,records,
+      live:getStripeMode()==='live',validCheckoutSession}))return res.sendStatus(409);
+  } else if (event.type === 'payment_intent.succeeded') {
     const intent = event.data.object;
     const booking = await records.find(intent.metadata?.bookingReference);
     if (intent.metadata?.bookingReference && (!booking || !await recordPayment(booking, intent))) return res.sendStatus(409);
@@ -415,6 +419,7 @@ async function recordPayment(booking, intent) {
       intent.livemode !== (getStripeMode() === 'live') ||
       intent.amount !== cents || intent.amount_received !== cents) return false;
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
+  if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
     if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
       await dispatchBookingNotifications(booking);
@@ -461,6 +466,7 @@ async function recordCheckoutSessionPayment(booking, session, eventId = null) {
       intent.metadata?.tripSummary !== checkoutTripSummary(booking).slice(0,450)) return false;
 
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
+  if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
     if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
       await dispatchBookingNotifications(booking);
@@ -640,7 +646,9 @@ app.get('/api/stripe/session-status', async (req, res) => {
     if (session.payment_status === 'paid' && !await recordCheckoutSessionPayment(booking,session)) return res.sendStatus(409);
     const latest = await records.find(booking.reference);
     const {notification,requestId,...publicBooking} = latest;
-    res.json({success:true,status:session.payment_status === 'paid' ? 'paid' : session.status,
+    res.json({success:true,status:isRefunded(latest.paymentStatus)
+      ? (latest.paymentStatus.startsWith('PARTIALLY_')?'partially_refunded':'refunded')
+      : session.payment_status === 'paid' ? 'paid' : session.status,
       mode:getStripeMode(),booking:publicBooking});
   } catch {
     res.status(503).json({success:false,error:'Payment status is temporarily unavailable.'});
