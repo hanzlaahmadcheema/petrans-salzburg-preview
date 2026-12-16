@@ -1,0 +1,71 @@
+{
+  "deployment": "dpl_FG2CCmHV3gfp9d9ThenG8PVrieex",
+  "commit": "b241639",
+  "en": {
+    "network": [
+      {
+        "duration": 774.1000000014901,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.css"
+      },
+      {
+        "duration": 1966.5,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.js"
+      },
+      {
+        "duration": 1309.5,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/api/account/config"
+      },
+      {
+        "duration": 446.8999999985099,
+        "status": 204,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.html"
+      }
+    ],
+    "overflow": false,
+    "profileVisible": false,
+    "signInVisible": false,
+    "text": "PETRANS\nHome\nDE\nYour trips, in one place\n\nSign in with Google to view your linked bookings. Every booking remains subject to owner confirmation.\n\nAccount access is unavailable right now. You can book as a guest or call PETRANS.\n\nBook as a guest\nNeed help? +43 660 1640064 · info@petranstaxisalzburg.com",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.html",
+    "viewport": [
+      1676,
+      1029
+    ]
+  },
+  "de": {
+    "network": [
+      {
+        "duration": 979.8000000044703,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.css"
+      },
+      {
+        "duration": 979.8999999985099,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.js"
+      },
+      {
+        "duration": 1312.7000000029802,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/api/account/config"
+      },
+      {
+        "duration": 635.3000000044703,
+        "status": 204,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/account.html"
+      }
+    ],
+    "overflow": false,
+    "profileVisible": false,
+    "signInVisible": false,
+    "text": "PETRANS\nStartseite\nEN\nIhre Fahrten auf einen Blick\n\nMelden Sie sich mit Google an, um Ihre verknüpften Buchungen anzusehen. Jede Buchung muss vom Inhaber bestätigt werden.\n\nDer Kontozugang ist derzeit nicht verfügbar. Sie können als Gast buchen oder PETRANS anrufen.\n\nAls Gast buchen\nBenötigen Sie Hilfe? +43 660 1640064 · info@petranstaxisalzburg.com",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/account.html",
+    "viewport": [
+      1676,
+      1029
+    ]
+  },
+  "limits": "Unavailable state only, 1676x1029. No successful OAuth, profile/history data, native mobile, complete keyboard or fresh console capture. No database/account write."
+}
