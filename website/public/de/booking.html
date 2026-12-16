@@ -647,6 +647,12 @@
 
             <div class="space-y-5">
 
+              <div id="booking-account" hidden class="p-4 rounded-xl bg-surface/50 border border-slate-800 space-y-2">
+                <p id="booking-account-status" role="status" class="text-sm text-slate-200"></p>
+                <label class="flex items-center gap-3 min-h-[48px] text-base"><input id="booking-account-save" type="checkbox" disabled class="w-5 h-5">Diese neue Buchung in meinem Konto speichern</label>
+                <a href="/de/account.html" class="inline-flex items-center min-h-[48px] text-gold underline">Konto verwalten / anmelden</a>
+              </div>
+
               <!-- Returning Client Autofill Banner -->
               <div id="returning-customer-banner" class="hidden p-3.5 rounded-xl bg-gold/10 border border-gold/40 flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
@@ -1034,6 +1040,7 @@
   <script src="/locations.js"></script>
   <script src="/vienna-time.js"></script>
   <script src="/booking-proof.js"></script>
+  <script src="/booking-account.js"></script>
   <script src="/booking.js"></script>
   <!-- Booking help moves into the header below the desktop breakpoint. -->
   <div id="ai-chat-root" class="flex fixed bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex-col items-center">

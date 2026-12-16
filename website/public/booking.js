@@ -1911,6 +1911,9 @@ async function submitBooking() {
   label.textContent = button.textContent = localText('Processing…', 'Wird bearbeitet…');
   try {
     const card = payload.paymentMethod === 'STRIPE_ONLINE';
+    const switchToCash = !card && Boolean(stripePaymentBookingRef);
+    const account = !switchToCash && window.PETRANS_BOOKING_ACCOUNT
+      ? window.PETRANS_BOOKING_ACCOUNT.submission() : {headers:{},identityKey:''};
     if (card) {
       try {
         const response = await fetch('/api/stripe/config', {signal:AbortSignal.timeout(8000)});
@@ -1918,18 +1921,23 @@ async function submitBooking() {
         if (!response.ok || !cfg.configured || !['test','live'].includes(cfg.mode)) return cardUnavailable();
       } catch { return cardUnavailable(); }
     }
-    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)));
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)+
+      (account.identityKey ? '\naccount:'+account.identityKey : '')));
     const key = 'request:' + Array.from(new Uint8Array(digest)).join('.');
     payload.requestId = sessionStorage.getItem(key) || crypto.randomUUID();
     sessionStorage.setItem(key, payload.requestId);
-    const switchToCash = !card && Boolean(stripePaymentBookingRef);
     if (switchToCash) payload.bookingReference = stripePaymentBookingRef;
     const response = await fetch(switchToCash ? '/api/stripe/switch-to-cash' : '/api/bookings', {
       method:'POST', signal:AbortSignal.timeout(25000),
-      headers:{'Content-Type':'application/json', ...(switchToCash ? {'X-Booking-Token':sessionStorage.getItem('payment:' + stripePaymentBookingRef) || ''} : {})},
+      headers:{'Content-Type':'application/json', ...account.headers, ...(switchToCash ? {'X-Booking-Token':sessionStorage.getItem('payment:' + stripePaymentBookingRef) || ''} : {})},
       body:JSON.stringify(payload)
     });
     const data = await response.json();
+    if(['ACCOUNT_UNAVAILABLE','ACCOUNT_SESSION_REQUIRED'].includes(data?.code)){
+      bookingError(localText('Could not save this booking to your account. Sign in again, or uncheck account saving to book as a guest.',
+        'Die Buchung konnte nicht in Ihrem Konto gespeichert werden. Melden Sie sich erneut an oder deaktivieren Sie das Speichern, um als Gast zu buchen.'));
+      return;
+    }
     if (!response.ok || !data.booking || data.booking.pricing.grossTotal !== quote.grossTotal) {
       bookingError(!switchToCash && data?.code === 'ROUTE_UNAVAILABLE' ? localText(
         'Route verification is temporarily unavailable. No booking was created; retry shortly.',
@@ -1954,7 +1962,10 @@ async function submitBooking() {
     renderConfirmationView(data.booking);
     goToStep(4);
   } catch (err) {
-    if (payload.paymentMethod === 'STRIPE_ONLINE') {
+    if(err?.code==='ACCOUNT_SESSION_REQUIRED'){
+      bookingError(localText('Your account session expired. Sign in again, or uncheck account saving to book as a guest.',
+        'Ihre Sitzung ist abgelaufen. Melden Sie sich erneut an oder deaktivieren Sie das Speichern, um als Gast zu buchen.'));
+    } else if (payload.paymentMethod === 'STRIPE_ONLINE') {
       cardUnavailable();
       if (err?.message) document.getElementById('step3-error-text').textContent = localText(
         'Stripe checkout could not be opened. Cash to Driver (−5%) is selected; review the updated price, or retry card payment.',
