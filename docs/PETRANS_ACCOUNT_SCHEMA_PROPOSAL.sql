@@ -39,7 +39,8 @@ create policy booking_account_read on petrans.booking_accounts for select to aut
 
 -- Called ONLY by the trusted API after live Supabase Auth verification.
 create function public.petrans_account_profile(
-  verified_user_id uuid, verified_email text, verified_at timestamptz
+  verified_user_id uuid, verified_email text, verified_at timestamptz,
+  supplied_name text default null, supplied_phone text default null
 ) returns jsonb language plpgsql security invoker set search_path = '' as $$
 declare profile petrans.account_profiles;
 begin
@@ -47,10 +48,16 @@ begin
      or verified_email is null or verified_email !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then
     raise exception 'Invalid verified identity';
   end if;
-  insert into petrans.account_profiles(user_id,verified_email,email_confirmed_at)
-    values (verified_user_id,lower(trim(verified_email)),verified_at)
+  if (supplied_name is not null and (length(trim(supplied_name)) not between 2 and 120))
+     or (supplied_phone is not null and length(supplied_phone) not between 7 and 32) then
+    raise exception 'Invalid profile';
+  end if;
+  insert into petrans.account_profiles as current_profile(user_id,verified_email,email_confirmed_at,full_name,phone_number)
+    values (verified_user_id,lower(trim(verified_email)),verified_at,coalesce(supplied_name,''),coalesce(supplied_phone,''))
     on conflict(user_id) do update set verified_email=excluded.verified_email,
-      email_confirmed_at=excluded.email_confirmed_at,updated_at=now()
+      email_confirmed_at=excluded.email_confirmed_at,
+      full_name=coalesce(supplied_name,current_profile.full_name),
+      phone_number=coalesce(supplied_phone,current_profile.phone_number),updated_at=now()
     returning * into profile;
   return jsonb_build_object('id',profile.user_id,'email',profile.verified_email,
     'fullName',profile.full_name,'phoneNumber',profile.phone_number);
@@ -99,10 +106,10 @@ create function public.petrans_account_bookings(
   ) page
 $$;
 
-revoke all on function public.petrans_account_profile(uuid,text,timestamptz),
+revoke all on function public.petrans_account_profile(uuid,text,timestamptz,text,text),
   public.petrans_link_guest_booking(uuid,text,text),
   public.petrans_account_bookings(uuid,timestamptz,text,integer) from public, anon, authenticated;
-grant execute on function public.petrans_account_profile(uuid,text,timestamptz),
+grant execute on function public.petrans_account_profile(uuid,text,timestamptz,text,text),
   public.petrans_link_guest_booking(uuid,text,text),
   public.petrans_account_bookings(uuid,timestamptz,text,integer) to service_role;
 

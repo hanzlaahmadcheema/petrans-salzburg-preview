@@ -8,7 +8,16 @@ This extends the Express product under website/. Guest booking stays available. 
 
 Set `SUPABASE_URL` and the public `SUPABASE_PUBLISHABLE_KEY` in the selected environment. A secret key is never accepted as the publishable key. Existing server-only booking credentials are separate. Missing auth configuration fails closed; it does not affect guest booking.
 
-This is a session foundation only. There is no customer login UI or booking access endpoint yet. It does not close the architecture account requirement.
+The profile, history and linking API handlers are also implemented but disabled unless `PETRANS_ACCOUNTS_ENABLED=true`. Keep that setting false until the schema and OAuth acceptance checks pass. There is no customer login UI yet. These components do not close the architecture account requirement.
+
+## Account API contract
+
+- `POST /api/account/profile`: accepts only optional `fullName` and `phoneNumber`; verified identity/email come from the Auth server. Returns a whitelisted profile.
+- `GET /api/account/bookings?cursor=...`: returns up to 20 whitelisted own-booking summaries and an opaque continuation cursor. Uses a bounded 21-row keyset query and never scans the owner's recent-booking list.
+- `POST /api/account/link-booking`: accepts only `reference`, requires private receipt proof in `X-Booking-Token`, and delegates verified-email/ownership checks to the service-only transactional RPC. Incorrect proof gives a generic failure; it does not reveal another booking.
+- All routes verify the session, rate limit requests, return `no-store`, and report storage failures. Profiles/history/linking return an explicit guest-booking fallback while disabled.
+
+The RPC adapter expects the review draft's function signatures. No account request should be enabled against an unprepared database. Tests use injected providers/stores only; real database/RLS acceptance is still pending.
 
 ## Ownership model to implement
 
