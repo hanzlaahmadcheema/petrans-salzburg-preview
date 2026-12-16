@@ -1,0 +1,90 @@
+{
+  "environment": "isolated QA Preview",
+  "deploymentAtCompletion": "14749b9b25ad55f3b559b713ab30e9ba0453b952",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "testCardLast4": "9995",
+  "paymentIntentId": "pi_3UnHM4RxJA6ZJT1I0Agvtmbe",
+  "provider": {
+    "account": "acct_1UlAGDRxJA6ZJT1I",
+    "mode": "Sandbox",
+    "displayedStatus": "Failed",
+    "attemptedAmountCents": 21000,
+    "currency": "eur",
+    "inlineMessage": "Your card has insufficient funds. Try a different card.",
+    "confirmationNetworkStatus": 402,
+    "confirmationAt": "2026-12-16T12:30:48Z",
+    "cancellationActivity": "Payment canceled Dec 16, 12:33 PM"
+  },
+  "beforeConversion": {
+    "statusResponse": 200,
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "reference": "PET-202612-022",
+    "total": 210
+  },
+  "independentCashExpected": 199.5,
+  "afterConversion": {
+    "confirmationVisible": true,
+    "error": "Payment was not completed. Retry secure Stripe Checkout or switch to Cash to Driver (−5%).",
+    "events": [
+      {
+        "booking": {
+          "paymentStatus": "PENDING_ONLINE_PAYMENT",
+          "reference": "PET-202612-022",
+          "status": "PENDING_OWNER_CONFIRMATION",
+          "total": 210
+        },
+        "http": 201,
+        "path": "/api/bookings",
+        "success": true,
+        "time": "2026-12-16T12:30:02.758Z"
+      },
+      {
+        "amountEur": 210,
+        "http": 200,
+        "mode": "test",
+        "path": "/api/stripe/create-checkout-session",
+        "sessionId": "cs_test_a0A76rtypbmqhaXvbS3W3XJaUBugbAllDoqX4cmwCYsOIiwzluy4wdaUB7",
+        "success": true,
+        "time": "2026-12-16T12:30:04.271Z"
+      },
+      {
+        "booking": {
+          "paymentMethod": "PAY_TO_DRIVER_CASH",
+          "paymentStatus": "UNPAID",
+          "reference": "PET-202612-022",
+          "status": "PENDING_OWNER_CONFIRMATION",
+          "total": 199.5
+        },
+        "http": 200,
+        "path": "/api/stripe/switch-to-cash",
+        "success": true,
+        "time": "2026-12-16T12:33:45.848Z"
+      }
+    ],
+    "paidRowVisible": false,
+    "reference": "PET-202612-022",
+    "total": "€199.50"
+  },
+  "databaseReadback": {
+    "customerDispatched": false,
+    "found": true,
+    "notificationStatus": "NOT_SENT",
+    "ownerDispatched": false,
+    "paymentMethod": "PAY_TO_DRIVER_CASH",
+    "paymentStatus": "UNPAID",
+    "reference": "PET-202612-022",
+    "session": null,
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "total": 199.5
+  },
+  "console": "Reused tab 105 retained historical Vercel React 418 exceptions and Supabase dashboard warnings, not a clean console pass. No PETRANS application exception was identified in that retained listing.",
+  "limitations": [
+    "Current negative booking may have initially loaded during the e621301-to-14749b9 transition; validation/payment code was unchanged.",
+    "Cash receipt refresh is not covered by the Stripe-only receipt restoration fix.",
+    "Full remaining 3DS abandon/tamper/interruption/desktop protocol is still unverified."
+  ]
+}
