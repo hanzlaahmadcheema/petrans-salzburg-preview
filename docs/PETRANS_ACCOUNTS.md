@@ -22,10 +22,14 @@ This is a session foundation only. There is no customer login UI or booking acce
 
 ## Remaining configuration and verification
 
-- Prepare a reviewable profile/booking-ownership schema with grants, RLS, constraints and rollback before requesting the required migration approval. No account migration has been run.
+- [Account schema review draft](PETRANS_ACCOUNT_SCHEMA_PROPOSAL.sql) is prepared with grants, RLS, constraints and a non-destructive disable-first rollback. It is not a migration and has not been applied. The Supabase CLI is unavailable in this workspace; generate the eventual migration with the CLI after review, as required by the Supabase skill.
 - Implement EN/DE account pages and callback handling in the existing theme. Do not add a nonfunctional sign-in button to the booking flow.
 - Owner configures the Google OAuth client and consent screen in the intended business project, then enables it in the dedicated Supabase QA project. Keep its secret out of chat/source control.
 - Verify Google sign-in, sign-out, expired/revoked tokens, account separation, guest linking, pagination and private-data caching in BrowserOS on isolated Preview. Do not use real customer accounts or send external email during this audit.
+
+## Schema verification gate
+
+Before applying the proposal, review permissions with the current Supabase roles and run it only in an approved isolated database. Required proofs: anonymous users cannot read/write either table or execute service functions; customer A cannot read/update B; customers cannot alter verified email or ownership; a wrong private receipt token and an email mismatch cannot link a guest record; concurrent claims cannot transfer ownership; same-owner retries are idempotent; pagination neither leaks another account nor returns private booking IDs; deleting an auth user cannot silently remove booking history. Run Supabase security advisors and inspect grants/RLS after application. The SQL is currently unexecuted and unverified; whitespace checks are not SQL verification.
 
 ## Documentation checked on 16 December 2026
 
