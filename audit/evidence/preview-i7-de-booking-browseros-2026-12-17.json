@@ -1,0 +1,51 @@
+{
+  "environment": "Isolated Vercel Preview; not production",
+  "preview_url": "https://petrans-salzburg-preview-i7g1vn4ld-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "verified_at": "2026-12-17",
+  "browser": "BrowserOS neo",
+  "locale": "de",
+  "flow": "synthetic cash booking, steps 1-4",
+  "mobile_viewport_css_px": [390, 844],
+  "desktop_viewport_css_px": [1440, 900],
+  "desktop_document_scroll_width_px": 1432,
+  "desktop_horizontal_overflow": false,
+  "booking": {
+    "reference": "PET-202612-025",
+    "test_customer": "Test User",
+    "test_email": "test@example.com",
+    "test_phone": "+43 660 000 0000",
+    "route": "Salzburg Central Train Station (Hbf) -> Hallstatt Lahn Terminal",
+    "distance_km": 87.3,
+    "vehicle": "Mercedes-Benz E-Class",
+    "passengers": 2,
+    "large_bags": 2,
+    "base_card_fare_eur": 218.25,
+    "cash_discount_eur": 10.91,
+    "cash_total_eur": 207.34,
+    "confirmation_status": "PENDING_OWNER_CONFIRMATION",
+    "dispatch_sla": "15-30 minutes via WhatsApp / Email",
+    "booking_endpoint_http_status": 201,
+    "notifications_enabled_in_preview_metadata": false,
+    "no_whatsapp_link_clicked": true
+  },
+  "observations": {
+    "German labels_and_validation": "German on steps 1-4; no mixed-language booking controls were observed. Vehicle model names and selected address names remain proper nouns.",
+    "contact_prefill": "The test contact was prefilled with a saved-profile notice from prior synthetic QA browser state.",
+    "contact_profile_storage_key_present": "petrans_saved_customer",
+    "contact_profile_contents_read": false,
+    "payment_method": "Cash to Driver",
+    "external_message_sent": false,
+    "direct_database_row_readback": false
+  },
+  "screenshots": {
+    "mobile_review": "preview-i7-de-review-mobile-390.png",
+    "desktop_review": "preview-i7-de-review-desktop-1440.png",
+    "mobile_capacity_warning": "preview-i7-de-capacity-block-mobile-390.png",
+    "mobile_confirmation": "preview-i7-de-confirmation-mobile-390.png"
+  },
+  "limits": [
+    "One German route and cash payment path only; German Stripe checkout and broader fare matrix remain untested on this Preview.",
+    "No independent database table readback was performed; HTTP 201 and the browser confirmation are the captured server-side evidence.",
+    "The desktop check covers the German Step 3 review only, not the full desktop flow."
+  ]
+}
