@@ -1854,7 +1854,8 @@ async function startHostedStripeCheckout(booking, grossTotal) {
 }
 
 async function checkHostedCheckout(reference, sessionId) {
-  const token = sessionStorage.getItem('payment:' + reference) || '';
+  const token = sessionStorage.getItem('payment:' + reference) ||
+    window.PETRANS_BOOKING_PROOF?.read(sessionStorage,reference) || '';
   const response = await fetch(`/api/stripe/session-status?ref=${encodeURIComponent(reference)}&session_id=${encodeURIComponent(sessionId)}`, {
     headers:{'X-Booking-Token':token}, signal:AbortSignal.timeout(15000)
   });
@@ -2043,11 +2044,13 @@ function renderConfirmationView(booking, overrideTotal = null) {
 
 async function handleStripeReturnParams() {
   const params = new URLSearchParams(window.location.search);
-  const returned = params.get('stripe_return') === '1' || params.get('stripe_cancel') === '1';
+  const receiptRef = params.get('receipt');
+  const returned = params.get('stripe_return') === '1' || params.get('stripe_cancel') === '1' || Boolean(receiptRef);
   if (!returned || checkingPayment) return;
-  const ref = params.get('ref') || sessionStorage.getItem('stripeBookingRef');
-  const sessionId = params.get('session_id') || sessionStorage.getItem('stripeSession:' + ref);
-  if (!ref || !sessionId) return;
+  const ref = receiptRef || params.get('ref') || sessionStorage.getItem('stripeBookingRef');
+  const sessionId = params.get('session_id') || sessionStorage.getItem('stripeSession:' + ref) ||
+    sessionStorage.getItem('receipt-session:' + ref);
+  if (!ref) return;
 
   checkingPayment = true;
   const buttons = ['btn-step-next','mobile-sticky-continue-btn'].map(id => document.getElementById(id));
@@ -2065,11 +2068,15 @@ async function handleStripeReturnParams() {
     buttons.forEach(button => { if (button) button.disabled = false; });
   };
 
-  const data = await checkHostedCheckout(ref,sessionId).catch(() => null);
+  const data = sessionId ? await checkHostedCheckout(ref,sessionId).catch(() => null) : null;
   if (data?.status === 'paid' && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
-    history.replaceState(history.state,'',location.pathname + location.hash);
-    clearStripeBookingSession(ref);
     renderConfirmationView(data.booking);
+    // Keep only the public reference/session in the receipt URL/tab state.
+    // Its private proof already has a 24h tab-only lifetime. Refresh always
+    // checks the server again; cached HTML/storage cannot assert paid status.
+    try { sessionStorage.setItem('receipt-session:' + ref,sessionId); } catch {}
+    history.replaceState({stage:4},'',location.pathname + '?receipt=' + encodeURIComponent(ref) + '#step-4');
+    clearStripeBookingSession(ref);
     unlock();
     return goToStep(4,false);
   }

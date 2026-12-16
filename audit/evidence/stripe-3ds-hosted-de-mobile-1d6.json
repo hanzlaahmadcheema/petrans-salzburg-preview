@@ -1,0 +1,37 @@
+{
+  "environment": "isolated QA Preview",
+  "commit": "1d6cc7e622a8c3f5201fae2ba96b1a78583e23a1",
+  "viewport": {"width": 390, "height": 844},
+  "language": "de",
+  "reference": "PET-202612-021",
+  "session": "cs_test_a0EUl9ZPqU5nlMXDVs6kJELOHD8emd2AJe7IuoVuuAfzsNnZBCbZYa5Y2y",
+  "paymentIntent": "pi_3UnH3zRxJA6ZJT1I0JWfWzTP",
+  "expectedCents": 21000,
+  "providerAmountEur": 210,
+  "providerStatus": "Succeeded",
+  "providerMode": "Sandbox",
+  "testCardLast4": "3155",
+  "challengeObserved": true,
+  "challengeAction": "COMPLETE",
+  "reviewTotal": "€ 210,00",
+  "stickyTotal": "€ 210,00",
+  "confirmationTotal": "€ 210,00",
+  "databaseReadback": {
+    "source": "BrowserOS Supabase Table Editor after reload; parsed existing rendered JSON cell, whitelisted fields",
+    "project": "wfzvevqoqjhcuqabzfae",
+    "paymentStatus": "PAID_TEST_MODE",
+    "status": "PENDING_OWNER_CONFIRMATION",
+    "total": 210,
+    "webhookEvents": ["evt_1UnH4LRxJA6ZJT1I3TnorhBm"],
+    "notificationStatus": "NOT_SENT",
+    "customerDispatched": false,
+    "ownerDispatched": false
+  },
+  "network": [
+    {"path": "/api/bookings", "status": 201, "at": "2026-12-16T12:11:31.994Z"},
+    {"path": "/api/stripe/create-checkout-session", "status": 200, "mode": "test", "amountEur": 210, "at": "2026-12-16T12:11:33.730Z"},
+    {"path": "/api/stripe/session-status", "status": 200}
+  ],
+  "console": "Three historical Tailwind CDN warnings persist in reused tab 98. Not a clean-console pass; current document uses local CSS.",
+  "remaining": ["3DS abandonment/failure/refresh/back", "Decline and cash conversion", "Tamper", "Desktop protocol", "Fresh-console acceptance"]
+}

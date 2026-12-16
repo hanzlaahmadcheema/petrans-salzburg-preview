@@ -16,3 +16,8 @@ Follow-up after deployed retry failure:
 node --test website/tests/launch-guards.test.js
 15 passed; 0 failed; 0 skipped; exit 0.
 Includes provider-created-but-response-timeout replay with identical parameters.
+
+Paid receipt refresh correction:
+node --test website/tests/launch-guards.test.js website/tests/account-booking-client.test.js website/tests/static-assets.test.js
+23 passed; 0 failed; 0 skipped; exit 0.
+Receipt refresh resolves via server using existing tab-only expiring private proof.

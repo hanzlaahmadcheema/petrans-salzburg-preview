@@ -774,12 +774,14 @@ test('paid hosted checkout return clears the matching session and renders confir
   const start = source.indexOf('async function handleStripeReturnParams()');
   const end = source.indexOf('\nfunction resetBookingEngine()',start);
   const calls = [];
+  const storage=new Map();
+  const historyUpdates=[];
   const buttons = [{disabled:false},{disabled:false}];
   const notice = {setAttribute:()=>{},scrollIntoView:()=>{},remove:()=>calls.push('notice removed')};
   const context = vm.createContext({URLSearchParams,checkingPayment:false,
     window:{location:{search:'?stripe_return=1&ref=PET-202612-TEST&session_id=cs_test_fixture'}},
-    location:{pathname:'/booking.html',hash:'#step-1'},history:{state:{stage:1},replaceState:()=>{}},
-    sessionStorage:{getItem:()=>null},localText:en=>en,
+    location:{pathname:'/booking.html',hash:'#step-1'},history:{state:{stage:1},replaceState:(state,_,url)=>historyUpdates.push({state,url})},
+    sessionStorage:{getItem:key=>storage.get(key)||null,setItem:(key,value)=>storage.set(key,value)},localText:en=>en,
     document:{getElementById:id=>id==='step-pane-1'?{prepend:()=>{}}:buttons[id==='btn-step-next'?0:1],createElement:()=>notice},
     checkHostedCheckout:async(ref,session)=>{assert.equal(ref,'PET-202612-TEST');assert.equal(session,'cs_test_fixture');return {status:'paid',booking:{paymentStatus:'PAID_TEST_MODE'}};},
     clearStripeBookingSession:ref=>calls.push(ref),renderConfirmationView:booking=>calls.push(booking.paymentStatus),
@@ -788,8 +790,33 @@ test('paid hosted checkout return clears the matching session and renders confir
   // Isolate the handler; the following global event registration is unrelated.
   vm.runInContext(source.slice(start,end),context);
   await vm.runInContext('handleStripeReturnParams()',context);
-  assert.deepEqual(calls,['PET-202612-TEST','PAID_TEST_MODE','notice removed',4]);
+  assert.deepEqual(calls,['PAID_TEST_MODE','PET-202612-TEST','notice removed',4]);
+  assert.equal(storage.get('receipt-session:PET-202612-TEST'),'cs_test_fixture');
+  assert.equal(historyUpdates[0].url,'/booking.html?receipt=PET-202612-TEST#step-4');
+  assert.equal(historyUpdates[0].state.stage,4);
   assert.ok(buttons.every(button=>!button.disabled));
+  // A refreshed receipt has no active payment session or redirect parameters.
+  context.window.location.search='?receipt=PET-202612-TEST';
+  calls.length=0;
+  await vm.runInContext('handleStripeReturnParams()',context);
+  assert.deepEqual(calls,['PAID_TEST_MODE','PET-202612-TEST','notice removed',4]);
+});
+
+test('receipt status uses private tab proof and still requires a successful server response',async()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const snippet=source.slice(source.indexOf('async function checkHostedCheckout('),source.indexOf('// Stage 6:'));
+  let requests=0,ok=true;
+  const context=vm.createContext({sessionStorage:{getItem:()=>null},AbortSignal,
+    window:{PETRANS_BOOKING_PROOF:{read:(_,ref)=>ref==='PET-202612-020'?'private-tab-proof':null}},
+    fetch:async(url,options)=>{requests++;assert.equal(options.headers['X-Booking-Token'],'private-tab-proof');
+      return {ok,json:async()=>({success:ok,booking:{reference:'PET-202612-020',paymentStatus:'PAID_TEST_MODE'}})};}
+  });
+  vm.runInContext(snippet,context);
+  assert.equal((await vm.runInContext('checkHostedCheckout("PET-202612-020","cs_test_fixture")',context)).booking.paymentStatus,'PAID_TEST_MODE');
+  ok=false;
+  assert.equal(await vm.runInContext('checkHostedCheckout("PET-202612-020","cs_test_fixture")',context),null);
+  assert.equal(requests,2);
 });
 
 test('invalid City Tour hours explain the allowed range in both languages before navigation', async () => {

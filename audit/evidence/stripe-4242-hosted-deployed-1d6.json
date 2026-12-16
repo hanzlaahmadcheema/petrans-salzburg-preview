@@ -1,0 +1,86 @@
+{
+  "environment": "isolated QA Preview",
+  "commit": "1d6cc7e622a8c3f5201fae2ba96b1a78583e23a1",
+  "deploymentId": "dpl_3hT5L6AFaMo8kz9suBeE2L9rUsyJ",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "independentExpectedCents": 21000,
+  "provider": {
+    "account": "acct_1UlAGDRxJA6ZJT1I",
+    "sandbox": true,
+    "paymentIntentId": "pi_3UnGvERxJA6ZJT1I11qF2Qmx",
+    "status": "succeeded",
+    "currency": "eur",
+    "amount": 21000,
+    "amountReceived": 21000,
+    "livemode": false,
+    "metadata": {
+      "bookingReference": "PET-202612-020",
+      "customerName": "Test User",
+      "customerPhone": "+43 6600000000",
+      "tripSummary": "Salzburg City Center / Old Town → Salzburg City Tour"
+    }
+  },
+  "databaseReadback": {
+    "method": "BrowserOS Supabase Table Editor; read existing rendered JSON cell, whitelist only",
+    "project": "wfzvevqoqjhcuqabzfae",
+    "schema": "petrans",
+    "table": "bookings",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "found": true,
+    "notificationChannels": {
+      "customerEmail": {
+        "dispatched": false
+      },
+      "ownerAlert": {
+        "dispatched": false
+      }
+    },
+    "notificationStatus": "NOT_SENT",
+    "paymentStatus": "PAID_TEST_MODE",
+    "reference": "PET-202612-020",
+    "stripeCheckoutSessionId": "cs_test_a0tdnYewkV7mnRG3pBLo4mlb0FA8e9itYAZfZsZKRngmUMAvewjfNaV4BC",
+    "stripePaymentIntentId": "pi_3UnGvERxJA6ZJT1I11qF2Qmx",
+    "total": 210,
+    "webhookEvents": [
+      "evt_1UnGvFRxJA6ZJT1IVEY00mdi"
+    ]
+  },
+  "webhooks": [
+    {
+      "id": "evt_1UnGvFRxJA6ZJT1IVEY00mdi",
+      "type": "checkout.session.completed",
+      "status": 200,
+      "at": "2026-12-16T12:03:08Z"
+    },
+    {
+      "id": "evt_3UnGvERxJA6ZJT1I15gEPikb",
+      "type": "payment_intent.succeeded",
+      "attempts": [
+        {
+          "status": 409,
+          "at": "2026-12-16T12:03:06Z"
+        },
+        {
+          "status": 200,
+          "at": "2026-12-16T12:03:21Z",
+          "retry": "automatic"
+        },
+        {
+          "status": 200,
+          "at": "2026-12-16T12:06:59Z",
+          "retry": "manual"
+        }
+      ]
+    }
+  ],
+  "consoleErrors": [],
+  "limits": [
+    "Only 4242 happy path completed on current hosted deployment.",
+    "Full 3DS, decline, tamper and interruption protocol still pending.",
+    "No live charge, real booking or external notification.",
+    "Payment return URL retained #step-1 while showing confirmation; refresh behavior remains to test."
+  ]
+}
