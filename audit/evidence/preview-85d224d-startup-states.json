@@ -1,0 +1,45 @@
+{
+  "deployment": "dpl_CNjyZ6duYuZttjR1MLitvPZ9YzXo",
+  "commit": "85d224d",
+  "environment": "QA branch alias German 1676x1029",
+  "initial": {
+    "buttons": [
+      {
+        "disabled": true,
+        "id": "btn-step-next"
+      },
+      {
+        "disabled": true,
+        "id": "mobile-sticky-continue-btn"
+      }
+    ],
+    "ready": "loading",
+    "scriptLoaded": "undefined",
+    "status": "Buchungsoptionen werden geladen… Falls der Ladevorgang nicht endet, laden Sie die Seite neu oder rufen Sie uns an: +43 660 1640064.",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=startup-85d224d"
+  },
+  "ready": {
+    "buttons": [
+      {
+        "disabled": false,
+        "id": "btn-step-next"
+      },
+      {
+        "disabled": false,
+        "id": "mobile-sticky-continue-btn"
+      }
+    ],
+    "ready": "complete",
+    "resources": [
+      {
+        "duration": 8710.5,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.js"
+      }
+    ],
+    "scriptLoaded": "function",
+    "statusPresent": false,
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=startup-85d224d#step-1"
+  },
+  "limits": "Initial loading state observed through BrowserOS DOM; screenshot happened after readiness and shows ready state only. No failure/outage injection. No payment or submission."
+}
