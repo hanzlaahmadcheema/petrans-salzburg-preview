@@ -1,0 +1,30 @@
+{
+  "observedAt": "2026-12-16",
+  "source": "Vercel project environment metadata; decrypt=false",
+  "project": "petrans-salzburg-preview",
+  "preview": {
+    "STRIPE_SECRET_KEY": { "present": true, "target": ["preview"], "valueRead": false },
+    "STRIPE_PUBLISHABLE_KEY": { "present": true, "target": ["preview"], "valueRead": false },
+    "STRIPE_WEBHOOK_SECRET": {
+      "present": true,
+      "target": ["preview"],
+      "createdAt": "2026-12-16T11:28:04.306Z",
+      "updatedAt": "2026-12-16T11:29:01.509Z",
+      "valueRead": false
+    },
+    "PETRANS_LIVE_MODE": { "value": "false", "target": ["preview"] },
+    "NOTIFICATIONS_ENABLED": { "value": "false", "target": ["preview"] }
+  },
+  "production": {
+    "STRIPE_SECRET_KEY": { "present": true, "valueRead": false },
+    "STRIPE_PUBLISHABLE_KEY": { "present": true, "valueRead": false },
+    "STRIPE_WEBHOOK_SECRET": { "present": false }
+  },
+  "latestReadyPreview": {
+    "deploymentId": "dpl_5pt88PLJWGN3Nz4Lktan7YekhncQ",
+    "url": "petrans-salzburg-preview-i7g1vn4ld-hanzla-ahmads-projects.vercel.app",
+    "createdAt": "2026-12-16T18:20:59.969Z",
+    "commit": "7f4002d5e2e644e5b14e1a4770e38a574f3bf5d7"
+  },
+  "verificationLimit": "The latest deployment was created after the Preview webhook variable was updated, but the running /api/stripe/config response and payment flow have not been rechecked in BrowserOS. Variable presence does not prove a non-empty value or runtime configuration. Production key mode was not inspected."
+}

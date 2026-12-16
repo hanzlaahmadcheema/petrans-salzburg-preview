@@ -1,0 +1,21 @@
+{
+  "observedAt": "2026-12-16T18:38:24Z",
+  "scope": {
+    "workingTree": "Recursive search including ignored files, excluding .git and node_modules",
+    "gitHistory": "All reachable commits in all local refs; diff search over repository files",
+    "pattern": "sk_(test|live)_[A-Za-z0-9]{16,}"
+  },
+  "workingTreeMatches": [
+    {
+      "file": "website/.env",
+      "variable": "STRIPE_SECRET_KEY",
+      "mode": "test",
+      "valueRecorded": false,
+      "gitignored": true
+    }
+  ],
+  "frontendCredentialShapedMatches": [],
+  "reachableGitHistoryCredentialShapedChanges": [],
+  "productionVercelKeyMode": "Not inspected; see sanitized environment metadata.",
+  "interpretation": "No live-key-shaped value was found in the working tree or reachable history. A local test secret exists only in the ignored website/.env and was not printed, transmitted, or used by this scan."
+}

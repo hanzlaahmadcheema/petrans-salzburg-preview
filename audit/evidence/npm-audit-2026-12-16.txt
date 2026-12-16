@@ -1,0 +1,5 @@
+Command: npm audit --prefix website
+Result: exit 0
+Output: found 0 vulnerabilities
+
+The default sandbox could not resolve registry.npmjs.org on two attempts. The same audit then completed with the approved network-escalation path and returned zero vulnerabilities. No dependency was installed or changed.

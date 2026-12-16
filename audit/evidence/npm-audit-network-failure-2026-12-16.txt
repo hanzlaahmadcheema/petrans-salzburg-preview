@@ -1,0 +1,10 @@
+Command: npm audit --prefix website
+Result: exit 1
+
+npm WARN audit request to https://registry.npmjs.org/-/npm/v1/security/audits/quick failed, reason: getaddrinfo EAI_AGAIN registry.npmjs.org
+undefined
+npm ERR! audit endpoint returned an error
+
+The registry DNS lookup failed in this environment. This is not a clean audit result.
+
+Retry at 2026-12-16 18:38:24 UTC: `npm audit --prefix website` again exited 1 before receiving advisories with the same `getaddrinfo EAI_AGAIN registry.npmjs.org` / `audit endpoint returned an error`. A complete current registry audit remains unverified.

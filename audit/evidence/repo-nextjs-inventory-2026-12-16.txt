@@ -1,0 +1,16 @@
+Repository: https://github.com/hanzlaahmadcheema/petrans-salzburg-preview.git
+Branch checked: qa/petrans-launch-preview-20261214
+Tracked branch checked: origin/qa/petrans-launch-preview-20261214
+Upstream read-only check: GitHub Contents API for `qa/petrans-launch-preview-20261214` returned the same root inventory.
+
+Current tracked/package inventory:
+- website/package.json
+- website/package-lock.json
+- root package.json: absent
+- next.config.*: absent
+- root app/ or pages/: absent
+- tracked .tsx/.jsx files: absent
+
+The repository .gitignore does not exclude root app/, pages/, src/, package.json, next.config.*, or JSX/TSX files. Root vercel.json builds website/server.js and website/public assets. Vercel project metadata still reports framework=nextjs.
+
+This is an observed mismatch with the supplied context that describes a separate root Next.js app. No files were ported, deleted, or restructured to resolve it.
