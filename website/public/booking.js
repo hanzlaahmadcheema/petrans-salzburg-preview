@@ -891,6 +891,11 @@ async function goToStep(step, pushHistory = true) {
   if (step >= 2 && step < 4 && appState.currentStep === 1) {
     if (appState.serviceType === 'HOURLY') return showStep1Err(document.getElementById('hourly-unavailable').textContent);
     if (appState.serviceType === 'TOUR') {
+      if (appState.tourKey === 'salzburg-city' &&
+          (!Number.isInteger(appState.tourHours) || appState.tourHours < 3 || appState.tourHours > 24)) {
+        return showStep1Err(localText('Enter a whole number of hours from 3 to 24 for the Salzburg City Tour.',
+          'Bitte geben Sie für die Salzburg Stadttour eine ganze Stundenzahl von 3 bis 24 ein.'));
+      }
       if (!Object.hasOwn(TOURS_DB, appState.tourKey)) {
         return showStep1Err(localText('Choose a listed tour or contact PETRANS for a quote.',
           'Bitte wählen Sie eine angebotene Tour oder fragen Sie bei PETRANS nach einem Preis.'));

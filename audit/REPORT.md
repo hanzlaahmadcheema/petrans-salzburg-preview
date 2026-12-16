@@ -421,3 +421,9 @@ Code review of Stripe-return handling then found `clearStripeBookingSession(refe
 ### Restored URL browser retest
 
 BrowserOS opened a fresh German branch-alias tab at `/de/booking.html?qa=step-restore#step-3`. Once scripts completed, the restored 8h City Tour was visible at step 1; URL became `?qa=step-restore#step-1`, and history state was `{stage:1}`. Query preservation and step/URL consistency pass for this new-navigation case. A preceding Control+r attempt did not establish a new document, so native refresh is not claimed. Paid Stripe-return execution remains unverified with the provider. [Screenshot](evidence/preview-restored-step-url.jpg) · [Browser observation](evidence/preview-restored-step-url.json).
+
+### German short City Tour durations and minimum guard
+
+BrowserOS on the QA branch German page at 1676×1029 entered 3h and 4h: summaries matched independent €70/hour less 5% cash, €199,50 and €266,00. Entering 2h withheld the estimate and Weiter stayed at step 1 with a German error; no API request occurred. Existing error was vague (“Bitte prüfen Sie die Strecke oder die Tourdauer.”). The source now explicitly requests a whole number from 3 to 24 in EN/DE, matching the existing valid-quote bounds. Focused `node --test-name-pattern='invalid City Tour hours' website/tests/launch-guards.test.js` passed: 0, 2, fractional 3.5, 25 and NaN stay at step 1 with the correct localized message. Deployed browser proof of the improved message is pending. No price rule changed. 3h/4h cards/review/charged totals remain open.
+
+[3h](evidence/preview-citytour-de-3h-summary.jpg) · [4h](evidence/preview-citytour-de-4h-summary.jpg) · [2h before copy fix](evidence/preview-citytour-de-2h-validation.jpg) · [Browser observations](evidence/preview-citytour-de-short-durations.json).

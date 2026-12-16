@@ -684,3 +684,25 @@ test('paid hosted checkout return clears the matching session and renders confir
   assert.deepEqual(calls,['PET-202612-TEST','PAID_TEST_MODE','notice removed',4]);
   assert.ok(buttons.every(button=>!button.disabled));
 });
+
+test('invalid City Tour hours explain the allowed range in both languages before navigation', async () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const snippet = source.slice(source.indexOf('async function goToStep('),source.indexOf('\nfunction validateAndSubmitStep3('));
+  for (const language of ['en','de']) {
+    for (const hours of [0,2,3.5,25,NaN]) {
+      const errorText = {textContent:''};
+      let visible = false;
+      const context = vm.createContext({checkingPayment:false,
+        appState:{currentStep:1,serviceType:'TOUR',tourKey:'salzburg-city',tourHours:hours},
+        localText:(en,de)=>language==='de'?de:en,
+        document:{getElementById:id=>id==='step1-error-text'?errorText:{classList:{add:()=>{},remove:()=>{visible=true;}},scrollIntoView:()=>{}}}
+      });
+      vm.runInContext(snippet,context);
+      await vm.runInContext('goToStep(2)',context);
+      assert.equal(visible,true);
+      assert.match(errorText.textContent,language==='de'?/ganze Stundenzahl von 3 bis 24/:/whole number of hours from 3 to 24/);
+      assert.equal(vm.runInContext('appState.currentStep',context),1);
+    }
+  }
+});

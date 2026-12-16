@@ -1,0 +1,40 @@
+{
+  "environment": "QA branch alias, German desktop-size",
+  "viewport": [
+    1676,
+    1029
+  ],
+  "cases": [
+    {
+      "expectedCash": 199.5,
+      "observed": {
+        "hours": "3",
+        "summary": [
+          "Ihre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 3 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nSalzburg Stadttour · 3 Std.\n€ 210,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 10,50\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n€ 199,50\nKostenlose Stornierung bis 24 Stunden vor Abholung"
+        ]
+      }
+    },
+    {
+      "expectedCash": 266,
+      "observed": {
+        "hours": "4",
+        "summary": [
+          "Ihre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 4 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nSalzburg Stadttour · 4 Std.\n€ 280,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 14,00\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n€ 266,00\nKostenlose Stornierung bis 24 Stunden vor Abholung"
+        ]
+      }
+    }
+  ],
+  "invalid2h": {
+    "alerts": [
+      "Bitte prüfen Sie die Strecke oder die Tourdauer."
+    ],
+    "hours": "2",
+    "network": [],
+    "summary": [
+      "Ihre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 2 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n—\nKostenlose Stornierung bis 24 Stunden vor Abholung"
+    ],
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=step-restore#step-1"
+  },
+  "submission": false,
+  "limits": "Summary only for 3h/4h; no fresh console capture. Invalid 2h remains step1 with no API requests."
+}
