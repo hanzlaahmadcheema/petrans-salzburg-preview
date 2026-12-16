@@ -706,3 +706,27 @@ test('invalid City Tour hours explain the allowed range in both languages before
     }
   }
 });
+
+test('booking startup offers a contact fallback and unlocks navigation only after initialization', () => {
+  const vm = require('node:vm');
+  for (const language of ['', 'de/']) {
+    const html = fs.readFileSync(path.join(__dirname,'../public',language,'booking.html'),'utf8');
+    assert.match(html, /id="booking-startup-status" role="status"/);
+    for (const id of ['btn-step-next','mobile-sticky-continue-btn']) {
+      assert.match(html,new RegExp('id="'+id+'" disabled'));
+    }
+    assert.match(html,/href="tel:\+436601640064"/);
+  }
+  const source = fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const start = source.indexOf('function finishBookingInitialization()');
+  const snippet = source.slice(start,source.indexOf('// Default dates',start));
+  const buttons = [{disabled:true},{disabled:true}];
+  let removed = false;
+  const context = vm.createContext({document:{getElementById:id=>id==='booking-startup-status'?{remove:()=>{removed=true;}}:buttons[id==='btn-step-next'?0:1]}});
+  vm.runInContext(snippet,context);
+  assert.equal(removed,false); assert.ok(buttons.every(b=>b.disabled));
+  vm.runInContext('finishBookingInitialization()',context);
+  assert.equal(removed,true); assert.ok(buttons.every(b=>!b.disabled));
+  // Payment-return processing must be able to lock controls again after startup.
+  assert.ok(source.indexOf('  finishBookingInitialization();') < source.indexOf('  handleStripeReturnParams();'));
+});

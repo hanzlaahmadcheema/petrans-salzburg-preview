@@ -1,0 +1,110 @@
+{
+  "environment": "QA branch Preview BrowserOS",
+  "timings": [
+    {
+      "decoded": 38497,
+      "duration": 2985.39999999851,
+      "encoded": 9676,
+      "end": 4863.60000000149,
+      "protocol": "h2",
+      "request": 1879.1000000014901,
+      "response": 4862.89999999851,
+      "start": 1878.2000000029802,
+      "status": 200,
+      "transferSize": 300,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/style.css"
+    },
+    {
+      "decoded": 14201,
+      "duration": 4353,
+      "encoded": 4668,
+      "end": 8628.60000000149,
+      "protocol": "h2",
+      "request": 4868.79999999702,
+      "response": 8627.60000000149,
+      "start": 4275.60000000149,
+      "status": 200,
+      "transferSize": 300,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/pricing-config.js"
+    },
+    {
+      "decoded": 111524,
+      "duration": 51285.5,
+      "encoded": 28752,
+      "end": 55561.29999999702,
+      "protocol": "h2",
+      "request": 4869,
+      "response": 5491,
+      "start": 4275.79999999702,
+      "status": 200,
+      "transferSize": 29052,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.js"
+    },
+    {
+      "decoded": 0,
+      "duration": 8000.5,
+      "encoded": 0,
+      "end": 180293.70000000298,
+      "protocol": "h2",
+      "request": 172293.79999999702,
+      "response": 173541.1000000015,
+      "start": 172293.20000000298,
+      "status": 0,
+      "transferSize": 300,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.js?qa=delivery-1797406257214"
+    },
+    {
+      "decoded": 0,
+      "duration": 8000.5,
+      "encoded": 0,
+      "end": 188294.1000000015,
+      "protocol": "",
+      "request": 0,
+      "response": 0,
+      "start": 180293.6000000015,
+      "status": 0,
+      "transferSize": 0,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/pricing-config.js?qa=delivery-1797406265214"
+    },
+    {
+      "decoded": 0,
+      "duration": 8000.30000000447,
+      "encoded": 0,
+      "end": 196294.20000000298,
+      "protocol": "",
+      "request": 0,
+      "response": 0,
+      "start": 188293.8999999985,
+      "status": 0,
+      "transferSize": 0,
+      "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/style.css?qa=delivery-1797406273215"
+    }
+  ],
+  "serialProbes": [
+    {
+      "error": "TimeoutError",
+      "path": "/booking.js",
+      "totalMs": 8001
+    },
+    {
+      "error": "TimeoutError",
+      "path": "/pricing-config.js",
+      "totalMs": 8000
+    },
+    {
+      "error": "TimeoutError",
+      "path": "/style.css",
+      "totalMs": 8000
+    }
+  ],
+  "runtimeLogs": {
+    "window": "2026-12-16T07:16:41Z to 2026-12-16T07:31:41Z",
+    "environment": "preview",
+    "levels": [
+      "error",
+      "fatal"
+    ],
+    "result": "No matching logs"
+  },
+  "interpretation": "Original booking.js response started ~622ms after request; ~50s elapsed after first response. Does not establish server cold start as cause. Serial fresh GETs each timed out at 8s. Root cause unresolved."
+}

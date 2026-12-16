@@ -191,6 +191,7 @@
   <!-- Main Booking Container (Mobile-First 390px Foundation + 2-Col Desktop) -->
   <main class="flex-1 pt-5 pb-40 sm:py-10 sm:pb-36 lg:pb-16 px-3 sm:px-6">
     <div class="max-w-6xl mx-auto">
+      <div id="booking-startup-status" role="status" class="mb-5 p-4 rounded-xl border border-gold/30 bg-surface text-slate-200 text-sm leading-relaxed">Loading booking options… If loading does not finish, reload this page or call <a href="tel:+436601640064" class="text-gold underline">+43 660 1640064</a>.</div>
 
       <!-- Official Portal Header -->
       <div class="mb-6 sm:mb-8">
@@ -923,7 +924,7 @@
               <iconify-icon icon="lucide:arrow-left" width="18" height="18"></iconify-icon> <span>Back</span>
             </button>
 
-            <button type="button" id="btn-step-next" class="btn-gold flex-1 sm:flex-none text-sm sm:text-base py-3 px-6 sm:px-8 min-h-[52px] inline-flex items-center justify-center gap-2 font-bold shadow-lg shadow-gold/25">
+            <button type="button" id="btn-step-next" disabled class="btn-gold flex-1 sm:flex-none text-sm sm:text-base py-3 px-6 sm:px-8 min-h-[52px] inline-flex items-center justify-center gap-2 font-bold shadow-lg shadow-gold/25">
               <span>Continue</span> <iconify-icon icon="lucide:arrow-right" width="18" height="18"></iconify-icon>
             </button>
           </div>
@@ -995,7 +996,7 @@
         </span>
         <span id="sticky-total-mobile" class="text-lg font-mono font-bold text-gold leading-tight">—</span>
       </button>
-      <button type="button" id="mobile-sticky-continue-btn" onclick="document.getElementById('btn-step-next').click()" class="btn-gold px-5 py-3 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shrink-0">
+      <button type="button" id="mobile-sticky-continue-btn" disabled onclick="document.getElementById('btn-step-next').click()" class="btn-gold px-5 py-3 text-sm font-bold min-h-[48px] flex items-center justify-center gap-1.5 shrink-0">
         <span id="mobile-sticky-btn-label">Continue</span>
         <iconify-icon icon="lucide:arrow-right" width="16" height="16"></iconify-icon>
       </button>

@@ -242,6 +242,7 @@ document.addEventListener('DOMContentLoaded', () => {
   history.replaceState({ stage: 1 }, '', location.pathname + location.search + '#step-1');
   setupFloatingBarAndDrawer();
   updateAllSummaries();
+  finishBookingInitialization();
   handleStripeReturnParams();
   if (expiredDraftDate) {
     const error = document.getElementById('step1-error');
@@ -252,6 +253,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 });
+
+function finishBookingInitialization() {
+  document.getElementById('booking-startup-status')?.remove();
+  for (const id of ['btn-step-next', 'mobile-sticky-continue-btn']) {
+    const button = document.getElementById(id);
+    if (button) button.disabled = false;
+  }
+}
 
 // Default dates
 function initDateDefaults() {
