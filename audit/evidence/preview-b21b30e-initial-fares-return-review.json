@@ -1,0 +1,41 @@
+{
+  "deployment": "dpl_6a3T6yMDve4SDQh6PZhabw7VuSeD",
+  "commit": "b21b30e",
+  "en": {
+    "initialAmounts": [
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—"
+    ],
+    "review": "crypted Reservation\nEN\nDE\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1. Your Trip\n2. Choose Vehicle\n3\n3. Details & Review\n3. Details & Review\nStep 3 of 3\nPassenger Contact Information\nLEAD PASSENGER FULL NAME\nEMAIL ADDRESS (FOR CONFIRMATION)\nMOBILE NUMBER (WHATSAPP / CALLS)\n+43 AT\n+49 DE\n+41 CH\n+44 UK\n+1 US\n+92 PK\nOther\nPREFERRED COMMUNICATION CHANNEL\nWhatsApp & Email\nEmail Only\nPhone Call / SMS\nFree Extras & Child Safety Seats\n100% Free of Charge (Austrian StVO Compliant)\nBaby Capsule (0–13 kg)\n-\n0\n+\nChild Seat (9–18 kg)\n-\n0\n+\nBooster (15–36 kg)\n-\n0\n+\nSki & Snowboard Equipment\nFree transport in V-Class / Vito / Renault\n-\n0\n+\nNeed a Business Invoice? (Austrian UStG § 11 Compliant)\nAdd Company Legal Name, UID / VAT ID, and Billing Address\nSPECIAL DRIVER REQUESTS (GREETING SIGNS, LUGGAGE NOTES)\n500 characters left\nSELECT PAYMENT METHOD\nMost Guests Choose Cash to Save 5%\nCash to Driver\nSAVE 5% • BEST VALUE\nInstant 5% fare discount. Pay EUR cash directly to your driver at pickup with zero online charges.\nCredit / Debit Card (Stripe)\nVisa • MC • Debit\nContinue to secure Stripe Checkout to enter your card details.\nRETURN JOURNEY (-5%)\nMercedes-Benz V-Class\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30 • Flight: OS915\n4 Passengers • 4 Large • 2 Cabin\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (3)\n€60.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€14.62\nGuaranteed Fixed Total\nFree cancellation up to 24 hours before pickup\n€135.38\nBack\nConfirm Booking\nYour Booking Summary\nRETURN (-5%)\nROUTE\nSalzburg Airport W. A. Mozart (SZG) → Salzburg City Center / Old Town\nDATE & TIME\n18 Dec 2026, 14:30 · Return 19 Dec 2026, 14:30\nGUESTS & LUGGAGE\n4 Passengers • 4 Large • 2 Cabin\nVEHICLE\nMercedes-Benz V-Class (Luxury Van)\nBase Distance (5.3 km)\n€45.00\nIntermediate Stops (3)\n€60.00\nReturn distance fare\n€45.00\nTolls, Vignette & 20% VAT\nIncluded\n5% off the round trip, then 5% off the cash total\n-€14.62\nEstimated Total\nSubject to owner confirmation\n€135.38\nFree cancellation up to 24 hours before pickup\nHome\n•\nDay Tours\n•\nMunich Airport Transfer\n•\nVienna Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Official Austrian Licensed Driver & Passenger Transport (WKO Gewerbeberechtigung). In full compliance with Austrian FAGG § 8. All vehicle names and model designations are used solely for nominative fair use to describe fleet specifications.\n\nMercedes-Benz, V-Class, and Vito are registered trademarks of Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg is an independent Austrian licensed passenger transport operator (Gewerbeberechtigung für das Mietwagen-Gewerbe) and is not affiliated with, sponsored by, or endorsed by Mercedes-Benz Group AG.\nAI Concierge",
+    "routeRequests": [
+      {
+        "duration": 2514.89999999851,
+        "status": 200,
+        "url": "https://router.project-osrm.org/route/v1/driving/13.0043,47.7933;13.0473,47.7989?overview=full&geometries=geojson"
+      }
+    ],
+    "status": 200,
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.html#step-3"
+  },
+  "de": {
+    "initialAmounts": [
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—",
+      "—"
+    ],
+    "status": 200,
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html"
+  },
+  "limits": "Initial HTML fetched within BrowserOS; script-blocked render not tested. Review remains the existing b0db87e runtime session. No charge/submission."
+}
