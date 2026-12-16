@@ -1,0 +1,22 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deploymentId": "dpl_GS6hAGA8s4YCHrJNHdDJPy7JaWft",
+  "url": "https://petrans-salzburg-preview-q42j4olm0-hanzla-ahmads-projects.vercel.app/de/",
+  "viewport": {
+    "width": 390,
+    "height": 844,
+    "documentWidth": 390
+  },
+  "browserObservedElement": ".crest-floating",
+  "label": "Offizielle österreichische Personenbeförderung mit Konzession",
+  "before": {
+    "whiteSpace": "nowrap",
+    "containerWidth": 356,
+    "badgeWidth": 356,
+    "badgeClientWidth": 354,
+    "badgeScrollWidth": 406,
+    "labelWidth": 373.23,
+    "screenshot": "de-home-badge-before-390-2026-12-16.jpg"
+  },
+  "result": "The text exceeds the available badge width and is visibly clipped on the right at 390px, while document width remains 390px."
+}
