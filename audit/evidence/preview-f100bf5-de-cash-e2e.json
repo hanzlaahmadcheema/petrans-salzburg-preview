@@ -1,0 +1,89 @@
+{
+  "deployment": "dpl_7LYpFYBsJhejSfUbbhYoQ8uBaDNt",
+  "serverCommit": "f100bf5",
+  "environment": "QA branch Preview; existing 85d224d frontend runtime",
+  "viewport": [
+    1676,
+    1029
+  ],
+  "safetyConfig": [
+    {
+      "key": "PETRANS_BOOKING_STORE",
+      "value": "supabase",
+      "target": [
+        "preview"
+      ],
+      "type": "plain"
+    },
+    {
+      "key": "SUPABASE_URL",
+      "value": "https://wfzvevqoqjhcuqabzfae.supabase.co",
+      "target": [
+        "preview"
+      ],
+      "type": "plain"
+    },
+    {
+      "key": "PETRANS_LIVE_MODE",
+      "value": "false",
+      "target": [
+        "preview"
+      ],
+      "type": "plain"
+    },
+    {
+      "key": "NOTIFICATIONS_ENABLED",
+      "value": "false",
+      "target": [
+        "preview"
+      ],
+      "type": "plain"
+    }
+  ],
+  "observations": {
+    "evidence": {
+      "errors": [],
+      "responses": [
+        {
+          "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+          "grossTotal": 199.5,
+          "instructions": {
+            "cancellationPolicy": "Kostenlose Stornierung bis 24 Stunden vor der geplanten Abholzeit.",
+            "meetingPoint": "Ihr Fahrer erwartet Sie pünktlich direkt an Ihrer angegebenen Abholadresse.",
+            "ownerContact": {
+              "email": "info@petranstaxisalzburg.com",
+              "name": "Omar Farooq (Geschäftsführer & Fahrer)",
+              "phone": "+43 660 1640064",
+              "whatsapp": "https://wa.me/436601640064"
+            },
+            "waitingPolicy": "10 Minuten kostenlose Wartezeit an Ihrer Hotel- oder Privatadresse inklusive."
+          },
+          "notification": {
+            "dispatched": false,
+            "recordId": "notif_1797406807476_PET-202612-019",
+            "status": "NOT_SENT"
+          },
+          "paymentStatus": "UNPAID",
+          "reference": "PET-202612-019",
+          "status": 201,
+          "success": true
+        }
+      ]
+    },
+    "text": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sichere Kartenzahlung über Stripe.\n\n1. Ihre Fahrt\n2. Fahrzeug wählen\n3. Details & Prüfung\nBUCHUNGSANFRAGE GESPEICHERT\nVielen Dank, Ihr Transfer wurde angefragt\n\nBuchungsreferenz: PET-202612-019\n\nStatus:\nBESTÄTIGUNG DURCH DEN INHABER AUSSTEHEND\nRückmeldezeit:\n15–30 Minuten per WhatsApp / E-Mail\nStrecke:\nSalzburg City Center / Old Town → Salzburg Stadttour · 3 Std.\nDatum & Uhrzeit:\n18 Dez 2026, 14:30\nFahrzeug:\nMercedes-Benz V-Class\nGesamtpreis:\n€ 199,50\n\nKostenlose Stornierung bis 24 Stunden vor der Abholung.\n\nÜber WhatsApp kontaktieren\nWeiteren Transfer buchen\nIhre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 3 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nSalzburg Stadttour · 3 Std.\n€ 210,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 10,50\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n€ 199,50\nKostenlose Stornierung bis 24 Stunden vor Abholung\nStartseite\n•\nTagestouren\n•\nFlughafen München Transfer\n•\nWien Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Offizielles österreichisches Mietwagen- & Taxigewerbe (WKO Gewerbeberechtigung). In voller Übereinstimmung mit dem österreichischen FAGG § 8. Alle Fahrzeugnamen und Modellbezeichnungen dienen ausschließlich der Beschreibung der Flottenausstattung.\n\nMercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg ist ein unabhängiges konzessioniertes österreichisches Personenbeförderungsunternehmen (Gewerbeberechtigung für das Mietwagen-Gewerbe) und steht in keiner Verbindung zu der Mercedes-Benz Group AG.\nKI-Concierge",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=startup-85d224d#step-4"
+  },
+  "databaseReadback": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"error\":{\"name\":\"ProtocolError\",\"message\":\"MCP error -32600: You do not have permission to perform this action\"}}"
+      }
+    ],
+    "structuredContent": {
+      "error_code": "INVALID_ARGUMENT"
+    },
+    "isError": true
+  },
+  "limits": "German desktop-size 3h City Tour cash only. No Stripe payment or external notification. Screenshot files and sanitized response omit booking tokens."
+}
