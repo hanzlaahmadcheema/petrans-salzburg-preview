@@ -1,0 +1,20 @@
+{
+  "inputUrl": "/de/booking.html?qa=step-restore#step-3",
+  "environment": "QA branch alias",
+  "observed": {
+    "history": {
+      "stage": 1
+    },
+    "ready": "complete",
+    "scriptPaidReturnFixed": true,
+    "summary": [
+      "Ihre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 8 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nSalzburg Stadttour · 8 Std.\n€ 560,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 28,00\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n€ 532,00\nKostenlose Stornierung bis 24 Stunden vor Abholung"
+    ],
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html?qa=step-restore#step-1",
+    "visibleHeading": [
+      "1. Ihre Fahrt"
+    ]
+  },
+  "submission": false,
+  "limits": "German desktop-size new navigation; native reload key did not establish navigation, so only fresh-tab restore is claimed. No Stripe return executed."
+}
