@@ -1,0 +1,87 @@
+{
+  "environment": "Isolated Vercel Preview; not production",
+  "preview_url": "https://petrans-salzburg-preview-i7g1vn4ld-hanzla-ahmads-projects.vercel.app/",
+  "verified_at": "2026-12-17",
+  "browser": "BrowserOS neo",
+  "viewport_css_px": [390, 844],
+  "viewport_inner_px": [390, 844],
+  "calculator": {
+    "city_airport_to_old_town": {
+      "rule_base_eur": 45.00,
+      "cash_discount_eur": 2.25,
+      "observed_total_eur": 42.75,
+      "result": "matches"
+    },
+    "hbf_to_hallstatt_route_km": 87.3,
+    "observed_cash_vehicle_cards_eur": {
+      "Mercedes V-Class": 232.22,
+      "Mercedes Vito": 215.63,
+      "Mercedes E-Class": 207.34,
+      "Renault": 207.34,
+      "Sprinter unapproved extra": 290.27
+    },
+    "independently_computed_card_total_eur": {
+      "Mercedes E-Class": 218.25
+    },
+    "review_and_sticky_total_eur": 218.25,
+    "E_Class_over_capacity": {
+      "selected_passengers": 4,
+      "visible_warning": true,
+      "vehicle_selection_rejected": true
+    }
+  },
+  "invalid_address": {
+    "query": "asdf qwerzz 999 nowhere",
+    "observed_total": null,
+    "continue_blocked": true,
+    "visible_message": "Choose a pickup suggestion or pin the pickup on the map so we can locate it.",
+    "performance_resource_entries": [
+      {"path": "/api/locations/search", "http_status": 200},
+      {"host": "router.project-osrm.org", "path": "/route/v1/driving/...", "http_status": 200}
+    ],
+    "window_error_and_unhandled_rejection_events_after_listener_install": []
+  },
+  "stripe_config_endpoint": {
+    "url": "/api/stripe/config",
+    "http_status": 200,
+    "response": {"success": true, "configured": true, "mode": "test"}
+  },
+  "booking": {
+    "reference": "PET-202612-024",
+    "test_customer": "Test User",
+    "test_email": "test@example.com",
+    "route": "Salzburg Central Train Station (Hbf) -> Hallstatt Lahn Terminal",
+    "vehicle": "Mercedes-Benz E-Class",
+    "date_time": "2026-12-20 12:00",
+    "review_total_eur": 218.25,
+    "card_test_number": "4242 4242 4242 4242",
+    "confirmation_status": "PENDING_OWNER_CONFIRMATION",
+    "confirmation_payment_text": "Paid Online (Stripe Test Mode)",
+    "dispatch_sla": "15-30 minutes via WhatsApp / Email",
+    "notifications_enabled_in_preview_metadata": false
+  },
+  "stripe_dashboard_test_mode": {
+    "payment_intent": "pi_3UnNWRRxJA6ZJT1I1wP4WuZ6",
+    "amount_minor": 21825,
+    "currency": "eur",
+    "status": "succeeded",
+    "payment_method_last4": "4242",
+    "metadata_bookingReference": "PET-202612-024",
+    "metadata_customerName": "Test User",
+    "metadata_customerPhone_matches_test_form": true,
+    "metadata_tripSummary_matches_review": true
+  },
+  "evidence": {
+    "review_screenshot": "preview-i7-review-stripe-mobile-390.png",
+    "checkout_form_screenshot": "preview-i7-stripe-checkout-form-mobile-390.png",
+    "confirmation_screenshot": "preview-i7-confirmation-paid-mobile-390.png",
+    "city_fare_screenshot": "preview-i7-city-fare-mobile-390.png",
+    "invalid_address_screenshot": "preview-i7-nonsense-address-validation-mobile-390.png"
+  },
+  "limits": [
+    "The connected Stripe MCP account returned no Checkout Sessions; the authenticated BrowserOS Dashboard was used instead and displayed the matching succeeded PaymentIntent in sandbox mode.",
+    "No screenshot of the Stripe Dashboard detail page was saved because BrowserOS Page.captureScreenshot timed out; the PaymentIntent ID, amount, status and metadata were read from the authenticated dashboard accessibility/page text.",
+    "This pass did not test 3DS, decline, tampering, webhook replay, double-click, or mobile return/back interruption cases.",
+    "A clean console/network trace for this successful payment and the invalid-address case was not captured in this pass. The config GET status is recorded above."
+  ]
+}
