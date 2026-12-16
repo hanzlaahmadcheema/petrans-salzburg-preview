@@ -64,6 +64,29 @@ begin
 end
 $$;
 
+-- New signed-in booking and ownership are one transaction. A replayed guest
+-- request ID must never become an implicit ownership claim.
+create function public.petrans_account_book(
+  booking jsonb, verified_user_id uuid, verified_email text, verified_at timestamptz
+) returns jsonb language plpgsql security invoker set search_path = '' as $$
+declare saved jsonb; linked_user uuid;
+begin
+  perform public.petrans_account_profile(verified_user_id,verified_email,verified_at);
+  saved := public.petrans_book(booking);
+  select a.user_id into linked_user from petrans.booking_accounts a
+    where a.booking_reference=saved->>'reference';
+  if saved->>'id' is distinct from booking->>'id' then
+    if linked_user is distinct from verified_user_id then
+      raise exception 'Booking request conflict';
+    end if;
+    return saved;
+  end if;
+  insert into petrans.booking_accounts(booking_reference,user_id)
+    values (saved->>'reference',verified_user_id);
+  return saved;
+end
+$$;
+
 -- Explicit guest link requires BOTH verified account email and private receipt proof.
 create function public.petrans_link_guest_booking(
   verified_user_id uuid, target_reference text, private_booking_token text
@@ -107,9 +130,11 @@ create function public.petrans_account_bookings(
 $$;
 
 revoke all on function public.petrans_account_profile(uuid,text,timestamptz,text,text),
+  public.petrans_account_book(jsonb,uuid,text,timestamptz),
   public.petrans_link_guest_booking(uuid,text,text),
   public.petrans_account_bookings(uuid,timestamptz,text,integer) from public, anon, authenticated;
 grant execute on function public.petrans_account_profile(uuid,text,timestamptz,text,text),
+  public.petrans_account_book(jsonb,uuid,text,timestamptz),
   public.petrans_link_guest_booking(uuid,text,text),
   public.petrans_account_bookings(uuid,timestamptz,text,integer) to service_role;
 

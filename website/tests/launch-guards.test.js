@@ -62,6 +62,20 @@ test('booking and payment guards with signed local fixtures', async t => {
   });
   const quoteRequest = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
   const calculator = require('../pricing-config').calculatePetransQuote;
+  await t.test('disabled account booking rejects before validation or storage',async()=>{
+    const previous=process.env.PETRANS_ACCOUNTS_ENABLED;
+    process.env.PETRANS_ACCOUNTS_ENABLED='false';
+    try{
+      const before=await records.list();
+      const response=await post('/api/bookings',{}, {Authorization:'Bearer synthetic-fixture'});
+      assert.equal(response.status,503);
+      assert.equal((await response.json()).code,'ACCOUNT_UNAVAILABLE');
+      assert.deepEqual(await records.list(),before);
+    }finally{
+      if(previous===undefined)delete process.env.PETRANS_ACCOUNTS_ENABLED;
+      else process.env.PETRANS_ACCOUNTS_ENABLED=previous;
+    }
+  });
   await t.test('legacy helpers share the approved calculator', () => {
     const vm = require('node:vm');
     const source = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');

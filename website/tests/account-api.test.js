@@ -74,6 +74,10 @@ test('account storage sends bounded service RPCs using only verified ownership a
     assert.deepEqual(calls[1].args,{verified_user_id:account.id,before_time:'2026-12-16T00:00:00Z',before_reference:'PET-202612-019',page_size:21});
     await store.link(account,'PET-202612-019','receipt-token');
     assert.equal(calls[2].args.verified_user_id,account.id);assert.equal(calls[2].args.private_booking_token,'receipt-token');
+    await store.insertBooking({id:'server-generated',requestId:'ignored'},'server-request-id',account);
+    assert.ok(calls[3].url.endsWith('/rest/v1/rpc/petrans_account_book'));
+    assert.deepEqual(calls[3].args,{booking:{id:'server-generated',requestId:'server-request-id'},
+      verified_user_id:account.id,verified_email:account.email,verified_at:account.emailConfirmedAt});
     global.fetch=async()=>({ok:false});
     await assert.rejects(store.bookings(account),/Account storage unavailable/);
   }finally{

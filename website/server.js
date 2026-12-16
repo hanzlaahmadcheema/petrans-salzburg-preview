@@ -111,6 +111,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const records = require('./booking-store');
 const validateRequest = require('./validate-booking');
+const accountForBooking = require('./account-booking');
+const accountStore = require('./account-store');
 require('./account-api')(app, {rateLimit:checkChatRateLimit});
 
 // Persistent customers store (Autofill & Returning Client CRM)
@@ -196,7 +198,7 @@ app.post('/api/quote', (req, res) => {
 });
 
 // Only POST /api/bookings may create records, after validation and explicit checkout.
-async function createBookingRecord(data, schedule, dryRun = false) {
+async function createBookingRecord(data, schedule, dryRun = false, account = null) {
   const passengers = parseInt(data.passengerCount) || 1;
   const luggage = parseInt(data.largeLuggageCount) || 0;
   const vehicleCategory = data.vehicleCategory || 'V_CLASS';
@@ -305,7 +307,9 @@ async function createBookingRecord(data, schedule, dryRun = false) {
   };
 
   if (dryRun) return {newBooking};
-  const stored = await records.insert(newBooking, data.requestId);
+  const stored = account
+    ? await accountStore.insertBooking(newBooking,data.requestId,account)
+    : await records.insert(newBooking, data.requestId);
   if (stored.id !== newBooking.id) {
     const generated = ['id','reference','createdAt','status','paymentStatus'];
     for (const key of Object.keys(newBooking)) {
@@ -335,8 +339,9 @@ app.post('/api/bookings', async (req, res) => {
   try {
     const data = req.body;
     if (data?.paymentMethod === 'STRIPE_ONLINE' && !cardAvailable()) return res.sendStatus(503);
+    const account = await accountForBooking(req);
     const schedule = await validateRequest(data);
-    const { newBooking, notificationRecord } = await createBookingRecord(data, schedule);
+    const { newBooking, notificationRecord } = await createBookingRecord(data, schedule, false, account);
     const isDe = (newBooking.customer?.preferredLanguage === 'de');
     const isAirportPickup = validateRequest.isAirportPickup(data.pickupAddress);
 
@@ -381,7 +386,7 @@ app.post('/api/bookings', async (req, res) => {
       ? 'We could not verify this route right now. Please retry shortly.'
       : 'Booking unavailable. Please check your details or contact PETRANS.';
     res.status(err.statusCode || 503).json({ success:false, error,
-      ...(err.code === 'ROUTE_UNAVAILABLE' ? {code:'ROUTE_UNAVAILABLE'} : {}) });
+      ...(['ROUTE_UNAVAILABLE','ACCOUNT_UNAVAILABLE','ACCOUNT_SESSION_REQUIRED'].includes(err.code) ? {code:err.code} : {}) });
   }
 });
 

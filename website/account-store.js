@@ -12,6 +12,10 @@ async function rpc(name, args) {
 }
 
 module.exports = {
+  insertBooking(booking,requestId,account){
+    return rpc('petrans_account_book',{booking:{...booking,requestId},verified_user_id:account.id,
+      verified_email:account.email,verified_at:account.emailConfirmedAt});
+  },
   profile(account, fields = {}) {
     return rpc('petrans_account_profile', {verified_user_id:account.id,
       verified_email:account.email,verified_at:account.emailConfirmedAt,
