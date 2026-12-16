@@ -44,6 +44,7 @@
   function clearPrivateView(){
     sessionStorage.removeItem(SESSION);$('signed-in').hidden=true;$('signed-out').hidden=false;
     $('account-email').textContent='';$('bookings').replaceChildren();$('full-name').value='';$('phone-number').value='';
+    $('booking-reference').value='';
     $('load-more').hidden=true;nextCursor=null;
   }
   async function request(url,options={}){
@@ -105,6 +106,26 @@
     finally{$('save-profile').disabled=false;}
   });
   $('load-more').addEventListener('click',()=>loadBookings(true).catch(failed));
+  $('link-booking-form').addEventListener('submit',async event=>{
+    event.preventDefault();$('link-booking').disabled=true;
+    const reference=$('booking-reference').value.trim().toUpperCase();
+    try{
+      const proof=window.PETRANS_BOOKING_PROOF?.read(sessionStorage,reference);
+      if(!proof){status(text('This tab has no valid receipt proof for that booking. Open your original booking tab or contact PETRANS.',
+        'Dieser Tab enthält keinen gültigen Nachweis für diese Buchung. Öffnen Sie den ursprünglichen Buchungstab oder kontaktieren Sie PETRANS.'),true);return;}
+      status(text('Linking booking…','Buchung wird verknüpft…'));
+      await api('/api/account/link-booking',{reference},{'X-Booking-Token':proof});
+      try{sessionStorage.removeItem('booking-proof:'+reference);}catch{}
+      $('booking-reference').value='';
+      status(text('Booking linked to your account.','Die Buchung wurde mit Ihrem Konto verknüpft.'));
+      try{await loadBookings();}catch{status(text('Booking linked. History could not refresh; reload to check it.',
+        'Die Buchung wurde verknüpft. Die Übersicht konnte nicht aktualisiert werden; bitte laden Sie die Seite neu.'),true);}
+    }catch(error){
+      if(error.status===404)status(text('The booking could not be linked. Check that your account email matches the receipt.',
+        'Die Buchung konnte nicht verknüpft werden. Prüfen Sie, ob die Konto-E-Mail mit der Buchung übereinstimmt.'),true);
+      else failed(error);
+    }finally{$('link-booking').disabled=false;}
+  });
   $('sign-out').addEventListener('click',async()=>{
     const access=token();clearPrivateView();status(text('Signed out of this browser.','In diesem Browser abgemeldet.'));
     if(access&&config)try{const r=await fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+access},redirect:'error',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Not revoked');}

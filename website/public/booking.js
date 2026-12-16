@@ -1974,6 +1974,7 @@ async function submitBooking() {
 }
 
 function renderConfirmationView(booking, overrideTotal = null) {
+  try { window.PETRANS_BOOKING_PROOF?.remember(sessionStorage,booking); } catch {}
   const confRef = document.getElementById('conf-ref');
   const confRoute = document.getElementById('conf-route');
   const confDateTime = document.getElementById('conf-datetime');

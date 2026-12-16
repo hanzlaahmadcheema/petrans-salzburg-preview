@@ -19,6 +19,12 @@ The profile, history and linking API handlers are disabled unless `PETRANS_ACCOU
 
 The RPC adapter expects the review draft's function signatures. No account request should be enabled against an unprepared database. Tests use injected providers/stores only; real database/RLS acceptance is still pending.
 
+## Receipt linking implementation
+
+Completed booking confirmations now retain minimal private proof in the current tab's sessionStorage through booking-proof.js (up to 24 hours, removed when the tab session ends). No token is put into a URL, localStorage or displayed form. The authenticated account page asks for the public reference, reads the private proof from that tab, then sends the explicit link request. The server checks verified identity and the database function checks email/proof and exclusive ownership. Successful linking clears the tab's proof and refreshes history. Missing proof directs the guest to their original booking tab or PETRANS; it does not infer ownership or silently link by email.
+
+The feature remains disabled and this path has not passed a real authenticated database/browser test. Existing older receipts without retained proof need an approved ownership-recovery process. New authenticated bookings are not yet assigned ownership atomically at creation; that remains implementation work before acceptance.
+
 ## Ownership model to implement
 
 1. Use Google OAuth through Supabase with PKCE and an exact allowed callback URL per environment. Never put access/refresh tokens into URLs, analytics, reports or logs.

@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Ihr PETRANS Konto | PETRANS Salzburg</title>
-<link rel="stylesheet" href="/account.css"><script src="/account.js" defer></script>
+<link rel="stylesheet" href="/account.css"><script src="/booking-proof.js" defer></script><script src="/account.js" defer></script>
 </head>
 <body>
 <header><a class="brand" href="/de/">PETRANS</a><nav aria-label="Startseite"><a href="/de/">Startseite</a><a href="/account.html">EN</a></nav></header>
@@ -15,6 +15,7 @@
 <section id="signed-in" hidden>
 <p>Angemeldet als <strong id="account-email"></strong></p><button type="button" id="sign-out" class="secondary">Abmelden</button>
 <form id="profile-form" class="panel"><h2>Ihre Kontaktdaten</h2><label for="full-name">Vollständiger Name</label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="120"><label for="phone-number">Telefonnummer</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" required maxlength="32"><button type="submit" id="save-profile">Kontaktdaten speichern</button></form>
+<form id="link-booking-form" class="panel"><h2>Gastbuchung verknüpfen</h2><p>Verwenden Sie denselben Tab, in dem Sie die Buchungsbestätigung erhalten haben. Die bestätigte Konto-E-Mail muss mit der Buchung übereinstimmen.</p><label for="booking-reference">Buchungsreferenz</label><input id="booking-reference" name="reference" required maxlength="32" pattern="PET-[0-9]{6}-[0-9]{3,}" autocomplete="off"><button type="submit" id="link-booking">Buchung verknüpfen</button></form>
 <section aria-labelledby="bookings-title"><h2 id="bookings-title">Ihre Buchungen</h2><div id="bookings"></div><button type="button" id="load-more" class="secondary" hidden>Weitere laden</button></section>
 </section>
 <noscript><p>Als Gast buchen: <a href="/de/booking.html">PETRANS</a> · <a href="tel:+436601640064">+43 660 1640064</a></p></noscript>
