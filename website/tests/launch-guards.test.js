@@ -824,6 +824,7 @@ test('confirmed receipt summaries use the server booking and stored fare instead
   const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
   const stateSnippet=source.slice(source.indexOf('function applyConfirmedBookingToState('),source.indexOf('function renderConfirmationView('));
   const summarySnippet=source.slice(source.indexOf('function updateAllSummaries('),source.indexOf('function updateStep5Summary('));
+  const breakdownSnippet=source.slice(source.indexOf('function buildBreakdownHtml('),source.indexOf('function updateAllSummaries('));
   const elements=new Map();
   const element=id=>{if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',setAttribute:()=>{},classList:{add:()=>{},remove:()=>{}}});return elements.get(id);};
   const context=vm.createContext({appState:{currentStep:4,serviceType:'ONE_WAY',pickupAddress:'Airport',dropoffAddress:'Hallstatt',
@@ -831,18 +832,23 @@ test('confirmed receipt summaries use the server booking and stored fare instead
     window:{},TOURS_DB:{'salzburg-city':{}},VEHICLE_META:{V_CLASS:{name:'V-Class',subtitle:'Luxury Van'}},routing:false,
     document:{getElementById:element,querySelectorAll:()=>[]},localText:en=>en,
     formatFixedDateTime:(date,time)=>date+' '+time,tourLabel:()=> 'City Tour 3h',formatEuro:value=>'€'+value.toFixed(2),
-    buildBreakdownHtml:quote=>String(quote.grossTotal),saveBookingDraft:()=>{},
+    saveBookingDraft:()=>{},
     calculateClientPrice:()=>{throw Error('A settled receipt must not be repriced from the calculator');}
   });
-  vm.runInContext(stateSnippet+summarySnippet,context);
+  vm.runInContext(stateSnippet+breakdownSnippet+summarySnippet,context);
   vm.runInContext(`applyConfirmedBookingToState({serviceType:'TOUR',pickupAddress:'Old Town',dropoffAddress:'City Tour',
     tourKey:'salzburg-city',tourHours:3,vehicleCategory:'V_CLASS',paymentMethod:'STRIPE_ONLINE',
     pickupDateTime:'2026-12-20T10:00:00',passengerCount:4,largeLuggageCount:4,cabinBagsCount:2,
-    pricing:{grossTotal:210,distanceKm:0}}); updateAllSummaries();`,context);
+    babySeatsCount:1,skiEquipmentCount:1,
+    pricing:{grossTotal:210,distanceKm:0,breakdown:{baseFare:210,stopsFee:0,discountAmount:0}}}); updateAllSummaries();`,context);
   for(const id of ['sticky-total-desktop','sticky-total-mobile','sum-gross-total'])assert.equal(element(id).textContent,'€210.00');
   assert.equal(element('sticky-route').textContent,'Old Town → City Tour 3h');
   assert.equal(element('sticky-datetime').textContent,'2026-12-20 10:00');
   assert.equal(element('sticky-service-badge').textContent,'Day Tour');
+  assert.match(element('sticky-breakdown-lines').innerHTML,/€210\.00/);
+  assert.match(element('sticky-breakdown-lines').innerHTML,/Child \/ Booster Seats \(1\)/);
+  assert.match(element('sticky-breakdown-lines').innerHTML,/Ski \/ Snowboard Gear \(1\)/);
+  assert.ok(!element('sticky-breakdown-lines').innerHTML.includes('undefined'));
 });
 
 test('submitted receipt cannot reopen an editable draft through step navigation',async()=>{

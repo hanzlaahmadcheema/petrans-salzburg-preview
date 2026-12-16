@@ -2007,7 +2007,10 @@ function applyConfirmedBookingToState(booking) {
   const [returnDate,returnTime=''] = (booking.returnDateTime || '').split('T');
   Object.assign(appState,{pickupDate:date,pickupTime:time.slice(0,5),returnDate:returnDate || '',
     returnTime:returnTime.slice(0,5),intermediateStops:booking.intermediateStopsCount || 0,
-    distanceKm:booking.pricing.distanceKm,routeReady:true,confirmedQuote:booking.pricing});
+    childSeats:{baby:booking.babySeatsCount || 0,child:booking.childSeatsCount || 0,booster:booking.boosterSeatsCount || 0},
+    skiEquipment:booking.skiEquipmentCount || 0,
+    distanceKm:booking.pricing.distanceKm,routeReady:true,
+    confirmedQuote:{...booking.pricing,...booking.pricing.breakdown}});
 }
 
 function renderConfirmationView(booking, overrideTotal = null) {

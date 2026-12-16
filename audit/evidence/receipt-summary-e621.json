@@ -1,0 +1,53 @@
+{
+  "environment": "isolated QA Preview",
+  "revision": "e621301b53ab5ce2e04b71aeff970799f7ac5d79",
+  "observations": [
+    {
+      "api": [
+        {
+          "path": "/api/stripe/session-status",
+          "status": 200
+        }
+      ],
+      "indicatorsDisabled": true,
+      "overflow": false,
+      "receiptDate": "20 Dec 2026, 10:00",
+      "receiptRoute": "Salzburg City Center / Old Town → Salzburg City Tour · 3 h",
+      "receiptTotal": "€210.00",
+      "reference": "PET-202612-020",
+      "reviewTotal": "€210.00",
+      "stickyMobile": "€210.00",
+      "summaryDate": "20 Dec 2026, 10:00",
+      "summaryRoute": "Salzburg City Center / Old Town → Salzburg City Tour · 3 h",
+      "summaryTotal": "€210.00",
+      "viewport": {
+        "height": 900,
+        "width": 1440
+      }
+    },
+    {
+      "api": [
+        {
+          "path": "/api/stripe/session-status",
+          "status": 200
+        }
+      ],
+      "indicatorsDisabled": true,
+      "overflow": false,
+      "receiptDate": "21 Dez 2026, 10:00",
+      "receiptRoute": "Salzburg City Center / Old Town → Salzburg Stadttour · 3 Std.",
+      "receiptTotal": "€ 210,00",
+      "reference": "PET-202612-021",
+      "reviewTotal": "€ 210,00",
+      "stickyMobile": "€ 210,00",
+      "summaryDate": "21 Dez 2026, 10:00",
+      "summaryRoute": "Salzburg City Center / Old Town → Salzburg Stadttour · 3 Std.",
+      "summaryTotal": "€ 210,00",
+      "viewport": {
+        "height": 844,
+        "width": 390
+      }
+    }
+  ],
+  "remaining": "Itemized base fare line showed a dash because the persisted quote uses nested breakdown; mapping fix remains to deploy."
+}
