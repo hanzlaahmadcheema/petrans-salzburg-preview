@@ -1,0 +1,42 @@
+{
+  "deployment": "dpl_2oapkNJJXPEh7UJRziupJTQTxRvq",
+  "commit": "c8ccc7f",
+  "environment": "QA branch Preview BrowserOS",
+  "observations": {
+    "expiredReturnsNull": true,
+    "helperLoaded": true,
+    "network": [
+      {
+        "duration": 649,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.css"
+      },
+      {
+        "duration": 665.8999999985099,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking-proof.js"
+      },
+      {
+        "duration": 686,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/account.js"
+      },
+      {
+        "duration": 358.6000000014901,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/api/account/config"
+      },
+      {
+        "duration": 121.60000000149012,
+        "status": 204,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/account.html?qa=proof-c8ccc7f"
+      }
+    ],
+    "privateFormVisible": false,
+    "readsCorrectProof": true,
+    "remembered": true,
+    "status": "Der Kontozugang ist derzeit nicht verfügbar. Sie können als Gast buchen oder PETRANS anrufen.",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/account.html?qa=proof-c8ccc7f"
+  },
+  "limits": "Deployed helper exercised with an isolated in-memory Map, not a real booking receipt or account link. No sessionStorage/database mutation, user sign-in or token exposed. Private form hidden while disabled."
+}
