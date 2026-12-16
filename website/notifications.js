@@ -365,7 +365,7 @@ async function dispatchBookingNotifications(booking) {
       }
       const owner = channel === 'ownerAlert';
       const to = owner ? entry.toEmail : entry.to;
-      if (!to) return;
+      if (!to){entry.lastOutcome='UNKNOWN';return;}
       try {
         // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.
         const hash = createHash('sha1')
@@ -387,15 +387,25 @@ async function dispatchBookingNotifications(booking) {
           })
         });
         const result = await response.json();
-        if (!response.ok || typeof result.messageId !== 'string' || !result.messageId) throw Error('Delivery rejected');
+        if(!response.ok){
+          entry.lastOutcome=response.status>=400 && response.status<500 && ![408,409].includes(response.status)?'REJECTED':'UNKNOWN';
+          throw Error('Delivery rejected');
+        }
+        if(typeof result.messageId!=='string' || !result.messageId)throw Error('Delivery unverified');
         entry.dispatched = true;
+        entry.lastOutcome='ACCEPTED';
         entry.brevoMessageId = result.messageId;
         await persistAcceptedChannel(records,booking.reference,notificationRecord.leaseToken,channel,entry);
       } catch {
+        if(!entry.dispatched && entry.lastOutcome!=='REJECTED')entry.lastOutcome='UNKNOWN';
         console.error(entry.dispatched ? '[Notifications] Accepted email state not saved' : '[Notifications] Email request failed', booking.reference, channel);
       }
     }));
     notificationRecord.status = Object.values(notificationRecord.channels).every(c => c.dispatched) ? 'ACCEPTED' : 'DELIVERY_INCOMPLETE';
+    if(notificationRecord.status!=='ACCEPTED' && (notificationRecord.attemptCount>=5 ||
+      Object.values(notificationRecord.channels).some(c=>!c.dispatched && c.lastOutcome==='UNKNOWN'))){
+      notificationRecord.status='RECONCILIATION_REQUIRED';
+    }
   } else {
     console.warn('[Notifications] Email disabled', booking.reference);
   }
@@ -421,6 +431,7 @@ async function dispatchBookingNotifications(booking) {
   }
   if (process.env.PETRANS_BOOKING_STORE !== 'supabase' && !process.env.VERCEL && !process.env.UPSTASH_REDIS_REST_URL) saveOutbox([notificationRecord,...loadOutbox()]);
   if (notificationRecord.status === 'DELIVERY_INCOMPLETE') throw Error('Notification delivery incomplete');
+  if (notificationRecord.status === 'RECONCILIATION_REQUIRED') throw Error('Notification needs provider reconciliation');
   return notificationRecord;
 }
 

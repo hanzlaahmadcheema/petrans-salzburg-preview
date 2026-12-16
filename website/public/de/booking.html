@@ -44,36 +44,14 @@
 }
   </script>
 
-  <!-- Tailwind CSS CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          colors: {
-            midnight: '#0B0F19',
-            surface: '#161F30',
-            elevated: '#1E293B',
-            gold: '#C5A059',
-            goldHover: '#D4AF37',
-            goldSubtle: 'rgba(197, 160, 89, 0.15)',
-            snow: '#F8FAFC'
-          },
-          fontFamily: {
-            cinzel: ['Cinzel', 'serif'],
-            outfit: ['Outfit', 'sans-serif'],
-            sans: ['Plus Jakarta Sans', 'sans-serif'],
-            mono: ['Space Grotesk', 'monospace']
-          }
-        }
-      }
-    }
-  </script>
   
+
+  <style>[hidden] { display: none !important; }</style>
   <link rel="stylesheet" href="/style.css">
-  <script src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
+  <script defer src="https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"></script>
   <link rel="icon" type="image/png" href="/images/petrans-logo.png">
   <link rel="apple-touch-icon" href="/images/petrans-logo.png">
+  <link rel="stylesheet" href="/tailwind.css">
 </head>
 <body class="booking-page bg-midnight text-snow antialiased min-h-screen flex flex-col justify-between">
 
@@ -463,7 +441,7 @@
           <!-- ============================================================ -->
           <!-- STEP 2: CHOOSE YOUR VEHICLE (Visual Cards + Live Prices)     -->
           <!-- ============================================================ -->
-          <div id="step-pane-2" class="step-pane hidden">
+          <div id="step-pane-2" hidden class="step-pane hidden">
             <p id="capacity-error" role="alert" class="text-rose-200 font-semibold"></p>
             <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
               <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
@@ -636,7 +614,7 @@
           <!-- ============================================================ -->
           <!-- STEP 3: DETAILS, FREE EXTRAS & REVIEW                        -->
           <!-- ============================================================ -->
-          <div id="step-pane-3" class="step-pane hidden">
+          <div id="step-pane-3" hidden class="step-pane hidden">
             <div class="flex flex-wrap items-center justify-between pb-3 sm:pb-4 mb-4 border-b border-slate-800 gap-2">
               <h2 class="text-base sm:text-xl font-bold text-snow font-outfit flex items-center gap-2 min-w-0">
                 <iconify-icon icon="lucide:check-circle" width="20" height="20" class="text-gold shrink-0"></iconify-icon>
@@ -846,7 +824,7 @@
                 </div>
                 <div class="text-xs text-slate-200 space-y-1 py-1">
                   <div class="font-bold text-snow" id="sum-route" style="overflow-wrap:anywhere">Flughafen Salzburg → Hallstatt Lahn Terminal</div>
-                  <div class="text-slate-300"><span id="sum-datetime">Gewähltes Datum um 10:00 Uhr</span> <span id="sum-flight-row" class="hidden text-emerald-400">• Flug: <strong id="sum-flight">OS 915</strong></span></div>
+                  <div class="text-slate-300"><span id="sum-datetime">Gewähltes Datum um 10:00 Uhr</span> <span id="sum-flight-row" hidden class="hidden text-emerald-400">• Flug: <strong id="sum-flight"></strong></span></div>
                   <div class="text-slate-400" id="sum-capacity">4 Passagiere • 4 große Koffer • 2 Handgepäckstücke</div>
                 </div>
                 <div id="sum-breakdown-lines" class="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-300"></div>
@@ -872,7 +850,7 @@
           <!-- ============================================================ -->
           <!-- CONFIRMATION VIEW (After Submit)                             -->
           <!-- ============================================================ -->
-          <div id="step-pane-4" class="step-pane hidden text-center py-6">
+          <div id="step-pane-4" hidden class="step-pane hidden text-center py-6">
             <div class="w-16 h-16 rounded-full bg-emerald-500/20 border border-emerald-500 text-emerald-400 flex items-center justify-center mx-auto mb-4">
               <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
             </div>
@@ -888,9 +866,9 @@
                 <span class="text-slate-400">Status:</span>
                 <span id="conf-status-badge" class="text-amber-400 font-bold uppercase tracking-wider">Bestätigung durch den Inhaber ausstehend</span>
               </div>
-              <div id="conf-payment-row" class="hidden flex justify-between border-b border-slate-800 pb-2">
+              <div id="conf-payment-row" hidden class="hidden flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Zahlung:</span>
-                <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">Online bezahlt (Stripe)</span>
+                <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">—</span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Rückmeldezeit:</span>

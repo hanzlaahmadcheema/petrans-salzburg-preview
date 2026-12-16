@@ -26,5 +26,9 @@ module.exports = {
   },
   list() {
     return rpc('petrans_recent_bookings',{});
+  },
+  dueNotifications(limit=1){
+    if(!Number.isSafeInteger(limit) || limit<1 || limit>5)throw Error('Invalid notification batch size');
+    return rpc('petrans_due_notifications',{batch_size:limit});
   }
 };

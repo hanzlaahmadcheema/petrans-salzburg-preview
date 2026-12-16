@@ -58,6 +58,13 @@ test('booking submission binds the optional header and idempotency scope without
   assert.notEqual(requests[1].payload.requestId,guestRequestId);
   assert.equal(requests[1].payload.expectedCents,21812);
   assert.equal(requests[1].payload.user_id,undefined);
+  selected={headers:{},identityKey:''};
+  context.fetch=async()=>({ok:false,json:async()=>({code:'NOTIFICATION_REVIEW_REQUIRED',bookingReference:'PET-202612-001'})});
+  context.renderConfirmationView=()=>{throw Error('Must not claim notification success');};
+  await context.submitBooking();
+  assert.match(errors.at(-1),/request is saved/);assert.match(errors.at(-1),/PET-202612-001/);
+  context.localText=(en,de)=>de;await context.submitBooking();assert.match(errors.at(-1),/Anfrage wurde gespeichert/);
+  context.localText=en=>en;
   selected=Object.assign(Error('expired'),{code:'ACCOUNT_SESSION_REQUIRED'});
   await context.submitBooking();
   assert.equal(requests.length,2);assert.match(errors.at(-1),/session expired/);

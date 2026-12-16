@@ -76,6 +76,12 @@ test('booking and payment guards with signed local fixtures', async t => {
       else process.env.PETRANS_ACCOUNTS_ENABLED=previous;
     }
   });
+  await t.test('unconfigured recovery endpoint cannot query or dispatch a job',async()=>{
+    const before=await records.list();
+    const response=await fetch(base+'/api/internal/notifications/retry');
+    assert.equal(response.status,503);assert.equal((await response.json()).success,false);
+    assert.deepEqual(await records.list(),before);
+  });
   await t.test('legacy helpers share the approved calculator', () => {
     const vm = require('node:vm');
     const source = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
@@ -321,8 +327,12 @@ test('booking and payment guards with signed local fixtures', async t => {
     return cashUpdate(before, changes);
   };
   try {
-    assert.equal((await post('/api/bookings',booking)).status,503);
+    const failed=await post('/api/bookings',booking);
+    assert.equal(failed.status,503);
+    const failure=await failed.json();
+    assert.equal(failure.code,'NOTIFICATION_REVIEW_REQUIRED');assert.match(failure.error,/request is saved/);
     const [savedCash] = await records.list();
+    assert.equal(failure.bookingReference,savedCash.reference);
     assert.equal(savedCash.paymentStatus,'UNPAID');
     assert.equal(savedCash.notification,undefined);
   } finally {
@@ -643,7 +653,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       calls.push(body);
       const rejected = body.to[0].email === 'test@example.com' && calls.length <= 2;
       return new Response(JSON.stringify(rejected ? {} : {messageId:'fixture-' + calls.length}),
-        {status: rejected ? 503 : 201});
+        {status: rejected ? 429 : 201});
     };
     try {
       await assert.rejects(dispatchBookingNotifications(record),/incomplete/);

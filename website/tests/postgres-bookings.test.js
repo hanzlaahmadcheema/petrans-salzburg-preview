@@ -163,6 +163,29 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const countersQuery = 'select month,last_number from petrans.reference_counters order by month;';
   const restoredCounters = await pg('psql',['-XqAt','-d','petrans_restore_qa','-c',countersQuery]);
   assert.equal(restoredCounters.stdout.trim(),await sql(countersQuery));
+  await t.test('due-notification RPC selects only eligible oldest jobs and denies public execution',async()=>{
+    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../../docs/PETRANS_NOTIFICATION_RETRY_PROPOSAL.sql')]);
+    const literal=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
+    const due={...booking,paymentMethod:'PAY_TO_DRIVER_CASH',paymentStatus:'UNPAID',
+      createdAt:new Date(Date.now()-120000).toISOString()};
+    const add=async(patch={})=>{
+      const value={...due,...patch,id:randomUUID(),requestId:randomUUID()};
+      return JSON.parse(await sql('set role service_role; select public.petrans_book('+literal(value)+');'));
+    };
+    const oldest=await add();
+    const later=await add({createdAt:new Date(Date.now()-60000).toISOString(),notification:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:new Date(Date.now()-1000).toISOString()}});
+    await add({notification:{status:'ACCEPTED'}});
+    await add({notification:{status:'NOT_SENT'}});
+    await add({notification:{status:'RECONCILIATION_REQUIRED'}});
+    await add({notification:{status:'PENDING',leaseToken:'busy',leaseExpiresAt:new Date(Date.now()+60000).toISOString()}});
+    await add({notification:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:new Date(Date.now()+60000).toISOString()}});
+    await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PENDING_ONLINE_PAYMENT'});
+    await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE'});
+    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(1);')),[oldest.reference]);
+    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,later.reference]);
+    for(const role of ['anon','authenticated'])await assert.rejects(sql('set role '+role+'; select public.petrans_due_notifications(1);'),/permission denied/);
+    assert.equal(await sql("select prosecdef from pg_proc where oid='public.petrans_due_notifications(integer)'::regprocedure"),'f');
+  });
   delete process.env.SUPABASE_SECRET_KEY;
   const lastCall = sent.length;
   await assert.rejects(records.list(),/Missing Supabase/);

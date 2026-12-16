@@ -1024,6 +1024,7 @@ async function goToStep(step, pushHistory = true) {
   for (let i = 1; i <= 4; i++) {
     const pane = document.getElementById(`step-pane-${i}`);
     if (pane) {
+      pane.hidden=i!==step;
       if (i === step) {
         pane.classList.remove('hidden', 'step-slide-forward', 'step-slide-backward');
         void pane.offsetWidth;
@@ -1690,6 +1691,7 @@ function updateAllSummaries() {
 
   const sumFlightRow = document.getElementById('sum-flight-row');
   const sumFlight = document.getElementById('sum-flight');
+  if(sumFlightRow)sumFlightRow.hidden=!appState.flightNumber;
   if (appState.flightNumber) {
     if (sumFlightRow) sumFlightRow.classList.remove('hidden');
     if (sumFlight) sumFlight.textContent = appState.flightNumber;
@@ -1933,6 +1935,12 @@ async function submitBooking() {
       body:JSON.stringify(payload)
     });
     const data = await response.json();
+    if(data?.code==='NOTIFICATION_REVIEW_REQUIRED'){
+      const reference=/^PET-\d{6}-\d{3,}$/.test(data.bookingReference || '') ? ' '+data.bookingReference : '';
+      bookingError(localText('Your request is saved, but email delivery needs review. Do not create another request. Contact PETRANS at +43 660 1640064 with reference',
+        'Ihre Anfrage wurde gespeichert, aber die E-Mail-Zustellung muss geprüft werden. Bitte keine neue Anfrage erstellen. Kontaktieren Sie PETRANS unter +43 660 1640064 mit der Referenz')+reference+'.');
+      return;
+    }
     if(['ACCOUNT_UNAVAILABLE','ACCOUNT_SESSION_REQUIRED'].includes(data?.code)){
       bookingError(localText('Could not save this booking to your account. Sign in again, or uncheck account saving to book as a guest.',
         'Die Buchung konnte nicht in Ihrem Konto gespeichert werden. Melden Sie sich erneut an oder deaktivieren Sie das Speichern, um als Gast zu buchen.'));
@@ -2015,6 +2023,7 @@ function renderConfirmationView(booking, overrideTotal = null) {
   if (confTotal) confTotal.textContent = formatEuro(totalAmount);
 
   if (confPayRow && confPayBadge) {
+    confPayRow.hidden=!['PAID','PAID_TEST_MODE'].includes(booking.paymentStatus);
     if (booking.paymentStatus === 'PAID' || booking.paymentStatus === 'PAID_TEST_MODE') {
       confPayRow.classList.remove('hidden');
       const i18n = window.PETRANS_I18N;

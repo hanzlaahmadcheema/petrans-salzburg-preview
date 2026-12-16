@@ -120,6 +120,7 @@ const validateRequest = require('./validate-booking');
 const accountForBooking = require('./account-booking');
 const accountStore = require('./account-store');
 require('./account-api')(app, {rateLimit:checkChatRateLimit});
+require('./notification-retries').registerRetries(app,{records,dispatch:dispatchBookingNotifications,rateLimit:checkChatRateLimit});
 
 // Persistent customers store (Autofill & Returning Client CRM)
 const CUSTOMERS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'customers.json');
@@ -204,6 +205,14 @@ app.post('/api/quote', (req, res) => {
 });
 
 // Only POST /api/bookings may create records, after validation and explicit checkout.
+function notificationReviewError(reference){
+  return Object.assign(Error('Booking saved; notification needs review.'),
+    {statusCode:503,code:'NOTIFICATION_REVIEW_REQUIRED',bookingReference:reference});
+}
+async function dispatchRequestNotification(booking){
+  try{return await dispatchBookingNotifications(booking);}
+  catch{throw notificationReviewError(booking.reference);}
+}
 async function createBookingRecord(data, schedule, dryRun = false, account = null) {
   const passengers = parseInt(data.passengerCount) || 1;
   const luggage = parseInt(data.largeLuggageCount) || 0;
@@ -326,15 +335,18 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
       }
     }
     let notificationRecord = stored.notification;
+    if(stored.paymentMethod==='PAY_TO_DRIVER_CASH' && notificationRecord?.status==='RECONCILIATION_REQUIRED'){
+      throw notificationReviewError(stored.reference);
+    }
     if (stored.paymentMethod === 'PAY_TO_DRIVER_CASH' &&
         (!notificationRecord || ['PENDING','DELIVERY_INCOMPLETE'].includes(notificationRecord.status))) {
-      notificationRecord = await dispatchBookingNotifications(stored);
+      notificationRecord = await dispatchRequestNotification(stored);
     }
     return { newBooking: stored, notificationRecord };
   }
   let notificationRecord = null;
   if (newBooking.paymentMethod !== 'STRIPE_ONLINE') {
-    notificationRecord = await dispatchBookingNotifications(stored);
+    notificationRecord = await dispatchRequestNotification(stored);
   }
 
   return { newBooking:stored, notificationRecord };
@@ -388,11 +400,14 @@ app.post('/api/bookings', async (req, res) => {
     });
   } catch (err) {
     console.error('[PETRANS] Booking rejected', err.statusCode || 503);
-    const error = err.statusCode === 422 ? err.message : err.code === 'ROUTE_UNAVAILABLE'
+    const error = err.code==='NOTIFICATION_REVIEW_REQUIRED'
+      ? 'Your request is saved, but email delivery needs review. Contact PETRANS with the booking reference.'
+      : err.statusCode === 422 ? err.message : err.code === 'ROUTE_UNAVAILABLE'
       ? 'We could not verify this route right now. Please retry shortly.'
       : 'Booking unavailable. Please check your details or contact PETRANS.';
     res.status(err.statusCode || 503).json({ success:false, error,
-      ...(['ROUTE_UNAVAILABLE','ACCOUNT_UNAVAILABLE','ACCOUNT_SESSION_REQUIRED'].includes(err.code) ? {code:err.code} : {}) });
+      ...(['ROUTE_UNAVAILABLE','ACCOUNT_UNAVAILABLE','ACCOUNT_SESSION_REQUIRED','NOTIFICATION_REVIEW_REQUIRED'].includes(err.code) ? {code:err.code} : {}),
+      ...(err.code==='NOTIFICATION_REVIEW_REQUIRED' ? {bookingReference:err.bookingReference} : {}) });
   }
 });
 
