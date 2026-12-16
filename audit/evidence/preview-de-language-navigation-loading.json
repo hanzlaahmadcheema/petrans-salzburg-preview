@@ -1,0 +1,32 @@
+{
+  "environment": "QA branch alias",
+  "action": "Clicked visible DE language toggle on City Tour 8h review",
+  "observation": {
+    "bodyPresent": false,
+    "navigation": [
+      {
+        "domContentLoaded": 0,
+        "responseEnd": 0,
+        "responseStart": 3266.2000000029802,
+        "type": "navigate"
+      }
+    ],
+    "ready": "loading",
+    "resources": [
+      {
+        "duration": 22.599999994039536,
+        "status": 0,
+        "url": "https://cdn.tailwindcss.com/"
+      },
+      {
+        "duration": 1.8999999985098839,
+        "status": 0,
+        "url": "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"
+      }
+    ],
+    "title": "Fahrer & Alpentouren buchen | PETRANS Salzburg",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3"
+  },
+  "wait": "Stadttour text wait timed out at 10000ms",
+  "limitation": "Draft/fare German restoration not yet verified. No booking submitted."
+}

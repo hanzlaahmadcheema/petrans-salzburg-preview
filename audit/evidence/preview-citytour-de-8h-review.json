@@ -1,0 +1,114 @@
+{
+  "environment": "QA branch alias, newly loaded German document",
+  "initialLoading": {
+    "bodyPresent": false,
+    "navigation": [
+      {
+        "domContentLoaded": 0,
+        "responseEnd": 0,
+        "responseStart": 3266.2000000029802,
+        "type": "navigate"
+      }
+    ],
+    "ready": "loading",
+    "resources": [
+      {
+        "duration": 22.599999994039536,
+        "status": 0,
+        "url": "https://cdn.tailwindcss.com/"
+      },
+      {
+        "duration": 1.8999999985098839,
+        "status": 0,
+        "url": "https://code.iconify.design/iconify-icon/2.1.0/iconify-icon.min.js"
+      }
+    ],
+    "title": "Fahrer & Alpentouren buchen | PETRANS Salzburg",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3"
+  },
+  "recovered": {
+    "ready": "complete",
+    "resources": [
+      {
+        "duration": 52273.89999999851,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/style.css"
+      },
+      {
+        "duration": 52274.89999999851,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/petrans-logo.png"
+      },
+      {
+        "duration": 3458.89999999851,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/mercedes-v-class-updated.png"
+      },
+      {
+        "duration": 5294.10000000149,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/mercedes-e-class-updated.png"
+      },
+      {
+        "duration": 5294.30000000447,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/mercedes-vito-updated.png"
+      },
+      {
+        "duration": 5294.39999999851,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/sprinter-car.png"
+      },
+      {
+        "duration": 5295.20000000298,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/images/renault-traffic-updated.png"
+      },
+      {
+        "duration": 404.30000000447035,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/pricing-config.js"
+      },
+      {
+        "duration": 1076.3000000044703,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/i18n.js"
+      },
+      {
+        "duration": 1076.6000000014901,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/locations.js"
+      },
+      {
+        "duration": 1076.6999999955297,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/vienna-time.js"
+      },
+      {
+        "duration": 1077.3999999985099,
+        "status": 200,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/booking.js"
+      },
+      {
+        "duration": 174.10000000149012,
+        "status": 204,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/.well-known/vercel/jwe"
+      },
+      {
+        "duration": 160.40000000596046,
+        "status": 204,
+        "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3"
+      }
+    ],
+    "text": "PETRANS\nSALZBURG FAHRER\nSSL 256-Bit verschlüsselte Reservierung\nEN\nDE\nEINFACHE 3-SCHRITTE-BUCHUNG\nFahrt oder Tagestour buchen\n\nFixpreise, kostenlose Stornierung bis 24 Std. vor Abholung. 5 % Rabatt bei Barzahlung beim Fahrer (keine Online-Zahlung nötig) oder sichere Kartenzahlung über Stripe.\n\n1. Ihre Fahrt\n2. Fahrzeug wählen\n3\n3. Details & Prüfung\n3. Details & Prüfung\nSchritt 3 von 3\nKontaktdaten des Fahrgasts\nVOR- UND NACHNAME DES HAUPTFAHRGASTS\nE-MAIL-ADRESSE (FÜR DIE BESTÄTIGUNG)\nMOBILNUMMER (WHATSAPP / ANRUFE)\n+43 AT\n+49 DE\n+41 CH\n+44 UK\n+1 US\n+92 PK\nAndere\nBEVORZUGTER KONTAKTWEG\nWhatsApp & E-Mail\nNur E-Mail\nTelefonanruf / SMS\nKostenlose Extras & Kindersitze\n100 % kostenlos (Österreichische StVO-konform)\nBabyschale (0–13 kg)\n-\n0\n+\nKindersitz (9–18 kg)\n-\n0\n+\nSitzerhöhung (15–36 kg)\n-\n0\n+\nSki- & Snowboardausrüstung\nKostenloser Transport in V-Class / Vito / Renault\n-\n0\n+\nKostenloses österreichisches Mineralwasser (Exklusiv bei Tagestouren)\nStilles Alpen-Mineralwasser\nPrickelndes Mineralwasser\nFirmenrechnung benötigt? (Österreichische Rechnung gem. § 11 UStG)\nFirmenwortlaut, UID-Nummer und Rechnungsadresse angeben\nBESONDERE HINWEISE FÜR DEN FAHRER (NAMENSSCHILD, GEPÄCKINFOS)\n500 Zeichen übrig\nZAHLUNGSART WÄHLEN\nTipp: 5 % Sofort-Rabatt bei Barzahlung\nBarzahlung beim Fahrer\n5 % SPAREN • EMPFOHLEN\nSofort 5 % günstiger: Zahlen Sie bequem bar in EUR direkt beim Fahrer bei Abholung.\nKredit- / Debitkarte (Stripe)\nVisa • MC • Debit\nSie werden zur sicheren Stripe Checkout-Seite weitergeleitet.\nSALZBURG STADTTOUR · 8 STD.\nMercedes-Benz V-Class\nSalzburg City Center / Old Town → Salzburg Stadttour · 8 Std.\n18 Dez 2026, 14:30 • Flug: OS915\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nSalzburg Stadttour · 8 Std.\n€ 560,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 28,00\nGarantierter Fixpreis gesamt\nKostenlose Stornierung bis 24 Stunden vor Abholung\n€ 532,00\nZurück\nBuchung anfragen\nIhre Buchungsübersicht\nTAGESTOUR\nSTRECKE\nSalzburg City Center / Old Town → Salzburg Stadttour · 8 Std.\nDATUM & UHRZEIT\n18 Dez 2026, 14:30\nPASSAGIERE & GEPÄCK\n4 Fahrgäste • 4 Große Koffer • 2 Handgepäck\nFAHRZEUG\nMercedes-Benz V-Class (Luxus-Van)\nSalzburg Stadttour · 8 Std.\n€ 560,00\nMaut, Vignette & 20% MwSt.\nInklusive\nBarzahlungsrabatt (5%)\n-€ 28,00\nGeschätzter Gesamtpreis\nVorbehaltlich Bestätigung\n€ 532,00\nKostenlose Stornierung bis 24 Stunden vor Abholung\nStartseite\n•\nTagestouren\n•\nFlughafen München Transfer\n•\nWien Transfer\n•\n+43 660 1640064\n\nPETRANS Taxi & Tour Salzburg e.U. • Offizielles österreichisches Mietwagen- & Taxigewerbe (WKO Gewerbeberechtigung). In voller Übereinstimmung mit dem österreichischen FAGG § 8. Alle Fahrzeugnamen und Modellbezeichnungen dienen ausschließlich der Beschreibung der Flottenausstattung.\n\nMercedes-Benz, V-Class und Vito sind eingetragene Marken der Mercedes-Benz Group AG. PETRANS Taxi & Tour Salzburg ist ein unabhängiges konzessioniertes österreichisches Personenbeförderungsunternehmen (Gewerbeberechtigung für das Mietwagen-Gewerbe) und steht in keiner Verbindung zu der Mercedes-Benz Group AG.\nKI-Concierge",
+    "url": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3",
+    "viewport": [
+      1676,
+      1029
+    ]
+  },
+  "expectedBase": 560,
+  "expectedCash": 532,
+  "submission": false,
+  "limits": "1676x1029 only, 8h only; German 3h/4h and full payment remain unverified. No fresh console instrumentation."
+}
