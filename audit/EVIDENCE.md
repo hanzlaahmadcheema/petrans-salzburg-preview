@@ -810,6 +810,10 @@ On native BrowserOS 390×844 DE Preview, refreshed at step 3 and used browser Ba
 
 ### Latest QA deployment and Vercel storage quota • 16 December 2026
 
+### Fresh Vercel usage snapshot • 17 December 2026
+
+BrowserOS project overview screenshot on the signed-in Vercel team shows the last-30-days usage summary for `petrans-salzburg-preview`: **Functions Storage 8.67 GB / 10 GB**, **Fast Origin Transfer 1.86 GB / 10 GB**, and **Fluid Active CPU 20m 48s / 4h**. This is current account-level project-list evidence, not per-deployment attribution. No retention, deployment, or billing setting was changed. [Usage screenshot](evidence/vercel-usage-2026-12-17.jpg).
+
 Git push of audit-only revisions `0478d7f` and `9d2e257` completed on the approved QA branch. Vercel produced READY Preview `dpl_5N4RwiZ8KGDK5yVhbY5aBKaKJTJD` for `9d2e257`; the ignored-build rule skips docs-only revisions rather than rebuilding the function. BrowserOS opened the deployment-specific German booking URL at native 390×844, waited for the saved Airport → Hallstatt route to resolve, and read the sticky estimate €218.12. DOM widths were both 390px (no horizontal overflow). No booking or payment was submitted. [Mobile screenshot](evidence/latest-preview-german-mobile-390-2026-12-16.jpg).
 
 Vercel's project-scoped Usage page for `petrans-salzburg-preview`, plan Hobby, last 30 days (16 Nov–16 Dec; updated 6 minutes before readback), reports **Functions Storage 8.44 GB / 10 GB** and **Deployment Storage 479.12 MB / 10 GB**. The latest `/website/server.js` function is **1.21 MB, Node.js 26.x, region IAD1**. A Vercel list request returned the newest 100 records, spanning 10–16 Dec: 97 READY and 3 CANCELED, with 86 on `qa/petrans-launch-preview-20261214` and 14 on `main`. This establishes high recent deployment volume but does not identify which historical bundle contributed the 8.44 GB total; old-deployment Resources inspection is still needed. [Usage screenshot](evidence/vercel-functions-storage-2026-12-16.jpg); latest Resources screenshot is retained as BrowserOS output for deployment `dpl_5N4RwiZ8KGDK5yVhbY5aBKaKJTJD`.
