@@ -21,10 +21,11 @@
     "bookingOwnerConfirmationStatus": "PENDING_OWNER_CONFIRMATION",
     "paymentIntentStatusHttp": 404,
     "paymentIntentId": null,
-    "bookingReviewShowsFailureOrRetryMessage": false,
+    "bookingReviewShowsFailureOrRetryMessage": true,
+    "visibleMessage": "Payment was not completed. Retry secure Stripe Checkout or switch to Cash to Driver (−5%).",
     "ownerNotification": "not observed in response; this test did not submit a booking"
   },
-  "result": "Unpaid state is preserved, but after returning from failed 3DS the booking review gives no visible failure explanation or retry guidance. The browser page shows the normal Step 3 controls. Treat the failure-recovery message as a blocker.",
+  "result": "PASS: paid state is not assigned; the booking remains pending owner confirmation and pending online payment. Returning to the booking review visibly explains that payment was not completed and offers secure Stripe retry or Cash to Driver (−5%).",
   "screenshots": [
     "preview-292d34a-stripe-3ds-fail-checkout-desktop-1440-2026-12-17.jpg",
     "preview-292d34a-stripe-3ds-fail-return-desktop-1440-2026-12-17.jpg"
