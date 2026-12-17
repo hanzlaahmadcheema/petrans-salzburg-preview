@@ -900,7 +900,7 @@ function extractAiTransferRoute(message = '') {
   const source = String(message).trim();
   const destinationEnd = '(?=\\s+(?:(?:for|für|with|and|mit)\\s+\\d{1,2}\\b|and back\\b|und zurück\\b)|[?.!,]|$)';
   const fromMatch = source.match(new RegExp('\\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\\s+(.{2,120}?)\\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\\s+(.{2,120}?)' + destinationEnd, 'i'));
-  const request = source.replace(/^(?:i|we)\s+(?:need|want|would like|are looking for)\s+(?:(?:a|an|the)\s+)?/i, '');
+  const request = source.replace(/^(?:i|we)\s+(?:need|want|would like|are looking for)\s+(?:(?:to\s+)?(?:book|arrange|schedule)\s+)?(?:(?:a|an|the)\s+)?/i, '');
   const directMatch = request.match(new RegExp('^(.{2,120}?)\\s+(?:to|nach)\\s+(.{2,120}?)\\s+(?:transfer|ride|trip|journey|fahrt)\\b' + destinationEnd, 'i'));
   const match = fromMatch || directMatch;
   if (!match) return null;

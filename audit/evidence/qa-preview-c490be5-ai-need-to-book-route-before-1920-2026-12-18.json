@@ -1,0 +1,44 @@
+{
+  "environment": "Isolated Vercel Preview, BrowserOS",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "commit": "c490be5",
+  "url": "https://petrans-salzburg-preview-kncer4abh-hanzla-ahmads-projects.vercel.app/",
+  "viewport": {
+    "browserWindow": "1920x1080",
+    "cssDocumentWidth": 1912,
+    "screenshot": "qa-preview-c490be5-ai-need-to-book-route-before-1920-2026-12-18.jpg"
+  },
+  "input": "I need to book a Salzburg Airport to Hallstatt transfer for 4 passengers",
+  "observations": [
+    {
+      "apiStatus": 200,
+      "reply": "Calculated one-way route to book a Salzburg Airport → Hallstatt (2725.4 km) for 4 passengers",
+      "vClassCardEur": 7631.12,
+      "vClassCashEur": 7249.56
+    },
+    {
+      "repeatApiStatus": 200,
+      "reply": "I could not verify the route just now. Please use the booking form for a current price; no request has been sent."
+    },
+    {
+      "thirdApiStatus": 200,
+      "reply": "Calculated one-way route to book a Salzburg Airport → Hallstatt (2725.4 km) for 4 passengers"
+    }
+  ],
+  "handoff": {
+    "cta": "Review this trip in the booking form",
+    "pickupInput": "to book a Salzburg Airport",
+    "destinationInput": "Hallstatt",
+    "bookingSubmitted": false
+  },
+  "network": {
+    "browserVisibleRequest": "POST /api/chat",
+    "status": 200,
+    "durationMs": 1962,
+    "note": "Server-side Photon/OSRM upstream requests are not exposed in the browser network timing list."
+  },
+  "console": "No dedicated console-event capture was made for this interaction.",
+  "expected": "Salzburg Airport to Hallstatt is approximately 82 km; route should resolve those intended places before quoting.",
+  "rootCause": "The route parser stripped the opening request but did not remove 'to book a' before matching the pickup; the handoff confirms those words became part of the pickup address.",
+  "paymentSubmitted": false
+}
