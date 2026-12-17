@@ -1,0 +1,35 @@
+{
+  "environment": "Isolated Vercel Preview deployment",
+  "commit": "c490be5",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "viewport": { "width": 1920, "height": 1080 },
+  "pages": {
+    "en": {
+      "url": "https://petrans-salzburg-preview-kncer4abh-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+      "httpStatus": 200,
+      "heading": "Book Your Ride or Day Tour",
+      "documentWidth": 1912,
+      "osrmStatus": 200,
+      "osrmDurationMs": 293,
+      "console": "No console errors or warnings"
+    },
+    "de": {
+      "url": "https://petrans-salzburg-preview-kncer4abh-hanzla-ahmads-projects.vercel.app/de/booking.html#step-1",
+      "httpStatus": 200,
+      "heading": "Fahrt oder Tagestour buchen",
+      "documentWidth": 1912,
+      "osrmStatus": 200,
+      "osrmDurationMs": 587,
+      "console": "No console errors or warnings"
+    }
+  },
+  "limitations": [
+    "Desktop CSS viewport only; these page-load checks do not establish full EN/DE flow parity.",
+    "No booking or payment was submitted.",
+    "The chat handoff and vehicle selection are evidenced separately in the AI route handoff record."
+  ],
+  "screenshots": [
+    "qa-preview-c490be5-booking-step1-en-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-booking-step1-de-desktop-1920-2026-12-18.jpg"
+  ]
+}
