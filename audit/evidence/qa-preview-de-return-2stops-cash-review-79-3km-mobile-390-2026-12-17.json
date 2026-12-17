@@ -1,0 +1,23 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "trip": {
+    "serviceType": "RETURN",
+    "pickup": "Mozartplatz 1, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "distancePerLegKm": 79.3,
+    "intermediateStopsCount": 2,
+    "paymentMethod": "PAY_TO_DRIVER_CASH"
+  },
+  "independentExpectedTotalEUR": 436.89,
+  "reviewTotalEUR": 436.89,
+  "stickySummaryTotalEUR": 436.89,
+  "reviewDiscountTotalEUR": 47.19,
+  "syntheticContactData": true,
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "qa-preview-step3-de-return-2stops-cash-79-3km-mobile-390-2026-12-17.jpg",
+  "evidence": "BrowserOS page read displayed two stops, both 79.3 km legs, €47.19 combined discount, €436.89 review total; in-page evaluation confirmed 390x844 viewport, €436.89 sticky summary and PAY_TO_DRIVER_CASH selected."
+}
