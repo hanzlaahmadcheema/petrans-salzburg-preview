@@ -2009,16 +2009,21 @@ function renderAiRichElements(msgContainer, data) {
     msgContainer.appendChild(cardsWrap);
   }
 
-  if (data.success) {
+  if (data.bookingTransfer && window.PETRANS_LOCATIONS?.createChatTransferButton) {
+    const path = document.documentElement.lang.startsWith('de') ? '/de/booking.html' : '/booking.html';
+    msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatTransferButton(data.bookingTransfer, path));
+  } else if (data.success) {
     const de = document.documentElement.lang.startsWith('de');
     const link = document.createElement('a');
     const url = new URL(de ? '/de/booking.html' : '/booking.html', location.origin);
     if (data.bookingVehicle) url.searchParams.set('vehicle', data.bookingVehicle);
     if (data.bookingPassengers) url.searchParams.set('pax', data.bookingPassengers);
     if (data.bookingTour) url.searchParams.set('tour', data.bookingTour);
-    link.href = url.href;
+    link.href = data.bookingAction === 'contact' ? 'tel:+436601640064' : url.href;
     link.className = 'inline-flex items-center min-h-[44px] text-gold underline';
-    link.textContent = de ? 'Zum Buchungsformular' : 'Open booking form';
+    link.textContent = data.bookingAction === 'contact'
+      ? (de ? 'PETRANS anrufen' : 'Call PETRANS')
+      : (de ? 'Zum Buchungsformular' : 'Open booking form');
     msgContainer.appendChild(link);
   }
 
