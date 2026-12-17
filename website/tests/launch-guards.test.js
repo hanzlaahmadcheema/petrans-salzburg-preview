@@ -337,6 +337,15 @@ test('booking and payment guards with signed local fixtures', async t => {
       });
 
       upstream.length=0;
+      const directRouteResponse=await chat({message:'I need a Salzburg Airport to Hallstatt transfer for 4 passengers. Which vehicles fit and how do I continue?'});
+      const directRouteQuote=await directRouteResponse.json();
+      assert.equal(directRouteResponse.status,200);
+      assert.match(directRouteQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
+      assert.match(directRouteQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
+      assert.deepEqual(directRouteQuote.bookingTransfer,quote.bookingTransfer);
+      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+
+      upstream.length=0;
       const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
       const german=await germanResponse.json();
       assert.equal(germanResponse.status,200);
