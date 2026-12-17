@@ -6,6 +6,8 @@
 
 BrowserOS also rechecked one German mobile review on the isolated QA Preview at 390×844: Mozartplatz 1 → Hallstatt at 79.3 km, V-Class. The independently computed €222.04 matched both review and sticky summary; only synthetic contact values were present, and no booking/payment was submitted. [Screenshot and observation](EVIDENCE.md#fresh-step-3-german-mobile-review--isolated-qa-preview--17-december-2026). This is one route sample, not the required full matrix.
 
+On the same step, selecting cash repriced from €222.04 to €210.94; the visible review showed a €11.10 discount and the sticky summary matched. Independent 5% math also gives €210.94. This is one route sample only, with no booking submitted. [Cash screenshot and observation](EVIDENCE.md#fresh-step-3-german-mobile-review--isolated-qa-preview--17-december-2026).
+
 ## Latest local notification-state fix
 
 **Major — silent notification failure could look like a confirmed dispatch.** A saved booking may carry `NOT_SENT` / `dispatched:false` while notifications are disabled or delivery fails. The previous receipt still looked normal and promised the 15–30 minute response. The server now returns only sanitized dispatch status on receipt paths; English and German receipts state that the request was saved but PETRANS was not notified, hide the dispatch SLA, retain the reference and direct the customer to the verified phone/WhatsApp contact without resubmitting. BrowserOS verified synthetic receipt states at 390×844 German and 1440×900 English and toggled an accepted state back to normal. [Evidence](EVIDENCE.md#notification-failure-receipt-state). No booking/payment/provider request was made. This fix is local only; Preview deployment and real notification delivery remain unverified.

@@ -1,0 +1,29 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzlaahmads-projects.vercel.app/de/booking.html#step-3",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "trip": {
+    "serviceType": "ONE_WAY",
+    "pickup": "Mozartplatz 1, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "distanceKm": 79.3,
+    "vehicle": "Mercedes-Benz V-Class",
+    "ratePerKm": 2.8
+  },
+  "cardFareEUR": 222.04,
+  "cashDiscountPercent": 5,
+  "independentExpectedCashEUR": 210.94,
+  "reviewCashTotalEUR": 210.94,
+  "stickyCashTotalEUR": 210.94,
+  "paymentMethodSelected": "PAY_TO_DRIVER_CASH",
+  "syntheticContactData": true,
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "evidence": "BrowserOS read displayed base fare EUR 222.04, 5% cash discount EUR 11.10, review total EUR 210.94. Page evaluation confirmed sticky total EUR 210.94 and cash selected. Screenshot shows the German cash option selected and the sticky total.",
+  "limitations": [
+    "Single German mobile one-way route only.",
+    "No final booking submit or payment was made."
+  ],
+  "screenshot": "qa-preview-step3-de-cash-79-3km-mobile-390-2026-12-17.jpg"
+}
