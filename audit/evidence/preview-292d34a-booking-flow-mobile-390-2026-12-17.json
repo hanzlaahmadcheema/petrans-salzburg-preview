@@ -1,0 +1,69 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "status": "Ready",
+    "commit": "292d34a50ee7f6b29eedeac53fd210b67e715bf3",
+    "branch": "qa/petrans-launch-preview-20261214",
+    "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/booking.html"
+  },
+  "viewport": "390x844 CSS; BrowserOS mobile emulation",
+  "observedAt": "2026-12-17",
+  "location": {
+    "query": "Ignaz Harrer Straße 45, Salzburg",
+    "suggestions": [
+      "Ignaz-Harrer-Straße 45 5020 Salzburg, Salzburg, Austria",
+      "Kinder- und Jugendpsychiatrie Ignaz-Harrer-Straße 79, 5020 Salzburg, Salzburg, Austria"
+    ],
+    "searchStatus": 200,
+    "searchDurationMs": 1072,
+    "selectedPickup": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "destination": "Hallstatt Lahn Terminal",
+    "routeDistanceKm": 85.8,
+    "osrmStatus": 200,
+    "osrmDurationMs": 282
+  },
+  "calculator": {
+    "service": "ONE_WAY",
+    "selectedVehicle": "V_CLASS",
+    "rateEurPerKm": 2.8,
+    "cash": true,
+    "independentCalculation": "85.8 * 2.80 = 240.24; 240.24 * 0.95 = 228.228, rounded to €228.23",
+    "step2VehicleCardsCashEur": {
+      "V_CLASS": 228.23,
+      "VITO": 211.93,
+      "E_CLASS": 203.78,
+      "RENAULT": 203.78,
+      "SPRINTER": 285.29
+    },
+    "step3ReviewTotalEur": 228.23,
+    "mobileStickyTotalEur": 228.23,
+    "serverQuoteEndpoint": {
+      "status": 200,
+      "grossTotalEur": 228.23,
+      "currency": "EUR",
+      "discountEur": 12.01
+    }
+  },
+  "bookingFlow": {
+    "stepsReached": [1, 2, 3],
+    "contactData": "Synthetic only: Test User, test@example.com, +43 660 000 0000",
+    "confirmBookingClicked": false,
+    "bookingRequestSent": false,
+    "paymentRequestSent": false
+  },
+  "stripeConfig": {
+    "endpoint": "/api/stripe/config",
+    "status": 200,
+    "configured": true,
+    "mode": "test"
+  },
+  "browserConsole": "BrowserOS console read reported no errors or warnings.",
+  "screenshots": {
+    "step3Review": "preview-292d34a-booking-review-mobile-390-2026-12-17.jpg"
+  },
+  "limits": [
+    "No booking was submitted, so booking persistence and notifications were not exercised in this pass.",
+    "This is the English mobile flow only. Desktop and German flow evidence for this exact commit is still outstanding.",
+    "The deployment dashboard reported two build warnings; their text has not yet been inspected."
+  ]
+}

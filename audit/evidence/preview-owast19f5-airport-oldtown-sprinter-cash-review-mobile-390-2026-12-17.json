@@ -1,0 +1,20 @@
+{
+  "environment": "Isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html#step-3",
+  "viewport": { "width": 390, "height": 844 },
+  "case": "Salzburg Airport to Salzburg City Center / Old Town; one-way; Sprinter; cash",
+  "browserObserved": {
+    "selectedVehicle": "Sprinter (or similar)",
+    "baseDistanceFareEUR": 45,
+    "distanceKm": 5.3,
+    "cashDiscountEUR": 2.25,
+    "reviewTotalEUR": 42.75,
+    "stickyTotalEUR": 42.75,
+    "paymentMethod": "PAY_TO_DRIVER_CASH"
+  },
+  "independentCalculation": "€45.00 × (1 − 0.05) = €42.75",
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "screenshot": "preview-owast19f5-airport-oldtown-sprinter-cash-review-mobile-390-2026-12-17.jpg",
+  "nativeConsoleCaptured": false
+}

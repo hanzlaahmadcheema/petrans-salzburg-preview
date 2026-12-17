@@ -1,0 +1,12 @@
+{
+  "environment": "Local isolated Node fixtures",
+  "command": "node tests/launch-guards.test.js",
+  "result": {
+    "tests": 27,
+    "passed": 27,
+    "failed": 0,
+    "durationMs": 1514
+  },
+  "sandboxNote": "The first run without loopback permission failed at server.listen with EPERM. The same test command was then approved for ephemeral 127.0.0.1 access and passed. Fixtures use temporary synthetic data and did not contact external providers, send notifications, or create live bookings.",
+  "observedAt": "2026-12-17"
+}

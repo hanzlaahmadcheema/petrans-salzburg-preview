@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-17",
+  "browser": "BrowserOS neo",
+  "environment": "original Vercel alias mapped to production",
+  "url": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/",
+  "viewport": "1668x1029",
+  "checks": {
+    "testimonialContent": {
+      "result": "fail",
+      "visibleHeading": "Trusted by Discerning Travelers",
+      "badge": "VERIFIED CLIENT TESTIMONIALS",
+      "cards": [
+        "Lord & Lady Hamilton",
+        "Markus & Elena Lindqvist",
+        "Dr. Alexander von Bern"
+      ],
+      "ratingAndVerificationClaims": "Five-star icons and Verified Client labels appear on all three cards.",
+      "screenshot": "production-alias-testimonials-2026-12-17.jpg",
+      "authorization": "Owner confirmed the street address and instructed removal of invented testimonials and rating badges in WhatsApp on 2026-12-14."
+    },
+    "currentQaPreview": {
+      "result": "pass for removal only",
+      "sameTestimonialSearch": "No matches for testimonial, Verified Client, stars, or the three names.",
+      "console": "No errors or warnings."
+    },
+    "productionAliasConsole": [
+      "Tailwind CDN production-use warning.",
+      "ReferenceError: KNOWN_PLACES is not defined at /locations.js:833:5; a second uncaught ReferenceError was reported at the same line."
+    ]
+  },
+  "limitations": [
+    "The viewport was 1668x1029, not the requested mobile 390x844 viewport.",
+    "The production alias was inspected only; no production deployment or content change was made.",
+    "The QA comparison used BrowserOS text grep and console read; no matching testimonial section existed to screenshot."
+  ],
+  "conclusion": "The QA branch removes the unverified review claims, as already authorized, but the original production alias still serves them and still has the location-script ReferenceError. Production remains a launch blocker until the approved build is released after owner and client gates."
+}

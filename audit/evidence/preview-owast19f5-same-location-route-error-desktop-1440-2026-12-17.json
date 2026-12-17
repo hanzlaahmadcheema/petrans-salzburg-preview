@@ -1,0 +1,33 @@
+{
+  "environment": "isolated Vercel Preview",
+  "revision": "29fc98a",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+  "viewports": ["1440x900", "390x844"],
+  "date": "2026-12-17",
+  "action": "Selected Salzburg City Center / Old Town as pickup and destination; pressed Continue. Cleared the browser Resource Timing buffer and pressed Continue again.",
+  "fields": {
+    "pickup": "Salzburg City Center / Old Town",
+    "destination": "Salzburg City Center / Old Town"
+  },
+  "expected": "Reject zero-distance trip and withhold fare.",
+  "actual": {
+    "url": "#step-1",
+    "estimate": "—",
+    "alert": "We could not calculate a reliable route for these locations. Choose another suggestion or pin both locations again.",
+    "resourceTimingAfterClear": [],
+    "bookingOrPaymentSubmitted": false,
+    "mobileViewport": {
+      "width": 390,
+      "height": 844,
+      "errorVisible": true,
+      "stickyEstimate": "—",
+      "horizontalOverflow": false
+    }
+  },
+  "interpretation": "Same-point guard returns null before requesting OSRM; continuation stays blocked without a price. Error copy is generic but safe.",
+  "console": "BrowserOS run emitted no script logs; native browser-console events were not captured.",
+  "screenshots": [
+    "preview-owast19f5-same-location-route-error-desktop-1440-2026-12-17.jpg",
+    "preview-owast19f5-same-location-route-error-mobile-390-2026-12-17.jpg"
+  ]
+}

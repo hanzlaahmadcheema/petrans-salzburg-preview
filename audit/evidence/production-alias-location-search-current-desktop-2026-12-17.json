@@ -1,0 +1,41 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "Vercel production deployment",
+  "deploymentId": "dpl_CVcQnvbBFxjMb2GmocBhVVnVvuCG",
+  "commit": "a1322dcac407e43c58ce75020b3a3c9d19f8cadb",
+  "url": "https://petrans-salzburg-preview-jg0joh39x-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "screenshot": "production-alias-location-search-current-desktop-2026-12-17.jpg",
+  "reproduction": {
+    "action": "Replace the pickup field with Ignaz Harrer Straße 45, Salzburg without selecting a result.",
+    "expected": "Show matching address suggestions; clear or invalidate the prior route and total until a located pickup is selected.",
+    "actual": {
+      "suggestionsVisible": false,
+      "pickupField": "Ignaz Harrer Straße 45, Salzburg",
+      "summaryRoute": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+      "summaryDistanceKm": 5.5,
+      "baseFareEur": 45.0,
+      "cashDiscountEur": 2.25,
+      "estimatedTotalEur": 42.75
+    }
+  },
+  "network": {
+    "locationsScript": { "status": 200 },
+    "postInstrumentationFetches": [],
+    "postInstrumentationXhr": [],
+    "readOnlyApiProbes": [
+      { "path": "/api/health", "status": 200, "contentType": "application/json" },
+      { "path": "/api/stripe/config", "status": 200, "mode": "test", "configured": true, "publishableKeyValueRecorded": false },
+      { "path": "/api/locations/search?q=Ignaz-Harrer-Stra%C3%9Fe", "status": 404, "contentType": "text/html", "body": "Cannot GET /api/locations/search" }
+    ],
+    "interpretation": "No address-search request was observed after typing; the direct read-only request confirmed the production API route is unavailable (404). The QA deployment's matching endpoint returned 200."
+  },
+  "console": {
+    "devtoolsConsoleCaptured": false,
+    "postInstrumentationPageErrors": [],
+    "postInstrumentationConsoleErrors": [],
+    "codeInspectionInBrowser": "Fetched production /locations.js returned HTTP 200 and contains `KNOWN_PLACES,` at line 833 in the global export, while its declarations include CURATED_PLACES and not KNOWN_PLACES."
+  },
+  "scopeLimit": "Read-only reproduction; did not select a route, continue booking, submit a booking or attempt payment. The exact console transcript was not captured."
+}

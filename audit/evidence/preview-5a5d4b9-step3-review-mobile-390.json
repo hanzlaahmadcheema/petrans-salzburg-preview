@@ -1,0 +1,32 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/booking.html#step-3",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "Advanced a draft using synthetic contact data (Test User, test@example.com, +43 660 000 0000) and future pickup 18 Dec 2026 12:00 to Step 3. Cash selected. Stopped before Confirm Booking.",
+  "fare": {
+    "distanceKm": 82,
+    "vehicle": "Mercedes-Benz V-Class",
+    "base": "€229.60",
+    "cashDiscount": "€11.48",
+    "stickyTotal": "€218.12",
+    "reviewTotal": "€218.12"
+  },
+  "network": {
+    "bookingOrPaymentRequests": []
+  },
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "screenshot": "preview-5a5d4b9-step3-review-mobile-390.jpg",
+  "limitations": [
+    "Synthetic draft only. Final booking submission was withheld; no request, payment or external notification was sent.",
+    "Current revision review was verified only for this EN mobile V-Class cash draft; German, desktop, card review and other total paths remain unverified."
+  ]
+}

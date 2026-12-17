@@ -1,0 +1,34 @@
+{
+  "method": "Read-only BrowserOS inspection of four existing Stripe Sandbox payment pages. Values were read from the visible heading and matched booking reference.",
+  "newPaymentAttempts": 0,
+  "records": [
+    {
+      "reference": "PET-202612-020",
+      "paymentIntent": "pi_3UnGvERxJA6ZJT1I11qF2Qmx",
+      "sandboxPath": true,
+      "dashboardHeading": "€210.00 EUR Succeeded",
+      "priorBrowserAndBookingEvidence": "stripe-4242-hosted-deployed-1d6.json"
+    },
+    {
+      "reference": "PET-202612-022",
+      "paymentIntent": "pi_3UnHM4RxJA6ZJT1I0Agvtmbe",
+      "sandboxPath": true,
+      "dashboardHeading": "€210.00 EUR Failed",
+      "priorBrowserAndBookingEvidence": "stripe-decline-cash-mobile-147.json"
+    },
+    {
+      "reference": "PET-202612-028",
+      "paymentIntent": "pi_3Una39RxJA6ZJT1I0Ex8a6G9",
+      "sandboxPath": true,
+      "dashboardHeading": "€229.60 EUR Succeeded",
+      "priorBrowserEvidence": "preview-cc6e2f0-stripe-4242-confirmation-1668x1029.jpg"
+    },
+    {
+      "reference": "PET-202612-029",
+      "paymentIntent": "pi_3UnaA4RxJA6ZJT1I1AgijQw0",
+      "sandboxPath": true,
+      "dashboardHeading": "€229.60 EUR Succeeded",
+      "priorBrowserEvidence": "preview-cc6e2f0-stripe-3ds-confirmation-1668x1029.jpg"
+    }
+  ]
+}

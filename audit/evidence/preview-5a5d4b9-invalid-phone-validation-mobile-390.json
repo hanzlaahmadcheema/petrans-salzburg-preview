@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/booking.html#step-3",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "With a valid synthetic email and invalid phone abc, clicked Confirm Booking. Client-side validation stopped before any request.",
+  "actual": "Displayed actionable message: Enter a valid mobile number (at least 7 digits). Step remained at 3; no booking or payment API request observed.",
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "screenshot": "preview-5a5d4b9-invalid-phone-validation-mobile-390.jpg",
+  "network": {
+    "bookingOrPaymentRequests": []
+  },
+  "limitations": [
+    "No booking/payment was submitted."
+  ]
+}

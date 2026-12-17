@@ -1,0 +1,58 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "revision": "29fc98ad589bbb482008c54cebd33f119532fe3b",
+  "deploymentId": "dpl_EnKk7SHcetQJ3FZvwFkisLit5p8j",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewport": "1676x1029",
+  "syntheticCustomer": true,
+  "booking": {
+    "reference": "PET-202612-031",
+    "route": "Salzburg Airport W. A. Mozart (SZG) to Hallstatt Lahn Terminal",
+    "distanceKm": 82,
+    "vehicle": "V_CLASS",
+    "paymentMethod": "PAY_TO_DRIVER_CASH",
+    "amountEur": 218.12,
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "bookingPostStatus": 201,
+    "confirmationSla": "15-30 minutes via WhatsApp/email"
+  },
+  "storageChecks": {
+    "beforeSubmit": {
+      "persistentProfileLocalStorage": false,
+      "profileSessionStorage": false,
+      "contactDraftSessionStorage": true
+    },
+    "afterSubmit": {
+      "persistentProfileLocalStorage": false,
+      "profileSessionStorage": true,
+      "contactDraftSessionStorage": false
+    },
+    "sameTabRefresh": {
+      "profileSessionStorage": true,
+      "persistentProfileLocalStorage": false,
+      "syntheticContactFieldsRestored": true
+    },
+    "freshTab": {
+      "profileSessionStorage": false,
+      "persistentProfileLocalStorage": false,
+      "contactFieldsPrefilled": false
+    }
+  },
+  "browserConsole": "No console errors or warnings.",
+  "notifications": "QA notifications are disabled; no WhatsApp dispatch link was clicked.",
+  "screenshot": "preview-29fc98a-session-only-confirmation-1676x1029.jpg",
+  "localTest": {
+    "command": "node --test tests/launch-guards.test.js",
+    "passed": 21,
+    "failed": 0,
+    "newRegressionTest": "saved customer autofill is limited to the tab session and clears legacy persistent profile"
+  },
+  "limitations": [
+    "BrowserOS screenshot viewport was 1676x1029, not the required 390x844 mobile viewport.",
+    "The existing customer profile and contact draft were synthetic test values only.",
+    "This verifies QA Preview only; production and the final domain were not changed."
+  ],
+  "conclusion": "The saved profile stays in the active tab session, survives same-tab refresh, is absent in a fresh tab, and no longer has a localStorage copy. Production release and privacy/legal copy approval remain open."
+}

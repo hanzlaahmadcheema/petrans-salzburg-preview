@@ -1,0 +1,25 @@
+{
+  "source": "BrowserOS signed-in Vercel dashboard",
+  "observedAtUtc": "2026-12-17T15:36:48Z",
+  "project": "petrans-salzburg-preview",
+  "plan": "Hobby",
+  "usage": {
+    "window": "Nov 17, 8am - Dec 17, 8am",
+    "functionsStorage": "8.45 GB / 10 GB",
+    "deploymentStorage": "1.5 GB / 10 GB",
+    "chartObservation": "Sharp increase after Dec 13"
+  },
+  "deploymentRetention": {
+    "canceled": "1 day",
+    "errored": "1 week",
+    "preProduction": "1 week",
+    "production": "30 days"
+  },
+  "changesMade": false,
+  "notes": [
+    "The latest readback confirms the previously owner-approved QA retention policy remains active.",
+    "Usage page does not attribute Functions Storage to individual deployments or prove that retention reduced the meter.",
+    "No deployment, billing, retention or other Vercel setting was changed during this recheck."
+  ],
+  "screenshot": "vercel-functions-storage-recheck-2026-12-17.jpg"
+}

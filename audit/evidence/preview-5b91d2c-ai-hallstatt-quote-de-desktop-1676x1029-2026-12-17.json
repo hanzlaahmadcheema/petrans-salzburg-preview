@@ -1,0 +1,18 @@
+{
+  "deployment": "READY QA Preview commit 5b91d2c394a2b5a4048cd0b2ce60c761c4e7a588 (dpl_DBF99mjxeqi5CCYJbrkxg8worgFK)",
+  "url": "https://petrans-salzburg-preview-8ysplncfz-hanzla-ahmads-projects.vercel.app/de/",
+  "viewport": { "innerWidth": 1676, "innerHeight": 1029, "documentScrollWidth": 1668 },
+  "question": "Ich brauche einen Transfer von Salzburg Airport nach Hallstatt für 4 Personen. Was kostet die V-Class mit Karte und bar?",
+  "response": "Berechnete einfache Route Salzburg Airport → Hallstatt (82.1 km) für 4 Fahrgäste: Mercedes-Benz V-Class: €229.88 Karte / €218.39 Barzahlung; Mercedes-Benz Vito (oder ähnlicher Van): €213.46 Karte / €202.79 Barzahlung; Renault (oder ähnlicher Van): €205.25 Karte / €194.99 Barzahlung.",
+  "independentCalculation": {
+    "VClass": "82.1 × €2.80 = €229.88; ×0.95 = €218.386, rounded to €218.39",
+    "Vito": "82.1 × €2.60 = €213.46; ×0.95 = €202.787, rounded to €202.79",
+    "Renault": "82.1 × €2.50 = €205.25; ×0.95 = €194.9875, rounded to €194.99"
+  },
+  "network": { "path": "/api/chat", "status": 200, "durationMs": 2163 },
+  "clientErrorEvents": [],
+  "nativeConsoleCaptured": false,
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "screenshot": "preview-5b91d2c-ai-hallstatt-quote-de-desktop-1676x1029-2026-12-17.jpg"
+}

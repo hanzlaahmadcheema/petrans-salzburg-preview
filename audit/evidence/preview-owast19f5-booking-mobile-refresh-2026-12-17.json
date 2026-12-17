@@ -1,0 +1,75 @@
+{
+  "environment": "Isolated Vercel Preview",
+  "deploymentRevision": "29fc98a",
+  "deploymentUrl": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewportCssPixels": { "width": 390, "height": 844 },
+  "testDate": "2026-12-17",
+  "scenario": "Airport to Hallstatt, one-way, 4 passengers, V-Class, saved cash payment preference",
+  "syntheticContact": {
+    "name": "Test User",
+    "email": "test@example.com",
+    "phone": "+43 660 000 0000"
+  },
+  "route": {
+    "pickup": "Salzburg Airport W. A. Mozart (SZG)",
+    "destination": "Hallstatt Lahn Terminal",
+    "displayedDistanceKm": 82,
+    "displayedDuration": "about 1h 12m",
+    "routingResourceEntries": [
+      { "path": "/route/v1/driving/13.0273154,47.8114673;13.6493,47.5622", "status": 200, "durationMs": 969 },
+      { "path": "/route/v1/driving/13.0043,47.7933;13.6493,47.5622", "status": 200, "durationMs": 598 }
+    ]
+  },
+  "calculator": {
+    "independentlyComputed": {
+      "vClassCard": "€229.60",
+      "vClassCash": "€218.12",
+      "vitoCash": "€202.54",
+      "eClassCash": "€194.75",
+      "renaultCash": "€194.75",
+      "sprinterCash": "€272.65"
+    },
+    "browserVehicleCards": {
+      "vClassCash": "€218.12",
+      "vitoCash": "€202.54",
+      "eClassCash": "€194.75",
+      "renaultCash": "€194.75",
+      "sprinterCash": "€272.65"
+    },
+    "browserStickyEstimateStep1": "€218.12",
+    "browserStickyEstimateStep2": "€218.12",
+    "browserReviewEstimateStep3": "€218.12",
+    "result": "PASS for this route/options only; 5% cash discount applied to full 82 km fare and rounded to cents"
+  },
+  "draftRefresh": {
+    "result": "PASS for same-tab refresh after a future pickup was set",
+    "restoredPickupAndDestination": true,
+    "restoredFutureDateTime": "2026-12-18 12:00 Europe/Vienna",
+    "restoredAirportFlightNumber": "OS123",
+    "restoredContactFields": true,
+    "restoredSelectedVehicle": "V_CLASS",
+    "restoredTotal": "€218.12",
+    "notes": "Reload restarts the wizard at step 1 and recalculates the route before a fare is available. A first snapshot captured the pre-recalculation loading state; subsequent page read and BrowserOS screenshots showed 82 km and €218.12."
+  },
+  "pastPickupValidation": {
+    "input": "2026-12-17 11:37 Europe/Vienna after that time had passed",
+    "observedError": "Choose a future pickup time in Salzburg.",
+    "observedBehavior": "Stayed on Step 1; no booking/payment submission",
+    "screenshot": "preview-owast19f5-past-pickup-block-mobile-390-2026-12-17.jpg"
+  },
+  "screenshots": [
+    "preview-owast19f5-booking-step1-calc-hallstatt-mobile-390-2026-12-17.jpg",
+    "preview-owast19f5-booking-step2-calc-hallstatt-vclass-mobile-390-2026-12-17.jpg",
+    "preview-owast19f5-booking-step3-testdata-mobile-390-2026-12-17.jpg",
+    "preview-owast19f5-booking-refresh-restored-step3-mobile-390-2026-12-17.jpg",
+    "preview-owast19f5-past-pickup-block-mobile-390-2026-12-17.jpg"
+  ],
+  "safety": {
+    "finalBookingSubmitted": false,
+    "paymentAttempted": false,
+    "ownerNotificationSent": false,
+    "consoleCapture": "not available in this BrowserOS run; do not claim a clean console",
+    "bookingOrPaymentRequests": "none initiated by this test"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "1440x900 CSS px",
+  "action": "Opened English AI Concierge and entered a synthetic four-passenger Salzburg Airport to Hallstatt fare question; no booking/payment submitted.",
+  "network": [
+    {
+      "url": "/api/chat",
+      "status": 200,
+      "durationMs": 1888
+    }
+  ],
+  "response": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 4 passengers: Mercedes-Benz V-Class: €229.88 card / €218.39 cash; Mercedes-Benz Vito (or similar van): €213.46 card / €202.79 cash; Renault (or similar van): €205.25 card / €194.99 cash. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.",
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "screenshot": "preview-5a5d4b9-ai-hallstatt-english-desktop-1440.jpg",
+  "limitations": [
+    "Only chatbot quote interaction was checked at this viewport; desktop booking and payment flow not exercised in this check.",
+    "82.1 km route yields €229.88 for V-Class; the approximate 82 km example in the source brief is €229.60. Confirm distance precision for exact acceptance.",
+    "Conversational booking and reservation confirmation are not implemented by this quote response."
+  ]
+}

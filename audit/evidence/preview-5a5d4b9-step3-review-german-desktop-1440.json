@@ -1,0 +1,34 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "1440x900 CSS px",
+  "action": "Resized the synthetic German draft review to desktop. No submit.",
+  "review": {
+    "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "dateTime": "18 Dec 2026 12:00",
+    "vehicle": "Mercedes-Benz V-Class",
+    "baseFare": "€229.60",
+    "cashDiscount": "€11.48",
+    "stickyTotal": "€218.12",
+    "reviewTotal": "€218.12"
+  },
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "scrollWidth": 1432,
+    "innerWidth": 1440,
+    "horizontalOverflow": false
+  },
+  "network": {
+    "bookingOrPaymentRequests": []
+  },
+  "screenshot": "preview-5a5d4b9-step3-review-german-desktop-1440.jpg",
+  "limitations": [
+    "No booking or payment submitted. Desktop booking was inspected only at the German Step 3 review; desktop EN and interactive/error states remain unverified."
+  ]
+}

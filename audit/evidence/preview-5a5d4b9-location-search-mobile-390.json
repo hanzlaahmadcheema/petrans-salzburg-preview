@@ -1,0 +1,45 @@
+{
+  "environment": "Vercel isolated QA Preview",
+  "deploymentId": "dpl_BwTNYSUAUf4KNsLpa9VqyYvzYufX",
+  "deploymentState": "READY",
+  "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+  "alias": "https://petrans-salzburg-preview-git-qa-p-d1771d-hanzla-ahmads-projects.vercel.app/",
+  "browser": "BrowserOS neo",
+  "viewportCssPixels": "390x844",
+  "checks": [
+    {
+      "action": "Type Ignaz Harrer Straße Salzburg into pickup",
+      "result": "One Photon-backed suggestion appeared: Ignaz-Harrer-Straße, 5020 Salzburg, Salzburg, Austria.",
+      "screenshot": "preview-5a5d4b9-address-suggestion-ignaz-mobile-390.jpg"
+    },
+    {
+      "action": "Select the address suggestion",
+      "result": "Pickup became Ignaz-Harrer-Straße, 5020 Salzburg, Salzburg, Austria. The route recalculated to Hallstatt Lahn Terminal at 86.4 km and about 1h 14m. V-Class cash estimate was €229.82. Independent arithmetic: €2.80 x 86.4 = €241.92; 5% cash discount = €12.096; rounded total = €229.82.",
+      "consoleErrors": 0
+    },
+    {
+      "action": "Type nonsense address zzqv-unknown-address-849237 nowhere and press Continue",
+      "result": "No exact match was shown; estimate cleared to —. Continue stayed on step 1 and displayed: Choose a pickup suggestion or pin the pickup on the map so we can locate it.",
+      "bookingRequests": 0,
+      "paymentRequests": 0,
+      "screenshots": [
+        "preview-5a5d4b9-address-nonsense-mobile-390.jpg",
+        "preview-5a5d4b9-address-validation-block-mobile-390.jpg"
+      ]
+    }
+  ],
+  "network": {
+    "POST /api/locations/search": {
+      "status": 200,
+      "query": "Ignaz Harrer Straße Salzburg",
+      "featureCount": 1,
+      "firstFeature": "Ignaz-Harrer-Straße"
+    },
+    "note": "An earlier diagnostic request on a stale BrowserOS document returned HTTP 503 once; a repeat returned HTTP 200 and the fresh-page UI search succeeded. Treat as a transient observed response, not a persistent outage."
+  },
+  "limits": [
+    "Map pin placement was not tested in this pass.",
+    "The route was BrowserOS-observed and fare arithmetic was independently checked; an external route-distance benchmark was not run.",
+    "No booking, payment, or owner notification was submitted."
+  ]
+}

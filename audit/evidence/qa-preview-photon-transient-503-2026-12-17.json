@@ -1,0 +1,38 @@
+{
+  "date": "2026-12-17",
+  "environment": "READY isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-4wfwnuncn-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewportCss": {"width": 1676, "height": 1029},
+  "firstAttempt": {
+    "query": "Ignaz Harrer Straße Salzburg",
+    "uiSearchRequest": {"status": 503, "ok": false},
+    "suggestions": [],
+    "visibleMessage": "Address search is unavailable. Use a shortcut or pin the location on the map.",
+    "estimate": "cleared to —",
+    "screenshot": "qa-preview-photon-503-before-retry-2026-12-17.jpg"
+  },
+  "sameOriginDiagnosticRetry": {
+    "status": 200,
+    "success": true,
+    "firstResult": {
+      "name": "Ignaz-Harrer-Straße",
+      "city": "Salzburg",
+      "country": "Austria",
+      "coordinates": [13.0346283, 47.8111208]
+    },
+    "bookingSubmitted": false,
+    "paymentRequested": false
+  },
+  "repeatUiSearch": {
+    "query": "Ignaz Harrer Straße 45, Salzburg",
+    "status": 200,
+    "visibleSuggestions": 2,
+    "selectedResult": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "osrmStatus": 200,
+    "routeDistanceKm": 2.6,
+    "flatFareEur": 45.0
+  },
+  "console": "No console errors or warnings",
+  "scopeLimit": "The first Preview request returned an observed 503. Diagnostic retry and repeat UI search succeeded. The Preview still has no client retry; the workspace change is not deployed there."
+}

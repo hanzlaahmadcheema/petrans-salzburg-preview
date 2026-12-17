@@ -1,0 +1,17 @@
+{
+  "environment": "Isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/",
+  "viewport": { "innerWidth": 1676, "innerHeight": 1029, "documentScrollWidth": 1668 },
+  "question": "I need a transfer from Salzburg Airport to Hallstatt for 4 passengers. What is the V-Class price by card and cash?",
+  "browserObservedReply": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 4 passengers: Mercedes-Benz V-Class: €229.88 card / €218.39 cash; Mercedes-Benz Vito (or similar van): €213.46 card / €202.79 cash; Renault (or similar van): €205.25 card / €194.99 cash. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.",
+  "independentCalculation": {
+    "VClass": "82.1 × €2.80 = €229.88; €229.88 × 0.95 = €218.386, rounded to €218.39",
+    "Vito": "82.1 × €2.60 = €213.46; €213.46 × 0.95 = €202.787, rounded to €202.79",
+    "Renault": "82.1 × €2.50 = €205.25; €205.25 × 0.95 = €194.9875, rounded to €194.99"
+  },
+  "network": [{ "path": "/api/chat", "status": 200, "durationMs": 1582, "transferSize": 963 }],
+  "consoleErrors": "Native BrowserOS console events were not captured.",
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "screenshot": "preview-owast19f5-ai-hallstatt-quote-desktop-1676x1029-2026-12-17.jpg"
+}

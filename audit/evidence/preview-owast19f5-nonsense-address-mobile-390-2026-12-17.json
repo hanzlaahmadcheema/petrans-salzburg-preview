@@ -1,0 +1,23 @@
+{
+  "environment": "isolated Vercel Preview",
+  "revision": "29fc98a",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+  "viewport": "390x844",
+  "date": "2026-12-17",
+  "query": "zzqvxx not a real address 0000",
+  "suggestions": [],
+  "network": {
+    "endpoint": "/api/locations/search",
+    "responseStatus": 200,
+    "durationMs": 1370
+  },
+  "afterContinue": {
+    "step": 1,
+    "alert": "Choose a pickup suggestion or pin the pickup on the map so we can locate it.",
+    "step1Estimate": "—",
+    "stickyEstimate": "—"
+  },
+  "console": "BrowserOS run emitted no script logs; native browser-console events were not captured.",
+  "bookingOrPaymentSubmitted": false,
+  "screenshot": "preview-owast19f5-nonsense-address-mobile-390-2026-12-17.jpg"
+}

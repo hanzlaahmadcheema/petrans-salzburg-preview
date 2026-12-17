@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/de/",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px, mobile emulation",
+  "action": "Opened German AI concierge and entered a synthetic route-price question; no booking or payment submitted.",
+  "query": "Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?",
+  "network": [{"url": "/api/chat", "status": 200, "durationMs": 1939}],
+  "response": "Berechnete einfache Route Flughafen Salzburg → Hallstatt (82.1 km) für 4 Fahrgäste: Mercedes-Benz V-Class: €229.88 Karte / €218.39 Barzahlung; Mercedes-Benz Vito (oder ähnlicher Van): €213.46 Karte / €202.79 Barzahlung; Renault (oder ähnlicher Van): €205.25 Karte / €194.99 Barzahlung. Die Schätzung basiert auf der aktuell berechneten Route; bitte prüfen Sie die Orte und den endgültigen Preis im Buchungsformular.",
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {"horizontalOverflow": false},
+  "screenshot": "preview-5a5d4b9-ai-hallstatt-german-mobile-390.jpg",
+  "limitations": [
+    "Only this German mobile AI quote was retested on this revision; desktop and full booking/payment flows were not exercised here.",
+    "User supplied Hallstatt benchmark uses approximately 82 km and €229.60; the live route is 82.1 km, therefore the displayed V-Class quote is €229.88. Confirm the intended route-distance precision before treating these approximate route benchmarks as exact acceptance values.",
+    "AI UI advertises EN/DE/EN/HI/UR availability; Hindi and Urdu language support remains unverified."
+  ]
+}

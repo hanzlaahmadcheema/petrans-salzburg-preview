@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/booking.html#step-2",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "Entered synthetic flight number to advance to vehicle selection for the restored four-passenger, 82 km Hallstatt trip. Stopped before next step/booking.",
+  "cards": [
+    {
+      "vehicle": "V-Class",
+      "capacity": 6,
+      "cashTotal": "€218.12"
+    },
+    {
+      "vehicle": "Vito",
+      "capacity": 8,
+      "cashTotal": "€202.54"
+    },
+    {
+      "vehicle": "E-Class",
+      "capacity": 3,
+      "cashTotal": "€194.75"
+    },
+    {
+      "vehicle": "Renault",
+      "capacity": 8,
+      "cashTotal": "€194.75"
+    },
+    {
+      "vehicle": "Sprinter",
+      "capacity": 12,
+      "cashTotal": "€272.65"
+    }
+  ],
+  "summaryTotal": "€218.12",
+  "findings": [
+    "The four vehicles from the supplied pricing rules appear, plus an unapproved Sprinter at 12 seats and €3.50/km.",
+    "For this existing 82 km draft, all visible totals are computed consistently with the displayed cash rules."
+  ],
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "screenshot": "preview-5a5d4b9-vehicle-cards-mobile-390.jpg",
+  "limitations": [
+    "Existing browser draft and route were reused; this does not test a clean user booking or full completion.",
+    "Sprinter remains an owner decision and must not be treated as approved."
+  ]
+}

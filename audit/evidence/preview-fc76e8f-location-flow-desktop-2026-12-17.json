@@ -1,0 +1,106 @@
+{
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "commit": "fc76e8f2a0b35b6f3dd5e47651bb55b5733b57b0",
+    "branch": "qa/petrans-launch-preview-20261214",
+    "deploymentStatus": "Ready",
+    "url": "https://petrans-salzburg-preview-4wfwnuncn-hanzla-ahmads-projects.vercel.app/booking.html"
+  },
+  "observedAtUtc": "2026-12-17",
+  "viewport": "1676x1029 CSS for the initial end-to-end interaction; subsequent mobile follow-up is recorded below",
+  "flow": "EN booking step 1 → step 2 → step 3 review; synthetic test data only",
+  "search": {
+    "pickupQuery": "Ignaz Harrer Straße 45, Salzburg",
+    "pickupSuggestions": [
+      "Ignaz-Harrer-Straße 45 5020 Salzburg, Salzburg, Austria",
+      "Kinder- und Jugendpsychiatrie Ignaz-Harrer-Straße 79, 5020 Salzburg, Salzburg, Austria"
+    ],
+    "selectedPickup": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "dropoffQuery": "Hallstatt Lahn Terminal",
+    "dropoffSuggestions": [
+      "Hallstatt Heritage Village TOUR UNESCO Salzkammergut Lakes (~73 km • 1h 15m)",
+      "Lahnstraße 4830 Hallstatt, Upper Austria, Austria",
+      "Hallstätterseestraße 4830 Hallstatt, Upper Austria, Austria"
+    ],
+    "selectedDropoff": "Lahnstraße, 4830 Hallstatt, Upper Austria, Austria",
+    "searchRequests": [
+      {"status":200,"durationMs":939},
+      {"status":200,"durationMs":1100}
+    ],
+    "routeRequests": [
+      {"provider":"OSRM","status":200,"durationMs":739,"route":"Ignaz Harrer area → Salzburg Old Town"},
+      {"provider":"OSRM","status":200,"durationMs":802,"route":"Ignaz Harrer area → Lahnstraße, Hallstatt"},
+      {"provider":"OSRM","status":200,"durationMs":306,"route":"Salzburg Airport → Lahnstraße, Hallstatt"}
+    ],
+    "locationsModule": "window.PETRANS_LOCATIONS is an object"
+  },
+  "fare": {
+    "routeDistanceKm": 81.9,
+    "vehicle": "Mercedes-Benz V-Class",
+    "rateEurPerKm": 2.8,
+    "cardFareExpectedFromDisplayedDistance": 229.32,
+    "cardFareActualStep2AndReviewEur": 229.32,
+    "cashDiscountPercent": 5,
+    "cashDiscountExpectedEur": 11.47,
+    "cashTotalExpectedEur": 217.85,
+    "cashReviewAndStickySummaryActualEur": 217.85,
+    "independentRuleBenchmarkFor82Km": {
+      "cardEur":229.6,
+      "cashEur":218.12,
+      "status":"Not matched by this 81.9 km route result. This reveals a distance precision/acceptance ambiguity; no pricing rule was changed."
+    }
+  },
+  "bookingReview": {
+    "passengerCount":4,
+    "pickupDate":"2026-12-18",
+    "passengerData":"Synthetic Test User, test@example.com, +43 660 000 0000",
+    "payment":"Cash to Driver selected",
+    "step3ReviewAmountEur":217.85,
+    "stickySummaryAmountEur":217.85,
+    "confirmBookingClicked":false,
+    "bookingRequestSent":false,
+    "paymentRequestSent":false,
+    "notifications":"No owner/customer notification could be triggered because the final booking action was not submitted."
+  },
+  "console": "The BrowserOS run read returned an empty logs array. No claim is made that a complete page console capture was performed.",
+  "screenshots": {
+    "pickupSuggestions":"preview-fc76e8f-location-suggestions-desktop-2026-12-17.jpg",
+    "step1Route":"preview-fc76e8f-airport-hallstatt-step1-desktop-2026-12-17.jpg",
+    "step2Vehicles":"preview-fc76e8f-airport-hallstatt-vclass-step2-desktop-2026-12-17.jpg",
+    "step3Review":"preview-fc76e8f-airport-hallstatt-cash-review-step3-desktop-2026-12-17.jpg",
+    "generalRoute":"preview-fc76e8f-location-route-desktop-2026-12-17.jpg"
+  },
+  "mobile390FollowUp": {
+    "emulation":"Emulation.setDeviceMetricsOverride; in-page readback innerWidth=390, innerHeight=844, screen=390x844, devicePixelRatio=1",
+    "responsiveCheck":{"documentWidth":390,"bodyWidth":390,"horizontalOverflow":false},
+    "locationSearch":"Entered the same real Salzburg pickup address. Two Photon suggestions appeared; selecting the exact Ignaz-Harrer-Straße 45 result succeeded. The first suggestion was fully within the viewport; the second extended 25 px below the viewport inside a scrollable popup.",
+    "selectedRoute":{"pickup":"Ignaz-Harrer-Straße 45, 5020 Salzburg","dropoff":"Lahnstraße, 4830 Hallstatt","distanceKm":85.7,"osrmStatus":200,"vehicle":"V_CLASS","payment":"PAY_TO_DRIVER_CASH","totalEur":227.96},
+    "capacityGuard":{"passengers":4,"attemptedVehicle":"E_CLASS","actualVehicle":"V_CLASS","visibleMessage":"Mercedes-Benz E-Class fits up to 3 passengers, 2 large bags and 2 cabin bags. Choose another vehicle or reduce the selected quantity.","estimateUnaffected":true},
+    "console":"BrowserOS console read after the mobile interactions reported no errors or warnings.",
+    "flowBoundary":"The review was first reached at desktop dimensions, then rendered and revisited at 390x844. This is a mobile responsive and interaction recheck, not an end-to-end flow newly started at 390x844.",
+    "screenshots":{
+      "step1":"preview-fc76e8f-step1-mobile-390-2026-12-17.jpg",
+      "suggestions":"preview-fc76e8f-location-suggestions-mobile-390-2026-12-17.jpg",
+      "selectedRoute":"preview-fc76e8f-location-route-mobile-390-2026-12-17.jpg",
+      "eclassCapacity":"preview-fc76e8f-eclass-capacity-mobile-390-2026-12-17.jpg",
+      "step3Contact":"preview-fc76e8f-step3-mobile-contact-390-2026-12-17.jpg",
+      "step3CashTotal":"preview-fc76e8f-step3-mobile-cash-total-390-2026-12-17.jpg"
+    }
+  },
+  "mapPin390FollowUp": {
+    "viewport": "390x844 CSS",
+    "action": "Opened Pin Pickup Location, clicked the map, then selected Use This Location.",
+    "result": "The pickup was set to map coordinates 47.79571311080035, 13.414306640625002. Same-origin /api/locations/reverse was requested (Resource Timing 1,605 ms), but the app state marked reverseLookupUnavailable=true and retained the coordinates as the pickup label. The UI clearly displayed: We could not find a readable address for this pin. The selected map coordinates will be used for routing.",
+    "routing": "OSRM route request was observed for the selected pin to Lahnstraße, Hallstatt (Resource Timing 681 ms). The visible estimate updated to €134.06. Exact HTTP status for the reverse request is not exposed by the captured Resource Timing entry; no status code is claimed.",
+    "console": "BrowserOS console read reported no errors or warnings.",
+    "screenshot": "preview-fc76e8f-map-pin-mobile-390-2026-12-17.jpg",
+    "bookingOrPaymentSubmitted": false
+  },
+  "mapPinReverseRetry390": {
+    "viewport": "390x844 CSS",
+    "browserTest": "A direct BrowserOS same-origin POST to /api/locations/reverse for the selected coordinates returned HTTP 200 with one Photon feature. Reopening the map and confirming the pin again filled the pickup with Kienberg, 5340 Sankt Gilgen, Salzburg, Austria; the coordinate fallback warning was absent. The selected route remained ready at 50.4 km and the V-Class cash estimate remained €134.06.",
+    "interpretation": "Transient reverse-lookup failure on the first selection; subsequent lookup succeeded. This follow-up does not prove provider reliability across requests or regions.",
+    "bookingOrPaymentSubmitted": false
+  },
+  "result": "Search, map pinning, OSRM routing and EN 3-step review worked on the current isolated Preview. Pin selection visibly falls back to coordinates when reverse lookup is unavailable and the UI explains that fallback; routing and estimate still update. On the Airport route the actual OSRM distance was 81.9 km, so the explicitly requested 82 km fare benchmark differs by €0.28 before cash discount. This precision discrepancy needs an owner decision; no pricing change was made. The production alias still fails separately."
+}

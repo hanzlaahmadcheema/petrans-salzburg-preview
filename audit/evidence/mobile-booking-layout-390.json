@@ -1,0 +1,477 @@
+{
+  "browser": "BrowserOS neo",
+  "previewRevision": "fc76e8f",
+  "method": "Buffered PerformanceObserver entries and Resource Timing. One sample per page. Browser session cache was not cleared. Local read-only Express fixture blocked API calls. The injected banner measured layout geometry separately from the observed navigation shifts.",
+  "previewGermanHome": {
+    "flags": {
+      "Emulation.setCPUThrottlingRate": "Error: target_scope_unsupported: Emulation.setCPUThrottlingRate",
+      "Emulation.setDeviceMetricsOverride": "accepted",
+      "Network.emulateNetworkConditions": "Error: target_scope_unsupported: Network.emulateNetworkConditions"
+    },
+    "id": 55,
+    "m": {
+      "changed": false,
+      "page": 55,
+      "settled": false,
+      "value": {
+        "bytes": 6300,
+        "lcp": [
+          [
+            1372,
+            null
+          ]
+        ],
+        "nav": {
+          "dom": 1522.699999999255,
+          "load": 1768.5,
+          "transfer": 300
+        },
+        "resources": 24,
+        "shifts": [
+          [
+            1470.5,
+            0.012599299424672937
+          ],
+          [
+            1529.8999999985099,
+            0.019990566249635005
+          ],
+          [
+            2519.199999999255,
+            0.000004733338970220654
+          ]
+        ],
+        "slow": [
+          [
+            "/locations.js",
+            200,
+            580,
+            300
+          ],
+          [
+            "/pricing-config.js",
+            200,
+            384,
+            300
+          ],
+          [
+            "/app.js",
+            200,
+            363,
+            300
+          ],
+          [
+            "/i18n.js",
+            200,
+            363,
+            300
+          ]
+        ],
+        "title": "PETRANS Taxi & Tour Salzburg | Luxus-Mercedes Transfers",
+        "url": "https://petrans-salzburg-preview-4wfwnuncn-hanzla-ahmads-projects.vercel.app/de/",
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    "nav": {
+      "status": 200
+    }
+  },
+  "previewGermanBooking": {
+    "m": {
+      "changed": false,
+      "page": 55,
+      "settled": false,
+      "value": {
+        "bytes": 6600,
+        "lcp": [
+          [
+            916,
+            null
+          ]
+        ],
+        "nav": {
+          "dom": 1300.5,
+          "load": 1786.300000000745,
+          "transfer": 300
+        },
+        "overflow": -8,
+        "resources": 26,
+        "shifts": [
+          [
+            973.7000000011176,
+            0.18539732050642083
+          ],
+          [
+            985.7000000011176,
+            0.00038318650544022346
+          ],
+          [
+            2053.4000000003725,
+            0.13850867012461088
+          ]
+        ],
+        "slow": [
+          [
+            "/booking.js",
+            200,
+            811,
+            300,
+            117042
+          ],
+          [
+            "/_next-live/feedback/feedback.js",
+            0,
+            512,
+            0,
+            0
+          ],
+          [
+            "/booking-proof.js",
+            200,
+            404,
+            300,
+            1257
+          ],
+          [
+            "/locations.js",
+            200,
+            375,
+            300,
+            0
+          ],
+          [
+            "/i18n.js",
+            200,
+            372,
+            300,
+            0
+          ],
+          [
+            "/pricing-config.js",
+            200,
+            365,
+            300,
+            0
+          ],
+          [
+            "/vienna-time.js",
+            200,
+            359,
+            300,
+            1225
+          ],
+          [
+            "/booking-account.js",
+            200,
+            329,
+            300,
+            2986
+          ]
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    },
+    "nav": {
+      "status": 200
+    }
+  },
+  "previewBookingShiftSources": [
+    {
+      "ms": 974,
+      "score": 0.18539732050642083,
+      "sources": [
+        {
+          "cls": "lg:col-span-8 glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl",
+          "id": "booking-stepper",
+          "next": [
+            495.6875,
+            348.3125
+          ],
+          "prev": [
+            471.6875,
+            372.3125
+          ],
+          "tag": "SECTION"
+        },
+        {
+          "cls": "mb-6 sm:mb-8",
+          "id": "",
+          "next": [
+            336.0625,
+            172.125
+          ],
+          "prev": [
+            311.890625,
+            172.125
+          ],
+          "tag": "DIV"
+        },
+        {
+          "cls": "",
+          "next": [
+            251.46875,
+            42.171875
+          ],
+          "prev": [
+            252.46875,
+            42.171875
+          ]
+        },
+        {
+          "cls": "",
+          "next": [
+            20.0625,
+            26
+          ],
+          "prev": [
+            23.0625,
+            26
+          ],
+          "tag": "#text"
+        }
+      ]
+    },
+    {
+      "ms": 986,
+      "score": 0.00038318650544022346,
+      "sources": [
+        {
+          "cls": "text-xs text-gold font-mono font-semibold shrink-0 bg-gold/10 border border-gold/30 px-2.5 py-1 rounded-full",
+          "id": "",
+          "next": [
+            551.6875,
+            27.5
+          ],
+          "prev": [
+            551.6875,
+            27.5
+          ],
+          "tag": "SPAN"
+        }
+      ]
+    },
+    {
+      "ms": 2053,
+      "score": 0.13850867012461088,
+      "sources": [
+        {
+          "cls": "lg:col-span-8 glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl",
+          "id": "booking-stepper",
+          "next": [
+            343.75,
+            500.25
+          ],
+          "prev": [
+            495.75,
+            348.25
+          ],
+          "tag": "SECTION"
+        },
+        {
+          "cls": "mb-6 sm:mb-8",
+          "id": "",
+          "next": [
+            184.125,
+            172.125
+          ],
+          "prev": [
+            336.0625,
+            172.125
+          ],
+          "tag": "DIV"
+        },
+        {
+          "cls": "relative flex-1 min-w-0",
+          "id": "",
+          "next": [
+            736.84375,
+            53
+          ],
+          "prev": [
+            0,
+            0
+          ],
+          "tag": "DIV"
+        }
+      ]
+    }
+  ],
+  "localBefore": {
+    "id": 36,
+    "samples": [
+      {
+        "bookingJs": 200,
+        "entries": [
+          {
+            "ms": 181,
+            "score": 0.18539732050642083,
+            "sources": [
+              "booking-stepper",
+              "DIV",
+              null,
+              "#text"
+            ]
+          },
+          {
+            "ms": 252,
+            "score": 0.13850867012461088,
+            "sources": [
+              "booking-stepper",
+              "DIV",
+              "DIV"
+            ]
+          }
+        ],
+        "fallback": {
+          "position": "static",
+          "visible": true
+        },
+        "lang": "/de/",
+        "nav": {
+          "status": 200
+        },
+        "ready": true,
+        "stepperTop": [
+          535.6875,
+          381.75
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "bookingJs": 200,
+        "entries": [
+          {
+            "ms": 102,
+            "score": 0.09734556755347144,
+            "sources": [
+              "booking-stepper",
+              "DIV",
+              "#text",
+              "#text"
+            ]
+          },
+          {
+            "ms": 118,
+            "score": 0.000699784477258864,
+            "sources": [
+              "mobile-sticky-continue-btn",
+              "SPAN",
+              "SPAN"
+            ]
+          }
+        ],
+        "fallback": {
+          "position": "static",
+          "visible": true
+        },
+        "lang": "/",
+        "nav": {
+          "status": 200
+        },
+        "ready": true,
+        "stepperTop": [
+          511.515625,
+          381.75
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    ]
+  },
+  "localAfter": {
+    "id": 36,
+    "samples": [
+      {
+        "bookingJs": 200,
+        "entries": [
+          {
+            "ms": 120,
+            "score": 0.0007117643059988693,
+            "sources": [
+              "SPAN",
+              "#text"
+            ]
+          },
+          {
+            "ms": 146,
+            "score": 0.0006347378159444962,
+            "sources": [
+              "mobile-sticky-continue-btn",
+              "SPAN",
+              "SPAN"
+            ]
+          }
+        ],
+        "fallback": {
+          "position": "absolute",
+          "visible": true
+        },
+        "lang": "/de/",
+        "nav": {
+          "status": 200
+        },
+        "ready": true,
+        "stepperTop": [
+          381.75,
+          381.75
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      },
+      {
+        "bookingJs": 200,
+        "entries": [
+          {
+            "ms": 69,
+            "score": 0.16582358185269003,
+            "sources": [
+              "booking-stepper",
+              "BUTTON",
+              "#text",
+              "BUTTON"
+            ]
+          },
+          {
+            "ms": 119,
+            "score": 0.0006733248184191212,
+            "sources": [
+              "mobile-sticky-continue-btn",
+              "SPAN",
+              "SPAN"
+            ]
+          }
+        ],
+        "fallback": {
+          "position": "absolute",
+          "visible": true
+        },
+        "lang": "/",
+        "nav": {
+          "status": 200
+        },
+        "ready": true,
+        "stepperTop": [
+          381.75,
+          381.75
+        ],
+        "viewport": [
+          390,
+          844
+        ]
+      }
+    ]
+  }
+}

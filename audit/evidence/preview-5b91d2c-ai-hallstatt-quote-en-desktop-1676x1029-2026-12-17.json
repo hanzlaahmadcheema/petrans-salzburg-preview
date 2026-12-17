@@ -1,0 +1,19 @@
+{
+  "deployment": "READY QA Preview commit 5b91d2c394a2b5a4048cd0b2ce60c761c4e7a588 (dpl_DBF99mjxeqi5CCYJbrkxg8worgFK)",
+  "url": "https://petrans-salzburg-preview-8ysplncfz-hanzla-ahmads-projects.vercel.app/",
+  "viewport": { "innerWidth": 1676, "innerHeight": 1029, "documentScrollWidth": 1668 },
+  "question": "We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?",
+  "response": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 4 passengers: Mercedes-Benz V-Class: €229.88 card / €218.39 cash; Mercedes-Benz Vito (or similar van): €213.46 card / €202.79 cash; Renault (or similar van): €205.25 card / €194.99 cash.",
+  "independentCalculation": {
+    "VClass": "82.1 × €2.80 = €229.88; ×0.95 = €218.386, rounded to €218.39",
+    "Vito": "82.1 × €2.60 = €213.46; ×0.95 = €202.787, rounded to €202.79",
+    "Renault": "82.1 × €2.50 = €205.25; ×0.95 = €194.9875, rounded to €194.99"
+  },
+  "network": { "path": "/api/chat", "status": 200, "durationMs": 1802 },
+  "clientErrorEvents": [],
+  "nativeConsoleCaptured": false,
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "screenshot": "preview-5b91d2c-ai-hallstatt-quote-en-desktop-1676x1029-2026-12-17.jpg",
+  "precedingFailure": "The first fresh-visit English quote returned the explicit route-unavailable fallback. A subsequent retry with a different natural phrasing returned this quote. Independent same-page location searches returned HTTP 200 and the test OSRM route returned HTTP 200 (82,061.9 m); exact upstream cause of the initial fallback is not known."
+}

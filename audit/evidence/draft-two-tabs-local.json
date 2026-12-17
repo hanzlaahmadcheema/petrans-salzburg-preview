@@ -1,0 +1,69 @@
+{
+  "browser": "BrowserOS neo",
+  "environment": "local read-only Express fixture on 127.0.0.1:4197; non-GET/HEAD requests refused",
+  "viewport": "390x844 CSS",
+  "beforeReproduction": {
+    "status": [
+      200,
+      200
+    ],
+    "tabA": {
+      "language": "de",
+      "viewport": "390x844",
+      "beforeSecondTab": {
+        "hours": 4,
+        "fare": "€ 266,00",
+        "sharedHours": 4
+      },
+      "afterEnglishTabSavedEightHoursAndGermanRefresh": {
+        "hours": 8,
+        "fare": "€ 532,00",
+        "sharedHours": 8
+      }
+    },
+    "tabB": {
+      "language": "en",
+      "viewport": "390x844",
+      "hours": 8,
+      "fare": "€532.00",
+      "sharedHours": 8
+    },
+    "source": "BrowserOS run immediately before the workspace fix"
+  },
+  "afterFix": [
+    {
+      "id": 59,
+      "stored": 4
+    },
+    {
+      "id": 60,
+      "stored": 8
+    },
+    {
+      "id": 59,
+      "state": {
+        "fare": "€ 266,00",
+        "hour": 4,
+        "local": 8,
+        "query": "?tour=salzburg-city&pickup=Salzburg%20City%20Center%20%2F%20Old%20Town",
+        "queryGuard": true,
+        "session": 4,
+        "stripeRequests": 0
+      }
+    },
+    {
+      "id": 60,
+      "state": {
+        "fare": "€532.00",
+        "hour": 8,
+        "local": 8,
+        "query": "?tour=salzburg-city&pickup=Salzburg%20City%20Center%20%2F%20Old%20Town",
+        "queryGuard": true,
+        "session": 8,
+        "stripeRequests": 0
+      }
+    }
+  ],
+  "interpretation": "Before fix a German 4h City Tour (€266) refreshed to the English tab's 8h shared draft (€532). After fix the German tab restored 4h/€266 while the English tab restored 8h/€532. localStorage held the newest shared 8h trip; each tab's session state retained its own trip. No Stripe requests.",
+  "test": "node --test website/tests/launch-guards.test.js"
+}

@@ -1,0 +1,23 @@
+{
+  "environment": "local Express workspace",
+  "url": "http://127.0.0.1:4201/de/booking.html#step-1",
+  "viewports": {
+    "english": "1440x888 CSS screenshot",
+    "german": "1440x888 CSS screenshot"
+  },
+  "action": "In each locale, select Salzburg City Center / Old Town as both pickup and destination, then press Continue.",
+  "expected": "Stay on step 1, withhold the fare and explain that the pickup and destination are the same.",
+  "actual": {
+    "englishMessage": "Pickup and destination are the same place. Choose a different destination.",
+    "germanMessage": "Abholort und Zielort sind identisch. Bitte wählen Sie ein anderes Ziel.",
+    "step": 1,
+    "estimate": "—",
+    "bookingOrPaymentSubmitted": false
+  },
+  "result": "Pass for the observed desktop-size BrowserOS run in both locales. The source retains the route same-point guard; this message-only fix does not alter pricing or routing.",
+  "console": "BrowserOS snapshot/read was used; native DevTools console events were not captured.",
+  "screenshots": [
+    "local-same-location-specific-message-en-2026-12-17.jpg",
+    "local-same-location-specific-message-de-2026-12-17.jpg"
+  ]
+}

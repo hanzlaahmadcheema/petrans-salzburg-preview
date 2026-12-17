@@ -1,0 +1,36 @@
+{
+  "before": {
+    "deployment": "READY QA Preview commit 5b91d2c394a2b5a4048cd0b2ce60c761c4e7a588 (dpl_DBF99mjxeqi5CCYJbrkxg8worgFK)",
+    "url": "https://petrans-salzburg-preview-8ysplncfz-hanzla-ahmads-projects.vercel.app/",
+    "question": "We are 12 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the card and cash fare?",
+    "response": "I could not calculate a suitable vehicle for this group size. Please choose a vehicle with enough capacity in the booking form.",
+    "network": { "path": "/api/chat", "status": 200, "durationMs": 691 },
+    "screenshot": "preview-5b91d2c-ai-hallstatt-12p-no-vehicle-before-desktop-1676x1029-2026-12-17.jpg"
+  },
+  "after": {
+    "deployment": "READY QA Preview commit fc76e8f2a0b35b6f3dd5e47651bb55b5733b57b0 (dpl_9rKn49YEYAvAjDkajr4doav6dYs7)",
+    "url": "https://petrans-salzburg-preview-4wfwnuncn-hanzla-ahmads-projects.vercel.app/",
+    "viewport": { "innerWidth": 1676, "innerHeight": 1029 },
+    "question12": "We are 12 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the card and cash fare?",
+    "response12": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 12 passengers: Sprinter (or similar): €287.35 card / €272.98 cash.",
+    "independentCalculation12": "82.1 × €3.50 = €287.35; €287.35 × 0.95 = €272.9825, rounded half up to €272.98",
+    "network12": { "path": "/api/chat", "status": 200, "durationMs": 1850 },
+    "question13": "We are 13 passengers travelling from Salzburg Airport to Hallstatt. What vehicle fits us?",
+    "response13": "I could not calculate a suitable vehicle for this group size. Please choose a vehicle with enough capacity in the booking form.",
+    "network13": { "path": "/api/chat", "status": 200, "durationMs": 741 },
+    "clientErrorEvents": [],
+    "screenshots": [
+      "preview-fc76e8f-ai-hallstatt-12p-sprinter-quote-desktop-1676x1029-2026-12-17.jpg",
+      "preview-fc76e8f-ai-hallstatt-13p-capacity-fallback-desktop-1676x1029-2026-12-17.jpg"
+    ],
+    "german12": {
+      "question": "Wir sind 12 Passagiere und möchten einen Transfer von Salzburg Airport nach Hallstatt. Welches Fahrzeug passt und was kostet die Fahrt mit Karte und bar?",
+      "response": "Berechnete einfache Route Salzburg Airport → Hallstatt (82.1 km) für 12 Fahrgäste: Sprinter (oder ähnlicher Minibus): €287.35 Karte / €272.98 Barzahlung.",
+      "network": { "path": "/api/chat", "status": 200, "durationMs": 1941 },
+      "screenshot": "preview-fc76e8f-ai-hallstatt-12p-sprinter-quote-de-desktop-1676x1029-2026-12-17.jpg"
+    }
+  },
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "nativeConsoleCaptured": false
+}

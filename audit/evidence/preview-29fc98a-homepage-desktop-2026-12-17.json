@@ -1,0 +1,25 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "id": "dpl_EnKk7SHcetQJ3FZvwFkisLit5p8j",
+    "commit": "29fc98ad589bbb482008c54cebd33f119532fe3b",
+    "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/"
+  },
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "documentScrollWidth": 1668,
+  "screenshot": "preview-29fc98a-homepage-desktop-1676x1029.jpg",
+  "observations": {
+    "title": "PETRANS Taxi & Tour Salzburg | Luxury Mercedes Transfers",
+    "heroHeading": "Travel Salzburg EU & The Alps in Mercedes Luxury",
+    "fabricatedReviewClaimLines": [],
+    "confirmedStreetAddressVisible": true,
+    "telephoneHref": "tel:+436601640064",
+    "whatsappHref": "https://wa.me/436601640064",
+    "emailHref": "mailto:info@petranstaxisalzburg.com",
+    "consoleErrorsCaptured": false,
+    "networkNote": "Browser performance timing returned responseStatus 0 for third-party Iconify and Vercel live-feedback resources; this is inconclusive and is not counted as a confirmed HTTP failure."
+  },
+  "scopeLimit": "Homepage content and visible link targets only; no links were clicked, no booking/payment was submitted, and this is not a 1440x900 or mobile viewport."
+}

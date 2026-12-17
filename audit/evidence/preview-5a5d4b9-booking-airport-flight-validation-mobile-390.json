@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "Opened the booking page with an existing browser draft; verified route estimate and then pressed Continue with the airport-flight field empty. No booking submitted.",
+  "draftState": "Existing browser draft was prefilled with Airport → Hallstatt, four passengers, four large bags, two cabin bags, 82 km, V-Class and €218.12 cash; this was not a clean-profile first-visit test.",
+  "observed": "Selected route showed Hallstatt Lahn Terminal • 82 km and €218.12. Continue stayed on Step 1 and displayed the actionable message: Enter your flight number for airport pickup.",
+  "network": [
+    {
+      "url": "/pricing-config.js",
+      "status": 200,
+      "durationMs": 318
+    },
+    {
+      "url": "/locations.js",
+      "status": 200,
+      "durationMs": 314
+    },
+    {
+      "url": "/i18n.js",
+      "status": 200,
+      "durationMs": 392
+    },
+    {
+      "url": "/booking.js",
+      "status": 200,
+      "durationMs": 543
+    },
+    {
+      "url": "/route/v1/driving/13.0043,47.7933;13.6493,47.5622",
+      "status": 200,
+      "durationMs": 633
+    }
+  ],
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "screenshot": "preview-5a5d4b9-booking-airport-flight-validation-mobile-390.jpg",
+  "limitations": [
+    "This verifies one client-side required-field guard and a previously stored route only; no synthetic booking record was submitted or verified.",
+    "Initial state was restored from this browser profile, so clean-user draft and refresh behavior are not proved here.",
+    "Resource Timing reports status 0 for some cross-origin resources; this is not treated as a failure without browser network/console evidence."
+  ]
+}

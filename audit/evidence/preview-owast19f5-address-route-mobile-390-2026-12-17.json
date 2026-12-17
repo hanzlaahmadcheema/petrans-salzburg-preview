@@ -1,0 +1,44 @@
+{
+  "environment": "isolated Vercel Preview",
+  "revision": "29fc98a",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+  "viewport": "390x844",
+  "date": "2026-12-17",
+  "provider": "Photon via POST /api/locations/search; OSRM public routing endpoint",
+  "query": "Innsbrucker Bundesstraße 95, 5020 Salzburg",
+  "suggestions": [
+    "Salzburg Airport (SZG) — curated pickup",
+    "Innsbrucker Bundesstraße 95, 5020 Salzburg, Salzburg, Austria",
+    "Airlink Luftverkehrs GmbH, Innsbrucker Bundesstraße 95, 5020 Salzburg",
+    "Europcar, Innsbrucker Bundesstraße 95, 5020 Salzburg"
+  ],
+  "selected": "Innsbrucker Bundesstraße 95, 5020 Salzburg, Salzburg, Austria",
+  "route": {
+    "destination": "Salzburg City Center / Old Town",
+    "distanceKm": 5.4,
+    "duration": "about 10m",
+    "osrmResponseStatus": 200,
+    "osrmDurationMs": 847
+  },
+  "search": {
+    "endpoint": "/api/locations/search",
+    "responseStatus": 200,
+    "durationMs": 1586
+  },
+  "fare": {
+    "tripType": "return",
+    "vehicle": "Mercedes-Benz V-Class",
+    "stops": 3,
+    "cardBase": "€150.00 (two €45 city fares plus three €20 stops)",
+    "returnDiscount": "-€7.50",
+    "cashDiscount": "-€7.125 before cent rounding",
+    "expectedRoundedCashTotal": "€135.38",
+    "step1Estimate": "€135.38",
+    "stickyEstimate": "€135.38"
+  },
+  "bookingOrPaymentSubmitted": false,
+  "screenshots": [
+    "preview-owast19f5-address-suggestions-mobile-390-2026-12-17.jpg",
+    "preview-owast19f5-address-route-mobile-390-2026-12-17.jpg"
+  ]
+}

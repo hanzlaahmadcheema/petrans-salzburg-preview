@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-17",
+  "environment": "local Express read-only fixture",
+  "browser": "BrowserOS",
+  "safety": {
+    "fixtureBlockedMutations": true,
+    "bookingSubmitted": false,
+    "paymentRequested": false,
+    "notificationProviderCalled": false,
+    "receiptState": "synthetic browser injection"
+  },
+  "notSent": [
+    {
+      "language": "de",
+      "viewport": "390x844",
+      "screenshot": "notification-not-sent-local-de-390.jpg",
+      "heading": "Ihre Anfrage wurde gespeichert",
+      "reference": "PET-202612-098",
+      "warningVisible": true,
+      "dispatchSlaHidden": true
+    },
+    {
+      "language": "en",
+      "viewport": "1440x900",
+      "screenshot": "notification-not-sent-local-en-1440.jpg",
+      "heading": "Your request is saved",
+      "reference": "PET-202612-098",
+      "warningVisible": true,
+      "dispatchSlaHidden": true
+    }
+  ],
+  "acceptedSyntheticState": {
+    "warningVisible": false,
+    "dispatchSlaHidden": false
+  },
+  "consoleErrors": [],
+  "consoleCapture": "BrowserOS run logs were empty; browser DevTools console transcript unavailable",
+  "unverified": [
+    "deployed Preview behavior",
+    "real notification delivery"
+  ]
+}

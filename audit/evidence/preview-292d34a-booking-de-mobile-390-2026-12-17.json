@@ -1,0 +1,60 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "commit": "292d34a",
+  "date": "2026-12-17",
+  "viewportCss": {
+    "width": 390,
+    "height": 844
+  },
+  "language": "de",
+  "route": {
+    "pickup": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "osrmDistanceKm": 85.8
+  },
+  "interaction": [
+    {
+      "step": 1,
+      "result": "Exact Photon pickup suggestion selected; estimate rendered."
+    },
+    {
+      "step": 2,
+      "result": "Five vehicle cards rendered; V-Class selected. Card fare €240.24; cash fare €228.23; step summary matched."
+    },
+    {
+      "step": 3,
+      "result": "Synthetic Test User contact details present; all visible labels German. Card option selected and total repriced to €240.24."
+    }
+  ],
+  "independentlyCalculated": {
+    "vClassCard": "85.8 × €2.80 = €240.24",
+    "cash": "€240.24 × 0.95 = €228.228 → €228.23"
+  },
+  "network": [
+    {
+      "path": "/api/locations/search",
+      "status": 200,
+      "durationMs": 755
+    },
+    {
+      "path": "/route/v1/driving/13.0273154,47.8114673;13.6493,47.5622",
+      "status": 200,
+      "durationMs": 605
+    },
+    {
+      "path": "/api/stripe/config",
+      "status": 200,
+      "durationMs": 756
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "screenshots": {
+    "step2": "preview-292d34a-de-card-vehicles-mobile-390-2026-12-17.jpg",
+    "step3": "preview-292d34a-booking-review-de-card-mobile-390-2026-12-17.jpg"
+  },
+  "boundary": "Stopped before clicking online payment or booking request. No booking/payment/owner notification sent. CSS viewport emulation, not a native handset. Desktop German and complete mobile entry from a clean session remain unverified."
+}

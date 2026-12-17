@@ -1,0 +1,27 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "current Vercel production deployment",
+  "deployment": {
+    "id": "dpl_CVcQnvbBFxjMb2GmocBhVVnVvuCG",
+    "commit": "a1322dcac407e43c58ce75020b3a3c9d19f8cadb",
+    "deploymentUrl": "https://petrans-salzburg-preview-jg0joh39x-hanzla-ahmads-projects.vercel.app/",
+    "stableAliasPreviouslyObservedWithSameReviewClaims": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/"
+  },
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "screenshot": "production-alias-current-home-2026-12-17.jpg",
+  "observations": {
+    "heroHeading": "Travel Salzburg EU & The Alps in Mercedes Luxury",
+    "fabricatedReviewClaimLines": [
+      "VERIFIED CLIENT TESTIMONIALS",
+      "Verified Client",
+      "Verified Client",
+      "Verified Client"
+    ],
+    "locationsScriptLoaded": true,
+    "locationsScriptResponseStatus": 200,
+    "windowKnownPlacesGlobalPresent": false,
+    "consoleErrorsCaptured": false
+  },
+  "scopeLimit": "Production deployment was inspected read-only. This record does not capture console errors or validate booking/API actions. The prior BrowserOS production-alias trace documents the KNOWN_PLACES ReferenceError; this check independently confirms only the current deployment, review claims, and loaded locations.js resource."
+}

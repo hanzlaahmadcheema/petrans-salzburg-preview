@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/de/booking.html#step-3",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "Used the same synthetic future draft in the German three-step booking. After switching locale, the draft reopened at Step 1 and was advanced to Step 3; stopped before booking request.",
+  "review": {
+    "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "dateTime": "18 Dec 2026 12:00",
+    "flight": "OS 915",
+    "passengers": 4,
+    "vehicle": "Mercedes-Benz V-Class",
+    "baseFare": "€229.60",
+    "cashDiscount": "€11.48",
+    "stickyTotal": "€218.12",
+    "reviewTotal": "€218.12"
+  },
+  "network": {
+    "bookingOrPaymentRequests": []
+  },
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "languageObservation": "Visible booking labels, review text, validation copy and payment options were German; proper names, route names and brand text remain as names.",
+  "screenshot": "preview-5a5d4b9-step3-review-german-mobile-390.jpg",
+  "limitations": [
+    "Only the German mobile draft review was checked on this revision. German empty/invalid field validation, desktop, card-payment UI and final submit remain unverified.",
+    "No booking/payment was submitted."
+  ]
+}

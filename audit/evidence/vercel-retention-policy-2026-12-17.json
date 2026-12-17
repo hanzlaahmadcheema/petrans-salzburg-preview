@@ -1,0 +1,21 @@
+{
+  "source": "BrowserOS neo, signed-in Vercel project settings",
+  "capturedOn": "2026-12-17",
+  "project": "petrans-salzburg-preview",
+  "approval": "Owner approved the exact QA-only policy over WhatsApp after receiving the notice that shorter retention may remove older preview history.",
+  "before": {
+    "canceled": "30 days",
+    "errored": "30 days",
+    "preProduction": "30 days",
+    "production": "30 days"
+  },
+  "after": {
+    "canceled": "1 day",
+    "errored": "1 week",
+    "preProduction": "1 week",
+    "production": "30 days"
+  },
+  "verification": "Saved through the project Deployment Retention Policy controls, then reloaded the settings page and confirmed all four values persisted; Save was disabled after reload.",
+  "scope": "Project only. No team-wide policy, manual deployment deletion, plan change, or production deployment was performed.",
+  "screenshot": "vercel-retention-policy-2026-12-17.jpg"
+}

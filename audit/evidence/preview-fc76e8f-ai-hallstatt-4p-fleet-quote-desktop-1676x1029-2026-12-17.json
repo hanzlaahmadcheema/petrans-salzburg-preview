@@ -1,0 +1,20 @@
+{
+  "deployment": "READY QA Preview commit fc76e8f2a0b35b6f3dd5e47651bb55b5733b57b0 (dpl_9rKn49YEYAvAjDkajr4doav6dYs7)",
+  "url": "https://petrans-salzburg-preview-4wfwnuncn-hanzla-ahmads-projects.vercel.app/",
+  "viewport": { "innerWidth": 1676, "innerHeight": 1029, "documentScrollWidth": 1668 },
+  "question": "We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the card and cash fare?",
+  "response": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 4 passengers: Mercedes-Benz V-Class: €229.88 card / €218.39 cash; Mercedes-Benz Vito (or similar van): €213.46 card / €202.79 cash; Renault (or similar van): €205.25 card / €194.99 cash; Sprinter (or similar): €287.35 card / €272.98 cash.",
+  "independentCalculation": {
+    "VClass": "82.1 × €2.80 = €229.88; cash = €218.39",
+    "Vito": "82.1 × €2.60 = €213.46; cash = €202.79",
+    "Renault": "82.1 × €2.50 = €205.25; cash = €194.99",
+    "Sprinter": "82.1 × €3.50 = €287.35; cash = €272.9825, rounded half up to €272.98"
+  },
+  "capacity": "E-Class (max 3) was omitted for 4 passengers. V-Class, Vito, Renault and Sprinter fit the declared passenger limit.",
+  "network": { "path": "/api/chat", "status": 200, "durationMs": 1833 },
+  "clientErrorEvents": [],
+  "nativeConsoleCaptured": false,
+  "bookingSubmitted": false,
+  "paymentAttempted": false,
+  "screenshot": "preview-fc76e8f-ai-hallstatt-4p-fleet-quote-desktop-1676x1029-2026-12-17.jpg"
+}

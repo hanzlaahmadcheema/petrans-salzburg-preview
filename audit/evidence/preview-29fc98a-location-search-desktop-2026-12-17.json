@@ -1,0 +1,38 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deploymentId": "dpl_EnKk7SHcetQJ3FZvwFkisLit5p8j",
+  "commit": "29fc98ad589bbb482008c54cebd33f119532fe3b",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "screenshots": {
+    "suggestions": "preview-29fc98a-location-suggestions-desktop-1676x1029.jpg",
+    "selectedRouteAndFare": "preview-29fc98a-location-route-desktop-1676x1029.jpg"
+  },
+  "query": "Ignaz Harrer Straße 45, Salzburg",
+  "suggestions": [
+    "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "Kinder- und Jugendpsychiatrie, Ignaz-Harrer-Straße 79, 5020 Salzburg, Salzburg, Austria"
+  ],
+  "network": [
+    { "url": "/api/locations/search", "status": 200, "durationMs": 1310 },
+    { "url": "OSRM route for selected address to Hallstatt Lahn Terminal", "status": 200, "durationMs": 284 }
+  ],
+  "readOnlyApiProbes": [
+    { "path": "/api/health", "status": 200 },
+    { "path": "/api/stripe/config", "status": 200, "mode": "test", "configured": true, "publishableKeyReturned": false }
+  ],
+  "selectedRoute": {
+    "pickup": "Ignaz-Harrer-Straße 45, 5020 Salzburg, Salzburg, Austria",
+    "dropoff": "Hallstatt Lahn Terminal",
+    "distanceKm": 85.8,
+    "vClassBaseEur": 240.24,
+    "cashDiscountEur": 12.01,
+    "cashTotalEur": 228.23
+  },
+  "pageErrors": [],
+  "consoleErrors": [],
+  "bookingOrPaymentSubmitted": false,
+  "scopeLimit": "Latest QA Preview desktop location-search pass only. The previous 390x844 address-search record is on revision 5a5d4b9; this check does not claim latest-revision mobile verification."
+}

@@ -1,0 +1,145 @@
+{
+  "browser": "BrowserOS neo",
+  "environment": "read-only local Express; non-GET/HEAD requests return 405 before app",
+  "beforeGermanMobile": [
+    {
+      "active": "btn-step-next",
+      "error": "Bitte geben Sie Ihren vollständigen Namen ein (mind. 2 Zeichen).",
+      "invalid": [],
+      "writes": []
+    },
+    {
+      "active": "btn-step-next",
+      "error": "Bitte geben Sie eine gültige E-Mail-Adresse ein.",
+      "invalid": [],
+      "writes": []
+    },
+    {
+      "active": "btn-step-next",
+      "error": "Bitte geben Sie eine gültige Mobilnummer ein (mind. 7 Ziffern).",
+      "invalid": [],
+      "writes": []
+    }
+  ],
+  "after": [
+    {
+      "id": 57,
+      "lang": "de",
+      "results": [
+        {
+          "active": "cust-name",
+          "errors": [
+            {
+              "id": "cust-name",
+              "text": "Bitte geben Sie Ihren vollständigen Namen ein (mind. 2 Zeichen)."
+            }
+          ],
+          "viewport": [
+            390,
+            844
+          ],
+          "writes": []
+        },
+        {
+          "active": "cust-email",
+          "errors": [
+            {
+              "id": "cust-email",
+              "text": "Bitte geben Sie eine gültige E-Mail-Adresse ein."
+            }
+          ],
+          "viewport": [
+            390,
+            844
+          ],
+          "writes": []
+        },
+        {
+          "active": "cust-phone",
+          "errors": [
+            {
+              "id": "cust-phone",
+              "text": "Bitte geben Sie eine gültige Mobilnummer ein (mind. 7 Ziffern)."
+            }
+          ],
+          "viewport": [
+            390,
+            844
+          ],
+          "writes": []
+        }
+      ]
+    },
+    {
+      "id": 58,
+      "lang": "en",
+      "results": [
+        {
+          "active": "cust-name",
+          "errors": [
+            {
+              "id": "cust-name",
+              "text": "Please enter your full name (at least 2 characters)."
+            }
+          ],
+          "viewport": [
+            1440,
+            900
+          ],
+          "writes": []
+        },
+        {
+          "active": "cust-email",
+          "errors": [
+            {
+              "id": "cust-email",
+              "text": "Please enter a valid email address."
+            }
+          ],
+          "viewport": [
+            1440,
+            900
+          ],
+          "writes": []
+        },
+        {
+          "active": "cust-phone",
+          "errors": [
+            {
+              "id": "cust-phone",
+              "text": "Please enter a valid mobile number (at least 7 digits)."
+            }
+          ],
+          "viewport": [
+            1440,
+            900
+          ],
+          "writes": []
+        }
+      ]
+    }
+  ],
+  "limitsGermanMobile": {
+    "counter": "0 Zeichen übrig",
+    "invoiceError": "Bitte geben Sie Firmennamen und Rechnungsadresse ein oder schließen Sie den Bereich für Firmenrechnungen.",
+    "invoiceVisible": true,
+    "nameLength": 120,
+    "notesLength": 500,
+    "phoneError": null,
+    "requests": [],
+    "specialCharacters": [
+      true,
+      true
+    ],
+    "viewport": [
+      390,
+      844
+    ]
+  },
+  "console": "BrowserOS run logs empty; no DevTools console transcript captured",
+  "test": "node --test website/tests/launch-guards.test.js",
+  "testResult": {
+    "passed": 24,
+    "failed": 0
+  }
+}

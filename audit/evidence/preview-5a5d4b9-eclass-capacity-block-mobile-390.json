@@ -1,0 +1,23 @@
+{
+  "date": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deployment": {
+    "commit": "5a5d4b96bbf2764dd62df29f7f5527098c3df74f",
+    "url": "https://petrans-salzburg-preview-6twy781mv-hanzla-ahmads-projects.vercel.app/booking.html#step-2",
+    "state": "READY"
+  },
+  "browser": "BrowserOS neo",
+  "viewport": "390x844 CSS px",
+  "action": "With a restored draft for four passengers, clicked Mercedes-Benz E-Class card. Did not continue or submit.",
+  "expected": "Over-capacity E-Class selection blocked with an actionable explanation.",
+  "actual": "Browser displayed: Mercedes-Benz E-Class fits up to 3 passengers, 2 large bags and 2 cabin bags. Choose another vehicle or reduce the selected quantity. Summary remained €218.12 for the previously selected V-Class.",
+  "console": "No console errors or warnings reported by BrowserOS.",
+  "viewportChecks": {
+    "horizontalOverflow": false
+  },
+  "screenshot": "preview-5a5d4b9-eclass-capacity-block-mobile-390.jpg",
+  "limitations": [
+    "Only the capacity selection attempt was tested for the current revision; other capacities and step-3 review remain to be retested.",
+    "The unapproved Sprinter still appears; see vehicle card evidence."
+  ]
+}

@@ -1,0 +1,56 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "revision": "cc6e2f0",
+  "browser": "BrowserOS neo",
+  "captureViewport": "1676x1029",
+  "bookingReference": "PET-202612-030",
+  "syntheticCustomer": true,
+  "testCard": "4000 0025 0000 3155",
+  "displayedAmount": "229.60 EUR",
+  "test": "Stripe hosted Checkout card submission and return-to-review retry",
+  "observations": [
+    "Hosted Stripe Checkout loaded and accepted the test card details in its UI.",
+    "After Pay was clicked, Stripe displayed: We are experiencing issues connecting to our payments provider. Please check your internet connection. No 3DS challenge appeared.",
+    "The Stripe Checkout Back link returned to the same PETRANS booking. The UI showed Payment was not completed, with Retry secure Stripe Checkout and Switch to Cash options.",
+    "Retry reopened the hosted Checkout session; one reload rendered an empty/incomplete form. Returning to PETRANS again left the same retry action available."
+  ],
+  "authenticatedSessionStatusReadback": {
+    "httpStatus": 200,
+    "mode": "test",
+    "status": "open",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "paymentStatus": "PENDING_ONLINE_PAYMENT",
+    "paymentIntentId": null,
+    "amount": 229.6,
+    "currency": "EUR",
+    "checkoutSessionIdPresent": true
+  },
+  "followUpDeclineCardAttempt": {
+    "testCard": "4000 0000 0000 9995",
+    "action": "Clicked Pay once in the same hosted Checkout session, then returned to PETRANS using Stripe's Back link.",
+    "visibleResult": "No actionable insufficient-funds message was visible in the hosted Checkout accessibility/text read. The form returned to an editable state; PETRANS retained its explicit payment retry/switch-to-cash message.",
+    "authenticatedStatusAfterReturn": {
+      "httpStatus": 200,
+      "mode": "test",
+      "status": "open",
+      "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+      "paymentStatus": "PENDING_ONLINE_PAYMENT",
+      "paymentIntentId": null,
+      "amount": 229.6,
+      "currency": "EUR"
+    },
+    "conclusion": "The insufficient-funds decline was not verified: no PaymentIntent or Stripe decline response was observable. Do not count this as a passed 9995 test."
+  },
+  "browserConsole": "BrowserOS console reader reported no errors or warnings.",
+  "networkEvidence": {
+    "source": "BrowserOS page Performance Resource Timing in Stripe Checkout",
+    "interpretation": "Some cross-origin Stripe scripts/iframes/beacons exposed responseStatus 0 and zero transfer size because their response status was not readable; this is not treated as proof of a failed HTTP request. Stripe cookie endpoints returned 200. The user-visible Stripe provider-connectivity error is confirmed by screenshot.",
+    "limitations": "BrowserOS MCP has no raw DevTools network-log reader in this environment, so the exact failing Stripe request/status is unavailable."
+  },
+  "paymentOutcome": "No PaymentIntent was created; booking remains unpaid and pending owner confirmation. No live key, real card, real booking, or owner notification was used.",
+  "screenshots": [
+    "preview-cc6e2f0-stripe-3ds-provider-failure-1676x1029.png",
+    "preview-cc6e2f0-stripe-retry-state-1676x1029.png"
+  ],
+  "conclusion": "The explicit retry UI works and preserves the booking. The requested 3DS fail/abandon and 9995 insufficient-funds tests did not reach an observable Stripe challenge/decline on this session; hosted payment availability remains unverified/intermittent in this BrowserOS session."
+}

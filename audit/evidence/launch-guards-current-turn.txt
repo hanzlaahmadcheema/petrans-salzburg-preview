@@ -1,0 +1,9 @@
+Command: node --test website/tests/launch-guards.test.js
+Exit status: 0
+Tests: 27
+Passed: 27
+Failed: 0
+Skipped: 0
+
+The suite includes the booking draft regression check, notification-state receipt
+guard, and address autocomplete retry after one temporary HTTP 503.

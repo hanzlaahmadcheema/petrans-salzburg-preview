@@ -1,0 +1,35 @@
+{
+  "source": "BrowserOS neo live same-origin requests",
+  "date": "2026-12-17",
+  "environment": "Isolated Vercel Preview, qa/petrans-launch-preview-20261214, commit 29fc98a",
+  "baseUrl": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app",
+  "requests": [
+    {
+      "method": "GET",
+      "path": "/api/health",
+      "status": 200,
+      "response": {"status": "ONLINE", "service": "PETRANS Taxi & Tour Salzburg Website"}
+    },
+    {
+      "method": "GET",
+      "path": "/api/stripe/config",
+      "status": 200,
+      "response": {"success": true, "configured": true, "mode": "test"}
+    },
+    {
+      "method": "POST",
+      "path": "/api/locations/search",
+      "request": {"query": "Ignaz Harrer Straße Salzburg", "language": "de"},
+      "status": 200,
+      "response": {
+        "success": true,
+        "firstResult": {
+          "label": "Ignaz-Harrer-Straße",
+          "city": "Salzburg",
+          "coordinates": [13.0346283, 47.8111208]
+        }
+      }
+    }
+  ],
+  "note": "A direct GET to /api/locations/search returned Cannot GET because this endpoint is intentionally POST-only. The supported POST method succeeded. No booking, payment, setting, or customer data was changed."
+}

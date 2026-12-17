@@ -1,0 +1,34 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deploymentId": "dpl_EnKk7SHcetQJ3FZvwFkisLit5p8j",
+  "commit": "29fc98ad589bbb482008c54cebd33f119532fe3b",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/",
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "screenshot": "preview-29fc98a-ai-hindi-ui-desktop-1676x1029.jpg",
+  "uiLanguage": "en",
+  "chatHeaderClaim": "Online (EN / DE / HI / UR)",
+  "reproduction": {
+    "messageInHindi": "क्या आप Salzburg Airport से pick up करते हैं?",
+    "apiResponseStatus": 200,
+    "apiDurationMs": 1038,
+    "renderedReply": "At Salzburg Airport (SZG), your personal driver greets you inside the Arrival Hall with a digital Name Board and 60 minutes free waiting after touchdown! Would you like to book an airport pickup now?",
+    "replyLanguage": "English"
+  },
+  "separateDirectApiCases": [
+    {
+      "lang": "hi",
+      "status": 200,
+      "provider": "fallback",
+      "reply": "Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omar Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain."
+    },
+    {
+      "lang": "ur",
+      "status": 200,
+      "provider": "fallback",
+      "reply": "Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omar Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain."
+    }
+  ],
+  "scopeLimit": "English UI sends its selected `en` language to the chatbot. Hindi/Urdu direct API responses were the same Romanized fallback for both language codes; no complete Hindi/Urdu site interface or language selector was found. No booking/payment submitted."
+}

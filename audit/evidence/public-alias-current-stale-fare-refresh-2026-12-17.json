@@ -1,0 +1,58 @@
+{
+  "environment": "public Vercel preview alias, current immutable deployment target",
+  "url": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": "1440x888 CSS screenshot",
+  "observedAtUtc": "2026-12-17",
+  "reproduction": "Opened the already-typed pickup value Ignaz Harrer Straße Salzburg. The page shows no address suggestions; the saved route summary remains Airport to Hallstatt.",
+  "actual": {
+    "pickupField": "Ignaz Harrer Straße Salzburg",
+    "dropoffField": "Hallstatt Lahn Terminal",
+    "routeSummary": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "routeDistance": "5.5 km",
+    "fare": "€42.75",
+    "locationsModuleReady": false,
+    "locationsScriptStatus": 200,
+    "locationsScriptDurationMs": 1172,
+    "servedSourceCheck": {
+      "status": 200,
+      "bytes": 32386,
+      "definedAtLine": 12,
+      "definedName": "CURATED_PLACES",
+      "badExportAtLine": 833,
+      "badExportText": "KNOWN_PLACES,"
+    },
+    "workspaceSourceExport": "website/public/locations.js:951 exports KNOWN_PLACES: CURATED_PLACES",
+    "searchRequestInObservedResourceTiming": false,
+    "newBookingOrPaymentRequest": false
+  },
+  "expected": "The changed unselected pickup must clear the estimate and require an address suggestion or map pin before progression.",
+  "console": "The fresh read did not capture console events. A prior BrowserOS reproduction of this same alias recorded ReferenceError: KNOWN_PLACES is not defined at /locations.js:833; see production-alias-content-stale-2026-12-17.json. The fresh read-only source fetch now pins the cause: deployed locations.js defines CURATED_PLACES but exports the undeclared shorthand KNOWN_PLACES. Current workspace explicitly maps KNOWN_PLACES: CURATED_PLACES. BrowserOS CDP attempt returned target_scope_unsupported for Page.addScriptToEvaluateOnNewDocument, so no claim of a fresh console trace is made.",
+  "result": "Fail: stale price remains visible while the typed pickup differs from the route pickup.",
+  "screenshot": "public-alias-current-stale-fare-refresh-2026-12-17.jpg",
+  "latestBrowserOSRerun": {
+    "observedAtUtc": "2026-12-17",
+    "browserOSPage": 63,
+    "capturedScreenshot": "public-alias-live-rerun-2026-12-17.jpg",
+    "screenshotDimensions": "1668x1024 image pixels",
+    "typedPickup": "Ignaz Harrer Straße 45, Salzburg",
+    "dropoff": "Hallstatt Lahn Terminal",
+    "renderedPickup": "Ignaz Harrer Straße 45, Salzburg",
+    "renderedFare": "€42.75 cash",
+    "suggestionsVisible": false,
+    "windowPetransLocations": "undefined",
+    "locationsScript": {
+      "httpStatus": 200,
+      "bytes": 32386,
+      "exportSnippet": "global.PETRANS_LOCATIONS = { SALZBURG_CENTER, KNOWN_PLACES, ... }",
+      "knownPlacesOccurrences": 1
+    },
+    "resourceTiming": [
+      {"nameSuffix":"/locations.js","status":200,"durationMs":867},
+      {"nameSuffix":"/locations.js","status":200,"durationMs":334}
+    ],
+    "locationSearchOrRoutingRequestsObserved": false,
+    "consoleCapture": "No fresh console event capture available in this BrowserOS pass; prior BrowserOS console capture for this same deployment records ReferenceError KNOWN_PLACES is not defined at /locations.js:833.",
+    "bookingOrPaymentSubmitted": false,
+    "result": "Fail reproduced: address input changes, suggestions remain absent, and the old route fare remains visible."
+  }
+}

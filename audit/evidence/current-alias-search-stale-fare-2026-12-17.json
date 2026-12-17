@@ -1,0 +1,35 @@
+{
+  "observedAt": "2026-12-17T20:20+05:00",
+  "environment": "user-supplied public Vercel alias",
+  "url": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/booking.html",
+  "browser": "BrowserOS neo",
+  "viewportCss": {"width": 1676, "height": 1029},
+  "screenshot": "current-alias-search-stale-fare-2026-12-17.jpg",
+  "reproduction": {
+    "action": "Filled pickup with Ignaz Harrer Straße Salzburg; did not select a result.",
+    "expected": "Suggestions appear and old route/price are invalidated until selection.",
+    "actual": {
+      "pickupField": "Ignaz Harrer Straße Salzburg",
+      "visibleSuggestions": [],
+      "summaryRoute": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+      "summaryDistanceKm": 5.5,
+      "estimatedCashTotalEur": 42.75
+    }
+  },
+  "console": [
+    "Tailwind CDN production-use warning.",
+    "ReferenceError: KNOWN_PLACES is not defined at /locations.js:833:5 and :843:3.",
+    "Uncaught ReferenceError: KNOWN_PLACES is not defined at /locations.js:833."
+  ],
+  "network": {
+    "locationsScript": 200,
+    "matchingAddressSearchRequestObserved": false,
+    "resourceTimingMatches": []
+  },
+  "safety": {
+    "bookingSubmitted": false,
+    "paymentRequested": false,
+    "onlyAddressFieldFilled": true
+  },
+  "scopeLimit": "Desktop 1676x1029 BrowserOS capture; no direct API request was made in this reproduction."
+}

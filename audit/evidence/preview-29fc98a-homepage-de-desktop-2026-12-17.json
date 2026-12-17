@@ -1,0 +1,15 @@
+{
+  "observedAt": "2026-12-17",
+  "environment": "isolated Vercel QA Preview",
+  "deploymentId": "dpl_EnKk7SHcetQJ3FZvwFkisLit5p8j",
+  "commit": "29fc98ad589bbb482008c54cebd33f119532fe3b",
+  "url": "https://petrans-salzburg-preview-owast19f5-hanzla-ahmads-projects.vercel.app/de/",
+  "browser": "BrowserOS",
+  "viewportCss": { "width": 1676, "height": 1029 },
+  "screenshot": "preview-29fc98a-homepage-de-desktop-1676x1029.jpg",
+  "title": "PETRANS Taxi & Tour Salzburg | Luxus-Mercedes Transfers",
+  "heroHeading": "Salzburg & Die Alpen in Mercedes-Luxus erleben",
+  "fabricatedReviewClaimLines": [],
+  "confirmedStreetAddressVisible": true,
+  "scopeLimit": "German homepage content check only; no links were clicked and no booking/payment was submitted. Console was not captured."
+}
