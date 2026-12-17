@@ -339,6 +339,14 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(german.reply,/Karte.*Barzahlung/);
       assert.doesNotMatch(german.reply,/\b(?:card|cash|or similar van)\b/i);
 
+      upstream.length=0;
+      const germanPassengerAfterRoute=await chat({lang:'de',message:'Ich brauche einen Transfer von Salzburg Airport nach Hallstatt für 4 Personen. Was kostet die V-Class mit Karte und bar?'});
+      const germanQuote=await germanPassengerAfterRoute.json();
+      assert.equal(germanPassengerAfterRoute.status,200);
+      assert.match(germanQuote.reply,/Berechnete einfache Route .* Hallstatt.*82 km/);
+      assert.match(germanQuote.reply,/V-Class: €229\.60 Karte \/ €218\.12 Barzahlung/);
+      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+
       global.fetch=async input=>{
         const url=new URL(String(input));
         if(url.hostname==='photon.komoot.io')return new Response(JSON.stringify({features:[{

@@ -884,7 +884,7 @@ function isExplicitTransferIntent(text = '') {
 }
 
 function extractAiTransferRoute(message = '') {
-  const match = String(message).match(/\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\s+(.{2,120}?)\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\s+(.{2,120}?)(?=\s+(?:for|with|and|mit)\s+\d{1,2}\b|[?.!,]|$)/i);
+  const match = String(message).match(/\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\s+(.{2,120}?)\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\s+(.{2,120}?)(?=\s+(?:for|für|with|and|mit)\s+\d{1,2}\b|[?.!,]|$)/i);
   if (!match) return null;
   const pickup = match[1].trim().replace(/[?.!,]+$/,'');
   const dropoff = match[2].trim().replace(/[?.!,]+$/,'');
