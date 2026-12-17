@@ -1,0 +1,15 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/de/booking.html#step-2",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "passengers": 4,
+  "attemptedVehicle": "Mercedes-Benz E-Class",
+  "maximumCapacity": 3,
+  "expected": "Reject selection, explain the capacity limit, retain a fitting vehicle or require a different choice.",
+  "actual": "Selection was rejected. A visible German alert states the E-Class fits at most 3 passengers, 2 large suitcases and 2 hand luggage pieces. V-Class remained selected; E-Class displayed no fare. Sticky V-Class total stayed at €436.89.",
+  "result": "PASS: over-capacity selection was not silently accepted.",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "qa-preview-de-eclass-capacity-4p-mobile-390-2026-12-17.jpg"
+}
