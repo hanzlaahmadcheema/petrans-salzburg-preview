@@ -1,0 +1,45 @@
+{
+  "publicPreviewUrl": "https://petrans-salzburg-preview-hanzla-ahmads-projects.vercel.app/booking.html",
+  "isolatedQaPreviewUrl": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/de/booking.html",
+  "publicEnvironment": "Vercel project alias; BrowserOS viewport 1676x1029",
+  "qaEnvironment": "isolated Vercel Preview commit 292d34a; BrowserOS viewport 390x844",
+  "publicReproduction": {
+    "query": "Getreidegasse 1, Salzburg",
+    "visibleInputValueAfterTyping": "Getreidegasse 1, Salzburg",
+    "visibleSuggestions": false,
+    "windowPetransLocationsAfterLoad": "undefined",
+    "pickupSummaryAfterTyping": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "displayedDistanceAndEstimateAfterTyping": "5.5 km; €42.75",
+    "distanceAndEstimateStaleAgainstInput": true,
+    "locationsAsset": {
+      "http": 200,
+      "bytes": 32386,
+      "sourceLine": 833,
+      "faultyExpression": "KNOWN_PLACES,"
+    },
+    "executedServedScript": {
+      "result": "ReferenceError",
+      "message": "KNOWN_PLACES is not defined",
+      "stack": "ReferenceError: KNOWN_PLACES is not defined\n    at eval (eval at <anonymous> (:2:86), <anonymous>:835:5)\n    at eval (eval at <anonymous> (:2:86), <anonymous>:845:3)\n    at <anonymous>:2:103"
+    },
+    "locationSearchRequestsAfterTyping": 0,
+    "pageErrorHookDuringInput": []
+  },
+  "qaBrowserCheck": {
+    "query": "Mozartplatz 1, Salzburg",
+    "viewport": "390x844",
+    "windowPetransLocations": "object",
+    "suggestionsDisplayed": true,
+    "suggestionCount": 5,
+    "requests": [
+      { "path": "/api/locations/search", "http": 200, "durationMs": 755 },
+      { "path": "/api/locations/search", "http": 200, "durationMs": 1679 }
+    ]
+  },
+  "screenshots": [
+    "public-preview-address-stale-fare-2026-12-17.jpg",
+    "qa-preview-de-address-suggestions-2026-12-17.jpg"
+  ],
+  "finding": "The isolated QA build contains the location API initialization fix. The public project alias still serves an older locations.js bundle whose export references an undefined identifier. Typing a new pickup therefore leaves the old Airport route summary and fare on screen. This is a deployment-blocking stale-price risk, not a Photon failure.",
+  "safety": "No booking, payment or external notification was submitted. Synthetic locations only."
+}
