@@ -1,0 +1,23 @@
+{
+  "environment": "Isolated Vercel Preview deployment",
+  "commit": "c490be5",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "viewport": { "width": 1920, "height": 1080 },
+  "input": "Salzburg City Center / Old Town selected as pickup and destination",
+  "result": {
+    "english": "Pickup and destination are the same place. Choose a different destination.",
+    "german": "Abholort und Zielort sind identisch. Bitte wählen Sie ein anderes Ziel.",
+    "stepAfterContinue": "#step-1",
+    "summaryTotal": "—",
+    "consoleErrors": 0,
+    "documentWidth": 1912
+  },
+  "screenshots": [
+    "qa-preview-c490be5-same-location-en-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-same-location-de-desktop-1920-2026-12-18.jpg"
+  ],
+  "limitations": [
+    "Desktop CSS viewport only; not a mobile pass.",
+    "No booking or payment was submitted."
+  ]
+}
