@@ -87,5 +87,6 @@ test('ignored build step skips docs only, preserves multi-commit code changes an
   assert.equal(ignored(docs,codeAndDocs),1);
   assert.equal(ignored(codeAndDocs,codeAndDocs),1);
   assert.equal(ignored('',codeAndDocs),1);
-  assert.notEqual(ignored('missing-previous-sha',codeAndDocs),0);
+  assert.equal(ignored('missing-previous-sha',codeAndDocs),1,
+    'Missing prior commits in a shallow Vercel clone must trigger a build instead of failing the ignore check.');
 });
