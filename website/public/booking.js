@@ -1175,7 +1175,7 @@ function validateAndSubmitStep3() {
       phoneNumber: fullPhone,
       preferredLanguage: appState.customer.language
     };
-    localStorage.setItem('petrans_saved_customer', JSON.stringify(customerProfile));
+    persistCustomerProfile(customerProfile);
   } catch (e) {}
 
   saveBookingDraft();
@@ -2167,9 +2167,15 @@ function initSpotlightCards() {
 }
 
 // Returning Customer Auto-Persistence and Autofill
+function persistCustomerProfile(profile) {
+  try { sessionStorage.setItem('petrans_saved_customer', JSON.stringify(profile)); } catch {}
+}
+
 function checkAndApplySavedCustomer() {
+  // Remove any profile saved by older versions, which kept contact details across sessions.
+  try { localStorage.removeItem('petrans_saved_customer'); } catch {}
   try {
-    const raw = localStorage.getItem('petrans_saved_customer');
+    const raw = sessionStorage.getItem('petrans_saved_customer');
     if (!raw) return;
     const profile = JSON.parse(raw);
     if (!profile || typeof profile !== 'object') return;
@@ -2206,6 +2212,7 @@ function checkAndApplySavedCustomer() {
 function clearSavedCustomerProfile() {
   try {
     localStorage.removeItem('petrans_saved_customer');
+    sessionStorage.removeItem('petrans_saved_customer');
     sessionStorage.removeItem('petrans-contact-draft');
     const ids = ['cust-name', 'cust-email', 'cust-phone', 'cust-company', 'cust-tax', 'cust-street'];
     ids.forEach(id => {

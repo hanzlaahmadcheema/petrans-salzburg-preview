@@ -840,6 +840,42 @@ test('booking HTML never shows a fare before the calculator initializes', () => 
   }
 });
 
+test('saved customer autofill is limited to the tab session and clears legacy persistent profile', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname, '../public/booking.js'), 'utf8');
+  const saveStart = source.indexOf('function persistCustomerProfile(');
+  const saveEnd = source.indexOf('\nfunction checkAndApplySavedCustomer()', saveStart);
+  const checkStart = saveEnd + 1;
+  const checkEnd = source.indexOf('\nfunction clearSavedCustomerProfile()', checkStart);
+  const persistent = new Map([['petrans_saved_customer', JSON.stringify({fullName:'Old Persistent User'})]]);
+  const session = new Map();
+  const elements = new Map();
+  for (const id of ['cust-name','cust-email','cust-phone','cust-lang','cust-company','cust-tax','cust-street']) {
+    elements.set(id,{value:'',classList:{remove(){}}});
+  }
+  elements.set('returning-customer-banner',{classList:{remove(){}}});
+  elements.set('returning-customer-name',{textContent:''});
+  const context=vm.createContext({JSON,localText:en=>en,
+    localStorage:{getItem:key=>persistent.get(key)||null,removeItem:key=>persistent.delete(key)},
+    sessionStorage:{getItem:key=>session.get(key)||null,setItem:(key,value)=>session.set(key,value),removeItem:key=>session.delete(key)},
+    document:{getElementById:id=>elements.get(id)||null}
+  });
+  vm.runInContext(source.slice(saveStart,saveEnd)+'\n'+source.slice(checkStart,checkEnd),context);
+  vm.runInContext("persistCustomerProfile({fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000',preferredLanguage:'en'})",context);
+  vm.runInContext('checkAndApplySavedCustomer()',context);
+  assert.equal(persistent.has('petrans_saved_customer'),false,'legacy localStorage PII must be purged');
+  assert.equal(elements.get('cust-name').value,'Test User');
+  assert.equal(elements.get('cust-email').value,'test@example.com');
+  assert.equal(elements.get('cust-phone').value,'+43 660 000 0000');
+  assert.match(elements.get('returning-customer-name').textContent,/Test User/);
+  const freshTab=vm.createContext({localStorage:{removeItem:key=>persistent.delete(key)},
+    sessionStorage:{getItem:()=>null},document:{getElementById:()=>null},localText:en=>en,JSON});
+  vm.runInContext(source.slice(checkStart,checkEnd),freshTab);
+  vm.runInContext('checkAndApplySavedCustomer()',freshTab);
+  assert.equal(persistent.has('petrans_saved_customer'),false);
+  assert.equal(session.has('petrans_saved_customer'),true,'closing the current tab is the session boundary');
+});
+
 test('paid hosted checkout return clears the matching session and renders confirmation', async () => {
   const vm = require('node:vm');
   const source = fs.readFileSync(path.join(__dirname, '../public/booking.js'), 'utf8');
