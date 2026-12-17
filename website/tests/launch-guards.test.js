@@ -284,6 +284,58 @@ test('booking and payment guards with signed local fixtures', async t => {
     {role:'user',content:'I want to book the Hallstatt tour for 4 passengers'}
   ]})).json();
   assert.deepEqual([tour.bookingVehicle,tour.bookingTour,tour.bookingPassengers],['V_CLASS','hallstatt',4]);
+  await t.test('AI transfer quote uses verified Photon places, OSRM distance and the shared fare calculator',async()=>{
+    const originalFetch=global.fetch;
+    const upstream=[];
+    const chat=message=>originalFetch(base+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json','X-Forwarded-For':`198.51.100.${241+upstream.length}`},body:JSON.stringify(message)});
+    global.fetch=async(input,options)=>{
+      const url=new URL(String(input));
+      upstream.push(url.hostname);
+      if(url.hostname==='photon.komoot.io'){
+        const q=url.searchParams.get('q');
+        const feature=/Airport|Flughafen/i.test(q)
+          ? {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg'}}
+          : {geometry:{coordinates:[13.6493,47.5622]},properties:{name:'Hallstatt',city:'Hallstatt'}};
+        return new Response(JSON.stringify({features:[feature]}),{status:200,headers:{'Content-Type':'application/json'}});
+      }
+      if(url.hostname==='router.project-osrm.org')
+        return new Response(JSON.stringify({routes:[{distance:82000}]}),{status:200,headers:{'Content-Type':'application/json'}});
+      throw Error('Unexpected upstream request');
+    };
+    try{
+      const response=await chat({message:'We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?'});
+      const quote=await response.json();
+      assert.equal(response.status,200);
+      assert.match(quote.reply,/82 km/);
+      assert.match(quote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
+      assert.match(quote.reply,/Vito.*€213\.20 card \/ €202\.54 cash/);
+      assert.match(quote.reply,/Renault.*€205\.00 card \/ €194\.75 cash/);
+      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.equal(quote.bookingTour,null);
+      assert.equal(quote.bookingPassengers,4);
+
+      upstream.length=0;
+      const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
+      const german=await germanResponse.json();
+      assert.equal(germanResponse.status,200);
+      assert.match(german.reply,/Berechnete einfache Route .* Hallstatt.*82 km/);
+      assert.match(german.reply,/V-Class.*Vito.*Renault/);
+
+      global.fetch=async input=>{
+        const url=new URL(String(input));
+        if(url.hostname==='photon.komoot.io')return new Response(JSON.stringify({features:[{
+          geometry:{coordinates:[13.0043,47.7933]},properties:{name:url.searchParams.get('q').includes('Airport')?'Salzburg Airport':'Hallstatt',city:'Salzburg'}
+        }]}),{status:200,headers:{'Content-Type':'application/json'}});
+        if(url.hostname==='router.project-osrm.org')return new Response('{}',{status:503});
+        throw Error('Unexpected upstream request');
+      };
+      const failedResponse=await chat({message:'We are 4 passengers travelling from Salzburg Airport to Hallstatt. What is the fare?'});
+      const failed=await failedResponse.json();
+      assert.equal(failedResponse.status,200);
+      assert.match(failed.reply,/could not verify the route.*booking form/i);
+      assert.doesNotMatch(failed.reply,/€\s*\d/);
+    }finally{global.fetch=originalFetch;}
+  });
   const webhook = '/api/stripe/webhook';
   assert.equal((await post(webhook,{})).status,503);
   const booking = {

@@ -415,9 +415,9 @@ async function runAll() {
     assert.strictEqual(transfer.provider, 'fallback');
     assert.strictEqual(transfer.bookingPassengers, 4);
     assert.strictEqual(transfer.bookingTour, null);
-    assert.match(transfer.reply, /one-way transfer/i);
     assert.match(transfer.reply, /V-Class.*Vito.*Renault/i);
-    assert.match(transfer.reply, /€2\.60\/km/);
+    assert.ok(/Calculated one-way route .*\d+(?:\.\d+)? km.*€/.test(transfer.reply) || /could not verify the route.*booking form/i.test(transfer.reply),
+      'Transfer response must show a routed fare or a clear form fallback');
     assert.doesNotMatch(transfer.reply, /tour|€450/i);
     assert.ok(!transfer.cards.some(card => card.type === 'tour'));
 
@@ -427,7 +427,8 @@ async function runAll() {
     });
     const german = JSON.parse(germanRes.body);
     assert.strictEqual(germanRes.status, 200);
-    assert.match(german.reply, /einfache Transferfahrt/i);
+    assert.ok(/berechnete einfache Route .*\d+(?:[.,]\d+)? km.*€/i.test(german.reply) || /Route gerade nicht verlässlich berechnen.*Buchungsformular/i.test(german.reply),
+      'German transfer response must show a routed fare or a clear form fallback');
     assert.match(german.reply, /V-Class.*Vito.*Renault/i);
     assert.doesNotMatch(german.reply, /Tagestour|€450/i);
 

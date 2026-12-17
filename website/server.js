@@ -880,6 +880,68 @@ function isExplicitTransferIntent(text = '') {
   return /\btransfer\b|\bairport\s+(?:to|from|pickup)\b|\b(?:from|von|vom)\b.{0,120}\b(?:to|nach)\b/i.test(text);
 }
 
+function extractAiTransferRoute(message = '') {
+  const match = String(message).match(/\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\s+(.{2,120}?)\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\s+(.{2,120}?)(?=\s+(?:for|with|and|mit)\s+\d{1,2}\b|[?.!,]|$)/i);
+  if (!match) return null;
+  const pickup = match[1].trim().replace(/[?.!,]+$/,'');
+  const dropoff = match[2].trim().replace(/[?.!,]+$/,'');
+  return pickup && dropoff ? {pickup,dropoff} : null;
+}
+
+async function geocodeAiAddress(query, lang) {
+  const url = new URL('https://photon.komoot.io/api/');
+  url.search = new URLSearchParams({q:query,limit:'5',lat:'47.8095',lon:'13.055',zoom:'12',lang}).toString();
+  const response = await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(7000)});
+  if (!response.ok) throw Error('Location search unavailable');
+  const data = await response.json();
+  const features = Array.isArray(data.features) ? data.features : [];
+  const tokens = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t=>t.length>2 && !['the','airport','station','terminal','flughafen','bahnhof'].includes(t));
+  const candidates = features.map(feature=>{
+    const p=feature?.properties||{};
+    const label=[p.name,p.street,p.city,p.district,p.state,p.country].filter(Boolean).join(' ').toLowerCase();
+    const matched=tokens.filter(t=>label.includes(t)).length;
+    const coords=feature?.geometry?.coordinates;
+    return {feature,label,matched,score:tokens.length?matched/tokens.length:0,coords};
+  }).filter(x=>Array.isArray(x.coords)&&Number.isFinite(x.coords[0])&&Number.isFinite(x.coords[1])&&x.score>=0.6)
+    .sort((a,b)=>b.score-a.score);
+  if (!candidates.length) throw Error('Address could not be verified');
+  if (candidates[1] && candidates[1].score===candidates[0].score && candidates[1].label!==candidates[0].label) throw Error('Address is ambiguous');
+  return {label:candidates[0].label,coordinates:candidates[0].coords};
+}
+
+async function calculateAiTransferQuotes(message, lang, passengers) {
+  const route=extractAiTransferRoute(message);
+  if (!route || !passengers || passengers<1 || passengers>8) return null;
+  const [pickup,dropoff]=await Promise.all([
+    geocodeAiAddress(route.pickup,lang),geocodeAiAddress(route.dropoff,lang)
+  ]);
+  const [aLon,aLat]=pickup.coordinates,[bLon,bLat]=dropoff.coordinates;
+  const osrm=`https://router.project-osrm.org/route/v1/driving/${aLon},${aLat};${bLon},${bLat}?overview=false&alternatives=false&steps=false`;
+  const response=await fetch(osrm,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});
+  if(!response.ok)throw Error('Route calculation unavailable');
+  const data=await response.json();
+  const metres=data?.routes?.[0]?.distance;
+  if(!Number.isFinite(metres)||metres<=0)throw Error('Route calculation unavailable');
+  const distanceKm=Math.max(1,Math.round(metres/100)/10);
+  const vehicles=['E_CLASS','V_CLASS','VITO','RENAULT'].filter(id=>passengers<=AI_VEHICLE_CAPACITY[id]);
+  if(!vehicles.length)return null;
+  return {route,distanceKm,vehicles:vehicles.map(vehicleCategory=>({
+    vehicleCategory,
+    name:PETRANS_PRICING.CAPACITIES[vehicleCategory].name,
+    card:calculateQuote({serviceType:'ONE_WAY',vehicleCategory,distanceKm,paymentMethod:'STRIPE_ONLINE'}).grossTotal,
+    cash:calculateQuote({serviceType:'ONE_WAY',vehicleCategory,distanceKm,paymentMethod:'PAY_TO_DRIVER_CASH'}).grossTotal
+  }))};
+}
+
+function formatAiTransferQuote(result,lang,passengers){
+  const fmt=value=>`€${Number(value).toFixed(2)}`;
+  const route=`${result.route.pickup} → ${result.route.dropoff}`;
+  const rows=result.vehicles.map(v=>`${v.name}: ${fmt(v.card)} card / ${fmt(v.cash)} cash`).join('; ');
+  return lang==='de'
+    ? `Berechnete einfache Route ${route} (${result.distanceKm} km) für ${passengers} Fahrgäste: ${rows}. Die Schätzung basiert auf der aktuell berechneten Route; bitte prüfen Sie die Orte und den endgültigen Preis im Buchungsformular.`
+    : `Calculated one-way route ${route} (${result.distanceKm} km) for ${passengers} passengers: ${rows}. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.`;
+}
+
 function selectedTour(messages) {
   for (const text of messages.slice().reverse()) {
     if (/transfer|taxi/i.test(text)) return null;
@@ -1417,6 +1479,12 @@ app.post('/api/chat', async (req, res) => {
       !['de','en','ur','hi'].includes(lang)) return res.sendStatus(400);
   const cleanMessage = message.trim();
   const text = cleanMessage.toLowerCase();
+  const priorUserMessages = history
+    .filter(m => m && m.role === 'user' && typeof m.content === 'string')
+    .slice(-10)
+    .map(m => m.content.slice(0, 1000));
+  const conversationText = [...priorUserMessages, cleanMessage].join(' ');
+  const conversationIntentText = conversationText.toLowerCase();
 
   let reply = '';
   let provider = 'fallback';
@@ -1432,6 +1500,28 @@ app.post('/api/chat', async (req, res) => {
     reply = lang === 'de'
       ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omar Farooq per WhatsApp (+43 660 1640064).'
       : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omar Farooq on WhatsApp (+43 660 1640064).';
+  } else if (['en', 'de'].includes(lang) && isExplicitTransferIntent(conversationIntentText)) {
+    const partySize = getRequestedPassengerCount([...priorUserMessages, cleanMessage]);
+    const route = extractAiTransferRoute(conversationText);
+    if (route && partySize) {
+      try {
+        const quote = await calculateAiTransferQuotes(conversationText, lang, partySize);
+        reply = quote
+          ? formatAiTransferQuote(quote, lang, partySize)
+          : (lang === 'de'
+            ? 'Für diese Gruppengröße konnte ich kein passendes Fahrzeug berechnen. Bitte wählen Sie im Buchungsformular ein Fahrzeug mit ausreichender Kapazität.'
+            : 'I could not calculate a suitable vehicle for this group size. Please choose a vehicle with enough capacity in the booking form.');
+      } catch {
+        reply = lang === 'de'
+          ? 'Ich konnte die Route gerade nicht verlässlich berechnen. Bitte verwenden Sie das Buchungsformular für einen aktuellen Preis; es wurde keine Anfrage gesendet.'
+          : 'I could not verify the route just now. Please use the booking form for a current price; no request has been sent.';
+      }
+    } else {
+      const fallback = await getFallbackChatReply(cleanMessage, text, lang, history);
+      reply = fallback.reply;
+      if (fallback.cards) uiState.cards = fallback.cards;
+      if (fallback.quickReplies) uiState.quickReplies = fallback.quickReplies;
+    }
   } else if (process.env.GROQ_API_KEY && cleanMessage) {
     try {
       const safeHistory = Array.isArray(history)
