@@ -1,0 +1,46 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "codeCommit": "292d34a",
+  "date": "2026-12-17",
+  "viewportCss": {
+    "width": 1440,
+    "height": 900
+  },
+  "language": "en",
+  "syntheticData": true,
+  "booking": {
+    "reference": "PET-202612-033",
+    "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "distanceKmDisplayed": 82,
+    "vehicle": "Mercedes-Benz V-Class",
+    "cardTotalEur": 229.6,
+    "declineState": "PENDING_ONLINE_PAYMENT",
+    "cashTotalEur": 218.12,
+    "cashDiscountEur": 11.48,
+    "cashConfirmation": "PENDING_OWNER_CONFIRMATION",
+    "notificationStatus": "NOT_SENT",
+    "dispatched": false
+  },
+  "stripe": {
+    "mode": "test",
+    "declineScenario": "4000 0000 0000 9995",
+    "checkoutSessionId": "cs_test_a0zf82Z6mJvgNJeJi1K3t03SV264nlrdz64vAJRTn9pw3rx8e6ror5lCa6",
+    "checkoutSessionStatusBeforeCashConversion": "open",
+    "declineUi": "Your card has insufficient funds. Try a different card.",
+    "paymentIntentId": null,
+    "paymentIntentIdNote": "The deployed session-status endpoint does not return the PaymentIntent ID; no provider dashboard record was captured in this test."
+  },
+  "browserObserved": {
+    "cashFallbackNotice": "Payment was not completed. Retry secure Stripe Checkout or switch to Cash to Driver (−5%).",
+    "reviewAndStickySummaryMatchedAfterCashSelection": true,
+    "cashBookingSaved": true,
+    "receiptExplicitlySaysOwnerWasNotNotified": true
+  },
+  "screenshots": {
+    "cashRepricing": "preview-292d34a-stripe-decline-cash-reprice-desktop-1440-2026-12-17.jpg",
+    "cashConfirmation": "preview-292d34a-stripe-decline-cash-confirmation-desktop-1440-2026-12-17.jpg",
+    "stripeDeclineError": "Observed in BrowserOS but not persisted as a repository image."
+  },
+  "limits": "No Stripe network trace or PaymentIntent ID captured for the declined attempt. The same isolated QA reference was converted to cash and saved with notifications disabled; no owner/client contact occurred."
+}

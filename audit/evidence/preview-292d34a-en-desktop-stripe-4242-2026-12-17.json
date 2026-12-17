@@ -1,0 +1,77 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "codeCommit": "292d34a",
+  "auditCommit": "712e408",
+  "date": "2026-12-17",
+  "viewportCss": {
+    "width": 1440,
+    "height": 900
+  },
+  "language": "en",
+  "booking": {
+    "reference": "PET-202612-032",
+    "customer": "Test User (synthetic)",
+    "route": "Ignaz-Harrer-Straße 45, Salzburg → Hallstatt Lahn Terminal",
+    "vehicle": "Mercedes-Benz V-Class",
+    "distanceKm": 85.8,
+    "cardTotalEur": 240.24,
+    "expectedMath": "85.8 × €2.80 = €240.24",
+    "finalStatus": "PENDING_OWNER_CONFIRMATION",
+    "paymentMethod": "STRIPE_ONLINE",
+    "paymentStatus": "PAID_TEST_MODE",
+    "notificationStatus": "NOT_SENT",
+    "dispatched": false
+  },
+  "stripe": {
+    "mode": "test",
+    "cardScenario": "4242 4242 4242 4242",
+    "paymentIntentId": "pi_3UniO1RxJA6ZJT1I0r612D2z",
+    "amountEur": 240.24,
+    "currency": "EUR",
+    "intentStatus": "succeeded",
+    "statusReadbackHttp": 200,
+    "ownerNotification": false
+  },
+  "network": [
+    {
+      "path": "/api/stripe/config",
+      "status": 200,
+      "mode": "test"
+    },
+    {
+      "path": "/api/locations/search",
+      "status": 200
+    },
+    {
+      "path": "/route/v1/driving/13.0273154,47.8114673;13.6493,47.5622",
+      "status": 200,
+      "durationMs": 583
+    },
+    {
+      "path": "/api/stripe/session-status",
+      "status": 200
+    },
+    {
+      "path": "/api/stripe/payment-intent-status",
+      "status": 200
+    }
+  ],
+  "console": {
+    "errors": 0,
+    "warnings": 0
+  },
+  "draftChecks": {
+    "refreshStep3": true,
+    "browserBackForward": true,
+    "syntheticContactPreserved": true,
+    "languageSwitchToEnglish": true
+  },
+  "screenshots": {
+    "step1": "preview-292d34a-en-step1-desktop-1440-2026-12-17.jpg",
+    "step2": "preview-292d34a-en-vehicle-cards-desktop-1440-2026-12-17.jpg",
+    "step3": "preview-292d34a-en-review-desktop-1440-2026-12-17.jpg",
+    "confirmation": "preview-292d34a-en-stripe-4242-confirmation-desktop-1440-2026-12-17.jpg"
+  },
+  "limits": "One synthetic successful payment only on the current candidate. No Stripe Dashboard readback in this exact check; no 3DS abandon, decline, tampering, duplicate submit, webhook replay, refund, or booking-to-cash conversion performed here. No customer/client notifications sent."
+}
