@@ -922,7 +922,7 @@ async function geocodeAiAddress(query, lang) {
 
 async function calculateAiTransferQuotes(message, lang, passengers) {
   const route=extractAiTransferRoute(message);
-  if (!route || !passengers || passengers<1 || passengers>8) return null;
+  if (!route || !passengers || passengers<1 || passengers>AI_VEHICLE_CAPACITY.SPRINTER) return null;
   const [pickup,dropoff]=await Promise.all([
     geocodeAiAddress(route.pickup,lang),geocodeAiAddress(route.dropoff,lang)
   ]);
@@ -934,7 +934,7 @@ async function calculateAiTransferQuotes(message, lang, passengers) {
   const metres=data?.routes?.[0]?.distance;
   if(!Number.isFinite(metres)||metres<=0)throw Error('Route calculation unavailable');
   const distanceKm=Math.max(1,Math.round(metres/100)/10);
-  const vehicles=['E_CLASS','V_CLASS','VITO','RENAULT'].filter(id=>passengers<=AI_VEHICLE_CAPACITY[id]);
+  const vehicles=['E_CLASS','V_CLASS','VITO','RENAULT','SPRINTER'].filter(id=>passengers<=AI_VEHICLE_CAPACITY[id]);
   if(!vehicles.length)return null;
   return {route,distanceKm,vehicles:vehicles.map(vehicleCategory=>({
     vehicleCategory,
@@ -952,7 +952,8 @@ function formatAiTransferQuote(result,lang,passengers){
       V_CLASS:'Mercedes-Benz V-Class',
       VITO:'Mercedes-Benz Vito (oder ähnlicher Van)',
       E_CLASS:'Mercedes-Benz E-Class Limousine',
-      RENAULT:'Renault (oder ähnlicher Van)'
+      RENAULT:'Renault (oder ähnlicher Van)',
+      SPRINTER:'Sprinter (oder ähnlicher Minibus)'
     }[v.vehicleCategory]||v.name) : v.name;
     return lang==='de'
       ? `${name}: ${fmt(v.card)} Karte / ${fmt(v.cash)} Barzahlung`

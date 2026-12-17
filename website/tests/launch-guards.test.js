@@ -326,6 +326,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(quote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
       assert.match(quote.reply,/Vito.*€213\.20 card \/ €202\.54 cash/);
       assert.match(quote.reply,/Renault.*€205\.00 card \/ €194\.75 cash/);
+      assert.match(quote.reply,/Sprinter.*€287\.00 card \/ €272\.65 cash/);
       assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
       assert.equal(quote.bookingTour,null);
       assert.equal(quote.bookingPassengers,4);
@@ -345,6 +346,15 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.equal(germanPassengerAfterRoute.status,200);
       assert.match(germanQuote.reply,/Berechnete einfache Route .* Hallstatt.*82 km/);
       assert.match(germanQuote.reply,/V-Class: €229\.60 Karte \/ €218\.12 Barzahlung/);
+      assert.match(germanQuote.reply,/Sprinter \(oder ähnlicher Minibus\): €287\.00 Karte \/ €272\.65 Barzahlung/);
+      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+
+      upstream.length=0;
+      const sprinterResponse=await chat({message:'We are 12 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?'});
+      const sprinterQuote=await sprinterResponse.json();
+      assert.equal(sprinterResponse.status,200);
+      assert.match(sprinterQuote.reply,/Sprinter.*€287\.00 card \/ €272\.65 cash/);
+      assert.doesNotMatch(sprinterQuote.reply,/V-Class|Vito|E-Class|Renault/);
       assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
 
       global.fetch=async input=>{
