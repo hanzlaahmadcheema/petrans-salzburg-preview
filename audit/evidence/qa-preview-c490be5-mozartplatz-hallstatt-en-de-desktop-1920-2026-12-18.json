@@ -1,0 +1,37 @@
+{
+  "environment": "Isolated Vercel Preview deployment",
+  "commit": "c490be5",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "viewport": { "width": 1920, "height": 1080 },
+  "route": "Mozartplatz 1, Salzburg → Hallstatt",
+  "addressSearch": {
+    "provider": "Photon via same-origin /api/locations/search",
+    "suggestions": "Five matching results appeared in EN and DE; the top result was Mozartplatz 1, 5020 Salzburg.",
+    "searchHttpStatus": 200,
+    "selectedAddress": "Mozartplatz 1, 5020 Salzburg"
+  },
+  "beforeSelectingSuggestion": "Typing the new pickup cleared the prior route estimate and total to — until a suggestion was selected; no stale fare remained visible.",
+  "routing": {
+    "provider": "OSRM public routing service",
+    "distance": "79.3 km",
+    "duration": "about 1h 13m",
+    "httpStatus": 200,
+    "vClassBaseMath": "79.3 × €2.80 = €222.04",
+    "cashDiscountMath": "5% = €11.10 after cent rounding",
+    "cashTotal": "€210.94"
+  },
+  "english": { "routeText": "Hallstatt • 79.3 km · about 1h 13m", "total": "€210.94", "console": "No console errors or warnings" },
+  "german": { "routeText": "Hallstatt • 79.3 km · etwa 1h 13m", "total": "€ 210,94", "console": "No console errors or warnings" },
+  "documentWidth": 1912,
+  "limitations": [
+    "Desktop CSS viewport only; no fresh 390px mobile search pass on c490be5.",
+    "The map displayed markers, but pin dragging and reverse geocoding were not tested in this check.",
+    "No booking or payment was submitted."
+  ],
+  "screenshots": [
+    "qa-preview-c490be5-location-suggestions-en-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-location-suggestions-de-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-mozartplatz-hallstatt-en-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-mozartplatz-hallstatt-de-desktop-1920-2026-12-18.jpg"
+  ]
+}
