@@ -1,0 +1,42 @@
+{
+  "environment": "Isolated Vercel Preview, BrowserOS",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "commit": "c490be5",
+  "url": "https://petrans-salzburg-preview-kncer4abh-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+  "viewport": {
+    "browserWindow": "1920x1080",
+    "cssDocumentWidth": 1912,
+    "screenshot": "qa-preview-c490be5-map-pin-same-place-1920-2026-12-18.jpg"
+  },
+  "steps": [
+    "Opened the pickup map pin dialog; Leaflet and OpenStreetMap tiles rendered.",
+    "Moved the pin to coordinates 47.79878622524237, 13.046881556510927.",
+    "Clicked Use This Location.",
+    "Verified pickup text became Bücherverbrennung, Residenzplatz, 5020 Salzburg, Salzburg, Austria.",
+    "Verified route estimate remained blank and same-place validation instructed the user to choose a different destination."
+  ],
+  "network": [
+    {
+      "url": "/api/locations/reverse",
+      "status": 200,
+      "durationMs": 1362,
+      "result": "Coordinates reverse-geocoded to Bücherverbrennung / Residenzplatz."
+    },
+    {
+      "url": "/api/locations/reverse",
+      "status": 200,
+      "durationMs": 1289,
+      "result": "Earlier pin selection during the same BrowserOS session."
+    },
+    {
+      "url": "/api/locations/reverse",
+      "status": 200,
+      "durationMs": 3953,
+      "result": "Earlier pin selection during the same BrowserOS session."
+    }
+  ],
+  "console": "No dedicated console-event capture was made for this interaction.",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "interpretation": "Reverse geocoding and pin state update succeeded. Blank fare was expected because pickup was within the same-place guard radius of Salzburg City Center / Old Town."
+}
