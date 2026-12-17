@@ -895,17 +895,25 @@ async function geocodeAiAddress(query, lang) {
   if (!response.ok) throw Error('Location search unavailable');
   const data = await response.json();
   const features = Array.isArray(data.features) ? data.features : [];
-  const tokens = query.toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(t=>t.length>2 && !['the','airport','station','terminal','flughafen','bahnhof'].includes(t));
+  const normalize=value=>String(value||'').normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+  const canonical=value=>normalize(value).split(/\s+/).map(token=>({flughafen:'airport',bahnhof:'station'}[token]||token)).join(' ');
+  const tokenKey=value=>canonical(value).split(/\s+/).filter(Boolean).sort().join(' ');
+  const normalizedQuery=canonical(query), queryTokenKey=tokenKey(query);
+  const tokens = normalizedQuery.split(/\s+/).filter(t=>t.length>2 && !['the','station','terminal','bahnhof'].includes(t));
   const candidates = features.map(feature=>{
     const p=feature?.properties||{};
-    const label=[p.name,p.street,p.city,p.district,p.state,p.country].filter(Boolean).join(' ').toLowerCase();
+    const name=canonical(p.name);
+    const label=canonical([p.name,p.street,p.city,p.district,p.state,p.country].filter(Boolean).join(' '));
     const matched=tokens.filter(t=>label.includes(t)).length;
     const coords=feature?.geometry?.coordinates;
-    return {feature,label,matched,score:tokens.length?matched/tokens.length:0,coords};
+    const nameRelevance=name===normalizedQuery||tokenKey(name)===queryTokenKey?4:name.startsWith(normalizedQuery)?3:tokens.length&&tokens.every(t=>name.includes(t))?2:name?1:0;
+    const placeType=p.osm_value==='village'?3:p.osm_value==='town'?2:p.osm_value==='city'?1:0;
+    return {feature,label,matched,score:tokens.length?matched/tokens.length:0,nameRelevance,placeType,coords};
   }).filter(x=>Array.isArray(x.coords)&&Number.isFinite(x.coords[0])&&Number.isFinite(x.coords[1])&&x.score>=0.6)
-    .sort((a,b)=>b.score-a.score);
+    .sort((a,b)=>b.score-a.score||b.nameRelevance-a.nameRelevance||b.placeType-a.placeType);
   if (!candidates.length) throw Error('Address could not be verified');
-  if (candidates[1] && candidates[1].score===candidates[0].score && candidates[1].label!==candidates[0].label) throw Error('Address is ambiguous');
+  if (candidates[1] && candidates[1].score===candidates[0].score && candidates[1].nameRelevance===candidates[0].nameRelevance &&
+      candidates[1].placeType===candidates[0].placeType && candidates[1].label!==candidates[0].label) throw Error('Address is ambiguous');
   return {label:candidates[0].label,coordinates:candidates[0].coords};
 }
 

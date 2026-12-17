@@ -293,13 +293,23 @@ test('booking and payment guards with signed local fixtures', async t => {
       upstream.push(url.hostname);
       if(url.hostname==='photon.komoot.io'){
         const q=url.searchParams.get('q');
-        const feature=/Airport|Flughafen/i.test(q)
-          ? {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg'}}
-          : {geometry:{coordinates:[13.6493,47.5622]},properties:{name:'Hallstatt',city:'Hallstatt'}};
-        return new Response(JSON.stringify({features:[feature]}),{status:200,headers:{'Content-Type':'application/json'}});
+        const features=/Airport|Flughafen/i.test(q)
+          ? [
+            {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg',osm_value:'aerodrome'}},
+            {geometry:{coordinates:[13.0055,47.7961]},properties:{name:'Salzburg Airport Cargo',city:'Salzburg',osm_value:'building'}}
+          ]
+          : [
+            {geometry:{coordinates:[13.5988,47.5347]},properties:{name:'Hallstatt',osm_value:'administrative'}},
+            {geometry:{coordinates:[13.6493,47.5622]},properties:{name:'Hallstatt',city:'Hallstatt',osm_value:'village'}},
+            {geometry:{coordinates:[13.6486,47.5621]},properties:{name:'Hallstatt',city:'Hallstatt',osm_value:'townhall'}}
+          ];
+        return new Response(JSON.stringify({features}),{status:200,headers:{'Content-Type':'application/json'}});
       }
       if(url.hostname==='router.project-osrm.org')
-        return new Response(JSON.stringify({routes:[{distance:82000}]}),{status:200,headers:{'Content-Type':'application/json'}});
+        {
+          assert.match(url.pathname,/13\.0043,47\.7933;13\.6493,47\.5622/);
+          return new Response(JSON.stringify({routes:[{distance:82000}]}),{status:200,headers:{'Content-Type':'application/json'}});
+        }
       throw Error('Unexpected upstream request');
     };
     try{
