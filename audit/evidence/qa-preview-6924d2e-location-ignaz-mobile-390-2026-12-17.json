@@ -1,0 +1,25 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "dpl_6SrQG6Zz76fE1L9gdKPN53JLHfRS",
+  "commit": "6924d2e",
+  "url": "https://petrans-salzburg-preview-bea579pi6-hanzla-ahmads-projects.vercel.app/booking.html",
+  "viewport": { "width": 390, "height": 844 },
+  "checks": {
+    "bookingPage": 200,
+    "locationLibrary": "loaded",
+    "photonSearch": 200,
+    "osrmRoute": 200,
+    "health": 200,
+    "stripeConfig": { "status": 200, "mode": "test", "configured": true, "secretExposed": false },
+    "console": "no errors or warnings",
+    "bodyWidth": 390
+  },
+  "route": "Ignaz-Harrer-Straße, 5020 Salzburg, Salzburg, Austria → Hallstatt Lahn Terminal",
+  "distanceKm": 86.4,
+  "vehicle": "V-Class",
+  "fare": { "cardEur": 241.92, "cashEur": 229.82 },
+  "calculation": "86.4 × 2.80 = 241.92; 5% cash discount rounds to 229.82",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "qa-preview-6924d2e-location-ignaz-mobile-390-2026-12-17.jpg"
+}

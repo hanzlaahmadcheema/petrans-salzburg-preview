@@ -1,0 +1,31 @@
+{
+  "environment": "Isolated Vercel Preview deployment",
+  "commit": "c490be5",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "url": "https://petrans-salzburg-preview-kncer4abh-hanzla-ahmads-projects.vercel.app/booking.html?chat-trip=3addc1d5-950a-4007-be88-1356ef6c141b#step-2",
+  "viewport": { "width": 1920, "height": 1080 },
+  "syntheticInput": "I need a Salzburg Airport to Hallstatt transfer for 4 passengers. Which vehicles fit and how do I continue?",
+  "assistantResult": "Calculated one-way route Salzburg Airport → Hallstatt (82.1 km) for 4 passengers: Mercedes-Benz V-Class: €229.88 card / €218.39 cash; Mercedes-Benz Vito (or similar van): €213.46 card / €202.79 cash; Renault (or similar van): €205.25 card / €194.99 cash; Sprinter (or similar): €287.35 card / €272.98 cash.",
+  "bookingHandoff": "CTA opened step 1 with Salzburg Airport, Hallstatt, four passengers and V-Class preselected. A synthetic TEST 001 flight value allowed progression to step 2; no booking was submitted.",
+  "step2": {
+    "vClassCash": "€218.39",
+    "vitoCash": "€202.79",
+    "eClass": "disabled at four passengers; displayed as unavailable",
+    "renaultCash": "€194.99",
+    "sprinterCash": "€272.98"
+  },
+  "routing": {
+    "provider": "OSRM public routing service",
+    "distance": "82.1 km",
+    "resourceStatus": 200,
+    "durationMs": 543
+  },
+  "console": "BrowserOS read returned no console errors or warnings.",
+  "layout": "document scroll width 1912px within a 1920px viewport.",
+  "limitations": [
+    "This interaction was verified at 1920x1080; the c490be5 change was not rechecked at 390px.",
+    "The full Step 3 flow and booking submission were intentionally not run.",
+    "Chat API status was not available from the post-navigation resource timing read; the visible generated answer and handoff were observed in-page."
+  ],
+  "screenshot": "qa-preview-c490be5-ai-route-handoff-step2-1920-2026-12-18.jpg"
+}

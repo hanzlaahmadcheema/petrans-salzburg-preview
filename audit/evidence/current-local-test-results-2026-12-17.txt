@@ -17,3 +17,20 @@ application logic. Re-running the exact fixture suite with loopback permission p
 
 No test card, real customer data, external booking, notification, deployment, or
 production data write was used by these commands.
+
+Latest rerun after starting an isolated local Express server:
+
+Command: TEST_URL=http://127.0.0.1:3050 npm --prefix website test
+Environment: fresh /tmp/petrans-final-qa-20261217 data directory; legacy local
+store; PETRANS_LIVE_MODE=false; NOTIFICATIONS_ENABLED=false; no Stripe keys.
+Result: 164/164 passed. Provider Checkout was explicitly skipped because the
+isolated local Stripe provider test was not enabled. Incomplete booking payloads
+were rejected; no valid booking was written.
+
+Command: npm --prefix website run build:css
+Result: completed successfully; regenerated website/public/tailwind.css from the
+current website source. The build printed an outdated Browserslist database notice.
+
+Command: node website/tests/static-assets.test.js
+Result: 5/5 passed, including CSS reproducibility, static assets, Vercel routing,
+and the shallow-clone/missing-commit ignoreCommand regression.
