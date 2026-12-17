@@ -322,12 +322,19 @@
     }
 
     try {
-      const res = await fetchWithTimeout('/api/locations/search', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query:q, language })
-      });
-      if (!res.ok) throw Error('Search unavailable');
+      let res;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        res = await fetchWithTimeout('/api/locations/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query:q, language })
+        });
+        if (res.ok) break;
+        if (res.status !== 503 || attempt > 0) throw Error('Search unavailable');
+        await res.body?.cancel();
+        await new Promise(resolve => setTimeout(resolve, 200));
+      }
+      if (!res?.ok) throw Error('Search unavailable');
       const data = await res.json();
       if (!Array.isArray(data.features)) throw Error('Invalid search response');
       const seenLabels = new Set();
@@ -660,29 +667,49 @@
   // Lazy-load Leaflet CSS/JS once if not already present
   let leafletPromise = null;
   function ensureLeaflet() {
-    if (global.L) return Promise.resolve(global.L);
     if (leafletPromise) return leafletPromise;
-
-    leafletPromise = new Promise((resolve, reject) => {
+    const assets = [];
+    let timeout;
+    leafletPromise = (async () => {
       if (!document.getElementById('leaflet-css')) {
         const link = document.createElement('link');
         link.id = 'leaflet-css';
         link.rel = 'stylesheet';
         link.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
-        document.head.appendChild(link);
+        assets.push(link);
       }
-      const script = document.createElement('script');
-      script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
-      script.async = true;
-      script.onload = () => (global.L ? resolve(global.L) : reject(new Error('Leaflet failed')));
-      script.onerror = () => reject(new Error('Leaflet script failed to load'));
-      document.head.appendChild(script);
-    });
+      if (!global.L) {
+        const script = document.createElement('script');
+        script.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+        script.async = true;
+        assets.push(script);
+      }
+      const loaded = Promise.all(assets.map(asset => new Promise((resolve, reject) => {
+        asset.onload = resolve;
+        asset.onerror = () => reject(new Error('Map asset failed to load'));
+        document.head.appendChild(asset);
+      })));
+      try {
+        await Promise.race([loaded, new Promise((_, reject) => {
+          timeout = setTimeout(() => reject(new Error('Map loading timed out')), REQUEST_TIMEOUT_MS);
+        })]);
+        if (!global.L) throw new Error('Map library unavailable');
+        return global.L;
+      } catch (error) {
+        assets.forEach(asset => asset.remove());
+        throw error;
+      } finally {
+        clearTimeout(timeout);
+        assets.forEach(asset => { asset.onload = asset.onerror = null; });
+        leafletPromise = null;
+      }
+    })();
     return leafletPromise;
   }
 
   // Interactive Map Pin Modal (Full-screen on mobile, centered on desktop)
   async function openLocationMapModal({ title, initialLoc, pickupLoc, dropoffLoc, routeGeom, onConfirm }) {
+    const opener = document.activeElement;
     let L;
     const t = (k) => (global.PETRANS_I18N ? global.PETRANS_I18N.t(k) : null);
     try {
@@ -695,22 +722,26 @@
     const startLat = initialLoc && initialLoc.lat != null ? initialLoc.lat : SALZBURG_CENTER.lat;
     const startLng = initialLoc && initialLoc.lng != null ? initialLoc.lng : SALZBURG_CENTER.lng;
 
-    const modal = document.createElement('div');
+    if (document.getElementById('petrans-map-modal')) return;
+    const modal = document.createElement('dialog');
     modal.id = 'petrans-map-modal';
-    modal.className = 'fixed inset-0 z-[100] bg-midnight/95 sm:bg-midnight/85 backdrop-blur-md flex items-center justify-center sm:p-6';
+    modal.setAttribute('aria-labelledby', 'petrans-map-title');
+    modal.className = 'fixed inset-0 m-0 h-full w-full border-0 p-0 text-inherit bg-midnight/95 sm:bg-midnight/85 backdrop-blur-md flex items-center justify-center sm:p-6';
+    modal.style.maxWidth = 'none';
+    modal.style.maxHeight = 'none';
     modal.innerHTML = `
       <div class="w-full h-full sm:h-[85vh] sm:max-w-3xl bg-surface sm:rounded-2xl border border-gold/40 shadow-2xl flex flex-col overflow-hidden">
         <div class="flex items-center justify-between px-4 py-3 border-b border-slate-800 bg-midnight/90 shrink-0 gap-3">
           <div class="min-w-0">
-            <h3 class="text-sm sm:text-base font-bold font-outfit text-snow truncate">${escapeHtml(title || t('pinModalDefaultTitle') || 'Pin Location on Map')}</h3>
+            <h3 id="petrans-map-title" class="text-sm sm:text-base font-bold font-outfit text-snow truncate">${escapeHtml(title || t('pinModalDefaultTitle') || 'Pin Location on Map')}</h3>
             <p class="text-[11px] text-slate-400">${escapeHtml(t('pinModalSub') || 'Tap anywhere on the map or drag the pin to set exact spot')}</p>
           </div>
           <div class="flex items-center gap-2 shrink-0">
-            <button type="button" id="map-my-loc-btn" class="px-3 py-2 rounded-lg border border-gold/40 bg-surface text-gold text-xs font-semibold flex items-center gap-1.5 min-h-[48px] hover:bg-gold hover:text-midnight transition">
+            <button type="button" id="map-my-loc-btn" aria-label="${escapeHtml(t('myLocation') || 'My Location')}" class="px-3 py-2 rounded-lg border border-gold/40 bg-surface text-gold text-xs font-semibold flex items-center gap-1.5 min-h-[48px] hover:bg-gold hover:text-midnight transition">
               <iconify-icon icon="lucide:crosshair" width="15" height="15"></iconify-icon>
               <span class="hidden sm:inline">${escapeHtml(t('myLocation') || 'My Location')}</span>
             </button>
-            <button type="button" id="map-close-btn" class="w-12 h-12 rounded-lg border border-slate-700 text-slate-300 hover:text-gold flex items-center justify-center min-h-[48px] min-w-[48px]" aria-label="${escapeHtml(t('closeMap') || 'Close Map')}">
+            <button type="button" id="map-close-btn" autofocus class="w-12 h-12 rounded-lg border border-slate-700 text-slate-300 hover:text-gold flex items-center justify-center min-h-[48px] min-w-[48px]" aria-label="${escapeHtml(t('closeMap') || 'Close Map')}">
               <iconify-icon icon="lucide:x" width="20" height="20"></iconify-icon>
             </button>
           </div>
@@ -731,6 +762,7 @@
       </div>
     `;
     document.body.appendChild(modal);
+    modal.showModal();
 
     const map = L.map('petrans-leaflet-canvas', { zoomControl: true }).setView([startLat, startLng], 12);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -768,16 +800,18 @@
       map.fitBounds(bounds, { padding: [40, 40] });
     }
 
-    setTimeout(() => map.invalidateSize(), 150);
+    const resizeTimer = setTimeout(() => map.invalidateSize(), 150);
 
     modal.querySelector('#map-my-loc-btn').addEventListener('click', () => {
       if (!navigator.geolocation) return;
       navigator.geolocation.getCurrentPosition(
         (pos) => {
+          if (!modal.open) return;
           updatePin(pos.coords.latitude, pos.coords.longitude);
           map.setView([pos.coords.latitude, pos.coords.longitude], 14);
         },
         () => {
+          if (!modal.open) return;
           map.setView([SALZBURG_CENTER.lat, SALZBURG_CENTER.lng], 12);
         },
         { enableHighAccuracy: true, timeout: 6000 }
@@ -785,17 +819,26 @@
     });
 
     function cleanup() {
+      if (!modal.open) return;
+      clearTimeout(resizeTimer);
       map.remove();
+      modal.close();
       modal.remove();
+      opener?.focus({preventScroll:true});
     }
 
     modal.querySelector('#map-close-btn').addEventListener('click', cleanup);
+    modal.addEventListener('cancel', event => {
+      event.preventDefault();
+      cleanup();
+    });
 
     const confirmBtn = modal.querySelector('#map-confirm-btn');
     confirmBtn.addEventListener('click', async () => {
       confirmBtn.disabled = true;
       confirmBtn.innerHTML = `<span>${escapeHtml(t('findingAddress') || 'Finding address...')}</span>`;
       const loc = await reverseGeocode(chosenLat, chosenLng);
+      if (!modal.open) return;
       cleanup();
       if (onConfirm) onConfirm(loc);
     });
@@ -855,6 +898,54 @@
     }, 120);
   }
 
+  const CHAT_TRANSFER_KEY = 'petrans-chat-transfer';
+
+  function createChatTransferButton(transfer, bookingPath) {
+    const de = document.documentElement.lang.startsWith('de');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'inline-flex items-center min-h-[44px] text-gold underline';
+    button.textContent = de ? 'Fahrt im Buchungsformular prüfen' : 'Review this trip in the booking form';
+    button.addEventListener('click', () => {
+      try {
+        const id = global.crypto.randomUUID();
+        const url = new URL(bookingPath, global.location.origin);
+        url.searchParams.set('chat-trip', id);
+        global.sessionStorage.setItem(CHAT_TRANSFER_KEY, JSON.stringify({id, transfer, at:Date.now()}));
+        global.location.assign(url.href);
+      } catch {
+        button.textContent = de ? 'Fahrt konnte nicht übernommen werden. Bitte nutzen Sie das Buchungsformular.'
+          : 'The trip could not be carried over. Please use the booking form.';
+      }
+    });
+    return button;
+  }
+
+  function consumeChatTransfer(id) {
+    if (!id) return null;
+    try {
+      const saved = JSON.parse(global.sessionStorage.getItem(CHAT_TRANSFER_KEY));
+      if (saved?.id !== id) return null;
+      global.sessionStorage.removeItem(CHAT_TRANSFER_KEY);
+      if (Date.now() - saved.at > 10 * 60 * 1000) return null;
+      const {pickup, dropoff, passengers, vehicle, serviceType, intermediateStopsCount} = saved.transfer;
+      const validPoint = point => typeof point?.label === 'string' && point.label.length > 0 &&
+        point.label.length <= 120 && Number.isFinite(point.lat) && Math.abs(point.lat) <= 90 &&
+        Number.isFinite(point.lng) && Math.abs(point.lng) <= 180;
+      if (!validPoint(pickup) || !validPoint(dropoff) || !Number.isInteger(passengers) ||
+          passengers < 1 || passengers > 12 || !['ONE_WAY','RETURN'].includes(serviceType) ||
+          !Number.isInteger(intermediateStopsCount) || intermediateStopsCount < 0 || intermediateStopsCount > 5 ||
+          !['E_CLASS','V_CLASS','VITO','RENAULT','SPRINTER'].includes(vehicle)) return null;
+      return new URLSearchParams({
+        service:serviceType, pickup:pickup.label, plat:pickup.lat, plng:pickup.lng,
+        dropoff:dropoff.label, dlat:dropoff.lat, dlng:dropoff.lng,
+        pax:passengers, vehicle, stops:intermediateStopsCount
+      });
+    } catch {
+      return null;
+    }
+  }
+
   global.PETRANS_LOCATIONS = {
     SALZBURG_CENTER,
     KNOWN_PLACES: CURATED_PLACES,
@@ -865,6 +956,8 @@
     routeBetween,
     attachLocationAutocomplete,
     openLocationMapModal,
-    renderRoutePreviewMap
+    renderRoutePreviewMap,
+    createChatTransferButton,
+    consumeChatTransfer
   };
 })(window);

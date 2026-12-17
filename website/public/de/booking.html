@@ -172,8 +172,6 @@
   <!-- Main Booking Container (Mobile-First 390px Foundation + 2-Col Desktop) -->
   <main class="flex-1 pt-5 pb-40 sm:py-10 sm:pb-36 lg:pb-16 px-3 sm:px-6">
     <div class="max-w-6xl mx-auto">
-      <div id="booking-startup-status" role="status" class="mb-5 p-4 rounded-xl border border-gold/30 bg-surface text-slate-200 text-sm leading-relaxed">Buchungsoptionen werden geladen… Falls der Ladevorgang nicht endet, laden Sie die Seite neu oder rufen Sie uns an: <a href="tel:+436601640064" class="text-gold underline">+43 660 1640064</a>.</div>
-
       <!-- Official Portal Header -->
       <div class="mb-6 sm:mb-8">
         <div class="text-left">
@@ -223,7 +221,8 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
         <!-- LEFT: Stepper Card Container -->
-        <section id="booking-stepper" class="lg:col-span-8 glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl">
+        <section id="booking-stepper" class="relative lg:col-span-8 glass-card p-4 sm:p-8 rounded-2xl border border-gold/30 shadow-2xl">
+          <div id="booking-startup-status" role="status" class="absolute top-4 left-4 right-4 z-20 p-4 rounded-xl border border-gold/30 bg-surface text-slate-200 text-sm leading-relaxed">Buchungsoptionen werden geladen… Falls der Ladevorgang nicht endet, laden Sie die Seite neu oder rufen Sie uns an: <a href="tel:+436601640064" class="text-gold underline">+43 660 1640064</a>.</div>
 
           <!-- ============================================================ -->
           <!-- STEP 1: YOUR TRIP (Custom Search, Map Pin, Date, Pax/Bags)   -->
@@ -376,7 +375,7 @@
               </div>
 
               <!-- Flight Tracking Field -->
-              <div>
+              <div id="step1-flight-fields" hidden>
                 <label class="form-label" for="step1-flight">Flugnummer (bei Abholung am Flughafen erforderlich)</label>
                 <div class="relative">
                   <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="z. B. OS 915 oder LH 1104">
@@ -405,7 +404,7 @@
                   <span class="text-sm sm:text-xs text-slate-200 font-medium">Passagiere</span>
                   <div class="flex items-center gap-3">
                     <button type="button" onclick="adjustPax(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Passagiere verringern">-</button>
-                    <span id="step2-pax-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                    <span id="step2-pax-count" class="font-mono font-bold text-lg text-snow w-6 text-center">1</span>
                     <button type="button" onclick="adjustPax(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Passagiere erhöhen">+</button>
                   </div>
                 </div>
@@ -414,7 +413,7 @@
                   <span class="text-sm sm:text-xs text-slate-200 font-medium">Große Koffer</span>
                   <div class="flex items-center gap-3">
                     <button type="button" onclick="adjustLuggage(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Koffer verringern">-</button>
-                    <span id="step2-luggage-count" class="font-mono font-bold text-lg text-snow w-6 text-center">4</span>
+                    <span id="step2-luggage-count" class="font-mono font-bold text-lg text-snow w-6 text-center">0</span>
                     <button type="button" onclick="adjustLuggage(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Koffer erhöhen">+</button>
                   </div>
                 </div>
@@ -423,7 +422,7 @@
                   <span class="text-sm sm:text-xs text-slate-200 font-medium">Handgepäck</span>
                   <div class="flex items-center gap-3">
                     <button type="button" onclick="adjustCabin(-1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Handgepäck verringern">-</button>
-                    <span id="step2-cabin-count" class="font-mono font-bold text-lg text-snow w-6 text-center">2</span>
+                    <span id="step2-cabin-count" class="font-mono font-bold text-lg text-snow w-6 text-center">0</span>
                     <button type="button" onclick="adjustCabin(1)" class="w-12 h-12 rounded-lg bg-slate-800 text-gold flex items-center justify-center font-bold text-xl hover:bg-slate-700 min-h-[48px] min-w-[48px]" aria-label="Handgepäck erhöhen">+</button>
                   </div>
                 </div>
@@ -649,13 +648,15 @@
 
                 <div>
                   <label class="form-label" for="cust-name">Vor- und Nachname des Hauptfahrgasts</label>
-                  <input type="text" id="cust-name" maxlength="120" class="form-input text-base min-h-[48px]" placeholder="z. B. Dr. Alexander Weber">
+                  <input type="text" id="cust-name" aria-describedby="cust-name-error" maxlength="120" class="form-input text-base min-h-[48px]" placeholder="z. B. Dr. Alexander Weber">
+                  <p id="cust-name-error" class="hidden mt-1 text-sm text-rose-200"></p>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label class="form-label" for="cust-email">E-Mail-Adresse (für die Bestätigung)</label>
-                    <input type="email" id="cust-email" maxlength="254" class="form-input text-base min-h-[48px]" placeholder="gast@beispiel.at">
+                    <input type="email" id="cust-email" aria-describedby="cust-email-error" maxlength="254" class="form-input text-base min-h-[48px]" placeholder="gast@beispiel.at">
+                    <p id="cust-email-error" class="hidden mt-1 text-sm text-rose-200"></p>
                   </div>
                   <div>
                     <label class="form-label" for="cust-phone">Mobilnummer (WhatsApp / Anrufe)</label>
@@ -669,8 +670,9 @@
                         <option value="+92">+92 PK</option>
                         <option value="">Andere</option>
                       </select>
-                      <input type="tel" id="cust-phone" maxlength="32" class="form-input text-base min-h-[48px] flex-1 min-w-0" placeholder="660 1234567">
+                      <input type="tel" id="cust-phone" aria-describedby="cust-phone-error" maxlength="32" class="form-input text-base min-h-[48px] flex-1 min-w-0" placeholder="660 1234567">
                     </div>
+                    <p id="cust-phone-error" class="hidden mt-1 text-sm text-rose-200"></p>
                   </div>
                 </div>
 
@@ -804,7 +806,7 @@
                     </div>
                   </label>
                   <label class="payment-option-card p-3.5 rounded-xl border border-slate-700 bg-midnight flex items-start gap-3 cursor-pointer hover:border-gold transition min-h-[48px]">
-                    <input type="radio" name="payment-method" value="STRIPE_ONLINE" class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
+                    <input type="radio" name="payment-method" value="STRIPE_ONLINE" aria-describedby="card-availability" class="mt-1 text-gold focus:ring-gold bg-midnight shrink-0">
                     <div>
                       <span class="text-xs font-bold text-snow flex items-center gap-1.5 flex-wrap">
                         <span>Kredit- / Debitkarte (Stripe)</span>
@@ -816,6 +818,11 @@
                 </div>
               </div>
 
+              <div id="card-availability-controls" class="hidden text-sm text-slate-200">
+                <p id="card-availability" role="status"></p>
+                <button type="button" id="card-availability-retry" class="hidden min-h-[44px] text-gold underline">Kartenzahlung erneut prüfen</button>
+              </div>
+
               <!-- Full Review Breakdown Box (Synced 1:1 with Sticky Summary) -->
               <div id="step3-review-box" class="p-5 rounded-xl bg-midnight border border-gold/40 space-y-2">
                 <div class="flex items-center justify-between pb-2 border-b border-slate-800/80">
@@ -825,7 +832,7 @@
                 <div class="text-xs text-slate-200 space-y-1 py-1">
                   <div class="font-bold text-snow" id="sum-route" style="overflow-wrap:anywhere">Flughafen Salzburg → Hallstatt Lahn Terminal</div>
                   <div class="text-slate-300"><span id="sum-datetime">Gewähltes Datum um 10:00 Uhr</span> <span id="sum-flight-row" hidden class="hidden text-emerald-400">• Flug: <strong id="sum-flight"></strong></span></div>
-                  <div class="text-slate-400" id="sum-capacity">4 Passagiere • 4 große Koffer • 2 Handgepäckstücke</div>
+                  <div class="text-slate-400" id="sum-capacity">1 Fahrgast • 0 große Koffer • 0 Handgepäckstücke</div>
                 </div>
                 <div id="sum-breakdown-lines" class="pt-2 border-t border-slate-800/80 space-y-1.5 text-xs text-slate-300"></div>
                 <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
@@ -855,11 +862,15 @@
               <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
             </div>
 
-            <span class="badge-gold">Buchungsanfrage gespeichert</span>
-            <h3 class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Vielen Dank, Ihr Transfer wurde angefragt</h3>
+            <span id="conf-notification-badge" class="badge-gold">Buchungsanfrage gespeichert</span>
+            <h3 id="conf-notification-heading" class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Vielen Dank, Ihr Transfer wurde angefragt</h3>
             <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
               Buchungsreferenz: <strong id="conf-ref" class="text-gold font-mono font-bold"></strong>
             </p>
+
+            <div id="conf-notification-warning" hidden role="alert" class="hidden p-4 mb-6 rounded-xl border border-amber-500/50 bg-amber-950/40 text-left text-sm text-amber-100">
+              <p id="conf-notification-warning-text"></p>
+            </div>
 
             <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
               <div class="flex justify-between border-b border-slate-800 pb-2">
@@ -870,7 +881,7 @@
                 <span class="text-slate-400">Zahlung:</span>
                 <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">—</span>
               </div>
-              <div class="flex justify-between border-b border-slate-800 pb-2">
+              <div id="conf-dispatch-sla" class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Rückmeldezeit:</span>
                 <span class="text-snow font-semibold">15–30 Minuten per WhatsApp / E-Mail</span>
               </div>
@@ -939,7 +950,7 @@
             </div>
             <div>
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Passagiere &amp; Gepäck</span>
-              <span id="sticky-pax-bags" class="text-slate-200 font-medium block">4 Passagiere • 4 Koffer • 2 Handgepäck</span>
+              <span id="sticky-pax-bags" class="text-slate-200 font-medium block">1 Fahrgast • 0 Koffer • 0 Handgepäck</span>
             </div>
             <div>
               <span class="text-[10px] uppercase tracking-wider text-slate-400 block">Fahrzeug</span>
@@ -972,7 +983,7 @@
   <div id="mobile-sticky-summary" class="lg:hidden fixed bottom-0 left-0 right-0 z-40 bg-midnight/98 backdrop-blur-xl border-t border-gold/40 px-4 py-3 shadow-[0_-8px_30px_rgba(0,0,0,0.75)]">
     <div id="mobile-summary-drawer" class="hidden pb-3 mb-3 border-b border-slate-800 space-y-1.5 text-xs max-h-48 overflow-y-auto">
       <div class="font-bold text-snow" id="mobile-sum-route" style="overflow-wrap:anywhere">Flughafen Salzburg → Hallstatt Lahn Terminal</div>
-      <div class="text-slate-300" id="mobile-sum-pax">4 Passagiere • 4 Koffer • 2 Handgepäck</div>
+      <div class="text-slate-300" id="mobile-sum-pax">1 Fahrgast • 0 Koffer • 0 Handgepäck</div>
       <div id="mobile-sum-lines" class="space-y-1 text-slate-300 pt-1"></div>
     </div>
     <div class="flex items-center justify-between gap-3">

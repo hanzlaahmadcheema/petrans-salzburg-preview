@@ -330,6 +330,11 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
       assert.equal(quote.bookingTour,null);
       assert.equal(quote.bookingPassengers,4);
+      assert.deepEqual(quote.bookingTransfer, {
+        pickup:{label:'Salzburg Airport',lat:47.7933,lng:13.0043},
+        dropoff:{label:'Hallstatt',lat:47.5622,lng:13.6493},
+        passengers:4, vehicle:'V_CLASS', serviceType:'ONE_WAY', intermediateStopsCount:0
+      });
 
       upstream.length=0;
       const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
@@ -354,8 +359,43 @@ test('booking and payment guards with signed local fixtures', async t => {
       const sprinterQuote=await sprinterResponse.json();
       assert.equal(sprinterResponse.status,200);
       assert.match(sprinterQuote.reply,/Sprinter.*€287\.00 card \/ €272\.65 cash/);
+      assert.equal(sprinterQuote.bookingTransfer.vehicle,'SPRINTER');
       assert.doesNotMatch(sprinterQuote.reply,/V-Class|Vito|E-Class|Renault/);
       assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+
+      upstream.length=0;
+      for (const [lang, message, guidance] of [
+        ['en', 'We are 13 passengers travelling from Salzburg Airport to Hallstatt.', /up to 12 passengers.*call PETRANS/i],
+        ['de', 'Wir sind 13 Personen und brauchen einen Transfer nach Hallstatt.', /bis zu 12 Fahrgäste.*PETRANS an/i]
+      ]) {
+        const response = await chat({lang, message});
+        const result = await response.json();
+        assert.equal(response.status, 200);
+        assert.equal(result.bookingAction, 'contact');
+        assert.equal(result.bookingPassengers, undefined);
+        assert.match(result.reply, guidance);
+        assert.doesNotMatch(result.reply, /€\s*\d/);
+      }
+      assert.deepEqual(upstream, []);
+
+      const returnResponse=await chat({
+        message:'Make it a round trip with 3 stops. I choose Mercedes-Benz V-Class.',
+        history:[{role:'user',content:'We are 4 passengers travelling from Salzburg Airport to Hallstatt.'}]
+      });
+      const returnQuote=await returnResponse.json();
+      assert.equal(returnResponse.status,200);
+      assert.match(returnQuote.reply,/round trip.*82 km each way.*3 intermediate stops/);
+      assert.match(returnQuote.reply,/V-Class: €493\.24 card \/ €468\.58 cash/);
+      assert.equal(returnQuote.bookingTransfer.serviceType,'RETURN');
+      assert.equal(returnQuote.bookingTransfer.intermediateStopsCount,3);
+      assert.equal(returnQuote.bookingTransfer.vehicle,'V_CLASS');
+
+      upstream.length=0;
+      const tooManyStops=await chat({message:'We are 4 passengers travelling from Salzburg Airport to Hallstatt with 6 stops.'});
+      const stopsFallback=await tooManyStops.json();
+      assert.match(stopsFallback.reply,/up to five intermediate stops/);
+      assert.equal(stopsFallback.bookingTransfer,undefined);
+      assert.deepEqual(upstream,[]);
 
       global.fetch=async input=>{
         const url=new URL(String(input));
@@ -370,6 +410,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.equal(failedResponse.status,200);
       assert.match(failed.reply,/could not verify the route.*booking form/i);
       assert.doesNotMatch(failed.reply,/€\s*\d/);
+      assert.equal(failed.bookingTransfer, undefined);
     }finally{global.fetch=originalFetch;}
   });
   const webhook = '/api/stripe/webhook';
@@ -428,7 +469,10 @@ test('booking and payment guards with signed local fixtures', async t => {
   }
   const recovery = await post('/api/bookings',booking);
   assert.equal(recovery.status,201);
-  const recoveredCash = (await recovery.json()).booking;
+  const recoveryData=await recovery.json();
+  const recoveredCash = recoveryData.booking;
+  assert.equal(recoveryData.notification.status,'NOT_SENT');
+  assert.equal(recoveryData.notification.dispatched,false);
   assert.equal((await records.list()).length,1);
   assert.equal((await records.find(recoveredCash.reference)).notification.status,'NOT_SENT');
   const repeated = await Promise.all([1,2].map(async()=> (await (await post('/api/bookings', booking)).json()).booking));
@@ -497,7 +541,10 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal(cancelCount,0);
     const switched = await post(switchRoute,switchBody,{'X-Booking-Token':cashSwitchCard.id});
     assert.equal(switched.status,200);
-    const switchedBooking = (await switched.json()).booking;
+    const switchedData=await switched.json();
+    const switchedBooking = switchedData.booking;
+    assert.equal(switchedData.notification.status,'NOT_SENT');
+    assert.equal(switchedData.notification.dispatched,false);
     assert.equal(switchedBooking.reference,cashSwitchCard.reference);
     assert.equal(switchedBooking.pricing.grossTotal,199.50);
     assert.equal(switchedBooking.paymentMethod,'PAY_TO_DRIVER_CASH');
@@ -966,6 +1013,7 @@ test('confirmed receipt summaries use the server booking and stored fare instead
   const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
   const stateSnippet=source.slice(source.indexOf('function applyConfirmedBookingToState('),source.indexOf('function renderConfirmationView('));
   const summarySnippet=source.slice(source.indexOf('function updateAllSummaries('),source.indexOf('function updateStep5Summary('));
+  const airportSnippet=source.slice(source.indexOf('function isAirportPickup('),source.indexOf('function formatEuro('));
   const breakdownSnippet=source.slice(source.indexOf('function buildBreakdownHtml('),source.indexOf('function updateAllSummaries('));
   const elements=new Map();
   const element=id=>{if(!elements.has(id))elements.set(id,{textContent:'',innerHTML:'',setAttribute:()=>{},classList:{add:()=>{},remove:()=>{}}});return elements.get(id);};
@@ -974,23 +1022,103 @@ test('confirmed receipt summaries use the server booking and stored fare instead
     window:{},TOURS_DB:{'salzburg-city':{}},VEHICLE_META:{V_CLASS:{name:'V-Class',subtitle:'Luxury Van'}},routing:false,
     document:{getElementById:element,querySelectorAll:()=>[]},localText:en=>en,
     formatFixedDateTime:(date,time)=>date+' '+time,tourLabel:()=> 'City Tour 3h',formatEuro:value=>'€'+value.toFixed(2),
-    saveBookingDraft:()=>{},
+    saveBookingDraft:()=>{}, getVehicleCapacityError:()=> '',
     calculateClientPrice:()=>{throw Error('A settled receipt must not be repriced from the calculator');}
   });
-  vm.runInContext(stateSnippet+breakdownSnippet+summarySnippet,context);
+  vm.runInContext(stateSnippet+airportSnippet+breakdownSnippet+summarySnippet,context);
   vm.runInContext(`applyConfirmedBookingToState({serviceType:'TOUR',pickupAddress:'Old Town',dropoffAddress:'City Tour',
     tourKey:'salzburg-city',tourHours:3,vehicleCategory:'V_CLASS',paymentMethod:'STRIPE_ONLINE',
-    pickupDateTime:'2026-12-20T10:00:00',passengerCount:4,largeLuggageCount:4,cabinBagsCount:2,
+    pickupDateTime:'2026-12-20T10:00:00',passengerCount:4,largeLuggageCount:4,cabinBagsCount:2,flightNumber:'OS123',
     babySeatsCount:1,skiEquipmentCount:1,
     pricing:{grossTotal:210,distanceKm:0,breakdown:{baseFare:210,stopsFee:0,discountAmount:0}}}); updateAllSummaries();`,context);
   for(const id of ['sticky-total-desktop','sticky-total-mobile','sum-gross-total'])assert.equal(element(id).textContent,'€210.00');
   assert.equal(element('sticky-route').textContent,'Old Town → City Tour 3h');
   assert.equal(element('sticky-datetime').textContent,'2026-12-20 10:00');
   assert.equal(element('sticky-service-badge').textContent,'Day Tour');
+  assert.equal(element('step1-flight-fields').hidden,true);
+  assert.equal(element('sum-flight-row').hidden,true);
+  assert.equal(element('sum-flight').textContent,'');
   assert.match(element('sticky-breakdown-lines').innerHTML,/€210\.00/);
   assert.match(element('sticky-breakdown-lines').innerHTML,/Child \/ Booster Seats \(1\)/);
   assert.match(element('sticky-breakdown-lines').innerHTML,/Ski \/ Snowboard Gear \(1\)/);
   assert.ok(!element('sticky-breakdown-lines').innerHTML.includes('undefined'));
+});
+
+test('shared booking links prefill a new visit without overwriting a restored draft on refresh',()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const prefill=source.slice(source.indexOf('function bookingPrefillParams('),source.indexOf('function hydrateBookingFromUrl('));
+  const search='?pax=2&hours=4&pickup=Salzburg';
+  const context=vm.createContext({location:{search},history:{state:null},URLSearchParams});
+  vm.runInContext(prefill,context);
+  assert.equal(vm.runInContext('bookingPrefillParams(true).get("pax")',context),'2');
+  context.history.state={stage:3,bookingPrefill:search};
+  assert.equal(vm.runInContext('bookingPrefillParams(true).toString()',context),'');
+  assert.equal(vm.runInContext('bookingPrefillParams(false).get("hours")',context),'4');
+  context.location.search='?pax=5';
+  assert.equal(vm.runInContext('bookingPrefillParams(true).get("pax")',context),'5');
+});
+
+test('a stalled map asset load is shared, times out, and can be retried',async()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8');
+  const loader=source.slice(source.indexOf('let leafletPromise'),source.indexOf('// Interactive Map Pin Modal'));
+  const assets=new Set();
+  let deadline;
+  const context=vm.createContext({
+    global:{},REQUEST_TIMEOUT_MS:8000,
+    setTimeout:callback=>{deadline=callback;return 1;},clearTimeout:()=>{},
+    document:{
+      getElementById:id=>[...assets].find(asset=>asset.id===id),
+      createElement:tag=>({tag,remove(){assets.delete(this);}}),
+      head:{appendChild:asset=>assets.add(asset)}
+    }
+  });
+  vm.runInContext(loader,context);
+  const first=vm.runInContext('ensureLeaflet()',context);
+  assert.equal(vm.runInContext('ensureLeaflet()',context),first);
+  assert.equal(assets.size,2);
+  deadline();
+  await assert.rejects(first,/Map loading timed out/);
+  assert.equal(assets.size,0);
+  const retry=vm.runInContext('ensureLeaflet()',context);
+  assert.notEqual(retry,first);
+  context.global.L={map(){}};
+  for(const asset of assets)asset.onload();
+  assert.equal(await retry,context.global.L);
+  assert.equal(assets.size,2);
+});
+
+test('an incompatible selection hides the summary fare without hiding the fitting vehicle fare',()=>{
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const summary=source.slice(source.indexOf('function updateAllSummaries('),source.indexOf('function updateStep5Summary('));
+  const airport=source.slice(source.indexOf('function isAirportPickup('),source.indexOf('function formatEuro('));
+  const elements=new Map();
+  const element=id=>{
+    if(!elements.has(id))elements.set(id,{textContent:'',setAttribute(){},classList:{add(){},remove(){}}});
+    return elements.get(id);
+  };
+  const cards=['V_CLASS','SPRINTER'].map(category=>({textContent:'',getAttribute:()=>category}));
+  const context=vm.createContext({
+    appState:{currentStep:2,serviceType:'ONE_WAY',routeReady:true,distanceKm:82,passengerCount:12,vehicleCategory:'V_CLASS'},
+    VEHICLE_META:{V_CLASS:{name:'V-Class',subtitle:'Van'},SPRINTER:{name:'Sprinter',subtitle:'Minibus'}},
+    TOURS_DB:{},window:{},routing:false,document:{getElementById:element,querySelectorAll:()=>cards},
+    getVehicleCapacityError:category=>category==='V_CLASS'?'Choose a vehicle with enough seats.':'',
+    calculateClientPrice:(_,distance,stops,category)=>({grossTotal:category==='SPRINTER'?272.65:218.12}),
+    formatEuro:total=>'€'+total.toFixed(2),localText:en=>en,formatFixedDateTime:()=>'',buildBreakdownHtml:()=>'',saveBookingDraft(){}
+  });
+  vm.runInContext(airport+summary+'updateAllSummaries();',context);
+  assert.equal(element('sticky-total-mobile').textContent,'—');
+  assert.equal(element('sum-gross-total').textContent,'—');
+  assert.equal(element('step1-estimate-line').textContent,'Choose a vehicle with enough seats.');
+  assert.deepEqual(cards.map(card=>card.textContent),['—','€272.65']);
+  vm.runInContext("appState.vehicleCategory='SPRINTER'; appState.pickupAddress='Salzburg Airport SZG'; appState.flightNumber='OS123'; updateAllSummaries();",context);
+  assert.equal(element('sticky-total-mobile').textContent,'€272.65');
+  assert.equal(element('sum-gross-total').textContent,'€272.65');
+  assert.equal(element('step1-flight-fields').hidden,false);
+  assert.equal(element('sum-flight-row').hidden,false);
+  assert.equal(element('sum-flight').textContent,'OS123');
 });
 
 test('submitted receipt cannot reopen an editable draft through step navigation',async()=>{
@@ -1059,4 +1187,121 @@ test('meeting and waiting policies classify pickup address rather than a stale f
   }
   // A leftover flight field must never drive airport meeting instructions for a hotel.
   assert.equal(isAirportPickup({pickupAddress:'Hotel Sacher Salzburg',flightNumber:'OS915'}.pickupAddress),false);
+});
+
+test('current-tab trip draft wins over a newer shared draft and keeps flight details tab-scoped', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const restoreStart = source.indexOf('function restoreBookingDraft()');
+  const restoreEnd = source.indexOf('function setupCustomLocationFields()', restoreStart);
+  const saveStart = source.indexOf('function saveBookingDraft()');
+  const saveEnd = source.indexOf('function restoreBookingDraft()', saveStart);
+  const trip = hours => ({
+    serviceType:'TOUR', tourKey:'salzburg-city', tourHours:hours, vehicleCategory:'V_CLASS',
+    pickupAddress:'Salzburg City Center / Old Town', pickupLoc:{lat:47.8014,lng:13.0443},
+    dropoffAddress:'Salzburg City Center / Old Town', dropoffLoc:{lat:47.8014,lng:13.0443},
+    customer:{commChannel:'WHATSAPP_EMAIL',isCompanyInvoice:false}
+  });
+  const session = new Map([['petrans_booking_state',JSON.stringify({...trip(4),flightNumber:'OS123'})]]);
+  const persistent = new Map([['petrans-booking-draft',JSON.stringify(trip(8))]]);
+  const storage = values => ({
+    getItem:key=>values.get(key) ?? null,
+    setItem:(key,value)=>values.set(key,String(value)),
+    removeItem:key=>values.delete(key)
+  });
+  const inputs = new Map(['step1-pickup','step1-dropoff','step1-date','step1-time',
+    'step2-pax-count','step2-luggage-count','step2-cabin-count'].map(id=>[id,{value:'',textContent:''}]));
+  const state = {currentStep:3,customer:{fullName:'',email:'',phoneNumber:'',specialRequests:'',commChannel:'WHATSAPP_EMAIL',isCompanyInvoice:false}};
+  const context = vm.createContext({
+    appState:state, VEHICLE_META:{V_CLASS:{}}, sessionStorage:storage(session), localStorage:storage(persistent),
+    document:{getElementById:id=>inputs.get(id) || null}, syncVehicleCardSelection(){}
+  });
+  vm.runInContext(source.slice(saveStart,saveEnd)+source.slice(restoreStart,restoreEnd),context);
+
+  assert.equal(vm.runInContext('restoreBookingDraft()',context),true);
+  assert.equal(state.tourHours,4);
+  assert.equal(state.flightNumber,'OS123');
+  assert.equal(state.currentStep,1);
+  assert.equal(state.currentQuote,null);
+  assert.equal(state.routeReady,false);
+
+  vm.runInContext('saveBookingDraft()',context);
+  const localDraft = JSON.parse(persistent.get('petrans-booking-draft'));
+  const tabDraft = JSON.parse(session.get('petrans_booking_state'));
+  assert.equal(localDraft.tourHours,4);
+  assert.equal(localDraft.flightNumber,undefined);
+  assert.equal(localDraft.customer.fullName,undefined);
+  assert.equal(tabDraft.flightNumber,'OS123');
+  assert.equal(tabDraft.customer.email,undefined);
+});
+
+test('confirmation warns when the saved request was not delivered to dispatch', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
+  const start = source.indexOf('function updateConfirmationNotificationState(');
+  const end = source.indexOf('function setupContactDraft()',start);
+  const elements = new Map([
+    ['conf-notification-warning',{hidden:true,classList:{toggle(_name,value){this.isHidden=value;}}}],
+    ['conf-notification-warning-text',{textContent:''}],
+    ['conf-dispatch-sla',{hidden:false,classList:{toggle(_name,value){this.isHidden=value;}}}],
+    ['conf-notification-badge',{textContent:''}],
+    ['conf-notification-heading',{textContent:''}]
+  ]);
+  for(const language of ['en','de']){
+    const context=vm.createContext({window:{PETRANS_I18N:{getLang:()=>language}},document:{getElementById:id=>elements.get(id)},
+      localText:(en,de)=>language==='de'?de:en});
+    vm.runInContext(source.slice(start,end),context);
+    const dispatched=vm.runInContext("updateConfirmationNotificationState({status:'NOT_SENT',dispatched:false},'PET-202612-001')",context);
+    assert.equal(dispatched,false);
+    assert.equal(elements.get('conf-notification-warning').hidden,false);
+    assert.equal(elements.get('conf-dispatch-sla').hidden,true);
+    assert.match(elements.get('conf-notification-warning-text').textContent,/PET-202612-001/);
+    assert.match(elements.get('conf-notification-warning-text').textContent,language==='de'?/nicht benachrichtigt|keine zweite Anfrage/:/not been notified|Do not send another request/);
+    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/PETRANS kontaktieren/:/Contact PETRANS/);
+    assert.match(elements.get('conf-notification-heading').textContent,language==='de'?/Anfrage wurde gespeichert/:/request is saved/);
+    const accepted=vm.runInContext("updateConfirmationNotificationState({status:'ACCEPTED',dispatched:true},'PET-202612-001')",context);
+    assert.equal(accepted,true);
+    assert.equal(elements.get('conf-notification-warning').hidden,true);
+    assert.equal(elements.get('conf-dispatch-sla').hidden,false);
+    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/Buchungsanfrage gespeichert/:/Booking Request Saved/);
+  }
+  for(const language of ['', 'de/']){
+    const html=fs.readFileSync(path.join(__dirname,'../public',language,'booking.html'),'utf8');
+    assert.match(html,/id="conf-notification-warning" hidden role="alert"/);
+    assert.match(html,/id="conf-dispatch-sla"/);
+  }
+});
+
+test('address autocomplete retries one temporary Photon 503 before reporting unavailable', async () => {
+  const vm=require('node:vm');
+  const source=fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8');
+  const start=source.indexOf('async function searchLocations(');
+  const end=source.indexOf('async function geocodeTopResult(',start);
+  const feature={geometry:{coordinates:[13.0273,47.8114]},properties:{name:'Ignaz-Harrer-Straße 45',postcode:'5020',city:'Salzburg'}};
+  const context=vm.createContext({
+    global:{PETRANS_I18N:{getLang:()=> 'en'}},
+    searchCache:new Map(),
+    formatPhotonFeature:()=>({label:'Ignaz-Harrer-Straße 45, Salzburg',lat:47.8114,lng:13.0273}),
+    setTimeout:callback=>{callback();return 1;},
+    responses:[
+      {ok:false,status:503,body:{cancel:async()=>{}}},
+      {ok:true,status:200,json:async()=>({features:[feature]})}
+    ],
+    attempts:0,
+    unavailable:0,
+    fetchWithTimeout:async()=>context.responses[context.attempts++]
+  });
+  vm.runInContext(source.slice(start,end),context);
+  const recovered=await vm.runInContext("searchLocations('Ignaz Harrer Straße 45, Salzburg',()=>{unavailable++})",context);
+  assert.equal(context.attempts,2);
+  assert.equal(context.unavailable,0);
+  assert.equal(recovered[0].label,'Ignaz-Harrer-Straße 45, Salzburg');
+
+  context.responses=[{ok:false,status:503,body:{cancel:async()=>{}}},{ok:false,status:503,body:{cancel:async()=>{}}}];
+  context.attempts=0;
+  context.unavailable=0;
+  const exhausted=await vm.runInContext("searchLocations('Another Salzburg address',()=>{unavailable++})",context);
+  assert.equal(context.attempts,2);
+  assert.equal(context.unavailable,1);
+  assert.equal(exhausted.length,0);
 });

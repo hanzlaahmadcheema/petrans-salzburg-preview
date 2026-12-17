@@ -209,6 +209,13 @@ function notificationReviewError(reference){
   return Object.assign(Error('Booking saved; notification needs review.'),
     {statusCode:503,code:'NOTIFICATION_REVIEW_REQUIRED',bookingReference:reference});
 }
+function publicNotificationState(booking){
+  const notification=booking?.notification;
+  return {
+    status:notification?.status || 'NOT_SENT',
+    dispatched:notification?.channels?.ownerAlert?.dispatched === true
+  };
+}
 async function dispatchRequestNotification(booking){
   try{return await dispatchBookingNotifications(booking);}
   catch{throw notificationReviewError(booking.reference);}
@@ -525,8 +532,9 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
       if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
         await dispatchBookingNotifications(booking);
       }
-      const {notification, requestId, ...publicBooking} = booking;
-      return res.json({success:true, booking:publicBooking});
+      const latest=await records.find(booking.reference);
+      const {notification, requestId, ...publicBooking} = latest;
+      return res.json({success:true, booking:publicBooking, notification:publicNotificationState(latest)});
     }
     if (booking.paymentMethod !== 'STRIPE_ONLINE' || booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT') return res.sendStatus(409);
     const stripe = getStripeClient();
@@ -563,8 +571,9 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
     if (!await records.update(booking, changes)) return res.sendStatus(409);
     const converted = {...booking, ...changes};
     await dispatchBookingNotifications(converted);
-    const {notification, requestId, ...publicBooking} = converted;
-    res.json({success:true, booking:publicBooking});
+    const latest=await records.find(booking.reference);
+    const {notification, requestId, ...publicBooking} = latest;
+    res.json({success:true, booking:publicBooking, notification:publicNotificationState(latest)});
   } catch (err) {
     res.status(err.statusCode === 422 ? 422 : 503).json({success:false,
       error:'Could not safely change payment method. Check payment status before retrying.'});
@@ -581,8 +590,10 @@ app.get('/api/stripe/payment-intent-status', async (req, res) => {
   if (!stripe) return res.sendStatus(503);
   const intent = await stripe.paymentIntents.retrieve(booking.stripePaymentIntentId);
   if (intent.status === 'succeeded' && !await recordPayment(booking, intent)) return res.sendStatus(409);
-  const { notification, requestId, ...publicBooking } = await records.find(booking.reference);
-  res.json({success:true, intentStatus:intent.status, mode:getStripeMode(), booking:publicBooking});
+  const latest=await records.find(booking.reference);
+  const { notification, requestId, ...publicBooking } = latest;
+  res.json({success:true, intentStatus:intent.status, mode:getStripeMode(), booking:publicBooking,
+    notification:publicNotificationState(latest)});
 });
 
 app.post('/api/stripe/create-checkout-session', async (req, res) => {
@@ -608,7 +619,9 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
       if (existing.payment_status === 'paid') {
         if (!await recordCheckoutSessionPayment(current, existing)) return res.sendStatus(409);
         const paid = await records.find(current.reference);
-        return res.json({success:true, paid:true, booking:paid, mode:getStripeMode(), amountEur:quote.grossTotal});
+        const {notification, requestId, ...publicBooking} = paid;
+        return res.json({success:true, paid:true, booking:publicBooking,
+          notification:publicNotificationState(paid), mode:getStripeMode(), amountEur:quote.grossTotal});
       }
       if (existing.status !== 'expired') return res.sendStatus(409);
       current = await records.find(booking.reference);
@@ -679,7 +692,7 @@ app.get('/api/stripe/session-status', async (req, res) => {
     res.json({success:true,status:isRefunded(latest.paymentStatus)
       ? (latest.paymentStatus.startsWith('PARTIALLY_')?'partially_refunded':'refunded')
       : session.payment_status === 'paid' ? 'paid' : session.status,
-      mode:getStripeMode(),booking:publicBooking});
+      mode:getStripeMode(),booking:publicBooking,notification:publicNotificationState(latest)});
   } catch {
     res.status(503).json({success:false,error:'Payment status is temporarily unavailable.'});
   }
@@ -884,11 +897,31 @@ function isExplicitTransferIntent(text = '') {
 }
 
 function extractAiTransferRoute(message = '') {
-  const match = String(message).match(/\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\s+(.{2,120}?)\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\s+(.{2,120}?)(?=\s+(?:for|für|with|and|mit)\s+\d{1,2}\b|[?.!,]|$)/i);
+  const match = String(message).match(/\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\s+(.{2,120}?)\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\s+(.{2,120}?)(?=\s+(?:(?:for|für|with|and|mit)\s+\d{1,2}\b|and back\b|und zurück\b)|[?.!,]|$)/i);
   if (!match) return null;
   const pickup = match[1].trim().replace(/[?.!,]+$/,'');
   const dropoff = match[2].trim().replace(/[?.!,]+$/,'');
   return pickup && dropoff ? {pickup,dropoff} : null;
+}
+
+function getAiTransferOptions(messages) {
+  let serviceType;
+  let intermediateStopsCount;
+  for (const message of messages) {
+    if (serviceType === undefined) {
+      if (/\b(?:one[ -]way|einfache fahrt|nur hinfahrt)\b/i.test(message)) {
+        serviceType = 'ONE_WAY';
+      } else if (/\b(?:round[ -]trip|return (?:trip|transfer|journey)|and back|hin[ -]*(?:und|&)[ -]*rückfahrt|und zurück|mit rückfahrt)\b/i.test(message)) {
+        serviceType = 'RETURN';
+      }
+    }
+    if (intermediateStopsCount === undefined) {
+      const count = message.match(/\b(\d+)\s*(?:stops?|zwischenstopps?)\b/i);
+      if (count) intermediateStopsCount = Number(count[1]);
+      else if (/\b(?:no stops|ohne zwischenstopps?)\b/i.test(message)) intermediateStopsCount = 0;
+    }
+  }
+  return {serviceType:serviceType ?? 'ONE_WAY', intermediateStopsCount:intermediateStopsCount ?? 0};
 }
 
 async function geocodeAiAddress(query, lang) {
@@ -920,13 +953,13 @@ async function geocodeAiAddress(query, lang) {
   return {label:candidates[0].label,coordinates:candidates[0].coords};
 }
 
-async function calculateAiTransferQuotes(message, lang, passengers) {
-  const route=extractAiTransferRoute(message);
+async function calculateAiTransferQuotes(route, lang, passengers, options) {
   if (!route || !passengers || passengers<1 || passengers>AI_VEHICLE_CAPACITY.SPRINTER) return null;
   const [pickup,dropoff]=await Promise.all([
     geocodeAiAddress(route.pickup,lang),geocodeAiAddress(route.dropoff,lang)
   ]);
   const [aLon,aLat]=pickup.coordinates,[bLon,bLat]=dropoff.coordinates;
+  if (Math.abs(aLat-bLat)<0.0005 && Math.abs(aLon-bLon)<0.0005) throw Error('Pickup and destination are the same');
   const osrm=`https://router.project-osrm.org/route/v1/driving/${aLon},${aLat};${bLon},${bLat}?overview=false&alternatives=false&steps=false`;
   const response=await fetch(osrm,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(8000)});
   if(!response.ok)throw Error('Route calculation unavailable');
@@ -936,11 +969,14 @@ async function calculateAiTransferQuotes(message, lang, passengers) {
   const distanceKm=Math.max(1,Math.round(metres/100)/10);
   const vehicles=['E_CLASS','V_CLASS','VITO','RENAULT','SPRINTER'].filter(id=>passengers<=AI_VEHICLE_CAPACITY[id]);
   if(!vehicles.length)return null;
-  return {route,distanceKm,vehicles:vehicles.map(vehicleCategory=>({
+  return {route,distanceKm,...options,points:{
+    pickup:{label:route.pickup,lat:aLat,lng:aLon},
+    dropoff:{label:route.dropoff,lat:bLat,lng:bLon}
+  },vehicles:vehicles.map(vehicleCategory=>({
     vehicleCategory,
     name:PETRANS_PRICING.CAPACITIES[vehicleCategory].name,
-    card:calculateQuote({serviceType:'ONE_WAY',vehicleCategory,distanceKm,paymentMethod:'STRIPE_ONLINE'}).grossTotal,
-    cash:calculateQuote({serviceType:'ONE_WAY',vehicleCategory,distanceKm,paymentMethod:'PAY_TO_DRIVER_CASH'}).grossTotal
+    card:calculateQuote({...options,vehicleCategory,distanceKm,paymentMethod:'STRIPE_ONLINE'}).grossTotal,
+    cash:calculateQuote({...options,vehicleCategory,distanceKm,paymentMethod:'PAY_TO_DRIVER_CASH'}).grossTotal
   }))};
 }
 
@@ -959,9 +995,13 @@ function formatAiTransferQuote(result,lang,passengers){
       ? `${name}: ${fmt(v.card)} Karte / ${fmt(v.cash)} Barzahlung`
       : `${name}: ${fmt(v.card)} card / ${fmt(v.cash)} cash`;
   }).join('; ');
+  const isReturn = result.serviceType === 'RETURN';
+  const stops = result.intermediateStopsCount;
+  const distance = isReturn ? (lang === 'de' ? ' km je Strecke' : ' km each way') : ' km';
+  const stopNote = stops ? (lang === 'de' ? ` mit ${stops} Zwischenstopps` : ` with ${stops} intermediate stops`) : '';
   return lang==='de'
-    ? `Berechnete einfache Route ${route} (${result.distanceKm} km) für ${passengers} Fahrgäste: ${rows}. Die Schätzung basiert auf der aktuell berechneten Route; bitte prüfen Sie die Orte und den endgültigen Preis im Buchungsformular.`
-    : `Calculated one-way route ${route} (${result.distanceKm} km) for ${passengers} passengers: ${rows}. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.`;
+    ? `${isReturn ? 'Berechnete Hin- und Rückfahrt' : 'Berechnete einfache Route'} ${route} (${result.distanceKm}${distance}) für ${passengers} Fahrgäste${stopNote}: ${rows}. Die Schätzung basiert auf der aktuell berechneten Route; bitte prüfen Sie die Orte und den endgültigen Preis im Buchungsformular.`
+    : `Calculated ${isReturn ? 'round trip' : 'one-way route'} ${route} (${result.distanceKm}${distance}) for ${passengers} passengers${stopNote}: ${rows}. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.`;
 }
 
 function selectedTour(messages) {
@@ -1507,8 +1547,20 @@ app.post('/api/chat', async (req, res) => {
     .map(m => m.content.slice(0, 1000));
   const conversationText = [...priorUserMessages, cleanMessage].join(' ');
   const conversationIntentText = conversationText.toLowerCase();
+  const partySize = getRequestedPassengerCount([...priorUserMessages, cleanMessage]);
+  const maxPassengers = Math.max(...Object.values(AI_VEHICLE_CAPACITY));
+  if (partySize > maxPassengers) {
+    return res.json({
+      success: true,
+      reply: lang === 'de'
+        ? `Die Onlinebuchung ist für bis zu ${maxPassengers} Fahrgäste möglich. Bitte rufen Sie PETRANS an, um die Fahrt für Ihre Gruppe anzufragen.`
+        : `Online booking supports up to ${maxPassengers} passengers. Please call PETRANS to enquire about your group's trip.`,
+      bookingAction: 'contact'
+    });
+  }
 
   let reply = '';
+  let bookingTransfer;
   let provider = 'fallback';
   const uiState = { cards: [], quickReplies: [], bookingConfirmation: null };
   const unauthorizedPromisesDetected = false;
@@ -1523,11 +1575,21 @@ app.post('/api/chat', async (req, res) => {
       ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omar Farooq per WhatsApp (+43 660 1640064).'
       : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omar Farooq on WhatsApp (+43 660 1640064).';
   } else if (['en', 'de'].includes(lang) && isExplicitTransferIntent(conversationIntentText)) {
-    const partySize = getRequestedPassengerCount([...priorUserMessages, cleanMessage]);
-    const route = extractAiTransferRoute(conversationText);
-    if (route && partySize) {
+    const latestFirst = [cleanMessage, ...priorUserMessages.slice().reverse()];
+    const route = latestFirst.map(extractAiTransferRoute).find(Boolean);
+    const options = getAiTransferOptions(latestFirst);
+    if (options.intermediateStopsCount > 5) {
+      reply = lang === 'de'
+        ? 'Online sind bis zu fünf Zwischenstopps möglich. Bitte reduzieren Sie die Anzahl oder fragen Sie PETRANS direkt.'
+        : 'Online booking supports up to five intermediate stops. Please reduce the number or contact PETRANS.';
+    } else if (route && partySize) {
       try {
-        const quote = await calculateAiTransferQuotes(conversationText, lang, partySize);
+        const quote = await calculateAiTransferQuotes(route, lang, partySize, options);
+        if (quote) {
+          const requestedVehicle = getSelectedAiVehicle(cleanMessage);
+          const vehicle = quote.vehicles.find(option => option.vehicleCategory === requestedVehicle) || quote.vehicles[0];
+          bookingTransfer = {...quote.points, ...options, passengers:partySize, vehicle:vehicle.vehicleCategory};
+        }
         reply = quote
           ? formatAiTransferQuote(quote, lang, partySize)
           : (lang === 'de'
@@ -1647,13 +1709,10 @@ app.post('/api/chat', async (req, res) => {
     if (fb.bookingConfirmation && !uiState.bookingConfirmation) uiState.bookingConfirmation = fb.bookingConfirmation;
   }
 
-  const userMessages = [
-    ...(Array.isArray(history) ? history.filter(m => m?.role === 'user').map(m => String(m.content || '')) : []),
-    cleanMessage
-  ];
-  const partySize = getRequestedPassengerCount(userMessages);
+  const userMessages = [...priorUserMessages, cleanMessage];
   const selectedVehicle = getSelectedAiVehicle(cleanMessage);
   if (partySize && selectedVehicle && partySize > (AI_VEHICLE_CAPACITY[selectedVehicle] || 0)) {
+    bookingTransfer = undefined;
     const isDe = lang === 'de';
     const vehicleName = selectedVehicle === 'E_CLASS' ? 'E-Class' : selectedVehicle === 'V_CLASS' ? 'V-Class' : selectedVehicle;
     const capacity = AI_VEHICLE_CAPACITY[selectedVehicle];
@@ -1697,6 +1756,7 @@ app.post('/api/chat', async (req, res) => {
     cards: uiState.cards,
     quickReplies: uiState.quickReplies,
     bookingConfirmation: null,
+    bookingTransfer,
     bookingVehicle: partySize > AI_VEHICLE_CAPACITY[selectedVehicle] ? null : selectedVehicle,
     bookingPassengers: partySize,
     bookingTour: selectedTour(userMessages),

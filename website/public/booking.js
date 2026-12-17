@@ -176,9 +176,9 @@ const appState = {
   returnDate: '',
   returnTime: '10:00',
   vehicleCategory: 'V_CLASS',
-  passengerCount: 4,
-  largeLuggageCount: 4,
-  cabinBagsCount: 2,
+  passengerCount: 1,
+  largeLuggageCount: 0,
+  cabinBagsCount: 0,
   childSeats: { baby: 0, child: 0, booster: 0 },
   skiEquipment: 0,
   hospitality: { water: 'STILL', temp: 'STANDARD' },
@@ -204,10 +204,11 @@ window.appState = appState;
 document.addEventListener('DOMContentLoaded', () => {
   initDateDefaults();
   const restoredDraft = restoreBookingDraft();
-  restoreSessionState();
+  const prefill = bookingPrefillParams(restoredDraft);
+  if (!restoredDraft) restoreSessionState();
   setupBookingEventListeners();
   setupCustomLocationFields();
-  hydrateBookingFromUrl();
+  hydrateBookingFromUrl(prefill);
   const expiredDraftDate = normalizeDraftDates(restoredDraft);
   updateAllSummaries();
   checkCapacityWarning();
@@ -218,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
   appState.customer.language = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
   document.getElementById('step1-tour-select').value = appState.tourKey;
   if (appState.tourKey === 'salzburg-city') {
-    document.getElementById('tour-hours').value = Number(new URLSearchParams(location.search).get('hours')) || appState.savedCityHours || 3;
+    document.getElementById('tour-hours').value = Number(prefill.get('hours')) || appState.savedCityHours || 3;
   }
   document.getElementById('tour-hours').addEventListener('input', syncTourDuration);
   document.getElementById('step1-stops-count').textContent = appState.intermediateStops;
@@ -239,7 +240,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('.service-opt-btn[data-val="' + appState.serviceType + '"]')?.click();
   document.querySelector('input[name="payment-method"][value="' + appState.paymentMethod + '"]')?.click();
   syncTourDuration();
-  history.replaceState({ stage: 1 }, '', location.pathname + location.search + '#step-1');
+  history.replaceState({ stage: 1, bookingPrefill: location.search }, '', location.pathname + location.search + '#step-1');
   setupFloatingBarAndDrawer();
   updateAllSummaries();
   finishBookingInitialization();
@@ -360,8 +361,22 @@ function restoreSessionState() {
 }
 
 // URL Parameter Hydration with Affirmative Preselection
-function hydrateBookingFromUrl() {
-  const params = new URLSearchParams(window.location.search);
+function bookingPrefillParams(restoredDraft) {
+  const search = location.search;
+  if (restoredDraft && history.state?.bookingPrefill === search) return new URLSearchParams();
+  const params = new URLSearchParams(search);
+  const chatId = params.get('chat-trip');
+  if (!chatId) return params;
+  const trip = window.PETRANS_LOCATIONS?.consumeChatTransfer(chatId);
+  if (trip) return trip;
+  const note = document.getElementById('preselection-banner-text');
+  if (note) showPreselectionBanner(localText(
+    'This chat trip could not be restored. Please verify the pickup, destination, and passenger count.',
+    'Diese Fahrt aus dem Chat konnte nicht übernommen werden. Bitte prüfen Sie Abholort, Ziel und Fahrgastzahl.'));
+  return params;
+}
+
+function hydrateBookingFromUrl(params) {
   let preselectedNote = '';
 
   // 1. Service param
@@ -370,8 +385,6 @@ function hydrateBookingFromUrl() {
     const sKey = serviceParam.toUpperCase().replace('-', '_').replace(/^ONEWAY$/, 'ONE_WAY');
     if (['ONE_WAY', 'RETURN', 'TOUR', 'HOURLY'].includes(sKey)) {
       appState.serviceType = sKey;
-      const optBtn = document.querySelector(`.service-opt-btn[data-val="${sKey}"]`);
-      if (optBtn) optBtn.click();
     }
   }
 
@@ -405,8 +418,6 @@ function hydrateBookingFromUrl() {
     appState.tourKey = tourParam.toLowerCase();
     const tour = TOURS_DB[appState.tourKey];
     preselectedNote = `Tour Pre-selected: ${tour.title}. You can customize your schedule or change services at any time.`;
-    const optBtn = document.querySelector('.service-opt-btn[data-val="TOUR"]');
-    if (optBtn) optBtn.click();
     const tourSelect = document.getElementById('step1-tour-select');
     if (tourSelect) tourSelect.value = appState.tourKey;
     const transferFields = document.getElementById('step1-transfer-fields');
@@ -554,6 +565,10 @@ function calculateClientPrice(serviceType, distanceKm, stopsCount, vehicleCatego
 
 function localText(en, de) {
   return document.documentElement.lang.startsWith('de') ? de : en;
+}
+
+function isAirportPickup(address) {
+  return /\b(airport|flughafen|szg|muc)\b/i.test(address || '');
 }
 
 function formatEuro(amount) {
@@ -720,6 +735,13 @@ function setupBookingEventListeners() {
 
   document.querySelectorAll('#cust-name, #cust-phone, #cust-email, #cust-phone-cc').forEach(input => {
     input.addEventListener('input', () => {
+      const field = input.id === 'cust-phone-cc' ? document.getElementById('cust-phone') : input;
+      field?.removeAttribute('aria-invalid');
+      const message = document.getElementById(field?.id + '-error');
+      if (message) {
+        message.textContent = '';
+        message.classList.add('hidden');
+      }
       document.getElementById('step3-error').classList.add('hidden');
     });
   });
@@ -774,13 +796,15 @@ function setupBookingEventListeners() {
   });
 
   // Payment Option Cards
+  document.getElementById('card-availability-retry')?.addEventListener('click', refreshCardAvailability);
   document.querySelectorAll('.payment-option-card').forEach(card => {
     card.addEventListener('click', () => {
+      const radio = card.querySelector('input[type="radio"]');
+      if (!radio || radio.disabled) return;
       document.querySelectorAll('.payment-option-card').forEach(c => {
         c.classList.remove('active', 'border-gold', 'bg-gold/10', 'border-emerald-500/70', 'bg-emerald-500/10', 'shadow-sm', 'shadow-emerald-950/40');
         c.classList.add('border-slate-700', 'bg-midnight');
       });
-      const radio = card.querySelector('input[type="radio"]');
       const isCash = radio && radio.value === 'PAY_TO_DRIVER_CASH';
       card.classList.add('active', ...(isCash ? ['border-emerald-500/70', 'bg-emerald-500/10', 'shadow-sm', 'shadow-emerald-950/40'] : ['border-gold', 'bg-gold/10']));
       card.classList.remove('border-slate-700', 'bg-midnight');
@@ -963,7 +987,15 @@ async function goToStep(step, pushHistory = true) {
             appState.pickupAddress !== pickup || appState.dropoffAddress !== dropoff) return;
       }
       if (!appState.routeReady) {
-        showStep1Err(localText('We could not calculate a reliable route for these locations. Choose another suggestion or pin both locations again.', 'Keine verlässliche Route gefunden. Bitte wählen Sie zwei unterschiedliche Orte.'));
+        const pickupLoc = appState.pickupLoc;
+        const dropoffLoc = appState.dropoffLoc;
+        const samePoint = Number.isFinite(pickupLoc?.lat) && Number.isFinite(pickupLoc?.lng) &&
+          Number.isFinite(dropoffLoc?.lat) && Number.isFinite(dropoffLoc?.lng) &&
+          Math.abs(pickupLoc.lat - dropoffLoc.lat) < 0.0005 &&
+          Math.abs(pickupLoc.lng - dropoffLoc.lng) < 0.0005;
+        showStep1Err(samePoint
+          ? localText('Pickup and destination are the same place. Choose a different destination.', 'Abholort und Zielort sind identisch. Bitte wählen Sie ein anderes Ziel.')
+          : localText('We could not calculate a reliable route for these locations. Choose another suggestion or pin both locations again.', 'Keine verlässliche Route gefunden. Bitte wählen Sie zwei unterschiedliche Orte.'));
         return;
       }
 
@@ -993,10 +1025,9 @@ async function goToStep(step, pushHistory = true) {
     if (Date.parse(pickupAtUtc) <= Date.now()) {
       return showStep1Err(localText('Choose a future pickup time in Salzburg.', 'Bitte wählen Sie eine zukünftige Abholzeit in Salzburg.'));
     }
-    if (/\b(airport|flughafen|szg|muc)\b/i.test(appState.pickupAddress) && appState.flightNumber.length < 2) {
+    if (isAirportPickup(appState.pickupAddress) && appState.flightNumber.length < 2) {
       return showStep1Err(localText('Enter your flight number for airport pickup.', 'Bitte geben Sie für die Abholung am Flughafen Ihre Flugnummer ein.'));
     }
-    if (!appState.currentQuote) return showStep1Err(localText('Check your route or tour duration and try again.', 'Bitte prüfen Sie die Strecke oder die Tourdauer.'));
     if (appState.serviceType === 'RETURN') {
       appState.returnDate = document.getElementById('step1-return-date')?.value || '';
       appState.returnTime = document.getElementById('step1-return-time')?.value;
@@ -1017,6 +1048,13 @@ async function goToStep(step, pushHistory = true) {
       if (message) {
         if (appState.currentStep === 1) showStep1Err(message);
         else showVehicleCapacityError(message);
+        return;
+      }
+      if (!appState.currentQuote) {
+        const priceError = localText('The price is unavailable. Go back and check your trip details.',
+          'Der Preis ist nicht verfügbar. Gehen Sie zurück und prüfen Sie Ihre Fahrtdaten.');
+        if (appState.currentStep === 1) showStep1Err(priceError);
+        else showVehicleCapacityError(priceError);
         return;
       }
     }
@@ -1110,15 +1148,18 @@ async function goToStep(step, pushHistory = true) {
   }
 
   if (pushHistory) {
-    window.history.pushState({ stage: step }, '', '#step-' + step);
+    window.history.pushState({ ...window.history.state, stage: step }, '', '#step-' + step);
   }
   appState.currentStep = step;
   saveBookingDraft();
   updateAllSummaries();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (step === 3) void refreshCardAvailability();
 }
 
 function validateAndSubmitStep3() {
+  if (appState.paymentMethod === 'STRIPE_ONLINE' &&
+      document.querySelector('input[value="STRIPE_ONLINE"]')?.disabled) return;
   const errBox = document.getElementById('step3-error');
   const errText = document.getElementById('step3-error-text');
   const showErr = (msg) => {
@@ -1130,6 +1171,16 @@ function validateAndSubmitStep3() {
       alert(msg);
     }
   };
+  const showFieldError = (id, message) => {
+    const field = document.getElementById(id);
+    const error = document.getElementById(id + '-error');
+    if (!field || !error) return showErr(message);
+    field.setAttribute('aria-invalid', 'true');
+    error.textContent = message;
+    error.classList.remove('hidden');
+    field.scrollIntoView({block: 'center'});
+    field.focus({preventScroll: true});
+  };
   if (errBox) errBox.classList.add('hidden');
 
   const name = document.getElementById('cust-name')?.value.trim();
@@ -1140,16 +1191,16 @@ function validateAndSubmitStep3() {
   const digits = fullPhone.replace(/\D/g, '');
 
   if (!name || name.length < 2 || name.length > 120) {
-    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errNameLen') : 'Please enter your full name (at least 2 characters).');
+    showFieldError('cust-name', window.PETRANS_I18N ? window.PETRANS_I18N.t('errNameLen') : 'Please enter your full name (at least 2 characters).');
     return;
   }
   const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email || email.length > 254 || !emailRegex.test(email)) {
-    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidEmail') : 'Please enter a valid email address.');
+    showFieldError('cust-email', window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidEmail') : 'Please enter a valid email address.');
     return;
   }
   if (fullPhone.length > 32 || digits.length < 7 || digits.length > 15 || !/^\+?[\d\s().-]+$/.test(fullPhone)) {
-    showErr(window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidPhone') : 'Please enter a valid mobile number (at least 7 digits).');
+    showFieldError('cust-phone', window.PETRANS_I18N ? window.PETRANS_I18N.t('errInvalidPhone') : 'Please enter a valid mobile number (at least 7 digits).');
     return;
   }
 
@@ -1351,6 +1402,37 @@ function formatFixedDateTime(dateStr, timeStr) {
   return `${parts[2]} ${months[mIdx]} ${parts[0]}, ${timeStr || '10:00'}`;
 }
 
+function updateConfirmationNotificationState(notification, reference) {
+  const dispatched = notification?.dispatched === true;
+  const warning = document.getElementById('conf-notification-warning');
+  const warningText = document.getElementById('conf-notification-warning-text');
+  const dispatchSla = document.getElementById('conf-dispatch-sla');
+  const badge = document.getElementById('conf-notification-badge');
+  const heading = document.getElementById('conf-notification-heading');
+  const isGerman = window.PETRANS_I18N?.getLang() === 'de';
+  if (warning) {
+    warning.hidden = dispatched;
+    warning.classList.toggle('hidden', dispatched);
+  }
+  if (warningText) warningText.textContent = dispatched ? '' : localText(
+    `Your request was saved, but PETRANS has not been notified yet. Do not send another request. Contact PETRANS on WhatsApp or call +43 660 1640064 and give them reference ${reference}.`,
+    `Ihre Anfrage wurde gespeichert, aber PETRANS wurde noch nicht benachrichtigt. Bitte senden Sie keine zweite Anfrage. Kontaktieren Sie PETRANS über WhatsApp oder telefonisch unter +43 660 1640064 und nennen Sie die Referenz ${reference}.`);
+  if (dispatchSla) {
+    dispatchSla.hidden = !dispatched;
+    dispatchSla.classList.toggle('hidden', !dispatched);
+  }
+  if (badge) badge.textContent = dispatched
+    ? localText('Booking Request Saved','Buchungsanfrage gespeichert')
+    : localText('Request Saved — Contact PETRANS','Anfrage gespeichert — PETRANS kontaktieren');
+  if (heading && !dispatched) heading.textContent = isGerman
+    ? 'Ihre Anfrage wurde gespeichert'
+    : 'Your request is saved';
+  else if (heading) heading.textContent = isGerman
+    ? 'Vielen Dank, Ihr Transfer wurde angefragt'
+    : 'Thank You, Your Transfer is Requested';
+  return dispatched;
+}
+
 function setupContactDraft() {
   const fields = ['cust-name','cust-email','cust-phone','cust-phone-cc','cust-company','cust-tax','cust-street','cust-notes'];
   let saved;
@@ -1375,24 +1457,28 @@ function saveBookingDraft() {
       localStorage.removeItem('petrans-booking-draft');
       return;
     }
-    // Rebuild routes and prices on load. Keep unfinished contact and invoice fields in this tab only.
-    const {routeGeom,currentQuote,customer,...trip} = appState;
+    // Rebuild routes and prices on load. Keep flight and contact details in the current tab.
+    const {routeGeom,currentQuote,customer,flightNumber,...trip} = appState;
     trip.customer = { commChannel: customer.commChannel, isCompanyInvoice: customer.isCompanyInvoice };
-    const raw = JSON.stringify(trip);
-    localStorage.setItem('petrans-booking-draft', raw);
-    sessionStorage.setItem('petrans_booking_state', raw);
+    try { sessionStorage.setItem('petrans_booking_state', JSON.stringify({...trip, flightNumber})); } catch {}
+    localStorage.setItem('petrans-booking-draft', JSON.stringify(trip));
   } catch (e) {}
 }
 
 function restoreBookingDraft() {
+  let tabDraft;
   try {
-    const raw = localStorage.getItem('petrans-booking-draft');
-    if (!raw) return false;
-    const saved = JSON.parse(raw);
-    if (!saved || typeof saved !== 'object') return false;
+    const value = JSON.parse(sessionStorage.getItem('petrans_booking_state'));
+    // The homepage also uses this key. A booking draft always has both location slots.
+    if (value && Object.hasOwn(value, 'pickupLoc') && Object.hasOwn(value, 'dropoffLoc')) tabDraft = value;
+  } catch {}
+  try {
+    const saved = tabDraft || JSON.parse(localStorage.getItem('petrans-booking-draft'));
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) return false;
     const customer = {...appState.customer, commChannel:saved.customer?.commChannel || 'WHATSAPP_EMAIL',
       isCompanyInvoice: saved.customer?.isCompanyInvoice === true};
     Object.assign(appState, saved, { customer, currentStep: 1, routeReady:false, routeGeom:null, distanceKm:0, durationText:'', currentQuote:null,
+      flightNumber: tabDraft?.flightNumber || '',
       savedCityHours: saved.tourKey === 'salzburg-city' ? saved.tourHours : null });
     const pIn = document.getElementById('step1-pickup');
     const dIn = document.getElementById('step1-dropoff');
@@ -1614,8 +1700,10 @@ function updateAllSummaries() {
   const validTour = Object.hasOwn(TOURS_DB, appState.tourKey) && (appState.tourKey !== 'salzburg-city' ||
     (Number.isInteger(appState.tourHours) && appState.tourHours >= 3 && appState.tourHours <= 24));
   const validTransfer = ['ONE_WAY','RETURN'].includes(appState.serviceType) && appState.routeReady;
+  const canPriceTrip = appState.serviceType === 'TOUR' ? validTour : validTransfer;
+  const selectedCapacityError = getVehicleCapacityError(appState.vehicleCategory);
   const quote = appState.currentStep === 4 && appState.confirmedQuote ? appState.confirmedQuote
-    : (appState.serviceType === 'TOUR' ? validTour : validTransfer) ? calculateClientPrice(
+    : canPriceTrip && !selectedCapacityError ? calculateClientPrice(
     appState.serviceType,
     appState.distanceKm,
     appState.intermediateStops,
@@ -1636,7 +1724,10 @@ function updateAllSummaries() {
   const dateDisplay = formatFixedDateTime(appState.pickupDate, appState.pickupTime) +
     (appState.serviceType === 'RETURN' ? localText(' · Return ', ' · Rückfahrt ') +
       formatFixedDateTime(appState.returnDate, appState.returnTime) : '');
-  const paxDisplay = `${appState.passengerCount} ${t ? t('paxWord') : 'Passengers'} • ${appState.largeLuggageCount} ${t ? t('largeWord') : 'Large'} • ${appState.cabinBagsCount} ${t ? t('cabinWord') : 'Cabin'}`;
+  const passengerLabel = appState.passengerCount === 1
+    ? localText('Passenger', 'Fahrgast')
+    : (t ? t('paxWord') : 'Passengers');
+  const paxDisplay = `${appState.passengerCount} ${passengerLabel} • ${appState.largeLuggageCount} ${t ? t('largeWord') : 'Large'} • ${appState.cabinBagsCount} ${t ? t('cabinWord') : 'Cabin'}`;
   const breakdownHtml = quote ? buildBreakdownHtml(quote) : '';
   const totalStr = quote ? formatEuro(quote.grossTotal) : '—';
 
@@ -1649,6 +1740,7 @@ function updateAllSummaries() {
     estLine.setAttribute('role', 'status');
     estLine.textContent = routing ? localText('Calculating route…', 'Strecke wird berechnet …')
       : appState.routeApprox ? localText('Routing unavailable. Retry or choose another route.', 'Route nicht verfügbar. Bitte erneut versuchen oder eine andere Strecke wählen.')
+      : canPriceTrip && selectedCapacityError ? selectedCapacityError
       : !quote ? localText('Select two different locations to calculate the route.', 'Wählen Sie zwei verschiedene Orte für die Strecke.') : `${appState.dropoffAddress} • ${prefix}${appState.distanceKm} km · ${aboutW} ${appState.durationText}`;
   }
   if (estPrice) estPrice.textContent = totalStr;
@@ -1656,7 +1748,7 @@ function updateAllSummaries() {
   // Step 2 Per-Vehicle Live Prices
   document.querySelectorAll('[data-veh-price]').forEach((el) => {
     const cat = el.getAttribute('data-veh-price');
-    const vQuote = quote && calculateClientPrice(
+    const vQuote = canPriceTrip && !getVehicleCapacityError(cat) && calculateClientPrice(
       appState.serviceType,
       appState.distanceKm,
       appState.intermediateStops,
@@ -1696,13 +1788,16 @@ function updateAllSummaries() {
 
   const sumFlightRow = document.getElementById('sum-flight-row');
   const sumFlight = document.getElementById('sum-flight');
-  if(sumFlightRow)sumFlightRow.hidden=!appState.flightNumber;
-  if (appState.flightNumber) {
-    if (sumFlightRow) sumFlightRow.classList.remove('hidden');
-    if (sumFlight) sumFlight.textContent = appState.flightNumber;
-  } else if (sumFlightRow) {
-    sumFlightRow.classList.add('hidden');
+  const airportPickup = isAirportPickup(appState.pickupAddress);
+  const flightNumber = airportPickup ? appState.flightNumber : '';
+  const flightFields = document.getElementById('step1-flight-fields');
+  if (flightFields) flightFields.hidden = !airportPickup;
+  if (sumFlightRow) {
+    sumFlightRow.hidden = !flightNumber;
+    if (flightNumber) sumFlightRow.classList.remove('hidden');
+    else sumFlightRow.classList.add('hidden');
   }
+  if (sumFlight) sumFlight.textContent = flightNumber;
 
   saveBookingDraft();
 }
@@ -1830,6 +1925,46 @@ function cardUnavailable() {
     'Kartenzahlung ist nicht verfügbar. Barzahlung (−5 %) ist ausgewählt. Bitte prüfen Sie den neuen Preis vor dem Absenden.'));
 }
 
+async function canUseStripeCheckout() {
+  try {
+    const response = await fetch('/api/stripe/config', {signal:AbortSignal.timeout(8000)});
+    if (!response.ok) return false;
+    const config = await response.json();
+    return config?.configured === true && ['test','live'].includes(config.mode);
+  } catch {
+    return false;
+  }
+}
+
+let checkingCardAvailability = false;
+async function refreshCardAvailability() {
+  if (checkingCardAvailability) return;
+  const radio = document.querySelector('input[value="STRIPE_ONLINE"]');
+  const controls = document.getElementById('card-availability-controls');
+  const status = document.getElementById('card-availability');
+  const retry = document.getElementById('card-availability-retry');
+  if (!radio || !controls || !status || !retry) return;
+  checkingCardAvailability = true;
+  radio.disabled = true;
+  controls.classList.remove('hidden');
+  retry.classList.add('hidden');
+  status.textContent = localText('Checking card availability…', 'Kartenzahlung wird geprüft …');
+  const available = await canUseStripeCheckout();
+  checkingCardAvailability = false;
+  radio.disabled = !available;
+  controls.classList.toggle('hidden', available);
+  retry.classList.toggle('hidden', available);
+  if (available) {
+    status.textContent = '';
+    return;
+  }
+  if (appState.currentStep === 3 && appState.paymentMethod === 'STRIPE_ONLINE') {
+    document.querySelector('input[value="PAY_TO_DRIVER_CASH"]').click();
+  }
+  status.textContent = localText('Card payment is unavailable right now. You can pay cash to your driver or retry the card check.',
+    'Kartenzahlung ist derzeit nicht verfügbar. Sie können beim Fahrer bar zahlen oder die Kartenzahlung erneut prüfen.');
+}
+
 function clearStripeBookingSession(reference = stripePaymentBookingRef) {
   if (!reference) return;
   try {
@@ -1857,7 +1992,7 @@ async function startHostedStripeCheckout(booking, grossTotal) {
       appState.currentStep !== 3 || appState.paymentMethod !== 'STRIPE_ONLINE') throw Error('Review changed');
   if (data.paid && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
     clearStripeBookingSession(bookingRef);
-    renderConfirmationView(data.booking);
+    renderConfirmationView(data.booking, null, data.notification);
     await goToStep(4);
     return;
   }
@@ -1905,7 +2040,7 @@ async function submitBooking() {
     tourKey: appState.tourKey,
     tourHours: appState.tourHours,
     pickupDateTime: `${appState.pickupDate}T${appState.pickupTime}:00`,
-    flightNumber: appState.flightNumber,
+    flightNumber: isAirportPickup(appState.pickupAddress) ? appState.flightNumber : '',
     returnDateTime: appState.serviceType === 'RETURN' ? `${appState.returnDate}T${appState.returnTime}:00` : null,
     vehicleCategory: appState.vehicleCategory,
     passengerCount: appState.passengerCount,
@@ -1932,13 +2067,7 @@ async function submitBooking() {
     const switchToCash = !card && Boolean(stripePaymentBookingRef);
     const account = !switchToCash && window.PETRANS_BOOKING_ACCOUNT
       ? window.PETRANS_BOOKING_ACCOUNT.submission() : {headers:{},identityKey:''};
-    if (card) {
-      try {
-        const response = await fetch('/api/stripe/config', {signal:AbortSignal.timeout(8000)});
-        const cfg = await response.json();
-        if (!response.ok || !cfg.configured || !['test','live'].includes(cfg.mode)) return cardUnavailable();
-      } catch { return cardUnavailable(); }
-    }
+    if (card && !await canUseStripeCheckout()) return cardUnavailable();
     const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(payload)+
       (account.identityKey ? '\naccount:'+account.identityKey : '')));
     const key = 'request:' + Array.from(new Uint8Array(digest)).join('.');
@@ -1983,7 +2112,7 @@ async function submitBooking() {
       }
       if (!['PAID','PAID_TEST_MODE'].includes(data.booking.paymentStatus)) throw Error('Payment unavailable');
     }
-    renderConfirmationView(data.booking);
+    renderConfirmationView(data.booking, null, data.notification);
     goToStep(4);
   } catch (err) {
     if(err?.code==='ACCOUNT_SESSION_REQUIRED'){
@@ -2023,7 +2152,7 @@ function applyConfirmedBookingToState(booking) {
     confirmedQuote:{...booking.pricing,...booking.pricing.breakdown}});
 }
 
-function renderConfirmationView(booking, overrideTotal = null) {
+function renderConfirmationView(booking, overrideTotal = null, notification = null) {
   applyConfirmedBookingToState(booking);
   try { window.PETRANS_BOOKING_PROOF?.remember(sessionStorage,booking); } catch {}
   const confRef = document.getElementById('conf-ref');
@@ -2043,6 +2172,7 @@ function renderConfirmationView(booking, overrideTotal = null) {
 
   if (confRef) confRef.textContent = booking.reference;
   if (confRoute) confRoute.textContent = routeDisplay;
+  updateConfirmationNotificationState(notification, booking.reference);
   if (confDateTime) {
     const dtParts = (booking.pickupDateTime || '').split('T');
     confDateTime.textContent = formatFixedDateTime(dtParts[0] || appState.pickupDate, (dtParts[1] || '').slice(0, 5) || appState.pickupTime);
@@ -2102,7 +2232,7 @@ async function handleStripeReturnParams(resumePending = false) {
 
   const data = sessionId ? await checkHostedCheckout(ref,sessionId).catch(() => null) : null;
   if (data?.status === 'paid' && ['PAID','PAID_TEST_MODE'].includes(data.booking?.paymentStatus)) {
-    renderConfirmationView(data.booking);
+    renderConfirmationView(data.booking, null, data.notification);
     // Keep only the public reference/session in the receipt URL/tab state.
     // Its private proof already has a 24h tab-only lifetime. Refresh always
     // checks the server again; cached HTML/storage cannot assert paid status.
@@ -2419,6 +2549,17 @@ function deactivatePreviousInteractiveControls(msgContainer) {
 }
 
 function renderAiRichElements(msgContainer, data) {
+  if (data.bookingTransfer && window.PETRANS_LOCATIONS?.createChatTransferButton) {
+    const path = localText('/booking.html', '/de/booking.html');
+    msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatTransferButton(data.bookingTransfer, path));
+  } else if (data.bookingAction === 'contact') {
+    const link = document.createElement('a');
+    link.href = 'tel:+436601640064';
+    link.className = 'inline-flex items-center min-h-[44px] text-gold underline';
+    link.textContent = localText('Call PETRANS', 'PETRANS anrufen');
+    msgContainer.appendChild(link);
+  }
+
   if (Array.isArray(data.cards) && data.cards.length > 0) {
     const cardsWrap = document.createElement("div");
     cardsWrap.className = "mr-4 space-y-2";
