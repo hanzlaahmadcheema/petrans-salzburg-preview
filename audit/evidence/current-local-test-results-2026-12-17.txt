@@ -1,0 +1,19 @@
+PETRANS local test results • 2026-12-17
+
+Command: node tests/launch-guards.test.js
+Environment: isolated local test fixtures; notification/provider side effects mocked or disabled.
+Result: 27/27 passed after loopback permission was granted for the fixture Express server.
+
+Command: npm test
+Environment: workspace sandbox, no Express server on 127.0.0.1:3050.
+Result: 110/164 passed; the 54 failed HTTP route/API checks could not connect because
+the sandbox returned EPERM for 127.0.0.1:3050. Static pricing, metadata, translation,
+and source checks reported in the same run completed. This is not evidence of a
+product-side HTTP failure, and it does not verify the server-dependent suite.
+
+Command: node --test tests/launch-guards.test.js (without loopback permission)
+Result: fixture server failed to bind with EPERM; do not count as a test failure in
+application logic. Re-running the exact fixture suite with loopback permission passed.
+
+No test card, real customer data, external booking, notification, deployment, or
+production data write was used by these commands.

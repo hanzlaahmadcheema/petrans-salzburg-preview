@@ -1,5 +1,9 @@
 # PETRANS launch audit • 17 December 2026
 
+## Fresh local verification • 17 December 2026
+
+`node tests/launch-guards.test.js` passed **27/27** with loopback permission enabled for its isolated fixture server. The broader `npm test` run completed **110/164**; 54 HTTP route/API checks could not connect because no server was running at `127.0.0.1:3050` and the default sandbox denied loopback (`EPERM`). Those checks are **unverified**, not product failures. The exact commands, scope and limits are recorded in [current local test results](evidence/current-local-test-results-2026-12-17.txt). The full server-dependent smoke suite still needs an authorized isolated server run.
+
 ## Latest local notification-state fix
 
 **Major — silent notification failure could look like a confirmed dispatch.** A saved booking may carry `NOT_SENT` / `dispatched:false` while notifications are disabled or delivery fails. The previous receipt still looked normal and promised the 15–30 minute response. The server now returns only sanitized dispatch status on receipt paths; English and German receipts state that the request was saved but PETRANS was not notified, hide the dispatch SLA, retain the reference and direct the customer to the verified phone/WhatsApp contact without resubmitting. BrowserOS verified synthetic receipt states at 390×844 German and 1440×900 English and toggled an accepted state back to normal. [Evidence](EVIDENCE.md#notification-failure-receipt-state). No booking/payment/provider request was made. This fix is local only; Preview deployment and real notification delivery remain unverified.
