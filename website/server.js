@@ -458,6 +458,7 @@ function checkoutTripSummary(booking) {
 function validCheckoutSession(booking, session) {
   return booking?.paymentMethod === 'STRIPE_ONLINE' &&
     session?.id === booking.stripeCheckoutSessionId &&
+    session.adaptive_pricing?.enabled === false &&
     session.currency === 'eur' && session.mode === 'payment' &&
     session.livemode === (getStripeMode() === 'live') &&
     session.amount_total === Math.round(booking.pricing.grossTotal * 100) &&
@@ -622,6 +623,7 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     const originKey = createHash('sha256').update(origin).digest('hex').slice(0,16);
     const session = await stripe.checkout.sessions.create({
       mode:'payment', allowed_payment_method_types:['card'], currency:'eur',
+      adaptive_pricing:{enabled:false},
       client_reference_id:current.reference,
       customer_email:current.customer.email,
       locale:lang === 'de' ? 'de' : 'en',
@@ -637,7 +639,8 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     // provider timeout. Stripe supplies its default expiry; a moving expires_at
     // or request-language change would invalidate the same idempotency key.
     }, {idempotencyKey:`petrans-checkout-v2-${current.id}-${attempt}-${originKey}`});
-    if (session.mode !== 'payment' || session.currency !== 'eur' || session.amount_total !== amount ||
+    if (session.mode !== 'payment' || session.adaptive_pricing?.enabled !== false ||
+        session.currency !== 'eur' || session.amount_total !== amount ||
         session.client_reference_id !== current.reference || session.metadata?.bookingReference !== current.reference ||
         session.livemode !== (getStripeMode() === 'live') || !session.url || session.status !== 'open') return res.sendStatus(409);
     const updated = await records.update(current,{stripeCheckoutSessionId:session.id,stripeCheckoutAttempts:attempt});

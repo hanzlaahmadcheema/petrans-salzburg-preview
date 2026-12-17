@@ -519,6 +519,7 @@ test('booking and payment guards with signed local fixtures', async t => {
         // this provider fixture accept requests the deployed Stripe API rejects.
         assert.equal(Object.hasOwn(params,'payment_method_types'),false);
         assert.deepEqual(params.allowed_payment_method_types,['card']);
+        assert.deepEqual(params.adaptive_pricing,{enabled:false});
         assert.equal(Object.hasOwn(params,'expires_at'),false);
         const previous=checkoutRequests.get(options.idempotencyKey);
         if(previous){assert.deepEqual(params,previous.params);return previous.session;}
@@ -526,6 +527,7 @@ test('booking and payment guards with signed local fixtures', async t => {
         lastCheckoutParams=params;
         const id='cs_test_fixture_' + checkoutCreateCount;
         const session={id,status:'open',payment_status:'unpaid',mode:params.mode,currency:params.currency,
+          adaptive_pricing:params.adaptive_pricing,
           livemode:false,amount_total:params.line_items[0].price_data.unit_amount,
           client_reference_id:params.client_reference_id,metadata:params.metadata,
           url:'https://checkout.stripe.com/c/pay/' + id,payment_intent:'pi_checkout_fixture_' + checkoutCreateCount};
