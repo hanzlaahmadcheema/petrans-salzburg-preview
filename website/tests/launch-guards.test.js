@@ -294,10 +294,16 @@ test('booking and payment guards with signed local fixtures', async t => {
       if(url.hostname==='photon.komoot.io'){
         const q=url.searchParams.get('q');
         const features=/Airport|Flughafen/i.test(q)
-          ? [
-            {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg',osm_value:'aerodrome'}},
-            {geometry:{coordinates:[13.0055,47.7961]},properties:{name:'Salzburg Airport Cargo',city:'Salzburg',osm_value:'building'}}
-          ]
+          ? (/Flughafen/i.test(q)
+            ? [
+              {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Flughafen Salzburg',city:'Salzburg',osm_value:'aerodrome'}},
+              {geometry:{coordinates:[13.0055,47.7961]},properties:{name:'Salzburg Flughafen',city:'Wals-Siezenheim',osm_value:'motorway_junction'}},
+              {geometry:{coordinates:[12.9977,47.7938]},properties:{name:'Condor Polizei Flughafen Salzburg',city:'Salzburg',osm_value:'police'}}
+            ]
+            : [
+              {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg',osm_value:'aerodrome'}},
+              {geometry:{coordinates:[13.0055,47.7961]},properties:{name:'Salzburg Airport Cargo',city:'Salzburg',osm_value:'building'}}
+            ])
           : [
             {geometry:{coordinates:[13.5988,47.5347]},properties:{name:'Hallstatt',osm_value:'administrative'}},
             {geometry:{coordinates:[13.6493,47.5622]},properties:{name:'Hallstatt',city:'Hallstatt',osm_value:'village'}},

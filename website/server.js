@@ -907,7 +907,7 @@ async function geocodeAiAddress(query, lang) {
     const matched=tokens.filter(t=>label.includes(t)).length;
     const coords=feature?.geometry?.coordinates;
     const nameRelevance=name===normalizedQuery||tokenKey(name)===queryTokenKey?4:name.startsWith(normalizedQuery)?3:tokens.length&&tokens.every(t=>name.includes(t))?2:name?1:0;
-    const placeType=p.osm_value==='village'?3:p.osm_value==='town'?2:p.osm_value==='city'?1:0;
+    const placeType=p.osm_value==='aerodrome'?5:p.osm_value==='station'?4:p.osm_value==='village'?3:p.osm_value==='town'?2:p.osm_value==='city'?1:0;
     return {feature,label,matched,score:tokens.length?matched/tokens.length:0,nameRelevance,placeType,coords};
   }).filter(x=>Array.isArray(x.coords)&&Number.isFinite(x.coords[0])&&Number.isFinite(x.coords[1])&&x.score>=0.6)
     .sort((a,b)=>b.score-a.score||b.nameRelevance-a.nameRelevance||b.placeType-a.placeType);
