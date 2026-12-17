@@ -33,6 +33,16 @@
       "status": 200,
       "durationMs": 3953,
       "result": "Earlier pin selection during the same BrowserOS session."
+    },
+    {
+      "url": "/api/stripe/config",
+      "status": 200,
+      "result": "configured=true, mode=test; response contained no keys."
+    },
+    {
+      "url": "/api/health",
+      "status": 200,
+      "result": "Service reported ONLINE."
     }
   ],
   "console": "No dedicated console-event capture was made for this interaction.",
