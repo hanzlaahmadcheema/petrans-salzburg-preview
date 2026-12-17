@@ -1,0 +1,33 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "deploymentCommit": "292d34a",
+  "browser": "BrowserOS",
+  "viewport": "observed 1920x1080 checkout / 1912x1080 booking viewport",
+  "test": "Stripe 3DS test challenge FAIL then return without paying",
+  "bookingReference": "PET-202612-035",
+  "paymentMethod": "Stripe test mode",
+  "testCard": "4000 0025 0000 3155",
+  "checkoutSessionId": "cs_test_a0VGg6jfT884LMev3sOGPgJR6fGiAsedDqffMYLkA8NRvoYH470pWRAA2v",
+  "actions": [
+    "Reached Stripe Checkout and opened the 3DS challenge.",
+    "Clicked the challenge FAIL control.",
+    "Stripe returned to its hosted Checkout form with card details still displayed; no payment completion occurred.",
+    "Clicked Stripe's Back link to return to PETRANS booking review."
+  ],
+  "observed": {
+    "sessionStatusHttp": 200,
+    "checkoutSessionStatus": "open",
+    "bookingPaymentStatus": "PENDING_ONLINE_PAYMENT",
+    "bookingOwnerConfirmationStatus": "PENDING_OWNER_CONFIRMATION",
+    "paymentIntentStatusHttp": 404,
+    "paymentIntentId": null,
+    "bookingReviewShowsFailureOrRetryMessage": false,
+    "ownerNotification": "not observed in response; this test did not submit a booking"
+  },
+  "result": "Unpaid state is preserved, but after returning from failed 3DS the booking review gives no visible failure explanation or retry guidance. The browser page shows the normal Step 3 controls. Treat the failure-recovery message as a blocker.",
+  "screenshots": [
+    "preview-292d34a-stripe-3ds-fail-checkout-desktop-1440-2026-12-17.jpg",
+    "preview-292d34a-stripe-3ds-fail-return-desktop-1440-2026-12-17.jpg"
+  ],
+  "safety": "Synthetic Test User data only. No successful payment, final booking confirmation or owner notification was triggered. No real keys or cards used."
+}
