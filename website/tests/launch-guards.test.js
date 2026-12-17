@@ -336,6 +336,8 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.equal(germanResponse.status,200);
       assert.match(german.reply,/Berechnete einfache Route .* Hallstatt.*82 km/);
       assert.match(german.reply,/V-Class.*Vito.*Renault/);
+      assert.match(german.reply,/Karte.*Barzahlung/);
+      assert.doesNotMatch(german.reply,/\b(?:card|cash|or similar van)\b/i);
 
       global.fetch=async input=>{
         const url=new URL(String(input));

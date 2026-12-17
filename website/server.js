@@ -944,7 +944,17 @@ async function calculateAiTransferQuotes(message, lang, passengers) {
 function formatAiTransferQuote(result,lang,passengers){
   const fmt=value=>`€${Number(value).toFixed(2)}`;
   const route=`${result.route.pickup} → ${result.route.dropoff}`;
-  const rows=result.vehicles.map(v=>`${v.name}: ${fmt(v.card)} card / ${fmt(v.cash)} cash`).join('; ');
+  const rows=result.vehicles.map(v=>{
+    const name=lang==='de' ? ({
+      V_CLASS:'Mercedes-Benz V-Class',
+      VITO:'Mercedes-Benz Vito (oder ähnlicher Van)',
+      E_CLASS:'Mercedes-Benz E-Class Limousine',
+      RENAULT:'Renault (oder ähnlicher Van)'
+    }[v.vehicleCategory]||v.name) : v.name;
+    return lang==='de'
+      ? `${name}: ${fmt(v.card)} Karte / ${fmt(v.cash)} Barzahlung`
+      : `${name}: ${fmt(v.card)} card / ${fmt(v.cash)} cash`;
+  }).join('; ');
   return lang==='de'
     ? `Berechnete einfache Route ${route} (${result.distanceKm} km) für ${passengers} Fahrgäste: ${rows}. Die Schätzung basiert auf der aktuell berechneten Route; bitte prüfen Sie die Orte und den endgültigen Preis im Buchungsformular.`
     : `Calculated one-way route ${route} (${result.distanceKm} km) for ${passengers} passengers: ${rows}. This estimate uses the route currently returned by routing; please verify the places and final price in the booking form.`;
