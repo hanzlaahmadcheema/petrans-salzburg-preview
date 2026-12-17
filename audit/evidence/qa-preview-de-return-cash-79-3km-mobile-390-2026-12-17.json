@@ -1,0 +1,38 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzlaahmads-projects.vercel.app/de/booking.html#step-2",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "trip": {
+    "serviceType": "RETURN",
+    "pickup": "Mozartplatz 1, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "distancePerLegKm": 79.3,
+    "paymentMethod": "PAY_TO_DRIVER_CASH",
+    "stops": 0
+  },
+  "independentExpectedCashTotalsEUR": {
+    "V_CLASS": 400.79,
+    "VITO": 372.15,
+    "E_CLASS": 357.85,
+    "RENAULT": 357.85,
+    "SPRINTER": 500.98
+  },
+  "browserVehicleCardTotalsEUR": {
+    "V_CLASS": 400.79,
+    "VITO": 372.15,
+    "E_CLASS": 357.85,
+    "RENAULT": 357.85,
+    "SPRINTER": 500.98
+  },
+  "stickySummaryEUR": 400.79,
+  "syntheticContactData": true,
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "qa-preview-step2-de-return-cash-79-3km-mobile-full-2026-12-17.jpg",
+  "limitations": [
+    "One route sample and German mobile viewport only.",
+    "No intermediate stops selected; card-paid return totals and other routes remain unverified in this run.",
+    "Full-page screenshot is 390x3476 and the sticky bar overlays part of the first V-Class fare; BrowserOS accessibility snapshot independently exposed the exact V-Class fare."
+  ]
+}

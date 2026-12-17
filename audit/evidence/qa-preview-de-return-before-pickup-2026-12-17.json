@@ -1,0 +1,14 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/de/booking.html#step-1",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "pickupDate": "2026-12-18",
+  "returnDate": "2026-12-17",
+  "action": "Clicked Weiter with return date before pickup date",
+  "actual": "Stayed on Step 1 and displayed the alert: Die Rückfahrt muss nach der Abholung liegen.",
+  "result": "PASS: invalid return date is blocked with a corrective German error.",
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "screenshot": "qa-preview-de-return-before-pickup-validation-mobile-390-2026-12-17.jpg"
+}
