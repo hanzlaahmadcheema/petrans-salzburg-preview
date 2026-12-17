@@ -43,6 +43,11 @@
       "url": "/api/health",
       "status": 200,
       "result": "Service reported ONLINE."
+    },
+    {
+      "url": "/api/account/config",
+      "status": 200,
+      "result": "configured=false; account sign-in is not enabled on this Preview."
     }
   ],
   "console": "No dedicated console-event capture was made for this interaction.",
