@@ -1,0 +1,21 @@
+{
+  "environment": "isolated Vercel Preview",
+  "url": "https://petrans-salzburg-preview-i7g1vn4ld-hanzla-ahmads-projects.vercel.app/booking.html?receipt=PET-202612-026#step-4",
+  "browser": "BrowserOS",
+  "viewport": "390x844 CSS pixels",
+  "test": "Stripe test card 4000 0025 0000 3155; 3DS challenge completed",
+  "bookingReference": "PET-202612-026",
+  "paymentIntentId": "pi_3UnOFCRxJA6ZJT1I1sChAuSQ",
+  "currency": "EUR",
+  "amount": 244.44,
+  "paymentIntentStatus": "succeeded",
+  "paymentStatus": "PAID_TEST_MODE",
+  "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+  "paymentMode": "test",
+  "trip": "Salzburg Airport W. A. Mozart (SZG) to Hallstatt Lahn Terminal",
+  "vehicle": "Mercedes-Benz V-Class",
+  "routeDistanceKm": 87.3,
+  "pricing": "87.3 km x EUR 2.80/km = EUR 244.44; no discounts or stops",
+  "verification": "Authenticated same-origin GET /api/stripe/payment-intent-status?ref=PET-202612-026 returned HTTP 200; token was read from the existing tab-only booking proof and was not returned or logged.",
+  "limitations": "Application status endpoint readback; Stripe Dashboard did not independently show this PaymentIntent. No console/network log artifact was captured for this test. Synthetic contact data only; Preview notifications disabled; no live charge or external message."
+}
