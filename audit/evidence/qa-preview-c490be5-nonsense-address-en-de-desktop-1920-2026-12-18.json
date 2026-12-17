@@ -1,0 +1,32 @@
+{
+  "environment": "Isolated Vercel Preview deployment",
+  "commit": "c490be5",
+  "deployment": "dpl_FTwUbdA8yyMaeJpyATPACf6UVuX1",
+  "viewport": { "width": 1920, "height": 1080 },
+  "input": "zzqv nonexistent address 99999",
+  "behavior": "Search completed without freezing. No address options were returned. The suggestions panel displayed a localized no-match message. The prior route estimate and summary total stayed cleared as —.",
+  "english": {
+    "emptyState": "No exact match found. Keep typing or use Pin on map.",
+    "searchHttpStatus": 200,
+    "searchDurationMs": 1312,
+    "fare": "—",
+    "console": "No console errors or warnings"
+  },
+  "german": {
+    "emptyState": "Kein genauer Treffer. Bitte weiterschreiben oder Auf Karte markieren nutzen.",
+    "searchHttpStatus": 200,
+    "searchDurationMs": 596,
+    "fare": "—",
+    "console": "No console errors or warnings"
+  },
+  "documentWidth": 1912,
+  "screenshots": [
+    "qa-preview-c490be5-nonsense-address-en-desktop-1920-2026-12-18.jpg",
+    "qa-preview-c490be5-nonsense-address-de-desktop-1920-2026-12-18.jpg"
+  ],
+  "limitations": [
+    "Desktop CSS viewport only; this is not a mobile pass.",
+    "This check did not force a 503, timeout, or upstream failure.",
+    "No booking or payment was submitted."
+  ]
+}
