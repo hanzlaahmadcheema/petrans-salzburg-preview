@@ -1,0 +1,28 @@
+{
+  "environment": "isolated Vercel QA Preview",
+  "url": "https://petrans-salzburg-preview-3bgcj2muq-hanzlaahmads-projects.vercel.app/de/booking.html#step-3",
+  "viewport": { "width": 390, "height": 844 },
+  "language": "de",
+  "trip": {
+    "serviceType": "ONE_WAY",
+    "pickup": "Mozartplatz 1, 5020 Salzburg, Salzburg, Österreich",
+    "destination": "Hallstatt Lahn Terminal",
+    "distanceKm": 79.3,
+    "vehicle": "Mercedes-Benz V-Class",
+    "ratePerKm": 2.8
+  },
+  "independentExpectedTotalEUR": 222.04,
+  "reviewTotalEUR": 222.04,
+  "stickySummaryTotalEUR": 222.04,
+  "paymentMethodSelected": "STRIPE_ONLINE",
+  "syntheticContactData": true,
+  "bookingSubmitted": false,
+  "paymentSubmitted": false,
+  "evidence": "BrowserOS accessibility read showed the review summary with 79.3 km and EUR 222.04; evaluate_in_page showed the sticky total EUR 222.04 and Stripe selected. Screenshot captures the 390x844 mobile review form and sticky total.",
+  "limitations": [
+    "This is a single German mobile route; it does not cover other vehicles, return, stops, tours, or desktop.",
+    "No clean-session draft or browser history behavior was exercised in this observation.",
+    "No final booking submit or Stripe redirect was attempted."
+  ],
+  "screenshot": "qa-preview-step3-de-review-79-3km-mobile-390-2026-12-17.jpg"
+}
