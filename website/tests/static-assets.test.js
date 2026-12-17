@@ -79,6 +79,7 @@ test('ignored build step skips docs only, preserves multi-commit code changes an
   const commit=()=>{git('add','.');git('commit','--quiet','-m','fixture');return git('rev-parse','HEAD');};
   const initial=commit();fs.writeFileSync(path.join(dir,'notes.md'),'docs');const docs=commit();
   const command=JSON.parse(fs.readFileSync(path.join(root,'..','vercel.json'),'utf8')).ignoreCommand;
+  assert.ok(command.length<=256,'Vercel ignoreCommand must remain within its 256-character limit.');
   const ignored=(previous,current)=>spawnSync('/bin/sh',['-c',command],{cwd:dir,
     env:{...process.env,VERCEL_GIT_PREVIOUS_SHA:previous,VERCEL_GIT_COMMIT_SHA:current}}).status;
   assert.equal(ignored(initial,docs),0);
@@ -87,6 +88,7 @@ test('ignored build step skips docs only, preserves multi-commit code changes an
   assert.equal(ignored(docs,codeAndDocs),1);
   assert.equal(ignored(codeAndDocs,codeAndDocs),1);
   assert.equal(ignored('',codeAndDocs),1);
+  assert.equal(ignored(docs,''),1);
   assert.equal(ignored('missing-previous-sha',codeAndDocs),1,
     'Missing prior commits in a shallow Vercel clone must trigger a build instead of failing the ignore check.');
 });
