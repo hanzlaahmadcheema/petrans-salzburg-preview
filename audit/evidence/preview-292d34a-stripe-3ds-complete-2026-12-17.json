@@ -1,0 +1,39 @@
+{
+  "environment": "isolated Vercel Preview",
+  "deployment": "https://petrans-salzburg-preview-3bgcj2muq-hanzla-ahmads-projects.vercel.app/booking.html",
+  "codeCommit": "292d34a",
+  "date": "2026-12-17",
+  "viewportCss": {
+    "width": 1440,
+    "height": 900
+  },
+  "language": "en",
+  "syntheticData": true,
+  "booking": {
+    "reference": "PET-202612-034",
+    "route": "Salzburg Airport W. A. Mozart (SZG) → Hallstatt Lahn Terminal",
+    "distanceKmDisplayed": 82,
+    "vehicle": "Mercedes-Benz V-Class",
+    "amountEur": 229.6,
+    "currency": "EUR",
+    "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+    "paymentStatus": "PAID_TEST_MODE",
+    "paymentMethod": "STRIPE_ONLINE",
+    "notificationStatus": "NOT_SENT",
+    "dispatched": false
+  },
+  "stripe": {
+    "mode": "test",
+    "scenario": "3DS challenge completed using 4000 0025 0000 3155",
+    "paymentIntentId": "pi_3UnihFRxJA6ZJT1I13Pf0CZx",
+    "intentStatus": "succeeded",
+    "sessionStatus": "paid",
+    "sessionStatusHttp": 200,
+    "paymentIntentStatusHttp": 200
+  },
+  "screenshots": {
+    "challenge": "preview-292d34a-stripe-3ds-challenge-desktop-1440-2026-12-17.jpg",
+    "confirmation": "preview-292d34a-stripe-3ds-success-desktop-1440-2026-12-17.jpg"
+  },
+  "limits": "BrowserOS visibly showed the Stripe 3D Secure 2 test challenge; Complete was selected. No 3DS abandonment/failure retry, console log, Stripe Dashboard, or webhook signature/replay evidence was collected in this run. Notifications were not sent."
+}
