@@ -13,7 +13,7 @@
     "Moved the pin to coordinates 47.79878622524237, 13.046881556510927.",
     "Clicked Use This Location.",
     "Verified pickup text became Bücherverbrennung, Residenzplatz, 5020 Salzburg, Salzburg, Austria.",
-    "Verified route estimate remained blank and same-place validation instructed the user to choose a different destination."
+    "Clicked Continue and verified the visible same-place validation instructed the user to choose a different destination; fare remained blank."
   ],
   "network": [
     {
