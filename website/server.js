@@ -1080,13 +1080,21 @@ function getRequestedPassengerCount(messages = []) {
   return null;
 }
 
+function containsContactDetails(value) {
+  const text = String(value || '');
+  if (/\S+@\S+\.\S+/.test(text)) return true;
+  const withoutDates = text.replace(/\b(?:\d{4}[./-]\d{1,2}[./-]\d{1,2}|\d{1,2}[./-]\d{1,2}[./-]\d{2,4})\b/g, ' ');
+  return /\+?\d(?:[\s().-]*\d){7,}/.test(withoutDates);
+}
+
 function isExplicitTransferIntent(text = '') {
   return /\btransfer\b|\bairport\s+(?:to|from|pickup)\b|\b(?:from|von|vom)\b.{0,120}\b(?:to|nach)\b/i.test(text);
 }
 
 function extractAiTransferRoute(message = '') {
   const source = String(message).trim();
-  const destinationEnd = '(?=\\s+(?:(?:for|für|with|and|mit)\\s+\\d{1,2}\\b|and back\\b|und zurück\\b)|[?.!,]|$)';
+  const quantity = '(?:\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|ein|eine|einen|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
+  const destinationEnd = '(?=\\s+(?:(?:for|für|with|and|mit)\\s+'+quantity+'\\b|and back\\b|und zurück\\b)|[?.!,]|$)';
   const fromMatch = source.match(new RegExp('\\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\\s+(.{2,120}?)\\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\\s+(.{2,120}?)' + destinationEnd, 'i'));
   const request = source.replace(/^(?:i|we)\s+(?:need|want|would like|are looking for)\s+(?:(?:to\s+)?(?:book|arrange|schedule)\s+)?(?:(?:a|an|the)\s+)?/i, '');
   const directMatch = request.match(new RegExp('^(.{2,120}?)\\s+(?:to|nach)\\s+(.{2,120}?)\\s+(?:transfer|ride|trip|journey|fahrt)\\b' + destinationEnd, 'i'));
@@ -1759,7 +1767,7 @@ app.post('/api/chat', async (req, res) => {
   const unauthorizedPromisesDetected = false;
 
   // Strict Mandate: AI assistant must never promise unauthorized discounts (official 5% cash discount is allowed)
-  if (/\+?\d[\d ().-]{6,}\d|\S+@\S+\.\S+/.test(cleanMessage)) {
+  if (containsContactDetails(cleanMessage)) {
     reply = lang === 'de'
       ? 'Bitte geben Sie Kontaktdaten nur im Buchungsformular ein. Es wurde noch keine Anfrage gesendet.'
       : 'Please enter contact details only on the booking form. No request has been sent.';

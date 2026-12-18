@@ -401,6 +401,15 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
+      const dateAndWordCountResponse=await chat({message:'I need a transfer from Salzburg Airport to Hallstatt for four people on 2027-01-05.'});
+      const dateAndWordCountQuote=await dateAndWordCountResponse.json();
+      assert.equal(dateAndWordCountResponse.status,200);
+      assert.match(dateAndWordCountQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
+      assert.match(dateAndWordCountQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
+      assert.deepEqual(dateAndWordCountQuote.bookingTransfer,quote.bookingTransfer);
+      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+
+      upstream.length=0;
       const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
       const german=await germanResponse.json();
       assert.equal(germanResponse.status,200);
