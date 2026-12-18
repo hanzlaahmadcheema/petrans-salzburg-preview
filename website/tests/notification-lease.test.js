@@ -11,18 +11,18 @@ test('durable notification lease excludes concurrent senders and allows expired 
     row={...row,...structuredClone(changes)};return true;
   }};
   const pending={id:'job-fixture',channels:{customerEmail:{dispatched:false},ownerAlert:{dispatched:false}}};
-  const first=await claim(records,row.reference,pending,()=>now);
+  const first=await claim(records,row.reference,pending,'request',()=>now);
   assert.equal(first.notification.status,'PENDING');assert.equal(first.notification.attemptCount,3);
   assert.equal(row.notification.leaseToken,first.notification.leaseToken);
   assert.equal(first.notification.channels.ownerAlert.brevoMessageId,'provider-accepted');
-  await assert.rejects(claim(records,row.reference,pending,()=>now),/already in progress/);
+  await assert.rejects(claim(records,row.reference,pending,'request',()=>now),/already in progress/);
   now+=60001;
   row.notification.channels.customerEmail.lastOutcome='REJECTED';
-  const recovered=await claim(records,row.reference,pending,()=>now);
+  const recovered=await claim(records,row.reference,pending,'request',()=>now);
   assert.notEqual(recovered.notification.leaseToken,first.notification.leaseToken);
   assert.equal(recovered.notification.attemptCount,4);
   row.notification.status='ACCEPTED';
-  assert.equal((await claim(records,row.reference,pending,()=>now)).accepted.status,'ACCEPTED');
+  assert.equal((await claim(records,row.reference,pending,'request',()=>now)).accepted.status,'ACCEPTED');
 });
 
 test('ambiguous expired sends and exhausted retries require reconciliation',async()=>{
@@ -32,7 +32,7 @@ test('ambiguous expired sends and exhausted retries require reconciliation',asyn
   ]){
     let row={notification};
     const records={find:async()=>structuredClone(row),update:async(before,changes)=>{row={...row,...changes};return true;}};
-    await assert.rejects(claim(records,'PET-202612-001',{channels:{}},()=>Date.parse('2026-12-16T00:00:00Z')),/reconciliation/);
+    await assert.rejects(claim(records,'PET-202612-001',{channels:{}},'request',()=>Date.parse('2026-12-16T00:00:00Z')),/reconciliation/);
     assert.equal(row.notification.status,'RECONCILIATION_REQUIRED');assert.equal(row.notification.leaseToken,null);
   }
 });
