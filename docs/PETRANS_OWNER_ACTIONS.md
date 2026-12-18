@@ -2,6 +2,10 @@
 
 No Production deployment, domain cutover, live payment, or actual customer email was performed. The current isolated Preview candidate is commit `f0ef319`; use `audit/evidence/qa-f0ef319-ai-german-four-personen-390-2026-12-18.json` for the latest acceptance check, `audit/evidence/qa-0eeabac-marketing-german-disabled-mobile-390-2026-12-18.json` for the localized safe-disabled response, and `audit/evidence/qa-ad11bce-browser-acceptance-2026-12-18.json` for the hosted payment/booking evidence.
 
+## QA configuration access gate
+
+The ignored local `website/.env` contains a non-empty `GROQ_API_KEY`; its value was not printed or committed. The hosted Preview returned `provider=fallback`, so Groq is not yet proven active there. BrowserOS MCP is disconnected, CUA could not attach a browser tab because the Codex desktop network policy blocks attachment, and no Vercel CLI/API token or local Vercel auth is present. No Preview environment variables were changed or redeployed in this phase. Restore BrowserOS/browser attachment or provide Vercel CLI/API access through a secure local mechanism; do not paste any key or token into chat. Once access is restored, engineering can set the Preview-only AI and marketing mock flags, generate the signing secret directly for that environment, and configure the existing Groq key without enabling real email.
+
 ## Decisions already supplied — do not reopen
 
 - The business address is confirmed as **Ignaz-Harrer-Straße 45, Tür 8, 5020 Salzburg, Austria**.
@@ -12,8 +16,7 @@ No Production deployment, domain cutover, live payment, or actual customer email
 
 ## Remaining owner actions for complete QA acceptance
 
-1. **Groq and guided-booking QA configuration.** Add `GROQ_API_KEY`, `AI_BOOKING_ENABLED=true`, and a new `AI_BOOKING_SIGNING_SECRET` (at least 32 random characters) to the PETRANS Preview environment only. Enter secrets directly in Vercel; never paste them into chat or Git. Browser verification returned `provider=fallback`, and the guided-booking endpoint is gated. Keep real notifications disabled.
-2. **Enable mocked marketing consent tests.** Set `MARKETING_MOCK_DELIVERY=true` in Preview only. This enables durable synthetic consent/confirm/unsubscribe records and mocked links; it does not send marketing email. The current Preview has this gate off, so the test form returns 503. Do not turn on a live campaign.
+1. **Preview configuration access.** Restore BrowserOS attachment or provide Vercel CLI/API access securely. No new Groq key is needed if the existing authorized `website/.env` key is still valid; after Preview access is restored, engineering will configure it with `AI_BOOKING_ENABLED=true`, a newly generated `AI_BOOKING_SIGNING_SECRET`, and `MARKETING_MOCK_DELIVERY=true`. Keep actual email delivery disabled.
 3. **Google OAuth.** Create the OAuth web client in a PETRANS-owned Google Cloud project, then set it in Supabase Auth → Providers → Google for `petrans-preview-qa`. Use callback `https://wfzvevqoqjhcuqabzfae.supabase.co/auth/v1/callback` and allow the exact isolated Preview return URL. Never use `riphah-academic-portal-v2`. Keep accounts disabled until the sign-in, session, ownership, and cross-account isolation checks pass. Detailed steps: [PETRANS_ACCOUNTS.md](PETRANS_ACCOUNTS.md).
 4. **One real email delivery check.** Provide an owner-controlled inbox and approve one clearly labelled message to that inbox. Domain authentication, DKIM, DMARC, and Brevo sandbox API acceptance are complete; duplicate DMARC was not observed. The current Preview is configured not to send. Do not enable live mail for QA. Actual delivery and inbox receipt remain unverified.
 

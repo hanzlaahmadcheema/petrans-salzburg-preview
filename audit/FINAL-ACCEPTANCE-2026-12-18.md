@@ -21,7 +21,7 @@ Screenshots and sanitized browser/SQL trace: [ad11bce acceptance evidence](evide
 
 | Feature | Current result | Required next step |
 |---|---|---|
-| AI / Groq | Chat returns server-priced route quotes in EN/DE and parses German passenger words on `f0ef319`. `/api/chat` returned `provider=fallback`, so a successful Groq completion is not proven. The guided handoff returns 503 while its Preview feature gate/signing secret are unavailable. | Owner sets `GROQ_API_KEY`, `AI_BOOKING_ENABLED=true` and a fresh `AI_BOOKING_SIGNING_SECRET` in Preview only; engineering then verifies Groq use and the full signed-quote, capacity, explicit-confirmation and persistent-booking path. |
+| AI / Groq | Chat returns server-priced route quotes in EN/DE and parses German passenger words on `f0ef319`. `/api/chat` returned `provider=fallback`, so a successful Groq completion is not proven. A non-empty key exists in ignored local `website/.env`, but cannot be confirmed/configured in Vercel Preview. The guided handoff returns 503 while its Preview feature gate/signing secret are unavailable. | Restore secure Vercel environment access; engineering will configure the existing key if valid, generate the signing secret, set `AI_BOOKING_ENABLED=true`, and verify the signed-quote, capacity, explicit-confirmation and persistence path. Owner action is needed only if the local key is invalid or unavailable. |
 | Marketing | German preferences UI loads; Preview submission is gated with 503 because `MARKETING_MOCK_DELIVERY` is absent. Commit `0eeabac` returns the localized German disabled message in BrowserOS at 390×844. No consent record or email is created. | Owner enables `MARKETING_MOCK_DELIVERY=true` in Preview; then engineering runs mock consent/confirm/unsubscribe tests. No real email is sent by this mock path. |
 | Lifecycle email | Bilingual templates, durable outbox and retries are implemented; authenticated QA migrations and synthetic readback passed. Notifications are disabled in Preview; no real delivery was attempted. | For one real delivery check, owner supplies a controlled inbox and approves that specific send. Keep the default QA mode disabled until then. |
 | Customer portal | Account code exists; Preview reports `configured:false`; Google provider is disabled. | Owner configures Google OAuth only in a PETRANS-owned Google Cloud project and the dedicated Supabase QA project. Then run account/session isolation tests. |
@@ -31,6 +31,10 @@ Screenshots and sanitized browser/SQL trace: [ad11bce acceptance evidence](evide
 ## Vercel metadata limitation
 
 The Vercel dashboard showed deployment `DNAda6WxgyL5uHeozYTRWFxo3965` Ready at commit `0eeabac`. For `f0ef319`, the public GitHub commit status reports Vercel “Deployment has completed” with deployment ID `3MCdBu85DpzJknz8db4msSjFYHny`; Chrome/Playwright reached the QA branch alias and exercised the German chat case. The Vercel CLI and API token are unavailable in the shell; this deployment was corroborated by the Vercel commit status and live Preview response.
+
+## Preview configuration attempt
+
+For the requested AI and mock-consent enablement, BrowserOS MCP was unavailable, CUA browser attachment was blocked by the Codex desktop network policy, and no Vercel CLI/API auth was present. No Preview variables were changed, no signing secret was generated, and no deployment was triggered. The local Groq key is ignored by Git and was not printed. This is an access gate; the Preview-only settings and acceptance remain engineering work once secure Vercel access is restored. Real email remains disabled.
 
 ## Owner actions in one place
 
