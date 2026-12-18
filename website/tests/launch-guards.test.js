@@ -13,6 +13,13 @@ test('root Vercel deployment routes the Express product, not a framework build',
   assert.equal(config.routes.at(-1).dest,'website/server.js');
 });
 
+test('English and German homepages do not expose a synthetic booking confirmation', () => {
+  for (const file of ['../public/index.html','../public/de/index.html']) {
+    const html=fs.readFileSync(path.join(__dirname,file),'utf8');
+    assert.doesNotMatch(html,/booking-modal|PET-2026-XXXX|204\.40/);
+  }
+});
+
 test('Vienna wall times resolve to UTC only when unambiguous', () => {
   const clock = require('../public/vienna-time');
   for (const [local, utc] of [
