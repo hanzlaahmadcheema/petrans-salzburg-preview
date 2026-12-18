@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-12-18",
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "deploymentId": "DNAda6WxgyL5uHeozYTRWFxo3965",
+    "status": "Ready",
+    "branch": "qa-integration-acceptance-20261218",
+    "commit": "0eeabacae959399d5df26987aabd48facbd8dcb5",
+    "url": "https://petrans-salzburg-preview-7mzydddvx-hanzla-ahmads-projects.vercel.app/"
+  },
+  "test": {
+    "page": "/marketing-consent.html?lang=de",
+    "viewport": "390x844 CSS pixels",
+    "input": "qa-consent-0eeabac@example.test",
+    "explicitConsent": true,
+    "expected": "German safe-disabled message; no persistence and no email while mock delivery is disabled",
+    "actual": "Die Marketing-Anmeldung ist in dieser Umgebung derzeit deaktiviert.",
+    "request": { "path": "/api/marketing/consent", "status": 503, "count": 2 },
+    "documentWidth": 390,
+    "consoleErrors": [],
+    "persistence": "Not attempted by server while gate is disabled; no confirmation/unsubscribe flow occurred",
+    "emailDelivery": "None",
+    "screenshot": "qa-0eeabac-marketing-german-disabled-mobile-390.jpg"
+  },
+  "scope": "Synthetic .test address only; no real mail, customer record, payment, Production deployment or domain change"
+}

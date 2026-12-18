@@ -1,0 +1,26 @@
+{
+  "capturedAt": "2026-12-18",
+  "environment": "Vercel isolated Preview branch alias",
+  "deployment": {
+    "branch": "qa-integration-acceptance-20261218",
+    "commit": "f0ef319ae4bd6f3dab45eef4deee1eb29ffbace6",
+    "vercelStatus": "success: Deployment has completed",
+    "vercelDeploymentId": "3MCdBu85DpzJknz8db4msSjFYHny",
+    "url": "https://petrans-salzburg-preview-git-qa-i-4f7fbc-hanzla-ahmads-projects.vercel.app/de/booking.html"
+  },
+  "browser": {
+    "tool": "Playwright with installed Chrome (BrowserOS MCP disconnected; user authorized an alternative)",
+    "viewport": { "width": 390, "height": 844, "documentWidth": 390 },
+    "pageStatus": 200,
+    "testMessage": "Wir sind vier Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?",
+    "result": "AI Concierge parsed 4 passengers, calculated 82.1 km, listed capacity-eligible vehicles and server-derived prices, and offered the booking-form handoff.",
+    "chatApi": { "status": 200, "provider": "fallback", "bookingPassengers": 4 },
+    "groq": "No successful Groq completion was observed; the Preview response identifies the fallback provider. The public response does not distinguish a missing key from an upstream failure.",
+    "responseExcerpt": "Mercedes-Benz V-Class: €229.88 Karte / €218.39 Barzahlung; Mercedes-Benz Vito (oder ähnlicher Van): €213.46 Karte / €202.79 Barzahlung; Renault (oder ähnlicher Van): €205.25 Karte / €194.99 Barzahlung; Sprinter (oder ähnlicher Minibus): €287.35 Karte / €272.98 Barzahlung.",
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "screenshot": "qa-f0ef319-ai-german-four-personen-390-2026-12-18.png"
+  },
+  "scope": "Synthetic chat question only; no booking submission, payment, customer contact, email, Production deployment or domain change"
+}
