@@ -5,13 +5,15 @@ const referencePattern=/^PET-\d{6}-\d{3,}$/;
 function eligible(booking,now){
   if(!booking || !((booking.paymentMethod==='PAY_TO_DRIVER_CASH' && booking.paymentStatus==='UNPAID') ||
     (booking.paymentMethod==='STRIPE_ONLINE' && booking.paymentStatus==='PAID')))return false;
-  const state=booking.notification;
-  if(state && !['PENDING','DELIVERY_INCOMPLETE'].includes(state.status))return false;
-  for(const field of ['nextAttemptAt','leaseExpiresAt']){
-    if(state?.[field] && !Number.isFinite(Date.parse(state[field])))throw Error('Invalid notification schedule');
-  }
-  return !(state?.nextAttemptAt && Date.parse(state.nextAttemptAt)>now) &&
-    !(state?.leaseToken && Date.parse(state.leaseExpiresAt)>now);
+  const states=[booking.notification,...Object.values(booking.notificationEvents||{})].filter(Boolean);
+  if(!states.length)return true;
+  return states.some(state=>{
+    if(!['PENDING','DELIVERY_INCOMPLETE'].includes(state.status))return false;
+    for(const field of ['nextAttemptAt','leaseExpiresAt'])
+      if(state[field] && !Number.isFinite(Date.parse(state[field])))throw Error('Invalid notification schedule');
+    return !(state.nextAttemptAt && Date.parse(state.nextAttemptAt)>now) &&
+      !(state.leaseToken && state.leaseExpiresAt && Date.parse(state.leaseExpiresAt)>now);
+  });
 }
 
 async function runRetries({records,dispatch,now=Date.now}){
@@ -40,10 +42,16 @@ function registerRetries(app,{records,dispatch,rateLimit,isLive=liveModeEnabled}
   const handler=async(req,res)=>{
     res.set('Cache-Control','no-store');
     if(!rateLimit('notification-retry:'+req.ip,10))return res.status(429).json({success:false});
-    const secret=process.env.NOTIFICATION_RETRY_TOKEN;
-    if(!secret || secret.length<32)return res.status(503).json({success:false,error:'Notification recovery is unavailable.'});
-    const supplied=Buffer.from(req.get('authorization') || ''),expected=Buffer.from('Bearer '+secret);
-    if(supplied.length!==expected.length || !timingSafeEqual(supplied,expected))return res.status(401).json({success:false});
+    const secrets=[process.env.NOTIFICATION_RETRY_TOKEN,process.env.CRON_SECRET]
+      .filter(secret=>typeof secret==='string' && secret.length>=32);
+    if(!secrets.length)return res.status(503).json({success:false,error:'Notification recovery is unavailable.'});
+    const supplied=Buffer.from(req.get('authorization') || '');
+    let authorized=false;
+    for(const secret of secrets){
+      const expected=Buffer.from('Bearer '+secret);
+      if(supplied.length===expected.length && timingSafeEqual(supplied,expected))authorized=true;
+    }
+    if(!authorized)return res.status(401).json({success:false});
     if(process.env.NOTIFICATION_RETRIES_ENABLED!=='true' || process.env.NOTIFICATIONS_ENABLED!=='true' ||
       process.env.PETRANS_BOOKING_STORE!=='supabase' || !process.env.BREVO_API_KEY || !isLive()){
       return res.status(503).json({success:false,error:'Notification recovery is disabled or unavailable.'});

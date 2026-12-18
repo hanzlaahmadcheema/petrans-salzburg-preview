@@ -21,8 +21,9 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const sql = async statement => (await pg('psql',['-XqAt','-v','ON_ERROR_STOP=1','-c',statement])).stdout.trim();
   await sql('create role anon; create role authenticated; create role service_role bypassrls;');
   await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/booking-store.sql')]);
+  await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_booking_storage_health.sql')]);
 
-  // Translate these four known RPCs to real SQL. Hosted gateway authentication is tested separately.
+  // Translate the five known RPCs to real SQL. Hosted gateway authentication is tested separately.
   const sent = [];
   process.env.PETRANS_BOOKING_STORE = 'supabase';
   process.env.SUPABASE_URL = 'https://qa.example.invalid';
@@ -41,6 +42,7 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
       case '/rest/v1/rpc/petrans_book': stmt = 'petrans_book(' + json(body.booking) + ')'; break;
       case '/rest/v1/rpc/petrans_booking': stmt = 'petrans_booking(' + literal(body.booking_reference) + ')'; break;
       case '/rest/v1/rpc/petrans_recent_bookings': stmt = 'petrans_recent_bookings()'; break;
+      case '/rest/v1/rpc/petrans_storage_ready': stmt = 'petrans_storage_ready()'; break;
       case '/rest/v1/rpc/petrans_update_booking':
         stmt = 'petrans_update_booking(' + json(body.previous) + ',' + json(body.changes) + ')'; break;
       default: assert.fail('Unexpected RPC');
@@ -50,6 +52,7 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
     return Response.json(result ? JSON.parse(result) : null);
   };
   const records = require('../booking-store');
+  assert.equal(await records.ping(),true);
   const booking = {
     id:randomUUID(), createdAt:new Date().toISOString(), pickupAtUtc:'2099-05-12T09:45:00.000Z',
     status:'PENDING_OWNER_CONFIRMATION', paymentStatus:'PENDING_ONLINE_PAYMENT',
@@ -81,7 +84,7 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   assert.equal((await records.find(other.reference)).pricing.grossTotal,218.12);
   for (const role of ['anon','authenticated']) {
     assert.equal(await sql("select has_function_privilege('" + role +
-      "',p.oid,'EXECUTE') from pg_proc p where p.proname like 'petrans_%'"),'f\nf\nf\nf');
+      "',p.oid,'EXECUTE') from pg_proc p where p.proname like 'petrans_%'"),'f\nf\nf\nf\nf');
     assert.equal(await sql("select has_schema_privilege('" + role + "','petrans','USAGE')"),'f');
   }
   const month = stored.reference.slice(4,10);
@@ -128,7 +131,10 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   process.env.OWNER_API_TOKEN = randomUUID();
   const server = require('../server').listen(0,'127.0.0.1');
   await new Promise((resolve,reject) => { server.once('listening',resolve); server.once('error',reject); });
-  t.after(() => new Promise(resolve => server.close(resolve)));
+  t.after(() => new Promise(resolve => {
+    server.close(resolve);
+    server.closeAllConnections?.();
+  }));
   const base = 'http://127.0.0.1:' + server.address().port;
   const form = {
     requestId:randomUUID(),serviceType:'TOUR',tourKey:'salzburg-city',tourHours:3,
@@ -150,6 +156,17 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   assert.equal(row.pickupAtUtc,'2099-05-12T09:45:00.000Z');
   assert.equal((await (await postForm(form)).json()).booking.reference,row.reference);
   assert.equal((await postForm({...form,specialRequests:'Changed'})).status,409);
+  const ownerHeaders={Authorization:'Bearer '+process.env.OWNER_API_TOKEN,'Content-Type':'application/json'};
+  const cancelled=await originalFetch(base+'/api/bookings/'+encodeURIComponent(row.reference)+'/decision',{
+    method:'POST',headers:ownerHeaders,body:JSON.stringify({decision:'cancel'})});
+  assert.equal(cancelled.status,200);
+  assert.deepEqual(await cancelled.json(),{success:true,reference:row.reference,status:'CANCELLED',notificationStatus:'NOT_SENT'});
+  const cancelledRow=await records.find(row.reference);
+  assert.equal(cancelledRow.notificationEvents.owner_cancelled.status,'NOT_SENT');
+  assert.equal((await originalFetch(base+'/api/bookings/'+encodeURIComponent(row.reference)+'/decision',{
+    method:'POST',headers:ownerHeaders,body:JSON.stringify({decision:'cancel'})})).status,200);
+  assert.equal((await originalFetch(base+'/api/bookings/'+encodeURIComponent(row.reference)+'/decision',{
+    method:'POST',headers:ownerHeaders,body:JSON.stringify({decision:'accept'})})).status,409);
   const logs = await originalFetch(base + '/api/notifications',{headers:{Authorization:'Bearer ' + process.env.OWNER_API_TOKEN}});
   assert.equal(logs.status,200);
   assert.ok((await logs.json()).outbox.some(entry => entry.bookingReference === row.reference));
@@ -163,8 +180,10 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const countersQuery = 'select month,last_number from petrans.reference_counters order by month;';
   const restoredCounters = await pg('psql',['-XqAt','-d','petrans_restore_qa','-c',countersQuery]);
   assert.equal(restoredCounters.stdout.trim(),await sql(countersQuery));
-  await t.test('due-notification RPC selects only eligible oldest jobs and denies public execution',async()=>{
-    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../../docs/PETRANS_NOTIFICATION_RETRY_PROPOSAL.sql')]);
+  await t.test('due-notification RPC selects only eligible oldest jobs and denies public execution',async tDue=>{
+    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_notification_due_queue.sql')]);
+    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_lifecycle_notification_outbox.sql')]);
+    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_marketing_consent.sql')]);
     const literal=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
     const due={...booking,paymentMethod:'PAY_TO_DRIVER_CASH',paymentStatus:'UNPAID',
       createdAt:new Date(Date.now()-120000).toISOString()};
@@ -174,6 +193,8 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
     };
     const oldest=await add();
     const later=await add({createdAt:new Date(Date.now()-60000).toISOString(),notification:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:new Date(Date.now()-1000).toISOString()}});
+    const lifecycle=await add({createdAt:new Date(Date.now()-90000).toISOString(),notification:{status:'ACCEPTED'},
+      notificationEvents:{payment_confirmed:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:new Date(Date.now()-1000).toISOString()}}});
     await add({notification:{status:'ACCEPTED'}});
     await add({notification:{status:'NOT_SENT'}});
     await add({notification:{status:'RECONCILIATION_REQUIRED'}});
@@ -182,9 +203,25 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
     await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PENDING_ONLINE_PAYMENT'});
     await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE'});
     assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(1);')),[oldest.reference]);
-    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,later.reference]);
+    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,later.reference,lifecycle.reference]);
+    const claimed=await records.find(lifecycle.reference);
+    assert.equal(await records.update(claimed,{status:'CONFIRMED',ownerDecision:'accept',ownerDecisionAt:new Date().toISOString(),
+      notificationEvents:{...claimed.notificationEvents,owner_accepted:{status:'NOT_SENT'}}}),true);
+    assert.equal((await records.find(lifecycle.reference)).status,'CONFIRMED');
     for(const role of ['anon','authenticated'])await assert.rejects(sql('set role '+role+'; select public.petrans_due_notifications(1);'),/permission denied/);
     assert.equal(await sql("select prosecdef from pg_proc where oid='public.petrans_due_notifications(integer)'::regprocedure"),'f');
+    await tDue.test('marketing consent confirmation and unsubscribe are durable and service-only',async()=>{
+      const {createHash}=require('node:crypto');const confirmToken='qa-confirm-token';const unsubscribeToken='qa-unsubscribe-token';
+      const hash=value=>createHash('sha256').update(value).digest('hex');
+      const result=JSON.parse(await sql("set role service_role; select public.petrans_marketing_record('QA@example.com','de','website','"+hash(confirmToken)+"','"+hash(unsubscribeToken)+"');"));
+      assert.deepEqual(result,{status:'PENDING_CONFIRMATION'});
+      assert.equal(await sql("set role service_role; select public.petrans_marketing_confirm('"+hash(confirmToken)+"');"),'t');
+      assert.equal(await sql("select status from petrans.marketing_consents where email_normalized='qa@example.com'"),'CONFIRMED');
+      assert.equal(await sql("set role service_role; select public.petrans_marketing_unsubscribe('"+hash(unsubscribeToken)+"');"),'t');
+      assert.equal(await sql("select status||'|'||(confirmation_hash is null)::text from petrans.marketing_consents where email_normalized='qa@example.com'"),'UNSUBSCRIBED|true');
+      for(const role of ['anon','authenticated'])await assert.rejects(sql('set role '+role+"; select public.petrans_marketing_confirm('"+hash(confirmToken)+"');"),/permission denied/);
+      assert.equal(await sql("select relrowsecurity from pg_class where oid='petrans.marketing_consents'::regclass"),'t');
+    });
   });
   delete process.env.SUPABASE_SECRET_KEY;
   const lastCall = sent.length;

@@ -79,7 +79,7 @@ create function public.petrans_update_booking(previous jsonb, changes jsonb) ret
 language plpgsql security invoker set search_path = '' as $$
 begin
   if jsonb_typeof(changes) is distinct from 'object' or
-     changes - array['notification','stripePaymentIntentId','stripeCheckoutSessionId','stripeCheckoutAttempts',
+     changes - array['notification','notificationEvents','status','ownerDecisionAt','ownerDecision','stripePaymentIntentId','stripeCheckoutSessionId','stripeCheckoutAttempts',
        'stripeWebhookEvents','paymentStatus','paymentMethod','pricing'] <> '{}'::jsonb then
     raise exception 'Invalid booking update';
   end if;
@@ -89,8 +89,15 @@ begin
 end
 $$;
 
+create function public.petrans_storage_ready() returns boolean
+language sql stable security invoker set search_path = '' as $$
+  select count(*) >= 0 from petrans.bookings where false
+$$;
+
 revoke all on function public.petrans_book(jsonb), public.petrans_booking(text),
-  public.petrans_recent_bookings(), public.petrans_update_booking(jsonb,jsonb) from public, anon, authenticated;
+  public.petrans_recent_bookings(), public.petrans_update_booking(jsonb,jsonb),
+  public.petrans_storage_ready() from public, anon, authenticated;
 grant execute on function public.petrans_book(jsonb), public.petrans_booking(text),
-  public.petrans_recent_bookings(), public.petrans_update_booking(jsonb,jsonb) to service_role;
+  public.petrans_recent_bookings(), public.petrans_update_booking(jsonb,jsonb),
+  public.petrans_storage_ready() to service_role;
 commit;

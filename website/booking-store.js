@@ -91,8 +91,16 @@ async function list() {
   return (await redis('MGET',...refs.map(ref=>'booking:' + ref))).filter(Boolean).map(row=>JSON.parse(row));
 }
 
+async function ping() {
+  if (remote) {
+    if (await redis('PING') !== 'PONG') throw Error('Booking storage unavailable');
+  } else {
+    read();
+  }
+  return true;
+}
+
 const backend = process.env.PETRANS_BOOKING_STORE || 'legacy';
 if (!['legacy','supabase'].includes(backend)) throw Error('Invalid booking store');
-module.exports = backend === 'supabase'
-  ? require('./supabase-booking-store')
-  : { nextReference, insert, find, update, list };
+const supabaseStore = backend === 'supabase' ? require('./supabase-booking-store') : null;
+module.exports = supabaseStore || { nextReference, insert, find, update, list, ping };

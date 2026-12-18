@@ -43,7 +43,7 @@ test('booking submission binds the optional header and idempotency scope without
       childSeats:{},hospitality:{},customer:{name:'Test User'},pickupDate:'2026-12-31',pickupTime:'10:00'},
     window:{PETRANS_BOOKING_ACCOUNT:{submission:()=>{if(selected instanceof Error)throw selected;return selected;}}},
     document:{getElementById:id=>{if(!nodes.has(id))nodes.set(id,{});return nodes.get(id);}},
-    calculateClientPrice:()=>({grossTotal:218.12}),localText:en=>en,bookingError:message=>errors.push(message),
+    calculateClientPrice:()=>({grossTotal:218.12}),localText:en=>en,isAirportPickup:()=>false,bookingError:message=>errors.push(message),
     crypto:webcrypto,TextEncoder,AbortSignal,
     sessionStorage:{getItem:key=>values.get(key)||null,setItem:(key,value)=>{keys.push(key);values.set(key,value);}},
     fetch:async(url,options)=>{requests.push({url,options,payload:JSON.parse(options.body)});return {ok:true,json:async()=>({booking:{pricing:{grossTotal:218.12}}})};},

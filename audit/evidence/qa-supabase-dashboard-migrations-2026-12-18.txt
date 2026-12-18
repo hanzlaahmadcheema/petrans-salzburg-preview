@@ -1,0 +1,42 @@
+PETRANS isolated QA Supabase migration and acceptance
+Date: 2026-12-18
+
+Target verification
+- Authenticated Supabase Dashboard SQL Editor header: project petrans-preview-qa, project ref wfzvevqoqjhcuqabzfae, organization PETRANS QA.
+- Database identity query: database postgres, role postgres, PostgreSQL 17.12.
+- No academic portal URL or project ref was opened or queried.
+
+Connectivity diagnosis
+- The isolated shell's previous pg_dump attempt failed before connection: "could not translate host name aws-0-eu-central-1.pooler.supabase.com to address: Temporary failure in name resolution".
+- The same project's authenticated dashboard SQL Editor was reachable and executed SQL. This distinguishes the shell/network DNS restriction from project/provider unavailability.
+
+Pre-migration backup
+- Supabase Free project UI has no full downloadable backup in this workflow. The two existing function definitions replaced by the lifecycle migration were captured in petrans_qa_migration_backups.routines_20261218 before applying SQL.
+- The backup schema has no grants to PUBLIC, anon or authenticated; the snapshot table has RLS enabled. Verification returned two definitions: petrans_due_notifications and petrans_update_booking.
+- The migration creates the consent table and replaces functions; it does not rewrite existing booking rows. No customer rows were exported.
+
+Migrations applied through the authenticated SQL Editor
+- website/db/migrations/20261218_lifecycle_notification_outbox.sql
+- website/db/migrations/20261218_marketing_consent.sql
+- Both statements completed without SQL errors; post-migration table/function checks succeeded.
+
+Permissions and schema
+- petrans.bookings and petrans.marketing_consents exist.
+- marketing_consents RLS enabled.
+- anon SELECT on marketing_consents: false; authenticated SELECT: false; service_role INSERT: true.
+- anon/authenticated EXECUTE on marketing_record/confirm: false; service_role EXECUTE on marketing_record: true.
+- anon EXECUTE on petrans_update_booking: false; service_role EXECUTE on update_booking and due_notifications: true.
+- Function security invoker and grants remain service-role-only for the booking update and retry queue.
+
+Persisted synthetic integration record
+- Booking reference PET-202612-050, marked qaTest=true, with Test User / test@example.test and no external action.
+- Separate SQL read after commit: one row found, status CANCELLED, request notification ACCEPTED, owner cancellation notification ACCEPTED, retry queue no longer returns the reference.
+- Stale compare-and-set write rejected; same request id returned the same reference; due retry was selected before acknowledgement and stopped after ACCEPTED state.
+- Synthetic marketing row qa-consent@example.test persisted as UNSUBSCRIBED after a single-use confirm and unsubscribe sequence; token values stored only as hashes.
+- No email, payment, customer contact, or real booking was sent or triggered.
+
+Local PostgreSQL test suite
+- The initial focused rerun exposed a nested test deadlock in the newly added notification queue case. The test now uses its own nested test context and closes outstanding server connections during cleanup.
+- `node --test website/tests/postgres-bookings.test.js`: 3 tests passed, 0 failed, 0 skipped (2026-12-18). This covers booking persistence/compare-and-set, due-notification queue, and marketing consent functions against a disposable local PostgreSQL cluster.
+- The first parallel combined run contended while multiple suites started disposable PostgreSQL clusters and failed. Sequential rerun passed: `node --test --test-concurrency=1 website/tests/launch-guards.test.js website/tests/notification-retries.test.js website/tests/postgres-bookings.test.js website/tests/postgres-accounts.test.js` — 43 passed, 0 failed, 0 skipped (2026-12-18).
+- This is local evidence and does not substitute for hosted Preview/browser acceptance.

@@ -303,6 +303,32 @@ Guest notes: ${booking.specialRequests || 'None'}
   };
 }
 
+function buildLifecycleEmail(booking,eventType){
+  const isDe=booking.customer?.preferredLanguage==='de';
+  const locale=isDe?'de':'en';
+  const reference=String(booking.reference||'');
+  const route=`${booking.pickupAddress||''} → ${booking.dropoffAddress||''}`;
+  const amount=`€${Number(booking.pricing?.grossTotal||0).toFixed(2)}`;
+  const templates={
+    payment_confirmed:{
+      en:{subject:`Payment received for ${booking.reference} — PETRANS Salzburg`,title:'Payment received',body:`We received your online payment of ${amount} for booking ${reference}. Your booking is still pending owner confirmation. We will contact you after dispatch reviews your request.`},
+      de:{subject:`Zahlung eingegangen für ${booking.reference} — PETRANS Salzburg`,title:'Zahlung eingegangen',body:`Ihre Online-Zahlung über ${amount} für Buchung ${reference} ist eingegangen. Ihre Buchung wartet noch auf die Bestätigung durch den Inhaber. Wir melden uns, sobald die Disposition Ihre Anfrage geprüft hat.`}
+    },
+    owner_accepted:{
+      en:{subject:`Booking confirmed: ${booking.reference} — PETRANS Salzburg`,title:'Your booking is confirmed',body:`PETRANS has confirmed booking ${reference}. Your pickup is ${route} on ${booking.pickupDateTime||'the scheduled date'}.`},
+      de:{subject:`Buchung bestätigt: ${booking.reference} — PETRANS Salzburg`,title:'Ihre Buchung ist bestätigt',body:`PETRANS hat die Buchung ${reference} bestätigt. Ihre Abholung ist ${route} am ${booking.pickupDateTime||'vereinbarten Datum'}.`}
+    },
+    owner_cancelled:{
+      en:{subject:`Booking update: ${booking.reference} — PETRANS Salzburg`,title:'Your booking request was cancelled',body:`PETRANS has cancelled booking request ${reference} for ${route}. Please contact us if you need help.`},
+      de:{subject:`Buchungsaktualisierung: ${booking.reference} — PETRANS Salzburg`,title:'Ihre Buchungsanfrage wurde storniert',body:`PETRANS hat die Buchungsanfrage ${reference} für ${route} storniert. Bitte kontaktieren Sie uns, wenn Sie Hilfe benötigen.`}
+    }
+  };
+  const copy=templates[eventType]?.[locale];
+  if(!copy)throw Error('Unsupported notification event');
+  return {subject:copy.subject,text:`${copy.title}\n${copy.body}\n\nPETRANS Taxi & Tour Salzburg\n+43 660 1640064 · info@petranstaxisalzburg.com`,
+    html:`<!doctype html><html lang="${locale}"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><body style="margin:0;background:#0b0f19;color:#f8fafc;font:16px Arial,sans-serif;padding:24px"><main style="max-width:600px;margin:auto;background:#161f30;border:1px solid #c5a059;border-radius:12px;padding:28px"><h1 style="color:#c5a059">PETRANS</h1><h2>${escapeHtml(copy.title)}</h2><p>${escapeHtml(copy.body)}</p><p><strong>${isDe?'Buchungsreferenz':'Booking reference'}:</strong> ${escapeHtml(reference)}</p><p style="color:#cbd5e1">${isDe?'Ihre Buchung wartet weiterhin auf die Bestätigung durch den Inhaber, sofern oben nicht ausdrücklich als bestätigt angegeben.':'Your booking still requires owner confirmation unless the message above explicitly says it is confirmed.'}</p><footer><a href="tel:+436601640064" style="color:#c5a059">+43 660 1640064</a> · <a href="mailto:info@petranstaxisalzburg.com" style="color:#c5a059">info@petranstaxisalzburg.com</a></footer></main></body></html>`};
+}
+
 /**
  * A preview project can itself have a Production alias. Require explicit release opt-in.
  */
@@ -311,50 +337,67 @@ function liveModeEnabled() {
     (process.env.VERCEL_ENV || process.env.NODE_ENV) === 'production';
 }
 
-async function persistAcceptedChannel(records,reference,leaseToken,channel,entry){
+const NOTIFICATION_EVENTS=new Set(['request','payment_confirmed','owner_accepted','owner_cancelled']);
+function notificationState(booking,eventType){
+  return eventType==='request'?booking?.notification:booking?.notificationEvents?.[eventType];
+}
+function notificationChange(booking,eventType,state){
+  return eventType==='request'?{notification:state}:{notificationEvents:{...(booking.notificationEvents||{}),[eventType]:state}};
+}
+
+async function persistAcceptedChannel(records,reference,leaseToken,channel,entry,eventType){
   for(let attempt=0;attempt<3;attempt++){
     const current=await records.find(reference);
-    if(current?.notification?.status==='ACCEPTED')return;
-    if(current?.notification?.leaseToken!==leaseToken)throw Error('Notification lease changed');
-    const notification={...current.notification,channels:{...current.notification.channels,[channel]:entry}};
-    if(await records.update(current,{notification}))return;
+    const prior=notificationState(current,eventType);
+    if(prior?.status==='ACCEPTED')return;
+    if(prior?.leaseToken!==leaseToken)throw Error('Notification lease changed');
+    const notification={...prior,channels:{...prior.channels,[channel]:entry}};
+    if(await records.update(current,notificationChange(current,eventType,notification)))return;
   }
   throw Error('Accepted notification channel not saved');
 }
 
-async function dispatchBookingNotifications(booking) {
-  const customerEmail = buildCustomerEmail(booking);
-  const ownerAlert = buildOwnerAlert(booking);
-
+async function dispatchBookingNotifications(booking,eventType='request') {
+  if(!NOTIFICATION_EVENTS.has(eventType))throw Error('Unsupported notification event');
+  const customerEmail=eventType==='request'?buildCustomerEmail(booking):buildLifecycleEmail(booking,eventType);
+  const ownerAlert=eventType==='request'?buildOwnerAlert(booking):null;
+  const channels={customerEmail:{to:booking.customer?.email,subject:customerEmail.subject ||
+    (booking.customer?.preferredLanguage==='de'
+      ? `Buchungsanfrage eingegangen: ${booking.reference} [Wartet auf Bestätigung] — PETRANS Salzburg`
+      : `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`),
+    dispatched:false,previewText:customerEmail.text.substring(0,250)}};
+  if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,toEmail:ownerAlert.recipientEmail,
+    subject:ownerAlert.subject,whatsAppManifest:ownerAlert.whatsAppText,dispatched:false};
   let notificationRecord = {
-    id: `notif_${booking.id}_request`,
+    id: `notif_${booking.id}_${eventType}`,
+    eventType,
     bookingReference: booking.reference,
     timestamp: new Date().toISOString(),
     status: 'NOT_SENT',
-    channels: {
-      customerEmail: {
-        to: booking.customer?.email,
-        subject: booking.customer?.preferredLanguage === 'de'
-          ? `Buchungsanfrage eingegangen: ${booking.reference} [Wartet auf Bestätigung] — PETRANS Salzburg`
-          : `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`,
-        dispatched: false,
-        previewText: customerEmail.text.substring(0, 250)
-      },
-      ownerAlert: {
-        toPhone: ownerAlert.recipientPhone,
-        toEmail: ownerAlert.recipientEmail,
-        subject: ownerAlert.subject,
-        whatsAppManifest: ownerAlert.whatsAppText,
-        dispatched: false
-      }
-    }
+    channels
   };
 
-  const enabled = process.env.NOTIFICATIONS_ENABLED === 'true' && liveModeEnabled();
+  const sandboxMode=process.env.BREVO_SANDBOX_MODE==='true'&&
+    (process.env.NODE_ENV==='test'||process.env.VERCEL_ENV==='preview');
+  const enabled = process.env.NOTIFICATIONS_ENABLED === 'true' && (liveModeEnabled()||sandboxMode);
   const records = require('./booking-store');
+  const already=notificationState(booking,eventType);
+  if(already?.status==='ACCEPTED')return already;
   if (enabled) {
-    if (!process.env.BREVO_API_KEY) throw Error('Transactional email is not configured');
-    const claim=await claimNotification(records,booking.reference,notificationRecord);
+    if (!process.env.BREVO_API_KEY) {
+      const current=await records.find(booking.reference);
+      const prior=notificationState(current,eventType);
+      if(!prior || prior.status==='NOT_SENT'){
+        for(const entry of Object.values(notificationRecord.channels))entry.lastOutcome='NOT_CONFIGURED';
+        notificationRecord.status='DELIVERY_INCOMPLETE';
+        notificationRecord.attemptCount=0;
+        notificationRecord.nextAttemptAt=new Date(Date.now()+60000).toISOString();
+        if(!current || !await records.update(current,notificationChange(current,eventType,notificationRecord)))
+          throw Error('Notification state not saved');
+      }
+      throw Error('Transactional email is not configured');
+    }
+    const claim=await claimNotification(records,booking.reference,notificationRecord,eventType);
     if(claim.accepted)return claim.accepted;
     notificationRecord=claim.notification;
     await Promise.all(Object.entries(notificationRecord.channels).map(async ([channel, entry]) => {
@@ -370,7 +413,7 @@ async function dispatchBookingNotifications(booking) {
         // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.
         const hash = createHash('sha1')
           .update(Buffer.from('6ba7b8119dad11d180b400c04fd430c8','hex'))
-          .update('https://petranstaxisalzburg.com/notifications/' + booking.id + '/request/' + channel)
+          .update('https://petranstaxisalzburg.com/notifications/' + booking.id + '/' + eventType + '/' + channel)
           .digest();
         hash[6] = (hash[6] & 0x0f) | 0x50;
         hash[8] = (hash[8] & 0x3f) | 0x80;
@@ -381,7 +424,7 @@ async function dispatchBookingNotifications(booking) {
           headers:{'api-key':process.env.BREVO_API_KEY, 'Content-Type':'application/json'},
           body:JSON.stringify({
             sender:{name:'PETRANS Salzburg', email:'info@petranstaxisalzburg.com'}, to:[{email:to}],
-            subject:entry.subject, headers:{idempotencyKey},
+            subject:entry.subject, headers:{idempotencyKey,...(sandboxMode?{'X-Sib-Sandbox':'drop'}:{})},
             textContent:owner ? ownerAlert.whatsAppText : customerEmail.text,
             htmlContent:owner ? '<pre>' + escapeHtml(ownerAlert.whatsAppText) + '</pre>' : customerEmail.html
           })
@@ -395,7 +438,7 @@ async function dispatchBookingNotifications(booking) {
         entry.dispatched = true;
         entry.lastOutcome='ACCEPTED';
         entry.brevoMessageId = result.messageId;
-        await persistAcceptedChannel(records,booking.reference,notificationRecord.leaseToken,channel,entry);
+        await persistAcceptedChannel(records,booking.reference,notificationRecord.leaseToken,channel,entry,eventType);
       } catch {
         if(!entry.dispatched && entry.lastOutcome!=='REJECTED')entry.lastOutcome='UNKNOWN';
         console.error(entry.dispatched ? '[Notifications] Accepted email state not saved' : '[Notifications] Email request failed', booking.reference, channel);
@@ -411,10 +454,11 @@ async function dispatchBookingNotifications(booking) {
   }
 
   const current = await records.find(booking.reference);
-  if (current?.notification?.status === 'ACCEPTED') return current.notification;
-  if(enabled && current?.notification?.leaseToken!==notificationRecord.leaseToken)throw Error('Notification lease changed');
+  const currentState=notificationState(current,eventType);
+  if(currentState?.status==='ACCEPTED')return currentState;
+  if(enabled && currentState?.leaseToken!==notificationRecord.leaseToken)throw Error('Notification lease changed');
   for (const channel of Object.keys(notificationRecord.channels)) {
-    const accepted = current?.notification?.channels?.[channel];
+    const accepted = currentState?.channels?.[channel];
     if (accepted?.dispatched) notificationRecord.channels[channel] = accepted;
   }
   if (Object.values(notificationRecord.channels).every(entry => entry.dispatched)) notificationRecord.status = 'ACCEPTED';
@@ -423,16 +467,27 @@ async function dispatchBookingNotifications(booking) {
     notificationRecord.nextAttemptAt=notificationRecord.status==='DELIVERY_INCOMPLETE'
       ? new Date(Date.now()+Math.min(3600000,60000*2**Math.min(notificationRecord.attemptCount-1,6))).toISOString():null;
   }
-  if (!current || !await records.update(current, {notification:notificationRecord})) {
+  if (!current || !await records.update(current, notificationChange(current,eventType,notificationRecord))) {
     // A concurrent caller may already have recorded both accepted messages.
     const latest = await records.find(booking.reference);
-    if (latest?.notification?.status === 'ACCEPTED') return latest.notification;
+    const latestState=notificationState(latest,eventType);
+    if (latestState?.status === 'ACCEPTED') return latestState;
     throw Error('Notification state not saved');
   }
   if (process.env.PETRANS_BOOKING_STORE !== 'supabase' && !process.env.VERCEL && !process.env.UPSTASH_REDIS_REST_URL) saveOutbox([notificationRecord,...loadOutbox()]);
   if (notificationRecord.status === 'DELIVERY_INCOMPLETE') throw Error('Notification delivery incomplete');
   if (notificationRecord.status === 'RECONCILIATION_REQUIRED') throw Error('Notification needs provider reconciliation');
   return notificationRecord;
+}
+
+async function dispatchPendingNotifications(booking){
+  const pending=[];
+  if(!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))pending.push('request');
+  for(const [eventType,state] of Object.entries(booking.notificationEvents||{}))
+    if(['PENDING','DELIVERY_INCOMPLETE'].includes(state?.status))pending.push(eventType);
+  const results=[];
+  for(const eventType of pending)results.push(await dispatchBookingNotifications(booking,eventType));
+  return {status:results.length&&results.every(result=>result.status==='ACCEPTED')?'ACCEPTED':'NOT_SENT',events:results};
 }
 
 function escapeHtml(str) {
@@ -449,6 +504,8 @@ module.exports = {
   liveModeEnabled,
   buildCustomerEmail,
   buildOwnerAlert,
+  buildLifecycleEmail,
   dispatchBookingNotifications,
+  dispatchPendingNotifications,
   loadOutbox
 };

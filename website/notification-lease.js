@@ -1,12 +1,23 @@
 const {randomUUID}=require('node:crypto');
 
+const eventNames=new Set(['request','payment_confirmed','owner_accepted','owner_cancelled']);
+function eventState(booking,eventType){
+  return eventType==='request' ? booking?.notification : booking?.notificationEvents?.[eventType];
+}
+function eventChange(booking,eventType,state){
+  return eventType==='request' ? {notification:state} : {
+    notificationEvents:{...(booking.notificationEvents||{}),[eventType]:state}
+  };
+}
+
 // Claims live in the durable booking row, using the store's compare-and-swap.
 // No process-local lock or expiring Redis key is the source of truth.
-module.exports=async function claimNotification(records,reference,pending,now=Date.now){
+module.exports=async function claimNotification(records,reference,pending,eventType='request',now=Date.now){
+  if(!eventNames.has(eventType))throw Error('Invalid notification event');
   for(let attempt=0;attempt<3;attempt++){
     const current=await records.find(reference);
     if(!current)throw Error('Notification booking unavailable');
-    const prior=current.notification;
+    const prior=eventState(current,eventType);
     if(prior?.status==='ACCEPTED')return {accepted:prior};
     if(prior?.leaseToken && Date.parse(prior.leaseExpiresAt)>now())throw Error('Notification delivery already in progress');
     const uncertain=Object.values(prior?.channels || {}).some(channel=>!channel.dispatched &&
@@ -14,7 +25,7 @@ module.exports=async function claimNotification(records,reference,pending,now=Da
     if(prior?.status==='RECONCILIATION_REQUIRED' || uncertain || prior?.attemptCount>=5){
       if(prior?.status!=='RECONCILIATION_REQUIRED'){
         const notification={...prior,status:'RECONCILIATION_REQUIRED',leaseToken:null,leaseExpiresAt:null,nextAttemptAt:null};
-        if(!await records.update(current,{notification}))continue;
+        if(!await records.update(current,eventChange(current,eventType,notification)))continue;
       }
       throw Error('Notification needs provider reconciliation');
     }
@@ -25,7 +36,7 @@ module.exports=async function claimNotification(records,reference,pending,now=Da
       if(prior?.channels?.[channel]?.dispatched)notification.channels[channel]=prior.channels[channel];
       else notification.channels[channel]={...notification.channels[channel],lastOutcome:'IN_FLIGHT'};
     }
-    if(await records.update(current,{notification}))return {notification};
+    if(await records.update(current,eventChange(current,eventType,notification)))return {notification};
   }
   throw Error('Notification claim not saved');
 };

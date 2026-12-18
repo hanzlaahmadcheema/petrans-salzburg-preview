@@ -1,11 +1,12 @@
 const express = require('express');
-const { randomUUID, createHash } = require('node:crypto');
+const { randomUUID, createHash, createCipheriv, createDecipheriv } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('path');
 const fs = require('fs');
 const { PETRANS_PRICING, calculatePetransQuote } = require('./pricing-config.js');
-const { dispatchBookingNotifications, loadOutbox, liveModeEnabled } = require('./notifications.js');
+const { dispatchBookingNotifications, dispatchPendingNotifications, loadOutbox, liveModeEnabled } = require('./notifications.js');
 const {recordRefund,isRefunded}=require('./stripe-refunds');
+const marketingConsent=require('./marketing-consent');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,10 +43,12 @@ app.use('/api', (req, res, next) => {
     } catch { return res.sendStatus(403); }
   }
   if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
-  if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent', '/stripe/create-checkout-session'].includes(req.path)
+  if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent', '/stripe/create-checkout-session','/chat/booking/quote','/chat/booking/confirm'].includes(req.path)
       && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
   if (req.method === 'POST' && req.path === '/stripe/switch-to-cash'
       && !checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
+  if(req.method==='POST'&&['/marketing/consent','/marketing/confirm','/marketing/unsubscribe'].includes(req.path)&&
+      !checkChatRateLimit('marketing:'+req.ip,10))return res.status(429).json({success:false,error:'Please try again later.'});
   if (req.method === 'GET' && ['/stripe/session-status','/stripe/payment-intent-status'].includes(req.path)
       && !checkChatRateLimit('stripe-status:' + req.ip, 60)) return res.status(429).json({success:false,error:'Payment status checks are busy. Please try again shortly.'});
   if (req.method === 'POST' && ['/locations/search', '/locations/reverse'].includes(req.path)
@@ -120,7 +123,31 @@ const validateRequest = require('./validate-booking');
 const accountForBooking = require('./account-booking');
 const accountStore = require('./account-store');
 require('./account-api')(app, {rateLimit:checkChatRateLimit});
-require('./notification-retries').registerRetries(app,{records,dispatch:dispatchBookingNotifications,rateLimit:checkChatRateLimit});
+require('./notification-retries').registerRetries(app,{records,dispatch:dispatchPendingNotifications,rateLimit:checkChatRateLimit});
+
+app.post('/api/marketing/consent',async(req,res)=>{
+  if(process.env.MARKETING_MOCK_DELIVERY!=='true' || !['test','preview'].includes(process.env.NODE_ENV==='test'?'test':process.env.VERCEL_ENV))
+    return res.status(503).json({success:false,error:'Marketing signup is disabled until a controlled test inbox is configured.'});
+  if(!req.body||Array.isArray(req.body)||typeof req.body!=='object'||Object.keys(req.body).sort().join(',')!=='consent,email,language,source'||req.body.consent!==true)
+    return res.status(422).json({success:false,error:'Explicit marketing consent is required.'});
+  try{
+    const consent=await marketingConsent.record({email:req.body.email,language:req.body.language,source:req.body.source});
+    const base=`${req.protocol}://${req.get('host')}/marketing-consent.html`;
+    return res.status(202).json({success:true,status:consent.status,delivery:'MOCKED',
+      confirmationUrl:base+'?confirm='+encodeURIComponent(consent.confirmationToken)+'&lang='+req.body.language,
+      unsubscribeUrl:base+'?unsubscribe='+encodeURIComponent(consent.unsubscribeToken)+'&lang='+req.body.language});
+  }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422?err.message:'Consent could not be recorded. Please try again later.'});}
+});
+app.post('/api/marketing/confirm',async(req,res)=>{
+  if(process.env.MARKETING_MOCK_DELIVERY!=='true')return res.sendStatus(503);
+  if(!req.body||Object.keys(req.body).join(',')!=='token')return res.sendStatus(422);
+  try{return res.json({success:await marketingConsent.confirm(req.body.token)});}catch{return res.status(503).json({success:false,error:'Consent confirmation is unavailable.'});}
+});
+app.post('/api/marketing/unsubscribe',async(req,res)=>{
+  if(process.env.MARKETING_MOCK_DELIVERY!=='true')return res.sendStatus(503);
+  if(!req.body||Object.keys(req.body).join(',')!=='token')return res.sendStatus(422);
+  try{return res.json({success:await marketingConsent.unsubscribe(req.body.token)});}catch{return res.status(503).json({success:false,error:'Unsubscribe is unavailable.'});}
+});
 
 // Persistent customers store (Autofill & Returning Client CRM)
 const CUSTOMERS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'customers.json');
@@ -359,6 +386,78 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
   return { newBooking:stored, notificationRecord };
 }
 
+function aiBookingKey(){
+  const secret=process.env.AI_BOOKING_SIGNING_SECRET;
+  if(!aiBookingEnabled() || typeof secret!=='string' || secret.length<32)return null;
+  return createHash('sha256').update(secret).digest();
+}
+function aiBookingEnabled(){return process.env.AI_BOOKING_ENABLED==='true'&&(process.env.NODE_ENV==='test'||process.env.VERCEL_ENV==='preview');}
+function sealAiBooking(data,now=Date.now()){
+  const key=aiBookingKey();if(!key)throw Object.assign(Error('AI booking is unavailable'),{statusCode:503});
+  const iv=require('node:crypto').randomBytes(12);
+  const cipher=createCipheriv('aes-256-gcm',key,iv);
+  const encrypted=Buffer.concat([cipher.update(JSON.stringify({expiresAt:now+10*60*1000,data}),'utf8'),cipher.final()]);
+  return [iv,cipher.getAuthTag(),encrypted].map(part=>part.toString('base64url')).join('.');
+}
+function openAiBooking(token,now=Date.now()){
+  const key=aiBookingKey();if(!key || typeof token!=='string')throw Object.assign(Error('AI booking is unavailable'),{statusCode:503});
+  const parts=token.split('.');if(parts.length!==3 || parts.some(part=>!/^[A-Za-z0-9_-]+$/.test(part)))throw Object.assign(Error('Invalid quote'),{statusCode:422});
+  try{
+    const [iv,tag,ciphertext]=parts.map(part=>Buffer.from(part,'base64url'));
+    if(iv.length!==12 || tag.length!==16 || ciphertext.length>16000)throw Error();
+    const decipher=createDecipheriv('aes-256-gcm',key,iv);decipher.setAuthTag(tag);
+    const payload=JSON.parse(Buffer.concat([decipher.update(ciphertext),decipher.final()]).toString('utf8'));
+    if(!Number.isFinite(payload.expiresAt)||payload.expiresAt<now||!payload.data?.requestId)throw Error();
+    return payload.data;
+  }catch{throw Object.assign(Error('Quote expired or invalid. Please request a fresh quote.'),{statusCode:422});}
+}
+async function prepareAiBookingData(input){
+  if(!input || Array.isArray(input) || typeof input!=='object')throw Object.assign(Error('Check the booking details.'),{statusCode:422});
+  const allowed=new Set(['serviceType','pickupAddress','dropoffAddress','pickupDateTime','returnDateTime','passengerCount',
+    'largeLuggageCount','cabinBagsCount','vehicleCategory','intermediateStopsCount','paymentMethod','tourKey','tourHours',
+    'flightNumber','babySeatsCount','childSeatsCount','boosterSeatsCount','skiEquipmentCount','waterPreference',
+    'specialRequests','fullName','email','phoneNumber','lang']);
+  if(Object.keys(input).some(key=>!allowed.has(key)))throw Object.assign(Error('Unsupported booking detail.'),{statusCode:422});
+  const lang=input.lang==='de'?'de':'en';
+  if(!['ONE_WAY','RETURN','TOUR'].includes(input.serviceType) || !['E_CLASS','V_CLASS','VITO','RENAULT','SPRINTER'].includes(input.vehicleCategory) ||
+     !['STRIPE_ONLINE','PAY_TO_DRIVER_CASH'].includes(input.paymentMethod))throw Object.assign(Error('Choose a valid trip, vehicle and payment method.'),{statusCode:422});
+  if(input.paymentMethod==='STRIPE_ONLINE'&&!cardAvailable())throw Object.assign(Error('Online card payment is unavailable. Choose cash or use the booking form.'),{statusCode:503});
+  const passengerCount=Number(input.passengerCount);
+  if(!Number.isInteger(passengerCount) || passengerCount<1 || passengerCount>(input.serviceType==='TOUR'?8:AI_VEHICLE_CAPACITY.SPRINTER) ||
+     passengerCount>AI_VEHICLE_CAPACITY[input.vehicleCategory])throw Object.assign(Error('Selected vehicle does not fit the passenger count.'),{statusCode:422});
+  const pickupAddress=String(input.pickupAddress||'').trim();
+  if(pickupAddress.length<3||pickupAddress.length>200)throw Object.assign(Error('Enter a valid pickup address.'),{statusCode:422});
+  const customer={fullName:String(input.fullName||'').trim(),email:String(input.email||'').trim(),
+    phoneNumber:String(input.phoneNumber||'').trim(),preferredLanguage:lang,commChannel:'WHATSAPP_EMAIL'};
+  const common={requestId:randomUUID(),serviceType:input.serviceType,pickupAddress,pickupDateTime:input.pickupDateTime,
+    returnDateTime:input.serviceType==='RETURN'?input.returnDateTime:null,passengerCount,vehicleCategory:input.vehicleCategory,
+    paymentMethod:input.paymentMethod,largeLuggageCount:Number(input.largeLuggageCount||0),cabinBagsCount:Number(input.cabinBagsCount||0),
+    intermediateStopsCount:Number(input.intermediateStopsCount||0),flightNumber:String(input.flightNumber||''),
+    babySeatsCount:Number(input.babySeatsCount||0),childSeatsCount:Number(input.childSeatsCount||0),boosterSeatsCount:Number(input.boosterSeatsCount||0),
+    skiEquipmentCount:Number(input.skiEquipmentCount||0),specialRequests:String(input.specialRequests||''),customer};
+  let data;
+  if(input.serviceType==='TOUR'){
+    const rate=PETRANS_PRICING.TOUR_RATES[input.tourKey];
+    if(!rate || (input.tourKey==='salzburg-city'&&(!Number.isInteger(Number(input.tourHours))||Number(input.tourHours)<3||Number(input.tourHours)>24)))
+      throw Object.assign(Error('Choose an available tour and duration.'),{statusCode:422});
+    const pickup=await geocodeAiAddress(pickupAddress,lang);
+    data={...common,tourKey:input.tourKey,tourHours:Number(input.tourHours||8),pickupLoc:{lat:pickup.coordinates[1],lng:pickup.coordinates[0]},
+      dropoffAddress:rate.title,dropoffLoc:null,waterPreference:input.waterPreference==='SPARKLING'?'SPARKLING':'STILL',distanceKm:rate.distanceKm};
+  }else{
+    const dropoffAddress=String(input.dropoffAddress||'').trim();
+    if(dropoffAddress.length<3||dropoffAddress.length>200)throw Object.assign(Error('Enter a valid destination.'),{statusCode:422});
+    const route=await calculateAiTransferQuotes({pickup:pickupAddress,dropoff:dropoffAddress},lang,passengerCount,
+      {serviceType:input.serviceType,intermediateStopsCount:common.intermediateStopsCount});
+    if(!route || !route.vehicles.some(vehicle=>vehicle.vehicleCategory===input.vehicleCategory))
+      throw Object.assign(Error('Selected vehicle does not fit the passenger count.'),{statusCode:422});
+    data={...common,pickupAddress:route.route.pickup,dropoffAddress:route.route.dropoff,pickupLoc:{lat:route.points.pickup.lat,lng:route.points.pickup.lng},
+      dropoffLoc:{lat:route.points.dropoff.lat,lng:route.points.dropoff.lng},distanceKm:route.distanceKm};
+  }
+  data.expectedCents=Math.round(calculatePetransQuote(data).grossTotal*100);
+  const schedule=await validateRequest(data);
+  return {data,schedule,quote:calculatePetransQuote(data)};
+}
+
 // 2. Booking Submission Endpoint with Automated Notification Dispatch
 app.post('/api/bookings', async (req, res) => {
   try {
@@ -418,10 +517,81 @@ app.post('/api/bookings', async (req, res) => {
   }
 });
 
+// The model never supplies a price or creates a booking. A short-lived encrypted
+// quote is recalculated by the server and creates a booking only after consent.
+app.post('/api/chat/booking/quote',async(req,res)=>{
+  if(!aiBookingEnabled())return res.status(503).json({success:false,error:'Conversational booking is unavailable. Please use the booking form.'});
+  if(!checkChatRateLimit('ai-booking-quote:'+req.ip,10))return res.sendStatus(429);
+  try{
+    const prepared=await prepareAiBookingData(req.body);
+    return res.json({success:true,quoteToken:sealAiBooking({...req.body,requestId:prepared.data.requestId,expectedCents:prepared.data.expectedCents}),expiresInSeconds:600,
+      amountEur:prepared.quote.grossTotal,currency:'EUR',distanceKm:prepared.data.distanceKm,
+      serviceType:prepared.data.serviceType,vehicleCategory:prepared.data.vehicleCategory,
+      pickupAddress:prepared.data.pickupAddress,dropoffAddress:prepared.data.dropoffAddress,
+      passengerCount:prepared.data.passengerCount,paymentMethod:prepared.data.paymentMethod});
+  }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422||err.statusCode===503?err.message:'Could not calculate a verified fare. Please retry.'});}
+});
+
+app.post('/api/chat/booking/confirm',async(req,res)=>{
+  if(!aiBookingEnabled())return res.status(503).json({success:false,error:'Conversational booking is unavailable. Please use the booking form.'});
+  if(!checkChatRateLimit('ai-booking-confirm:'+req.ip,5))return res.sendStatus(429);
+  if(!req.body||Array.isArray(req.body)||Object.keys(req.body).sort().join(',')!=='confirmed,quoteToken'||req.body.confirmed!==true||typeof req.body.quoteToken!=='string'||req.body.quoteToken.length>22000)
+    return res.status(422).json({success:false,error:'Review the fare and explicitly confirm before booking.'});
+  try{
+    const quoted=openAiBooking(req.body.quoteToken);
+    const {requestId,expectedCents,...input}=quoted;
+    const prepared=await prepareAiBookingData(input);
+    if(!Number.isSafeInteger(expectedCents)||expectedCents!==Math.round(prepared.quote.grossTotal*100))return res.status(409).json({success:false,error:'The fare changed. Please request a fresh quote.'});
+    prepared.data.requestId=requestId;
+    const {newBooking}=await createBookingRecord(prepared.data,prepared.schedule,false,null);
+    const booking=(await records.find(newBooking.reference))||newBooking;
+    return res.status(201).json({success:true,booking:{reference:booking.reference,id:booking.id,
+      pricing:booking.pricing,paymentMethod:booking.paymentMethod,paymentStatus:booking.paymentStatus,
+      status:booking.status,customer:booking.customer,serviceType:booking.serviceType,
+      pickupAddress:booking.pickupAddress,dropoffAddress:booking.dropoffAddress,
+      distanceKm:booking.distanceKm,vehicleCategory:booking.vehicleCategory},
+      bookingToken:booking.id,requiresPayment:booking.paymentMethod==='STRIPE_ONLINE'});
+  }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422||err.statusCode===503?err.message:'Booking could not be saved. Please use the booking form.'});}
+});
+
 // 3. List Recent Bookings (for Verification / Dashboard)
 app.get('/api/bookings', async (req, res) => {
   const bookingsStore = await records.list();
   res.json({ success: true, count: bookingsStore.length, bookings: bookingsStore });
+});
+
+app.post('/api/bookings/:reference/decision', ownerOnly, async (req,res)=>{
+  if(!checkChatRateLimit('owner-decision:'+req.ip,20))return res.sendStatus(429);
+  if(!/^PET-\d{6}-\d{3,}$/.test(req.params.reference) ||
+     !req.body || Array.isArray(req.body) || typeof req.body!=='object' ||
+     Object.keys(req.body).length!==1 || !['accept','cancel'].includes(req.body.decision))return res.sendStatus(422);
+  try{
+    const booking=await records.find(req.params.reference);
+    if(!booking)return res.sendStatus(404);
+    const decision=req.body.decision;
+    const targetStatus=decision==='accept'?'CONFIRMED':'CANCELLED';
+    const event=decision==='accept'?'owner_accepted':'owner_cancelled';
+    if(booking.status===targetStatus){
+      return res.json({success:true,reference:booking.reference,status:targetStatus,
+        notificationStatus:booking.notificationEvents?.[event]?.status||'NOT_SENT'});
+    }
+    const cashUnpaid=booking.paymentMethod==='PAY_TO_DRIVER_CASH'&&booking.paymentStatus==='UNPAID';
+    const paid=booking.paymentMethod==='STRIPE_ONLINE'&&['PAID','PAID_TEST_MODE'].includes(booking.paymentStatus);
+    const safelyCancellable=cashUnpaid||isRefunded(booking.paymentStatus);
+    if(booking.status!=='PENDING_OWNER_CONFIRMATION' || (decision==='accept'&&!(cashUnpaid||paid)) ||
+       (decision==='cancel'&&!safelyCancellable))return res.sendStatus(409);
+    const decisionAt=new Date().toISOString();
+    if(!await records.update(booking,{status:targetStatus,ownerDecision:decision,ownerDecisionAt:decisionAt}))return res.sendStatus(409);
+    let notificationStatus='NOT_SENT';
+    try{notificationStatus=(await dispatchBookingNotifications({...booking,status:targetStatus,ownerDecision:decision,ownerDecisionAt:decisionAt},event)).status;}
+    catch{
+      notificationStatus=(await records.find(booking.reference))?.notificationEvents?.[event]?.status||'NOT_SENT';
+      console.error('[Notifications] Owner decision email needs review',booking.reference,event);
+    }
+    return res.json({success:true,reference:booking.reference,status:targetStatus,notificationStatus});
+  }catch{
+    return res.status(503).json({success:false,error:'Booking decision could not be saved. Retry or review the booking record.'});
+  }
 });
 
 // A booking reference is public. Payment operations also require the private booking ID.
@@ -445,8 +615,9 @@ async function recordPayment(booking, intent) {
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
   if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
-    if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
-      await dispatchBookingNotifications(booking);
+    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchBookingNotifications(booking,'request');
+    if (!booking.notificationEvents?.payment_confirmed || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notificationEvents.payment_confirmed.status)) {
+      await dispatchBookingNotifications(booking,'payment_confirmed');
     }
     return true;
   }
@@ -454,7 +625,8 @@ async function recordPayment(booking, intent) {
   if (!await records.update(booking, {paymentStatus})) {
     return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
   }
-  await dispatchBookingNotifications({...booking, paymentStatus});
+  await dispatchBookingNotifications({...booking,paymentStatus},'request');
+  await dispatchBookingNotifications({...booking, paymentStatus},'payment_confirmed');
   return true;
 }
 
@@ -493,8 +665,9 @@ async function recordCheckoutSessionPayment(booking, session, eventId = null) {
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
   if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
-    if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
-      await dispatchBookingNotifications(booking);
+    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchBookingNotifications(booking,'request');
+    if (!booking.notificationEvents?.payment_confirmed || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notificationEvents.payment_confirmed.status)) {
+      await dispatchBookingNotifications(booking,'payment_confirmed');
     }
     return true;
   }
@@ -507,7 +680,8 @@ async function recordCheckoutSessionPayment(booking, session, eventId = null) {
   if (!await records.update(booking, changes)) {
     return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
   }
-  await dispatchBookingNotifications({...booking, ...changes});
+  await dispatchBookingNotifications({...booking,...changes},'request');
+  await dispatchBookingNotifications({...booking, ...changes},'payment_confirmed');
   return true;
 }
 
@@ -733,7 +907,8 @@ app.get('/api/customers', (req, res) => {
 app.get('/api/notifications', async (req, res) => {
   if (process.env.PETRANS_BOOKING_STORE === 'supabase') {
     const recent = await records.list();
-    return res.json({success:true, outbox:recent.map(booking => booking.notification).filter(Boolean)});
+    return res.json({success:true, outbox:recent.flatMap(booking=>[
+      booking.notification,...Object.values(booking.notificationEvents||{})]).filter(Boolean)});
   }
   res.json({ success: true, outbox: loadOutbox() });
 });
@@ -1317,10 +1492,10 @@ Formatting Rules (CRITICAL - compact chat bubble):
 Booking guidance:
 - Guide the customer step by step, moving FORWARD on every turn (NEVER repeat a step or re-ask for details the user already gave in earlier messages!):
   1. If they have not picked Transfer vs. Tour yet, ask which they want. If they say "day tour" without naming a place, IMMEDIATELY call show_tour_options.
-  2. A route such as Salzburg Airport to Hallstatt is a transfer unless the user explicitly asks for a tour/day trip. Never show a tour card or flat tour price for a transfer. For transfer totals, direct the guest to the booking form's routed calculator; never invent a route distance or total. For a named tour, acknowledge its approved flat price and show_vehicle_options ONLY if they haven't picked a vehicle yet.
+  2. A route such as Salzburg Airport to Hallstatt is a transfer unless the user explicitly asks for a tour/day trip. Never show a tour card or flat tour price for a transfer. Never invent or quote a fare yourself. For a named tour, show_vehicle_options ONLY if they haven't picked a vehicle yet.
   3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers).
   4. If the user asks for destination or drop-off suggestions, IMMEDIATELY call show_destination_suggestions so they get clickable destination buttons.
-- Never collect contact or payment details, create a reservation or invent a booking reference. Guide the guest to the booking form for the exact total and submission. The site supplies the link.
+- Never ask for customer contact or payment details in free-form chat, create a reservation, invent a booking reference, claim owner acceptance, or say a payment succeeded. When a calculated route and vehicle are available, direct the guest to the structured "Start booking here" card. That secure form gathers details, calls the server-only fare calculator, shows the exact price and requires the customer to explicitly confirm before a booking is created. Payment is completed separately through Stripe Checkout; never claim it succeeded before server confirmation. Otherwise use the regular booking form.
 - Capacity is a hard constraint: never offer or confirm a vehicle that cannot seat the full passenger count. E-Class fits at most 3, V-Class 6, Vito/Renault 8, and Sprinter 12. Filter vehicle options before showing them, including across chat turns. If a selected vehicle is too small, explain the limit and show only vehicles with enough seats.
 
 Key Facts:
@@ -1780,9 +1955,15 @@ app.use((err, req, res, next) => {
     : 'Request unavailable. Please retry or contact PETRANS.' });
 });
 
-app.get('/api/health', (req, res) => {
-  res.json({
-    status: 'ONLINE',
+app.get('/api/health', async (req, res) => {
+  let storageReady = false;
+  try {
+    storageReady = await records.ping() === true;
+  } catch {}
+  const ready = storageReady;
+  res.status(ready ? 200 : 503).json({
+    status: ready ? 'ONLINE' : 'DEGRADED',
+    bookingStorage: ready ? 'READY' : 'UNAVAILABLE',
     service: 'PETRANS Taxi & Tour Salzburg Website',
     timestamp: new Date().toISOString(),
     version: require('./package.json').version

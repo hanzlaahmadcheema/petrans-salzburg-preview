@@ -921,6 +921,59 @@
     return button;
   }
 
+  function createChatBookingButton(){
+    const de=document.documentElement.lang.startsWith('de');
+    const button=document.createElement('button');button.type='button';
+    button.className='inline-flex items-center min-h-[44px] px-4 py-2 rounded-xl bg-gold text-midnight font-bold';
+    button.textContent=de?'Buchung hier beginnen':'Start booking here';
+    button.addEventListener('click',()=>{
+      const dialog=document.createElement('dialog');dialog.className='fixed inset-0 m-auto w-[min(94vw,34rem)] max-h-[90vh] overflow-auto rounded-2xl border border-gold bg-midnight p-5 text-white shadow-2xl';
+      const title=document.createElement('h2');title.className='text-xl font-bold text-gold';title.textContent=de?'Fahrt bestätigen':'Build your booking';dialog.append(title);
+      const form=document.createElement('form');form.className='grid gap-3 mt-4';form.noValidate=true;dialog.append(form);
+      const labels=de?{service:'Fahrtart',pickup:'Abholung',dropoff:'Ziel',date:'Abholdatum und Uhrzeit',returnDate:'Rückfahrt',tour:'Tour',hours:'Stunden (Stadtrundfahrt)',pax:'Fahrgäste',vehicle:'Fahrzeug',stops:'Zwischenstopps',payment:'Zahlung',name:'Vollständiger Name',email:'E-Mail',phone:'Telefon',flight:'Flugnummer (falls zutreffend)',submit:'Preis berechnen',close:'Schließen',confirm:'Bestätigen und Buchung anfragen'}:{service:'Trip type',pickup:'Pickup address',dropoff:'Destination',date:'Pickup date and time',returnDate:'Return date and time',tour:'Tour',hours:'Hours (city tour)',pax:'Passengers',vehicle:'Vehicle',stops:'Intermediate stops',payment:'Payment',name:'Full name',email:'Email',phone:'Phone',flight:'Flight number (if applicable)',submit:'Calculate fare',close:'Close',confirm:'Confirm and request booking'};
+      const field=(key,type='text',required=true)=>{const wrap=document.createElement('label');wrap.className='grid gap-1 text-sm';wrap.textContent=labels[key];const input=document.createElement('input');input.name=key;input.type=type;input.required=required;input.className='rounded-lg border border-slate-600 bg-slate-900 p-3 text-white';if(type==='number'){input.min=key==='pax'?'1':'0';input.max=key==='pax'?'12':key==='hours'?'24':'5';input.value=key==='pax'?'1':key==='hours'?'3':'0';}wrap.append(input);form.append(wrap);return input;};
+      const select=(key,options)=>{const wrap=document.createElement('label');wrap.className='grid gap-1 text-sm';wrap.textContent=labels[key];const el=document.createElement('select');el.name=key;el.className='rounded-lg border border-slate-600 bg-slate-900 p-3 text-white';for(const [value,text] of options){const o=document.createElement('option');o.value=value;o.textContent=text;el.append(o);}wrap.append(el);form.append(wrap);return el;};
+      const service=select('service',[['ONE_WAY',de?'Einfache Fahrt':'One way'],['RETURN',de?'Hin- und Rückfahrt':'Return'],['TOUR',de?'Tour':'Tour']]);
+      field('pickup');const dropoff=field('dropoff');const date=field('date','datetime-local');date.min=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Vienna',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(Date.now()+30*60*1000)).replace(' ','T');
+      const returnDate=field('returnDate','datetime-local',false);returnDate.parentElement.hidden=true;
+      const tour=select('tour',[['hallstatt','Hallstatt'],['sound-of-music','Sound of Music'],['salzburg-city','Salzburg City Tour'],['innsbruck-swarovski','Innsbruck & Swarovski'],['kaprun-zell-am-see','Kaprun & Zell am See'],['eagles-nest',"Eagle's Nest"],['grossglockner','Grossglockner'],['werfen-ice-caves','Werfen Ice Caves'],['zell-am-see','Zell am See'],['bad-gastein','Bad Gastein'],['swarovski-crystal-worlds','Swarovski Crystal Worlds'],['innsbruck','Innsbruck']]);tour.parentElement.hidden=true;
+      const hours=field('hours','number',false);hours.min='3';hours.max='24';hours.value='3';hours.parentElement.hidden=true;
+      const pax=field('pax','number');const vehicle=select('vehicle',[['E_CLASS','Mercedes E-Class'],['V_CLASS','Mercedes V-Class'],['VITO','Mercedes Vito'],['RENAULT','Renault']]);
+      field('stops','number',false);select('payment',[['PAY_TO_DRIVER_CASH',de?'Bar beim Fahrer':'Cash to driver'],['STRIPE_ONLINE',de?'Karte online':'Card online (Stripe)']]);
+      field('name');field('email','email');field('phone','tel');field('flight', 'text', false);
+      const error=document.createElement('p');error.className='text-rose-300';error.setAttribute('role','alert');form.append(error);
+      const quoteView=document.createElement('div');quoteView.className='rounded-xl border border-gold p-3';quoteView.hidden=true;form.append(quoteView);
+      const quoteBtn=document.createElement('button');quoteBtn.type='submit';quoteBtn.className='min-h-[44px] rounded-lg bg-gold px-4 py-2 font-bold text-midnight';quoteBtn.textContent=labels.submit;form.append(quoteBtn);
+      const close=document.createElement('button');close.type='button';close.className='min-h-[44px] text-slate-300 underline';close.textContent=labels.close;close.addEventListener('click',()=>dialog.close());form.append(close);
+      let quoteToken='';
+      const syncService=()=>{dropoff.parentElement.hidden=service.value==='TOUR';returnDate.parentElement.hidden=service.value!=='RETURN';tour.parentElement.hidden=service.value!=='TOUR';hours.parentElement.hidden=service.value!=='TOUR'||tour.value!=='salzburg-city';};
+      service.addEventListener('change',syncService);tour.addEventListener('change',syncService);syncService();
+      const invalidateQuote=()=>{if(quoteToken){quoteToken='';quoteView.replaceChildren();quoteView.hidden=true;}};
+      form.addEventListener('input',invalidateQuote);form.addEventListener('change',invalidateQuote);
+      form.addEventListener('submit',async event=>{event.preventDefault();error.textContent='';quoteBtn.disabled=true;
+        const values=Object.fromEntries(new FormData(form));
+        const input={serviceType:values.service,pickupAddress:values.pickup,dropoffAddress:values.dropoff,
+          pickupDateTime:values.date+':00',returnDateTime:values.returnDate?values.returnDate+':00':null,
+          tourKey:values.tour,tourHours:Number(values.hours||3),passengerCount:Number(values.pax),vehicleCategory:values.vehicle,intermediateStopsCount:Number(values.stops||0),
+          paymentMethod:values.payment,flightNumber:values.flight,fullName:values.name,email:values.email,phoneNumber:values.phone,lang:de?'de':'en'};
+        try{
+          const r=await fetch('/api/chat/booking/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(input),signal:AbortSignal.timeout(25000)});const d=await r.json();if(!r.ok||!d.success)throw Error(d.error||'Quote unavailable');
+          quoteToken=d.quoteToken;quoteView.replaceChildren();const amount=document.createElement('p');amount.className='font-bold text-gold text-lg';amount.textContent=new Intl.NumberFormat(de?'de-AT':'en-IE',{style:'currency',currency:'EUR'}).format(d.amountEur);quoteView.append(amount);
+          const summary=document.createElement('p');summary.className='mt-2 text-sm';summary.textContent=[values.service==='TOUR'?values.tour:(values.pickup+' → '+values.dropoff),values.date.replace('T',' '),values.vehicle,values.pax+' '+(de?'Fahrgäste':'passengers'),values.name,values.email,values.phone].join(' · ');quoteView.append(summary);
+          const status=document.createElement('p');status.textContent=de?'Preis serverseitig berechnet. Nach dem Absenden bleibt die Buchung bis zur Bestätigung durch PETRANS ausstehend.':'Fare calculated by PETRANS. After submission, the request remains pending until PETRANS confirms it.';quoteView.append(status);
+          const confirm=document.createElement('button');confirm.type='button';confirm.className='mt-3 min-h-[44px] rounded-lg bg-gold px-4 py-2 font-bold text-midnight';confirm.textContent=labels.confirm;quoteView.append(confirm);quoteView.hidden=false;
+          confirm.addEventListener('click',async()=>{confirm.disabled=true;form.querySelectorAll('input,select').forEach(control=>control.disabled=true);error.textContent='';try{
+            const result=await fetch('/api/chat/booking/confirm',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({confirmed:true,quoteToken}),signal:AbortSignal.timeout(30000)});const booked=await result.json();if(!result.ok||!booked.success)throw Error(booked.error||'Booking could not be submitted');
+            if(booked.requiresPayment){const checkout=await fetch('/api/stripe/create-checkout-session',{method:'POST',headers:{'Content-Type':'application/json','X-Booking-Token':booked.bookingToken},body:JSON.stringify({bookingReference:booked.booking.reference,expectedCents:Math.round(booked.booking.pricing.grossTotal*100),language:de?'de':'en'}),signal:AbortSignal.timeout(25000)});const payment=await checkout.json();if(!checkout.ok||!payment.success||typeof payment.url!=='string'||new URL(payment.url).protocol!=='https:')throw Error(payment.error||'Secure payment could not be opened');location.assign(payment.url);return;}
+            quoteView.replaceChildren();const success=document.createElement('p');success.setAttribute('role','status');success.textContent=(de?'Anfrage gespeichert: ':'Request saved: ')+booked.booking.reference+' — '+(de?'Ausstehend; Bestätigung in 15–30 Minuten per WhatsApp/E-Mail.':'Pending owner confirmation; expect WhatsApp/email in 15–30 minutes.');quoteView.append(success);confirm.remove();
+          }catch(err){error.textContent=err.message;confirm.disabled=false;form.querySelectorAll('input,select').forEach(control=>control.disabled=false);}});
+        }catch(err){error.textContent=err.message;}finally{quoteBtn.disabled=false;}
+      });
+      dialog.addEventListener('close',()=>dialog.remove());document.body.append(dialog);dialog.showModal();
+    });
+    return button;
+  }
+
   function consumeChatTransfer(id) {
     if (!id) return null;
     try {
@@ -958,6 +1011,7 @@
     openLocationMapModal,
     renderRoutePreviewMap,
     createChatTransferButton,
+    createChatBookingButton,
     consumeChatTransfer
   };
 })(window);

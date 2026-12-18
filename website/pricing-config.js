@@ -13,7 +13,7 @@ const PETRANS_PRICING = {
     'VITO':    2.60,
     'E_CLASS': 2.50,
     'RENAULT': 2.50,
-    'SPRINTER': 3.50 // Provisional rate
+    'SPRINTER': 3.50 // Owner-approved rate
   },
 
   // Mandatory Minimum Fare Floor for short journeys (< 16-18 km)

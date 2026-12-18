@@ -2550,6 +2550,7 @@ function deactivatePreviousInteractiveControls(msgContainer) {
 
 function renderAiRichElements(msgContainer, data) {
   if (data.bookingTransfer && window.PETRANS_LOCATIONS?.createChatTransferButton) {
+    if (window.PETRANS_LOCATIONS?.createChatBookingButton) msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton());
     const path = localText('/booking.html', '/de/booking.html');
     msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatTransferButton(data.bookingTransfer, path));
   } else if (data.bookingAction === 'contact') {

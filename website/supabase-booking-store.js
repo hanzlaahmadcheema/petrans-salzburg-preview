@@ -14,6 +14,9 @@ async function rpc(name, args) {
 }
 
 module.exports = {
+  ping() {
+    return rpc('petrans_storage_ready',{});
+  },
   insert(booking, requestId) {
     return rpc('petrans_book',{booking:{...booking, requestId}});
   },

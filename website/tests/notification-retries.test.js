@@ -8,6 +8,8 @@ test('retry eligibility rechecks payment, outcome, schedule and active leases',(
   const now=Date.parse('2026-12-16T10:00:00Z');
   assert.equal(eligible(ready,now),true);
   assert.equal(eligible({...ready,paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID'},now),true);
+  assert.equal(eligible({...ready,notification:{status:'ACCEPTED'},notificationEvents:{payment_confirmed:{status:'DELIVERY_INCOMPLETE'}}},now),true);
+  assert.equal(eligible({...ready,notification:{status:'ACCEPTED'},notificationEvents:{payment_confirmed:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:'2026-12-16T11:00:00Z'}}},now),false);
   for(const state of ['PAID_TEST_MODE','PENDING_ONLINE_PAYMENT','REFUNDED','PARTIALLY_REFUNDED']){
     assert.equal(eligible({...ready,paymentMethod:'STRIPE_ONLINE',paymentStatus:state},now),false);
   }
@@ -36,7 +38,7 @@ test('worker processes only a bounded stored reference without creating bookings
 });
 
 test('recovery endpoint requires dedicated credentials and all release gates, rejects arbitrary jobs and hides private errors',async()=>{
-  const keys=['NOTIFICATION_RETRY_TOKEN','NOTIFICATION_RETRIES_ENABLED','NOTIFICATIONS_ENABLED','PETRANS_BOOKING_STORE','BREVO_API_KEY'];
+  const keys=['NOTIFICATION_RETRY_TOKEN','CRON_SECRET','NOTIFICATION_RETRIES_ENABLED','NOTIFICATIONS_ENABLED','PETRANS_BOOKING_STORE','BREVO_API_KEY'];
   const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
   const handlers={},token='fixture-recovery-token-with-32-characters';
   let limited=false,live=true,reads=0,fail=false;
@@ -51,6 +53,8 @@ test('recovery endpoint requires dedicated credentials and all release gates, re
   try{
     for(const key of keys)delete process.env[key];
     assert.equal((await invoke()).status,503);assert.equal(reads,0);
+    process.env.CRON_SECRET='too-short';assert.equal((await invoke()).status,503);assert.equal(reads,0);
+    delete process.env.CRON_SECRET;
     process.env.NOTIFICATION_RETRY_TOKEN=token;
     assert.equal((await invoke()).status,401);
     assert.equal((await invoke('POST',{auth:'Bearer '+token+'wrong'})).status,401);
@@ -63,6 +67,8 @@ test('recovery endpoint requires dedicated credentials and all release gates, re
     assert.equal((await invoke('POST',{auth,body:[]})).status,422);
     assert.equal((await invoke('POST',{auth})).status,200);
     assert.equal((await invoke('GET',{auth})).status,200);assert.equal(reads,2);
+    delete process.env.NOTIFICATION_RETRY_TOKEN;process.env.CRON_SECRET=token;
+    assert.equal((await invoke('POST',{auth})).status,200);assert.equal(reads,3);
     fail=true;const failed=await invoke('POST',{auth});assert.equal(failed.status,503);
     assert.ok(!JSON.stringify(failed).includes('PRIVATE'));
     limited=true;assert.equal((await invoke('POST',{auth})).status,429);
