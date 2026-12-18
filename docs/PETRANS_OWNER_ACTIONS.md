@@ -1,34 +1,30 @@
-# PETRANS isolated QA and launch owner actions
+# PETRANS owner actions — isolated QA and release
 
-This checklist consolidates owner-only inputs. Production deployment, domain cutover, real payments, and actual customer email remain disabled until separately approved.
+No Production deployment, domain cutover, live payment, or actual customer email was performed. The current isolated Preview candidate is commit `ad11bce`; use the exact deployment in `audit/evidence/qa-ad11bce-browser-acceptance-2026-12-18.json` for its browser evidence.
 
-## Decisions already supplied — do not ask again
+## Decisions already supplied — do not reopen
 
-- The registered street address is confirmed as **Ignaz-Harrer-Straße 45, Tür 8, 5020 Salzburg, Austria**.
-- Remove the invented testimonials, star ratings and review badges. The current English and German homepage no longer contains those cards; keep them out unless real review evidence is supplied.
-- Loyalty discounts are disabled for launch.
+- The business address is confirmed as **Ignaz-Harrer-Straße 45, Tür 8, 5020 Salzburg, Austria**.
+- Invented testimonials, star ratings, and review badges are removed. Do not restore them without real review evidence.
+- Loyalty discounts remain disabled for launch.
 - Sprinter is approved at **12 passengers and €3.50/km**.
 - Customer contact autofill is limited to the current tab session (`sessionStorage`).
 
-## Remaining for QA acceptance
+## Remaining owner actions for complete QA acceptance
 
-1. **QA deployment configuration:** Deploy the reviewed source to the isolated Vercel Preview only. Confirm the Express app under `website/` is served. Keep `PETRANS_LIVE_MODE=false`, Stripe test keys only, `NOTIFICATIONS_ENABLED=false`, and `MARKETING_EMAILS_ENABLED=false` unless an explicitly sandboxed check requires them.
-2. **Brevo live-send approval:** Domain authentication, DKIM, DMARC and sandbox API acceptance are accepted as complete. The Preview has not yet been configured or BrowserOS-tested for sandbox delivery. No controlled inbox has been supplied; provide one and approve that specific clearly labeled test before any actual email is sent.
-3. **Google OAuth:** Complete the PETRANS-only Web client and Supabase setup in [PETRANS_ACCOUNTS.md](PETRANS_ACCOUNTS.md), using the PETRANS Google Cloud project and QA tester account(s). Do not use the academic project.
+1. **Enable only the isolated guided-booking test.** In the PETRANS Preview environment, set `AI_BOOKING_ENABLED=true` and a new `AI_BOOKING_SIGNING_SECRET` (at least 32 random characters). Generate the secret locally, enter it directly in Vercel, and never paste it into chat or Git. The AI quote endpoint currently returns 503 because this gate is unset. Keep this scoped to Preview; the feature already refuses production.
+2. **Enable mocked marketing consent tests.** Set `MARKETING_MOCK_DELIVERY=true` in Preview only. This enables durable synthetic consent/confirm/unsubscribe records and mocked links; it does not send marketing email. The current Preview has this gate off, so the test form returns 503. Do not turn on a live campaign.
+3. **Google OAuth.** Create the OAuth web client in a PETRANS-owned Google Cloud project, then set it in Supabase Auth → Providers → Google for `petrans-preview-qa`. Use callback `https://wfzvevqoqjhcuqabzfae.supabase.co/auth/v1/callback` and allow the exact isolated Preview return URL. Never use `riphah-academic-portal-v2`. Keep accounts disabled until the sign-in, session, ownership, and cross-account isolation checks pass. Detailed steps: [PETRANS_ACCOUNTS.md](PETRANS_ACCOUNTS.md).
+4. **One real email delivery check.** Provide an owner-controlled inbox and approve one clearly labelled message to that inbox. Domain authentication, DKIM, DMARC, and Brevo sandbox API acceptance are complete; duplicate DMARC was not observed. The current Preview is configured not to send. Do not enable live mail for QA. Actual delivery and inbox receipt remain unverified.
 
 ## Required before Production
 
-- Owner supplies a controlled inbox for one clearly labeled delivery test and approves that specific send. Domain authentication is already corroborated by Brevo and DNS evidence; there is one DMARC record. Do not change SPF/DKIM/DMARC without owner approval.
-- Implement/configure a real consent-confirmation delivery channel before enabling marketing signup in Production. Current consent endpoints and unsubscribe token workflow are durable in the database design but mock-only; `MARKETING_MOCK_DELIVERY` must stay false in Production.
-- Confirm VAT/tax details, privacy contact and cancellation wording. The street address above is owner-confirmed. Review `audit/drafts/legal-pages-owner-review.md` before publishing legal copy.
-- Provide real customer-approved vehicle photos and reviews if desired; no testimonial or rating claims are shown now. Loyalty remains disabled for launch.
-- Supply live Stripe credentials directly in the protected Production environment and verify the Austrian business payout/identity setup. Never send keys in chat or commit them.
-- Approve the production hosting project, DNS cutover for `petranstaxisalzburg.com`, email DNS finalization and rollback window as one explicit release decision.
+- **Legal sign-off:** review [legal-pages-owner-review.md](../audit/drafts/legal-pages-owner-review.md), confirm the legal disclosures, VAT/UID, privacy purposes and retention, cancellation/consumer terms, and approve the English and German pages before publication. The business street address above is already confirmed.
+- **Reviews/photos:** supply authentic, permissioned reviews or vehicle photos only if desired. No review or rating claim is currently shown.
+- **Hosting and cost:** move the Vercel project to a plan suitable for commercial use (or approve a commercially permitted host). The connected Vercel project currently reports Hobby. Confirm the actual provider plan and expected costs; the under-€10-per-booking goal has not been measured against account invoices.
+- **Live Stripe:** complete the Austrian business account verification and payouts in the owner-controlled Stripe account, then place live keys and webhook secret directly in the approved Production environment. Never send keys in chat, commit them, or use them in QA. A paid booking remains pending owner confirmation.
+- **Release approval:** separately approve the reviewed Production deployment, domain DNS cutover for `petranstaxisalzburg.com`, email DNS changes if needed, and rollback window. The current custom domain still serves its separate Coming Soon page; no cutover was performed.
 
-## Supabase migration evidence
+## Supabase QA migration evidence
 
-The session pooler's hostname failed DNS resolution from the isolated shell, while the authenticated Supabase SQL Editor remained reachable. Before changing schema, I verified the dashboard project name/ref as `petrans-preview-qa` / `wfzvevqoqjhcuqabzfae` and snapshotted both replaced function definitions to a private RLS-enabled backup table. I then applied the lifecycle and marketing migrations in that project only. Table/RLS/role grants and a synthetic booking/outbox plus consent/unsubscribe cycle passed. The remaining storage-health probe migration is not applied: direct DB access returned `Network is unreachable`, and BrowserOS is currently disconnected. Detailed sanitized evidence is in `audit/evidence/qa-supabase-dashboard-migrations-2026-12-18.txt` and `audit/evidence/qa-storage-health-migration-remote-block-2026-12-18.txt`. No academic project or customer data was used.
-
-## Final QA evidence gate
-
-After Preview deployment and configuration, use BrowserOS at 390×844 and desktop to test the new English/German booking card and marketing preference flow. Verify the quote is server-derived, a tampered/expired quote creates no booking, and only explicit confirmation writes one pending booking. Verify card payment redirects only to Stripe test Checkout and never claims paid before server confirmation. Test consent confirmation and unsubscribe in QA mock mode, and verify no marketing email is sent. Record screenshots, console/network evidence, and datastore state; do not promote the Preview to Production.
+The direct shell connection was blocked by sandbox DNS/network restrictions; the authenticated SQL Editor was reachable. The target was verified as organization **PETRANS QA**, project **petrans-preview-qa**, ref `wfzvevqoqjhcuqabzfae`; the academic project was not opened. The lifecycle outbox, marketing consent and retry-queue migrations were applied and verified in QA. The storage-health function is now present with `SECURITY INVOKER`, empty `search_path`, execute denied to `anon` and `authenticated`, and execute granted to `service_role`; the deployed Preview health endpoint returns `bookingStorage: READY`. No reapplication was necessary. See [current SQL evidence](../audit/evidence/qa-ad11bce-browser-acceptance-2026-12-18.json) and [previous synthetic migration readback](../audit/evidence/qa-supabase-dashboard-migrations-2026-12-18.txt).

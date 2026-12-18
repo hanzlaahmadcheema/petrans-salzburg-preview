@@ -303,6 +303,21 @@ test('booking and payment guards with signed local fixtures', async t => {
     [{...transfer,serviceType:'TOUR',tourKey:'salzburg-city',tourHours:4},280]]) {
     assert.equal((await (await post('/api/quote',params)).json()).quote.grossTotal,total);
   }
+  const marketingConsent=require('../marketing-consent');
+  const originalRecordConsent=marketingConsent.record;
+  let consentStoreCalls=0;
+  marketingConsent.record=async()=>{consentStoreCalls++;return {status:'PENDING_CONFIRMATION'};};
+  try {
+    for (const [language,message] of [['en','Marketing signup is currently disabled in this environment.'],
+      ['de','Die Marketing-Anmeldung ist in dieser Umgebung derzeit deaktiviert.']]) {
+      const response=await post('/api/marketing/consent',{email:'qa-consent@example.test',consent:true,language,source:'website'});
+      assert.equal(response.status,503);
+      assert.equal((await response.json()).error,message);
+    }
+  } finally {
+    marketingConsent.record=originalRecordConsent;
+  }
+  assert.equal(consentStoreCalls,0,'disabled marketing signup must not persist consent');
   const contact = await (await post('/api/chat',{message:'Pickup Salzburg, 4 passengers, name Test User, phone +43 660 000 0000'})).json();
   assert.equal(contact.bookingConfirmation,null);
   assert.match(contact.reply,/booking form/);

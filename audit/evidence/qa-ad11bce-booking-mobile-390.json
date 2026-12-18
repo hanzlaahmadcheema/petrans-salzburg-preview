@@ -1,0 +1,238 @@
+{
+  "capturedAt": "2026-12-18T09:39:02.809Z",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "environment": "Vercel Preview ad11bce",
+  "page": {
+    "url": "https://petrans-salzburg-preview-py7q88h9u-hanzla-ahmads-projects.vercel.app/booking.html#step-1",
+    "title": "Book Driver & Alpine Tours | PETRANS Salzburg",
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "ready": "complete",
+    "text": "PETRANS\nSALZBURG DRIVER\nEN\nDE\n1\nYOUR TRIP\nStep 1 of 3\nAI Concierge\nEASY 3-STEP BOOKING\nBook Your Ride or Day Tour\n\nFixed prices, free cancellation up to 24h before pickup. Save 5% paying cash to your driver (no online payment needed), or pay securely by card via Stripe.\n\n1. Your Trip\nStep 1 of 3\nCHOOSE TRIP TYPE\nOne-Way Transfer\nReturn Trip (-5%)\n8-Hour Day Tour\nPICKUP LOCATION (SEARCH ANY ADDRESS OR TAP A SHORTCUT)\nSalzburg Airport (SZG)\nSalzburg Hbf Station\nSalzburg Old Town\nSwap\nWHERE ARE YOU GOING? (SEARCH ANY ADDRESS, HOTEL, OR TAP BELOW)\nSalzburg Airport (€45)\nSalzburg Old Town (€45)\nHallstatt\nZell am See (85 km)\nMunich Airport (175 km)\nVienna (300 km)\nPrague (375 km)\nInnsbruck (185 km)\nBad Gastein (100 km)\nROUTE ESTIMATE\nHallstatt Lahn Terminal • 82 km · about 1h 12m\n€218.12\n Leaflet | © OpenStreetMap contributors\n\nPETRANS confirms your fixed price before you travel. Tolls, vignettes & 20% VAT included.\n\nIntermediate En-Route Stops (+€20 / stop)\nGrocery, ski hire pickup, or scenic photo pause\n-\n0\n+\nPICKUP DATE\nPICKUP TIME (CET)\nFLIGHT NUMBER (REQUIRED FOR AIRPORT PICKUPS)\n60m Free Waiting\nPassengers\n-\n1\n+\nLarge Suitcases\n-\n0\n+\nCabin Bags\n-\n0\n+\nContinue\nTOTAL ESTIMATE\n€218.12",
+    "inputs": [
+      {
+        "name": "",
+        "type": "text",
+        "value": "Salzburg Airport W. A. Mozart (SZG)",
+        "placeholder": "Search airport, hotel, street or city"
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "Hallstatt Lahn Terminal",
+        "placeholder": "Enter any ski resort, airport, hotel or street"
+      },
+      {
+        "name": "",
+        "type": "select-one",
+        "value": "hallstatt"
+      },
+      {
+        "name": "",
+        "type": "number",
+        "value": "3",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "date",
+        "value": "2026-12-18",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "time",
+        "value": "11:38",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "e.g. OS 915 or LH 1104"
+      },
+      {
+        "name": "",
+        "type": "date",
+        "value": "2026-12-18",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "time",
+        "value": "13:38",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "checkbox",
+        "value": "on",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "e.g. Dr. Alexander Weber"
+      },
+      {
+        "name": "",
+        "type": "email",
+        "value": "",
+        "placeholder": "client@example.com"
+      },
+      {
+        "name": "",
+        "type": "select-one",
+        "value": "+43"
+      },
+      {
+        "name": "",
+        "type": "tel",
+        "value": "",
+        "placeholder": "660 1234567"
+      },
+      {
+        "name": "comm-channel",
+        "type": "radio",
+        "value": "WHATSAPP_EMAIL",
+        "placeholder": ""
+      },
+      {
+        "name": "comm-channel",
+        "type": "radio",
+        "value": "EMAIL_ONLY",
+        "placeholder": ""
+      },
+      {
+        "name": "comm-channel",
+        "type": "radio",
+        "value": "PHONE_SMS",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "Company Legal Name"
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "VAT / UID Number (e.g. ATU12345678)"
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "Billing Address / City"
+      },
+      {
+        "name": "",
+        "type": "textarea",
+        "value": "",
+        "placeholder": "e.g. Please meet us at Exit B holding sign 'Dr. Weber'. 2 sets of ski poles."
+      },
+      {
+        "name": "payment-method",
+        "type": "radio",
+        "value": "PAY_TO_DRIVER_CASH",
+        "placeholder": ""
+      },
+      {
+        "name": "payment-method",
+        "type": "radio",
+        "value": "STRIPE_ONLINE",
+        "placeholder": ""
+      },
+      {
+        "name": "",
+        "type": "text",
+        "value": "",
+        "placeholder": "Ask about routes, fleet, meeting points..."
+      }
+    ],
+    "buttons": [
+      {
+        "text": "EN",
+        "disabled": false
+      },
+      {
+        "text": "DE",
+        "disabled": false
+      },
+      {
+        "text": "",
+        "disabled": false
+      },
+      {
+        "text": "",
+        "disabled": false
+      },
+      {
+        "text": "AI Concierge",
+        "disabled": false
+      },
+      {
+        "text": "",
+        "disabled": false
+      },
+      {
+        "text": "One-Way Transfer",
+        "disabled": false
+      },
+      {
+        "text": "Return Trip (-5%)",
+        "disabled": false
+      },
+      {
+        "text": "8-Hour Day Tour",
+        "disabled": false
+      },
+      {
+        "text": "",
+        "disabled": false
+      },
+      {
+        "text": "Salzburg Airport (SZG)",
+        "disabled": false
+      },
+      {
+        "text": "Salzburg Hbf Station",
+        "disabled": false
+      },
+      {
+        "text": "Salzburg Old Town",
+        "disabled": false
+      },
+      {
+        "text": "Swap",
+        "disabled": false
+      },
+      {
+        "text": "",
+        "disabled": false
+      },
+      {
+        "text": "Salzburg Airport (€45)",
+        "disabled": false
+      },
+      {
+        "text": "Salzburg Old Town (€45)",
+        "disabled": false
+      },
+      {
+        "text": "Hallstatt",
+        "disabled": false
+      }
+    ]
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "httpFailures": []
+}

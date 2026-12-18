@@ -126,10 +126,15 @@ require('./account-api')(app, {rateLimit:checkChatRateLimit});
 require('./notification-retries').registerRetries(app,{records,dispatch:dispatchPendingNotifications,rateLimit:checkChatRateLimit});
 
 app.post('/api/marketing/consent',async(req,res)=>{
+  const language=req.body?.language==='de'?'de':'en';
   if(process.env.MARKETING_MOCK_DELIVERY!=='true' || !['test','preview'].includes(process.env.NODE_ENV==='test'?'test':process.env.VERCEL_ENV))
-    return res.status(503).json({success:false,error:'Marketing signup is disabled until a controlled test inbox is configured.'});
+    return res.status(503).json({success:false,error:language==='de'
+      ? 'Die Marketing-Anmeldung ist in dieser Umgebung derzeit deaktiviert.'
+      : 'Marketing signup is currently disabled in this environment.'});
   if(!req.body||Array.isArray(req.body)||typeof req.body!=='object'||Object.keys(req.body).sort().join(',')!=='consent,email,language,source'||req.body.consent!==true)
-    return res.status(422).json({success:false,error:'Explicit marketing consent is required.'});
+    return res.status(422).json({success:false,error:language==='de'
+      ? 'Bitte stimmen Sie dem Erhalt von Marketing-E-Mails ausdrücklich zu.'
+      : 'Explicit marketing consent is required.'});
   try{
     const consent=await marketingConsent.record({email:req.body.email,language:req.body.language,source:req.body.source});
     const base=`${req.protocol}://${req.get('host')}/marketing-consent.html`;

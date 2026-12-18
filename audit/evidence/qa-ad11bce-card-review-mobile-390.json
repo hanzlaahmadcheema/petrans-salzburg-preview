@@ -1,0 +1,19 @@
+{
+  "capturedAt": "2026-12-18T09:46:35.748Z",
+  "environment": "Vercel Preview ad11bce",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "page": {
+    "width": 390,
+    "height": 844,
+    "scrollWidth": 390,
+    "name": "Test User",
+    "card": true,
+    "summary": "Guaranteed Fixed Total\nFree cancellation up to 24 hours before pickup\n€45.00\nBack\nPay Online (Stripe)\n"
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "httpFailures": []
+}\n

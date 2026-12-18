@@ -1,0 +1,14 @@
+{
+  "capturedAt": "2026-12-18T09:47:42Z",
+  "environment": "Vercel Preview ad11bce",
+  "page": {
+    "host": "checkout.stripe.com",
+    "title": "Stripe Checkout",
+    "viewport": "500x701",
+    "state": "loading skeleton",
+    "inputs": []
+  },
+  "consoleErrors": [],
+  "failedRequests": [],
+  "httpFailures": []
+}

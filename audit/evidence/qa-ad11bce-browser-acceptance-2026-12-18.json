@@ -1,0 +1,79 @@
+{
+  "capturedAt": "2026-12-18T10:17:50Z",
+  "environment": "Vercel isolated Preview",
+  "deployment": {
+    "project": "hanzla-ahmads-projects/petrans-salzburg-preview",
+    "deploymentId": "4J674os5XiyxQ1bnu1rRWZso6nYm",
+    "branch": "qa-integration-acceptance-20261218",
+    "commit": "ad11bcee092ffd6d63ee9d9785fef4c0415e8ad1",
+    "status": "Ready",
+    "url": "https://petrans-salzburg-preview-py7q88h9u-hanzla-ahmads-projects.vercel.app/"
+  },
+  "deploymentCrossCheck": {
+    "vercelCli": "not installed",
+    "vercelApiToken": "not present in command environment",
+    "shellDns": "curl could not resolve Preview host in restricted shell",
+    "browserosDashboard": "Vercel deployment details show Ready, Preview, and commit ad11bcee092ffd6d63ee9d9785fef4c0415e8ad1",
+    "localGitHead": "ad11bcee092ffd6d63ee9d9785fef4c0415e8ad1"
+  },
+  "browser": {
+    "health": {"status": 200, "bookingStorage": "READY", "cacheControl": "no-store"},
+    "stripeConfig": {"status": 200, "configured": true, "mode": "test", "cacheControl": "no-store"},
+    "accountConfig": {"status": 200, "configured": false, "cacheControl": "no-store"},
+    "english": {
+      "viewport": "390x844 for Step 1 and Step 3 review",
+      "step1": "Salzburg Airport to Hallstatt; route 82 km; estimate €218.12 cash",
+      "step3": "Salzburg Airport to Old Town; city fare €45.00 card / €42.75 cash; 20 Dec 2026 12:00; airport flight OS123",
+      "consoleErrors": 0,
+      "evidence": [
+        "qa-ad11bce-booking-mobile-390.png",
+        "qa-ad11bce-booking-review-mobile-390.png",
+        "qa-ad11bce-card-review-mobile-390.png"
+      ]
+    },
+    "vehicleCards": {
+      "cityCashTotals": "€42.75 for V-Class, Vito, E-Class, Renault, and Sprinter",
+      "note": "The saved step-2 capture reports a 500x701 CSS viewport, so it is not counted as a 390px mobile screenshot.",
+      "evidence": "qa-ad11bce-booking-step2-mobile-390.png"
+    },
+    "german": {
+      "bookingPage": "German labels, messages, date and payment choices rendered; BrowserOS console reported no errors or warnings.",
+      "assistant": "German request for Flughafen Salzburg to Hallstatt, 4 Passagiere returned server-calculated route 82.1 km and vehicle prices: V-Class €229.88 card / €218.39 cash; Vito €213.46 / €202.79; Renault €205.25 / €194.99; Sprinter €287.35 / €272.98. A spelled-out number ('vier') was not parsed; numeric '4' succeeded.",
+      "assistantBooking": "The German 'Buchung hier beginnen' dialog opened. Its quote request returned HTTP 503 and displayed 'Conversational booking is unavailable. Please use the booking form.' No booking was created."
+    },
+    "stripeTest": {
+      "card": "4242 test card",
+      "paymentIntent": "pi_3Uny5RRxJA6ZJT1I1EcWFtfG",
+      "amount": "EUR 45.00",
+      "paymentStatus": "PAID_TEST_MODE",
+      "bookingReference": "PET-202612-052",
+      "bookingStatus": "PENDING_OWNER_CONFIRMATION",
+      "databaseReadback": "Supabase SQL Editor returned the same reference, PI, amount and statuses.",
+      "receipt": "The Preview receipt states PETRANS has not been notified yet and asks not to send another request.",
+      "consoleErrors": 0,
+      "evidence": "qa-ad11bce-stripe-success-desktop.jpg"
+    },
+    "marketing": {
+      "page": "German email-preferences form returned HTTP 200 and displayed German UI.",
+      "syntheticSubmission": "qa-consent-preview-ad11bce@example.test with explicit consent returned HTTP 503; no confirmation/unsubscribe record or email was created.",
+      "deployedErrorText": "Marketing signup is disabled until a controlled test inbox is configured.",
+      "workspaceFix": "The response now localizes this disabled state and missing-consent validation; covered in the 30-test focused guard run. This source fix is not on the ad11bce deployment."
+    },
+    "authorization": {
+      "unauthenticatedHead": {
+        "/api/bookings": {"status": 403, "cacheControl": "no-store"},
+        "/api/customers": {"status": 403, "cacheControl": "no-store"},
+        "/api/customers/lookup?query=": {"status": 403, "cacheControl": "no-store"},
+        "/api/notifications": {"status": 403, "cacheControl": "no-store"}
+      },
+      "receiptConsoleErrors": 0
+    }
+  },
+  "externalActions": {
+    "realPayments": 0,
+    "liveEmail": 0,
+    "ownerNotifications": 0,
+    "productionDeployments": 0,
+    "domainChanges": 0
+  }
+}
