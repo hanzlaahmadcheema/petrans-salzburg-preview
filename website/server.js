@@ -1058,15 +1058,23 @@ const AI_VEHICLE_CARDS = [
 const AI_VEHICLE_CAPACITY = { V_CLASS: 6, VITO: 8, E_CLASS: 3, RENAULT: 8, SPRINTER: 12 };
 
 function getRequestedPassengerCount(messages = []) {
+  const countWords = {
+    one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,
+    ein:1,eine:1,einen:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12
+  };
+  const quantity = '(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|ein|eine|einen|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
   const patterns = [
-    /(?:party|group|family)\s+of\s+(\d{1,2})/i,
-    /\b(\d{1,2})\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|gäste|personen)\b/i,
-    /\b(?:we are|there are|wir sind)\s+(\d{1,2})\b/i
+    new RegExp('(?:party|group|family)\\s+of\\s+'+quantity,'i'),
+    new RegExp('\\b'+quantity+'\\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|gäste|personen?)\\b','i'),
+    new RegExp('\\b(?:we are|there are|wir sind)\\s+'+quantity+'\\b','i')
   ];
   for (const message of messages.filter(Boolean).reverse()) {
     for (const pattern of patterns) {
       const match = message.match(pattern);
-      if (match) return Number(match[1]);
+      if (match) {
+        const value=match[1].toLocaleLowerCase();
+        return /^\d+$/.test(value)?Number(value):countWords[value]||null;
+      }
     }
   }
   return null;
