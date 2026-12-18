@@ -31,6 +31,9 @@ test('AI chat language follows Hindi and Urdu script while preserving English an
   for (const file of ['../public/app.js','../public/booking.js']) {
     assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/detectChatLanguage\(message, fallbackLang\)|detectChatLanguage\(message, window\.PETRANS_I18N\.getLang\(\)\)/);
   }
+  const server = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
+  assert.match(server,/Required response language: Hindi in Devanagari script/);
+  assert.match(server,/Required response language: Urdu in Urdu script/);
 });
 
 test('English and German homepages do not expose a synthetic booking confirmation', () => {

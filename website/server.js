@@ -1831,8 +1831,13 @@ app.post('/api/chat', async (req, res) => {
       const explicitVehicleRequest = (text.includes('show') || text.includes('zeig')) && (text.includes('vehicle') || text.includes('fleet') || text.includes('car') || text.includes('fahrzeug') || text.includes('flotte'));
 
       const modelName = process.env.GROQ_MODEL || 'openai/gpt-oss-20b';
+      const languageDirective = lang === 'hi'
+        ? 'Required response language: Hindi in Devanagari script. Do not switch to English or German; keep official vehicle and place names unchanged only when helpful.'
+        : lang === 'ur'
+        ? 'Required response language: Urdu in Urdu script. Do not switch to English or German; keep official vehicle and place names unchanged only when helpful.'
+        : `Required response language: ${lang === 'de' ? 'German' : 'English'}.`;
       const messages = [
-        { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}` },
+        { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}\n${languageDirective}` },
         ...safeHistory,
         { role: 'user', content: cleanMessage }
       ];
