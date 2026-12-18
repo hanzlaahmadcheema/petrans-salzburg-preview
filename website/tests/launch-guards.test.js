@@ -13,6 +13,26 @@ test('root Vercel deployment routes the Express product, not a framework build',
   assert.equal(config.routes.at(-1).dest,'website/server.js');
 });
 
+test('AI chat language follows Hindi and Urdu script while preserving English and German UI defaults', () => {
+  const vm = require('node:vm');
+  const source = fs.readFileSync(path.join(__dirname,'../public/i18n.js'),'utf8');
+  const context = vm.createContext({
+    window: { location: { pathname: '/' } },
+    document: { documentElement: { lang: 'en' } },
+    localStorage: { setItem() {} }
+  });
+  vm.runInContext(source, context);
+  const detect = context.window.PETRANS_I18N.detectChatLanguage;
+  assert.equal(detect('मुझे Salzburg से Hallstatt जाना है', 'en'), 'hi');
+  assert.equal(detect('مجھے سالزبرگ سے ہالشتات جانا ہے', 'en'), 'ur');
+  assert.equal(detect('Ich möchte nach Hallstatt fahren', 'de'), 'de');
+  assert.equal(detect('I need a taxi to Hallstatt', 'de'), 'de');
+  assert.equal(detect('', 'unexpected'), 'en');
+  for (const file of ['../public/app.js','../public/booking.js']) {
+    assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/detectChatLanguage\(message, fallbackLang\)|detectChatLanguage\(message, window\.PETRANS_I18N\.getLang\(\)\)/);
+  }
+});
+
 test('English and German homepages do not expose a synthetic booking confirmation', () => {
   for (const file of ['../public/index.html','../public/de/index.html']) {
     const html=fs.readFileSync(path.join(__dirname,file),'utf8');

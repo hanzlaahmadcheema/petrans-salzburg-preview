@@ -2659,7 +2659,10 @@ async function sendAiMessage(customText) {
   msgContainer.appendChild(typingDiv);
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
-  const currentLang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || (appState && appState.customer && appState.customer.language) || "en";
+  const fallbackLang = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || (appState && appState.customer && appState.customer.language) || "en";
+  const currentLang = window.PETRANS_I18N
+    ? window.PETRANS_I18N.detectChatLanguage(message, fallbackLang)
+    : fallbackLang;
   const historyPayload = aiChatHistory.slice(-10);
 
   try {

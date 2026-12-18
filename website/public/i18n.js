@@ -39,6 +39,13 @@
     }
   }
 
+  function detectChatLanguage(message, fallbackLang) {
+    const text = String(message || '');
+    if (/[\u0900-\u097f]/.test(text)) return 'hi';
+    if (/[\u0600-\u06ff]/.test(text)) return 'ur';
+    return fallbackLang === 'de' ? 'de' : 'en';
+  }
+
   const STRINGS = {
     en: {
       searchingAddr: 'Searching addresses...',
@@ -254,6 +261,7 @@
 
   global.PETRANS_I18N = {
     getLang,
+    detectChatLanguage,
     bookingUrl,
     switchLanguageUrl,
     FLEET_DE,
