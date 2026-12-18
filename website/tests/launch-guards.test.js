@@ -355,6 +355,22 @@ test('booking and payment guards with signed local fixtures', async t => {
   const fleet = await (await post('/api/chat',{message:'I choose Mercedes-Benz E-Class for 4 passengers'})).json();
   assert.equal(fleet.bookingVehicle,null);
   assert.ok(fleet.cards.length && !fleet.cards.some(c => c.id === 'E_CLASS'));
+  for (const [lang,message] of [
+    ['hi','मुझे Salzburg से Hallstatt तक 4 लोगों के लिए ट्रांसफर चाहिए।'],
+    ['hi','मुझे Salzburg से Hallstatt तक चार यात्रियों के लिए ट्रांसफर चाहिए।'],
+    ['ur','مجھے سالزبرگ سے ہالشتات تک ٤ افراد کے لیے ٹرانسفر چاہیے۔'],
+    ['ur','مجھے سالزبرگ سے ہالشتات تک چار مسافروں کے لیے ٹرانسفر چاہیے۔']
+  ]) {
+    const fit = await (await post('/api/chat',{message,lang})).json();
+    assert.equal(fit.bookingPassengers,4,`${lang} passenger count should be authoritative`);
+    assert.ok(!fit.cards.some(card=>card.id==='E_CLASS'),`${lang} must not offer E-Class to four people`);
+    assert.ok(!fit.quickReplies.some(choice=>/e-class/i.test(`${choice.label} ${choice.value}`)),`${lang} quick replies must respect capacity`);
+    const rejected = await (await post('/api/chat',{message:'I choose Mercedes-Benz E-Class Sedan',lang:'en',history:[{role:'user',content:message}]})).json();
+    assert.equal(rejected.bookingPassengers,4);
+    assert.equal(rejected.bookingVehicle,null);
+    assert.ok(!rejected.cards.some(card=>card.id==='E_CLASS'));
+    assert.match(rejected.reply,/E-Class.*3|3 passengers/i);
+  }
   const tour = await (await post('/api/chat',{message:'I choose Mercedes-Benz V-Class',history:[
     {role:'user',content:'I want to book the Hallstatt tour for 4 passengers'}
   ]})).json();

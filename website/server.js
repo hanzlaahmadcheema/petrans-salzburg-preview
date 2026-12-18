@@ -1061,20 +1061,28 @@ const AI_VEHICLE_CAPACITY = { V_CLASS: 6, VITO: 8, E_CLASS: 3, RENAULT: 8, SPRIN
 function getRequestedPassengerCount(messages = []) {
   const countWords = {
     one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,
-    ein:1,eine:1,einen:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12
+    ein:1,eine:1,einen:1,eins:1,zwei:2,drei:3,vier:4,fünf:5,sechs:6,sieben:7,acht:8,neun:9,zehn:10,elf:11,zwölf:12,
+    एक:1,दो:2,तीन:3,चार:4,पाँच:5,पांच:5,छह:6,छः:6,सात:7,आठ:8,नौ:9,दस:10,ग्यारह:11,बारह:12,
+    ایک:1,دو:2,تین:3,چار:4,پانچ:5,چھ:6,چھے:6,سات:7,آٹھ:8,آٹھ:8,نو:9,دس:10,گیارہ:11,بارہ:12
   };
   const quantity = '(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|ein|eine|einen|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
   const patterns = [
     new RegExp('(?:party|group|family)\\s+of\\s+'+quantity,'i'),
     new RegExp('\\b'+quantity+'\\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|gäste|personen?)\\b','i'),
-    new RegExp('\\b(?:we are|there are|wir sind)\\s+'+quantity+'\\b','i')
+    new RegExp('\\b(?:we are|there are|wir sind)\\s+'+quantity+'\\b','i'),
+    new RegExp('(?:^|[^\\p{L}\\p{N}])([0-9٠-٩۰-۹०-९]{1,2}|'+Object.keys(countWords).sort((a,b)=>b.length-a.length).join('|')+')\\s*(?:लोगों?|लोग|यात्री|यात्रियों|व्यक्ति|व्यक्तियों|مسافروں|مسافر|افراد|لوگوں|لوگ)(?=$|[^\\p{L}\\p{N}])','iu')
   ];
   for (const message of messages.filter(Boolean).reverse()) {
     for (const pattern of patterns) {
       const match = message.match(pattern);
       if (match) {
         const value=match[1].toLocaleLowerCase();
-        return /^\d+$/.test(value)?Number(value):countWords[value]||null;
+        const asciiDigits=Array.from(value,char=>{
+          const code=char.codePointAt(0);
+          for(const start of [0x0660,0x06f0,0x0966]) if(code>=start&&code<=start+9) return String(code-start);
+          return char;
+        }).join('');
+        return /^\d+$/.test(asciiDigits)?Number(asciiDigits):countWords[value]||null;
       }
     }
   }
