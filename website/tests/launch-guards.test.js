@@ -988,6 +988,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       const tampered=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:tamperedToken});assert.equal(tampered.status,422);assert.equal((await records.list()).length,baseline);
       const confirmed=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});const result=await confirmed.json();
       assert.equal(confirmed.status,201);assert.equal(result.booking.pricing.grossTotal,199.5);assert.equal(result.booking.status,'PENDING_OWNER_CONFIRMATION');assert.equal(result.booking.paymentStatus,'UNPAID');
+      assert.deepEqual(result.notification,{status:'NOT_SENT',dispatched:false});
       const replay=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});assert.equal(replay.status,201);assert.equal((await records.list()).length,baseline+1);
     }finally{global.fetch=originalFetch;delete process.env.AI_BOOKING_ENABLED;delete process.env.AI_BOOKING_SIGNING_SECRET;}
   });

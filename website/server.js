@@ -548,13 +548,14 @@ app.post('/api/chat/booking/confirm',async(req,res)=>{
     const prepared=await prepareAiBookingData(input);
     if(!Number.isSafeInteger(expectedCents)||expectedCents!==Math.round(prepared.quote.grossTotal*100))return res.status(409).json({success:false,error:'The fare changed. Please request a fresh quote.'});
     prepared.data.requestId=requestId;
-    const {newBooking}=await createBookingRecord(prepared.data,prepared.schedule,false,null);
+    const {newBooking,notificationRecord}=await createBookingRecord(prepared.data,prepared.schedule,false,null);
     const booking=(await records.find(newBooking.reference))||newBooking;
     return res.status(201).json({success:true,booking:{reference:booking.reference,id:booking.id,
       pricing:booking.pricing,paymentMethod:booking.paymentMethod,paymentStatus:booking.paymentStatus,
       status:booking.status,customer:booking.customer,serviceType:booking.serviceType,
       pickupAddress:booking.pickupAddress,dropoffAddress:booking.dropoffAddress,
       distanceKm:booking.distanceKm,vehicleCategory:booking.vehicleCategory},
+      notification:publicNotificationState(notificationRecord||booking.notification),
       bookingToken:booking.id,requiresPayment:booking.paymentMethod==='STRIPE_ONLINE'});
   }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422||err.statusCode===503?err.message:'Booking could not be saved. Please use the booking form.'});}
 });
