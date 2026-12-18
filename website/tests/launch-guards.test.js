@@ -373,7 +373,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(quote.reply,/Vito.*€213\.20 card \/ €202\.54 cash/);
       assert.match(quote.reply,/Renault.*€205\.00 card \/ €194\.75 cash/);
       assert.match(quote.reply,/Sprinter.*€287\.00 card \/ €272\.65 cash/);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
       assert.equal(quote.bookingTour,null);
       assert.equal(quote.bookingPassengers,4);
       assert.deepEqual(quote.bookingTransfer, {
@@ -389,7 +389,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(directRouteQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
       assert.match(directRouteQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
       assert.deepEqual(directRouteQuote.bookingTransfer,quote.bookingTransfer);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       const bookPrefixResponse=await chat({message:'I need to book a Salzburg Airport to Hallstatt transfer for 4 passengers'});
@@ -398,7 +398,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(bookPrefixQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
       assert.match(bookPrefixQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
       assert.deepEqual(bookPrefixQuote.bookingTransfer,quote.bookingTransfer);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       const dateAndWordCountResponse=await chat({message:'I need a transfer from Salzburg Airport to Hallstatt for four people on 2027-01-05.'});
@@ -407,7 +407,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(dateAndWordCountQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
       assert.match(dateAndWordCountQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
       assert.deepEqual(dateAndWordCountQuote.bookingTransfer,quote.bookingTransfer);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
@@ -424,7 +424,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.equal(germanWordCountResponse.status,200);
       assert.equal(germanWordCount.bookingPassengers,4);
       assert.match(germanWordCount.reply,/V-Class: €229\.60 Karte \/ €218\.12 Barzahlung/);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       const germanPassengerAfterRoute=await chat({lang:'de',message:'Ich brauche einen Transfer von Salzburg Airport nach Hallstatt für 4 Personen. Was kostet die V-Class mit Karte und bar?'});
@@ -433,7 +433,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(germanQuote.reply,/Berechnete einfache Route .* Hallstatt.*82 km/);
       assert.match(germanQuote.reply,/V-Class: €229\.60 Karte \/ €218\.12 Barzahlung/);
       assert.match(germanQuote.reply,/Sprinter \(oder ähnlicher Minibus\): €287\.00 Karte \/ €272\.65 Barzahlung/);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       const sprinterResponse=await chat({message:'We are 12 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?'});
@@ -442,7 +442,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.match(sprinterQuote.reply,/Sprinter.*€287\.00 card \/ €272\.65 cash/);
       assert.equal(sprinterQuote.bookingTransfer.vehicle,'SPRINTER');
       assert.doesNotMatch(sprinterQuote.reply,/V-Class|Vito|E-Class|Renault/);
-      assert.deepEqual(upstream,['photon.komoot.io','photon.komoot.io','router.project-osrm.org']);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
       for (const [lang, message, guidance] of [

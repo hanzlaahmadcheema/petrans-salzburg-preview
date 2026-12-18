@@ -1126,6 +1126,10 @@ function getAiTransferOptions(messages) {
 }
 
 async function geocodeAiAddress(query, lang) {
+  const normalizedInput = String(query).normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase();
+  if (/\b(?:salzburg\s+(?:airport|flughafen)|(?:airport|flughafen)\s+salzburg|szg|w\.?\s*a\.?\s*mozart)\b/.test(normalizedInput)) {
+    return {label:'Salzburg Airport W. A. Mozart (SZG)',coordinates:[13.0043,47.7933]};
+  }
   const url = new URL('https://photon.komoot.io/api/');
   url.search = new URLSearchParams({q:query,limit:'5',lat:'47.8095',lon:'13.055',zoom:'12',lang}).toString();
   const response = await fetch(url,{headers:{Accept:'application/json'},signal:AbortSignal.timeout(7000)});
