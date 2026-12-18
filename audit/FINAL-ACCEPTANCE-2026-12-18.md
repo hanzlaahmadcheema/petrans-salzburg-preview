@@ -36,6 +36,10 @@ The Vercel dashboard showed deployment `DNAda6WxgyL5uHeozYTRWFxo3965` Ready at c
 
 For the requested AI and mock-consent enablement, BrowserOS MCP was unavailable, CUA browser attachment was blocked by the Codex desktop network policy, and no Vercel CLI/API auth was present. No Preview variables were changed, no signing secret was generated, and no deployment was triggered. The local Groq key is ignored by Git and was not printed. This is an access gate; the Preview-only settings and acceptance remain engineering work once secure Vercel access is restored. Real email remains disabled.
 
+## Separate Production security concern
+
+The public Production API/payment exposure has its own review-ready hotfix plan: [PRODUCTION-EMERGENCY-MITIGATION-PLAN.md](PRODUCTION-EMERGENCY-MITIGATION-PLAN.md). No Production action was taken. Explicit authorization for that narrow mitigation is separate from launch approval and domain cutover.
+
 ## Owner actions in one place
 
 See [PETRANS_OWNER_ACTIONS.md](../docs/PETRANS_OWNER_ACTIONS.md) for the consolidated checklist: Preview-only AI/mock configuration, PETRANS Google OAuth, controlled inbox plus approval for one real message, legal sign-off, commercial hosting selection, live Stripe credentials in Production, and separate Production/domain-cutover approval. Existing owner decisions (confirmed address, removal of invented ratings, Sprinter capacity/rate, session-only autofill, loyalty disabled) are settled.

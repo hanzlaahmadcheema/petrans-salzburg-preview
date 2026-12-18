@@ -22,6 +22,8 @@ The ignored local `website/.env` contains a non-empty `GROQ_API_KEY`; its value 
 
 ## Required before Production
 
+- **Emergency Production security hotfix:** review [PRODUCTION-EMERGENCY-MITIGATION-PLAN.md](../audit/PRODUCTION-EMERGENCY-MITIGATION-PLAN.md) and explicitly authorize that narrow Production API/payment-integrity change before it is applied. This is separate from full launch, live Stripe setup, and domain cutover.
+
 - **Legal sign-off:** review [legal-pages-owner-review.md](../audit/drafts/legal-pages-owner-review.md), confirm the legal disclosures, VAT/UID, privacy purposes and retention, cancellation/consumer terms, and approve the English and German pages before publication. The business street address above is already confirmed.
 - **Reviews/photos:** supply authentic, permissioned reviews or vehicle photos only if desired. No review or rating claim is currently shown.
 - **Hosting and cost:** move the Vercel project to a plan suitable for commercial use (or approve a commercially permitted host). The connected Vercel project currently reports Hobby. Confirm the actual provider plan and expected costs; the under-€10-per-booking goal has not been measured against account invoices.
