@@ -417,6 +417,15 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
 
       upstream.length=0;
+      const naturalDateResponse=await chat({message:'I need a transfer from Salzburg Airport to Hallstatt on 5 January 2027 for 4 passengers.'});
+      const naturalDateQuote=await naturalDateResponse.json();
+      assert.equal(naturalDateResponse.status,200);
+      assert.match(naturalDateQuote.reply,/Calculated one-way route Salzburg Airport → Hallstatt \(82 km\)/);
+      assert.match(naturalDateQuote.reply,/V-Class: €229\.60 card \/ €218\.12 cash/);
+      assert.deepEqual(naturalDateQuote.bookingTransfer,quote.bookingTransfer);
+      assert.deepEqual(upstream,['photon.komoot.io','router.project-osrm.org']);
+
+      upstream.length=0;
       const germanResponse=await chat({lang:'de',message:'Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt. Welche Fahrzeuge passen und was kostet die Fahrt?'});
       const german=await germanResponse.json();
       assert.equal(germanResponse.status,200);

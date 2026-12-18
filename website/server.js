@@ -1093,7 +1093,11 @@ function isExplicitTransferIntent(text = '') {
 }
 
 function extractAiTransferRoute(message = '') {
-  const source = String(message).trim();
+  const months = '(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:tember)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?|januar|februar|märz|maerz|mai|juni|juli|august|september|oktober|november|dezember)';
+  const source = String(message).trim().replace(
+    new RegExp(`\\s+(?:on|am)\\s+(?=(?:\\d{1,2}(?:st|nd|rd|th)?\\s+${months}\\b|${months}\\s+\\d{1,2}(?:st|nd|rd|th)?\\b|\\d{1,2}[./-]\\d{1,2}(?:[./-]\\d{2,4})?|\\d{4}[./-]\\d{1,2}[./-]\\d{1,2}|today\\b|tomorrow\\b|next\\s+[\\p{L}]+\\b|monday\\b|tuesday\\b|wednesday\\b|thursday\\b|friday\\b|saturday\\b|sunday\\b)).*$`, 'iu'),
+    ''
+  );
   const quantity = '(?:\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|ein|eine|einen|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
   const destinationEnd = '(?=\\s+(?:(?:for|für|with|and|mit)\\s+'+quantity+'\\b|and back\\b|und zurück\\b)|[?.!,]|$)';
   const fromMatch = source.match(new RegExp('\\b(?:from|starting at|pickup (?:at|from)|von|vom|ab)\\s+(.{2,120}?)\\s+(?:to|nach|and drop(?:-?off)?(?: at)?)\\s+(.{2,120}?)' + destinationEnd, 'i'));
