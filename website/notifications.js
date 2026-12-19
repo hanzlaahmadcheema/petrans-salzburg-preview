@@ -339,12 +339,15 @@ function liveModeEnabled() {
 
 function notificationDeliveryEnabled() {
   const environment = process.env.VERCEL_ENV || process.env.NODE_ENV;
+  const controlledMode = environment === 'preview' &&
+    process.env.NOTIFICATIONS_CONTROLLED_TEST === 'true' &&
+    process.env.BREVO_SANDBOX_MODE !== 'true';
   const sandboxMode = process.env.BREVO_SANDBOX_MODE === 'true' &&
     (environment === 'test' || environment === 'preview');
   const productionMode = environment === 'production' &&
     process.env.NOTIFICATIONS_LIVE_MODE === 'true' &&
     process.env.BREVO_SANDBOX_MODE !== 'true';
-  return process.env.NOTIFICATIONS_ENABLED === 'true' && (sandboxMode || productionMode);
+  return process.env.NOTIFICATIONS_ENABLED === 'true' && (sandboxMode || productionMode || controlledMode);
 }
 
 const NOTIFICATION_EVENTS=new Set(['request','payment_confirmed','owner_accepted','owner_cancelled']);
@@ -387,9 +390,14 @@ async function dispatchBookingNotifications(booking,eventType='request') {
     channels
   };
 
+  const controlledMode=process.env.VERCEL_ENV==='preview' && process.env.NOTIFICATIONS_CONTROLLED_TEST==='true';
+  const approved=['hello@hanzlaahmad.com','hanzlaahmadch@gmail.com'];
+  const controlledBooking=controlledMode &&
+    /^PETRANS OWNER ACCEPTANCE TEST(?: |$)/.test(booking.customer?.fullName||'') &&
+    approved.includes(booking.customer?.email?.toLowerCase());
   const sandboxMode=process.env.BREVO_SANDBOX_MODE==='true'&&
     ((process.env.VERCEL_ENV||process.env.NODE_ENV)==='test'||(process.env.VERCEL_ENV||process.env.NODE_ENV)==='preview');
-  const enabled = notificationDeliveryEnabled();
+  const enabled = notificationDeliveryEnabled() && (!controlledMode || controlledBooking);
   const records = require('./booking-store');
   const already=notificationState(booking,eventType);
   if(already?.status==='ACCEPTED')return already;
@@ -417,7 +425,7 @@ async function dispatchBookingNotifications(booking,eventType='request') {
         return;
       }
       const owner = channel === 'ownerAlert';
-      const to = owner ? entry.toEmail : entry.to;
+      const to = controlledMode && owner ? approved[1] : owner ? entry.toEmail : entry.to;
       if (!to){entry.lastOutcome='UNKNOWN';return;}
       try {
         // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.
