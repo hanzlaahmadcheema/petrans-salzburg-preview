@@ -956,6 +956,7 @@
       const validVehicles=['E_CLASS','V_CLASS','VITO','RENAULT','SPRINTER'];
       if(prefill.serviceType==='RETURN'||prefill.serviceType==='TOUR')service.value=prefill.serviceType;
       if(validTours.includes(prefill.tourKey)){service.value='TOUR';tour.value=prefill.tourKey;}
+      if(tour.value==='salzburg-city'&&Number.isInteger(prefill.tourHours)&&prefill.tourHours>=3&&prefill.tourHours<=24)hours.value=String(prefill.tourHours);
       if(validVehicles.includes(prefill.vehicleCategory))vehicle.value=prefill.vehicleCategory;
       if(Number.isInteger(prefill.passengerCount)&&prefill.passengerCount>=1&&prefill.passengerCount<=12)pax.value=String(prefill.passengerCount);
       if(Number.isInteger(prefill.intermediateStopsCount)&&prefill.intermediateStopsCount>=0&&prefill.intermediateStopsCount<=5)stops.value=String(prefill.intermediateStopsCount);

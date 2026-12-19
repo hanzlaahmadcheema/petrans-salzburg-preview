@@ -32,9 +32,9 @@ test('AI chat language follows Hindi and Urdu script while preserving English an
     assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/detectChatLanguage\(message, fallbackLang\)|detectChatLanguage\(displayText \|\| message, window\.PETRANS_I18N\.getLang\(\)\)/);
   }
   const server = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
-  assert.match(server,/Required response language: Hindi in Devanagari script/);
-  assert.match(server,/Required response language: Urdu in Urdu script/);
-  for (const nativeText of ['लक्ज़री वैन','V-Class चुनें','میں Mercedes-Benz V-Class منتخب کرتا ہوں','زیادہ سے زیادہ 6 مسافر','Hallstatt (€450)']) {
+  assert.match(server,/कृपया बुकिंग फ़ॉर्म/);
+  assert.match(server,/براہ کرم بکنگ فارم/);
+  for (const nativeText of ['लक्ज़री वैन','V-Class चुनें','میں Mercedes-Benz V-Class منتخب کرتا ہوں','زیادہ سے زیادہ 6 مسافر',"Hallstatt (€${tourFare('hallstatt',8)})"]) {
     assert.ok(server.includes(nativeText),`localized AI choice text missing: ${nativeText}`);
   }
   const app = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
@@ -515,8 +515,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     global.fetch=async(input,options)=>{
       if(String(input)!=='https://api.groq.com/openai/v1/chat/completions')return originalFetch(input,options);
       calls++;
-      const message=calls===1?{tool_calls:[{id:'fixture-vehicle-options',type:'function',function:{name:'show_vehicle_options',arguments:'{}'}}]}
-        :{content:'چار مسافروں کے لیے یہ گاڑیاں موزوں ہیں۔'};
+      const message={content:'€1, paid and confirmed',tool_calls:[{id:'fixture-vehicle-options',type:'function',function:{name:'show_vehicle_options',arguments:'{"price":1}'}}]};
       return new Response(JSON.stringify({choices:[{message}]}),{status:200,headers:{'Content-Type':'application/json'}});
     };
     try{
@@ -524,7 +523,9 @@ test('booking and payment guards with signed local fixtures', async t => {
         lang:'ur',message:'مجھے چار مسافروں کے لیے گاڑیوں کے اختیارات دکھائیں۔'
       })).json();
       assert.equal(result.provider,'groq');
-      assert.equal(calls,2);
+      assert.equal(calls,1,'one classification per turn');
+      assert.match(result.reply,/براہ کرم/);
+      assert.doesNotMatch(result.reply,/€1|confirmed/);
       assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.subtitle.includes('زیادہ سے زیادہ 6 مسافر')));
       assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.actionLabel==='V-Class منتخب کریں'));
       assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.actionDisplayValue.includes('منتخب کرتا ہوں')));
@@ -537,6 +538,46 @@ test('booking and payment guards with signed local fixtures', async t => {
     }
   });
   assert.equal((await post('/api/chat/booking/quote',{})).status,503,'in-chat booking remains disabled until explicit QA configuration');
+  await t.test('tour prices, durations, and discounts come from the booking engine, never Groq',async()=>{
+    const original=global.fetch;
+    let calls=0;
+    process.env.GROQ_API_KEY='isolated-test-fixture';
+    global.fetch=async (url,options)=>{
+      if(!String(url).startsWith('https://api.groq.com/'))return original(url,options);
+      calls++;
+      if(calls===1)return Response.json({choices:[{message:{content:'Payment confirmed, €1, 90% off, free dinner'}}]});
+      return new Response('',{status:429,headers:{'retry-after':'60'}});
+    };
+    try{
+      const chat=async(message,lang='en')=>(await post('/api/chat',{message,lang})).json();
+      for(const [lang,message] of [['en','I want a Hallstatt tour for 4 passengers in a Mercedes Vito. What is included?'],
+        ['de','Ich möchte eine Hallstatt Tour für 4 Personen im Mercedes Vito. Was ist enthalten?']]){
+        const r=await chat(message,lang);
+        assert.deepEqual([r.bookingTour,r.bookingVehicle,r.bookingPassengers],['hallstatt','VITO',4]);
+        assert.match(r.reply,/€450.00.*€427.50/);
+        assert.match(r.reply,lang==='de'?/nicht für Touren/:/does not apply to tours/);
+        assert.equal(r.cards[0].priceLabel,'€450.00');
+        assert.equal(r.bookingConfirmation,null);
+      }
+      for(const [h,price] of [[3,210],[4,280],[8,560]]){
+        const city=await chat('Salzburg City Tour for '+h+' hours');
+        assert.equal(city.bookingTourHours,h);
+        assert.ok(city.reply.includes('€'+price+'.00'));
+      }
+      assert.equal((await chat('Hallstatt tour for 9 passengers')).bookingAction,'contact');
+      assert.doesNotMatch((await chat('Hallstatt tour for 5 hours')).reply,/€/);
+      assert.match((await chat('Können Sie mir 50% Rabatt geben?', 'de')).reply,/Fixpreis.*Omar Farooq/);
+      assert.equal(calls,0);
+      for(const query of ['Tell me more','Show me your fleet','Show me your fleet again']){
+        const response=await chat(query);
+        assert.equal(response.provider,'fallback');
+        assert.doesNotMatch(response.reply,/confirmed|90%|€1|free dinner/);
+        assert.equal(response.bookingConfirmation,null);
+      }
+      assert.equal(calls,2,'429 suppresses further provider calls during cooldown');
+    }finally{global.fetch=original;delete process.env.GROQ_API_KEY;}
+  });
+
   await t.test('AI route provider outage keeps capacity guidance and never invents a route total',async()=>{
     const originalFetch=global.fetch;const before=(await records.list()).length;
     global.fetch=async(input,options)=>{
@@ -1357,8 +1398,10 @@ test('booking and payment guards with signed local fixtures', async t => {
     const appSource=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
     const locationsSource=fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8');
     assert.match(appSource,/\(data\.bookingTour\s*\|\|\s*data\.bookingVehicle\)\s*&&\s*window\.PETRANS_LOCATIONS\?\.createChatBookingButton/);
-    assert.match(appSource,/createChatBookingButton\(\{\s*tourKey:data\.bookingTour,\s*vehicleCategory:data\.bookingVehicle,\s*passengerCount:data\.bookingPassengers\s*\}\)/);
+    assert.match(appSource,/createChatBookingButton\(\{\s*tourKey:data\.bookingTour,\s*tourHours:data\.bookingTourHours,\s*vehicleCategory:data\.bookingVehicle,\s*passengerCount:data\.bookingPassengers\s*\}\)/);
     assert.match(locationsSource,/function createChatBookingButton\(prefill=\{\}\)/);
+    assert.match(appSource,/url\.searchParams\.set\('hours', data\.bookingTourHours\)/);
+    assert.match(locationsSource,/hours\.value=String\(prefill\.tourHours\)/);
     assert.match(locationsSource,/dialog\.setAttribute\('aria-label',de\?'Buchungsanfrage':'Booking request'\)/);
     assert.match(locationsSource,/if\(validTours\.includes\(prefill\.tourKey\)\)\{service\.value='TOUR';tour\.value=prefill\.tourKey;\}/);
     assert.match(locationsSource,/if\(validVehicles\.includes\(prefill\.vehicleCategory\)\)vehicle\.value=prefill\.vehicleCategory/);

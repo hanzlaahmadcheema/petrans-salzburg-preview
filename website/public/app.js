@@ -2024,6 +2024,7 @@ function renderAiRichElements(msgContainer, data) {
     if (data.guidedBookingEnabled && (data.bookingTour || data.bookingVehicle) && window.PETRANS_LOCATIONS?.createChatBookingButton) {
       msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton({
         tourKey:data.bookingTour,
+        tourHours:data.bookingTourHours,
         vehicleCategory:data.bookingVehicle,
         passengerCount:data.bookingPassengers
       }));
@@ -2033,6 +2034,7 @@ function renderAiRichElements(msgContainer, data) {
     if (data.bookingVehicle) url.searchParams.set('vehicle', data.bookingVehicle);
     if (data.bookingPassengers) url.searchParams.set('pax', data.bookingPassengers);
     if (data.bookingTour) url.searchParams.set('tour', data.bookingTour);
+    if (data.bookingTour === 'salzburg-city' && Number.isInteger(data.bookingTourHours)) url.searchParams.set('hours', data.bookingTourHours);
     link.href = data.bookingAction === 'contact' ? 'tel:+436601640064' : url.href;
     link.className = 'inline-flex items-center min-h-[44px] text-gold underline';
     link.textContent = data.bookingAction === 'contact'
