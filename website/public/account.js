@@ -80,9 +80,11 @@
       [text('Route','Strecke'),row.pickup+' → '+row.destination],
       [text('Pickup','Abholung'),row.pickupAtUtc?new Intl.DateTimeFormat(de?'de-AT':'en-GB',{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Vienna'}).format(new Date(row.pickupAtUtc)):text('Contact PETRANS','Bitte kontaktieren Sie PETRANS')],
       [text('Total','Gesamtpreis'),new Intl.NumberFormat(de?'de-AT':'en-IE',{style:'currency',currency:'EUR'}).format(row.totalCents/100)],
-      [text('Status','Status'),row.status==='PENDING_OWNER_CONFIRMATION'?text('Pending owner confirmation','Bestätigung durch den Inhaber ausstehend'):
-        row.status==='CONFIRMED'?text('Confirmed','Bestätigt'):text('Check with PETRANS','Bitte bei PETRANS nachfragen')],
-      [text('Payment','Zahlung'),paymentLabel(row.paymentStatus,text)]
+      [text('Status','Status'),row.status==='CONFIRMED'?text('Confirmed','Bestätigt'):
+        row.status==='PENDING_PAYMENT'?text('Awaiting card payment','Wartet auf Kartenzahlung'):
+          row.status==='CANCELLED'?text('Cancelled','Storniert'):text('Check with PETRANS','Bitte bei PETRANS nachfragen')],
+      [text('Payment','Zahlung'),row.paymentMethod==='PAY_TO_DRIVER_CASH'
+        ?text('Cash due to driver','Barzahlung beim Fahrer'):paymentLabel(row.paymentStatus,text)]
     ];
     const list=document.createElement('dl');
     for(const [label,value]of fields){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=label;dd.textContent=value;list.append(dt,dd);}
@@ -165,11 +167,22 @@
   });
   (async()=>{
     const params=new URLSearchParams(location.search);const code=params.get('code'),state=params.get('oauth_state'),providerError=params.has('error');
+    const checkout=params.get('checkout')==='1';
+    if(checkout)$('signed-out').hidden=true;
     if(code||state||providerError||location.hash)history.replaceState({},'',location.pathname);
     try{
       const settings=await request('/api/account/config');
       if(!settings.configured){clearPrivateView();$('google-sign-in').hidden=true;status(unavailable());return;}
       config=settings;$('google-sign-in').disabled=false;
+      if(checkout && !token()){
+        let pending;try{pending=JSON.parse(sessionStorage.getItem('petrans-account-checkout-return'));}catch{}
+        if(pending?.path===(de?'/de/booking.html':'/booking.html') &&
+          Number.isFinite(pending.createdAt) && Date.now()-pending.createdAt<600000){
+          status(text('Opening Google sign-in…','Google-Anmeldung wird geöffnet…'));
+          location.replace(await oauthRequest(config,location.origin,location.pathname,sessionStorage));return;
+        }
+        $('signed-out').hidden=false;
+      }
       if(providerError){sessionStorage.removeItem(PKCE);status(text('Sign-in was not completed. Please try again.','Die Anmeldung wurde nicht abgeschlossen. Bitte versuchen Sie es erneut.'),true);return;}
       if(code){
         const verifier=consumeVerifier(sessionStorage,state);
@@ -181,12 +194,12 @@
         accountSession.publish(sessionStorage,value);
       }
       if(token()){
-        await showAccount();
         let pending;try{pending=JSON.parse(sessionStorage.getItem('petrans-account-checkout-return'));}catch{}
-        if(code && pending && pending.path===(de?'/de/booking.html':'/booking.html') &&
+        if(pending && pending.path===(de?'/de/booking.html':'/booking.html') &&
           Number.isFinite(pending.createdAt) && Date.now()-pending.createdAt<600000){
           location.replace(pending.path+'#step-3');return;
         }
+        await showAccount();
       }else status(text('Sign in securely or continue as a guest.','Melden Sie sich sicher an oder fahren Sie als Gast fort.'));
     }catch(error){failed(error);}
   })();

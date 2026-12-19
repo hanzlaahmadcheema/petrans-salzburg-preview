@@ -817,11 +817,13 @@ test('booking and payment guards with signed local fixtures', async t => {
   };
   try {
     const failed=await post('/api/bookings',booking);
-    assert.equal(failed.status,503);
+    assert.equal(failed.status,201);
     const failure=await failed.json();
-    assert.equal(failure.code,'NOTIFICATION_REVIEW_REQUIRED');assert.match(failure.error,/request is saved/);
+    assert.equal(failure.success,true);
     const [savedCash] = await records.list();
-    assert.equal(failure.bookingReference,savedCash.reference);
+    assert.equal(failure.booking.reference,savedCash.reference);
+    assert.equal(failure.booking.status,'CONFIRMED');
+    assert.equal(failure.notification.dispatched,false);
     assert.equal(savedCash.paymentStatus,'UNPAID');
     assert.equal(savedCash.notification,undefined);
   } finally {
@@ -852,8 +854,9 @@ test('booking and payment guards with signed local fixtures', async t => {
   assert.equal(record.pricing.grossTotal,199.50);
   for (const [key,value] of Object.entries(booking.customer)) assert.equal(record.customer[key],value);
   const manifest = record.notification.channels.ownerAlert.whatsAppManifest;
-  for (const detail of ['Salzburg Central Train Station (Hbf) → Salzburg City Tour · 3 h',
-    'Baby: 1','Child: 1','Booster: 1','Ski: 2','SPARKLING','EMAIL_ONLY','Test Ü & < >']) assert.ok(manifest.includes(detail));
+  for (const detail of ['Pickup: Salzburg Central Train Station (Hbf)', 'Destination: Salzburg City Tour',
+    'baby 1', 'child 1', 'booster 1', 'Ski gear: 2', 'SPARKLING', 'EMAIL_ONLY', 'Test Ü & < >'])
+    assert.ok(manifest.includes(detail));
   assert.ok(!manifest.includes('QA & Test'));
   const email = require('../notifications').buildCustomerEmail(record);
   assert.ok(email.html.includes(booking.pickupAddress) && email.text.includes(booking.pickupAddress));
@@ -909,6 +912,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal(switchedBooking.pricing.grossTotal,199.50);
     assert.equal(switchedBooking.paymentMethod,'PAY_TO_DRIVER_CASH');
     assert.equal(switchedBooking.paymentStatus,'UNPAID');
+    assert.equal(switchedBooking.status,'CONFIRMED');
     assert.equal(cancelCount,1);
     assert.equal((await post(switchRoute,switchBody,{'X-Booking-Token':cashSwitchCard.id})).status,200);
     assert.equal(cancelCount,1);
@@ -1058,6 +1062,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     const switchedBooking=(await switchedCheckout.json()).booking;
     assert.equal(switchedBooking.paymentStatus,'UNPAID');
     assert.equal(switchedBooking.paymentMethod,'PAY_TO_DRIVER_CASH');
+    assert.equal(switchedBooking.status,'CONFIRMED');
     assert.equal(switchedBooking.pricing.grossTotal,199.50);
     assert.equal(switchedBooking.stripeCheckoutSessionId,null);
     assert.equal(sessions.get(cashSession.sessionId).status,'expired');
@@ -1093,7 +1098,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal((await sendCheckout(checkoutEvent)).status,200);
     const paidCheckout=await records.find(checkoutCard.reference);
     assert.equal(paidCheckout.paymentStatus,'PAID_TEST_MODE');
-    assert.equal(paidCheckout.status,'PENDING_OWNER_CONFIRMATION');
+    assert.equal(paidCheckout.status,'CONFIRMED');
     assert.deepEqual(paidCheckout.stripeWebhookEvents,['evt_checkout_fixture_1']);
     assert.equal(require('../notifications').loadOutbox().length,checkoutOutboxCount+2);
     const paidStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
@@ -1112,7 +1117,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal((await sendCheckout(checkoutEvent)).status,200); // Late success must not restore PAID.
     const refundedCheckout=await records.find(checkoutCard.reference);
     assert.equal(refundedCheckout.paymentStatus,'REFUNDED_TEST_MODE');
-    assert.equal(refundedCheckout.status,'PENDING_OWNER_CONFIRMATION');
+    assert.equal(refundedCheckout.status,'CONFIRMED');
     assert.equal(require('../notifications').loadOutbox().length,checkoutOutboxCount+2);
     const refundedStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
       '&session_id='+encodeURIComponent(retryCheckoutResult.sessionId),{headers:checkoutHeaders});
@@ -1165,7 +1170,9 @@ test('booking and payment guards with signed local fixtures', async t => {
     return originalUpdate(before, changes);
   };
   try {
-    assert.equal((await send(event)).status,503);
+    // A verified payment is acknowledged even if the independent notification
+    // state write fails; replay recovers delivery without charging again.
+    assert.equal((await send(event)).status,200);
     const interrupted = await records.find(card.reference);
     assert.equal(interrupted.paymentStatus,'PAID_TEST_MODE');
     assert.equal(interrupted.notification,undefined);
@@ -1175,7 +1182,7 @@ test('booking and payment guards with signed local fixtures', async t => {
   assert.equal((await send(event)).status,200);
   const paid = await records.find(card.reference);
   assert.equal(paid.paymentStatus,'PAID_TEST_MODE');
-  assert.equal(paid.status,'PENDING_OWNER_CONFIRMATION');
+  assert.equal(paid.status,'CONFIRMED');
   assert.equal((await send(event)).status,200);
   assert.deepEqual(await records.find(card.reference),paid);
   assert.equal(require('../notifications').loadOutbox().length,paymentOutboxCount+2);
@@ -1191,7 +1198,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       (async () => {
         const paid = await records.find(process.argv[2]);
         assert.equal(paid.paymentStatus, 'PAID_TEST_MODE');
-        assert.equal(paid.status, 'PENDING_OWNER_CONFIRMATION');
+        assert.equal(paid.status, 'CONFIRMED');
         const rows = await records.list();
         assert.equal(rows.length, Number(process.argv[3]));
         const month = new Intl.DateTimeFormat('sv-SE', {
@@ -1321,9 +1328,10 @@ test('booking and payment guards with signed local fixtures', async t => {
   await t.test('payment lifecycle email is localized, durable and idempotent',async()=>{
     const {buildLifecycleEmail,dispatchBookingNotifications}=require('../notifications');
     const originalFetch=global.fetch;let providerCalls=0;
-    const fresh=await records.insert({...record,id:randomUUID(),notification:undefined,notificationEvents:undefined},randomUUID());
+    const fresh=await records.insert({...record,id:randomUUID(),paymentMethod:'STRIPE_ONLINE',
+      paymentStatus:'PAID_TEST_MODE',status:'CONFIRMED',notification:undefined,notificationEvents:undefined},randomUUID());
     const german=buildLifecycleEmail({...fresh,customer:{...fresh.customer,preferredLanguage:'de'}},'payment_confirmed');
-    assert.match(german.subject,/Zahlung eingegangen/);assert.match(german.text,/wartet noch auf die Bestätigung/);
+    assert.match(german.subject,/Zahlung eingegangen/);assert.match(german.text,/Buchung ist bestätigt/);
     assert.match(german.html,/<html lang="de">/);assert.doesNotMatch(german.html,/PRIVATE_FIXTURE/);
     process.env.BREVO_API_KEY='isolated-fixture';process.env.BREVO_SANDBOX_MODE='true';process.env.NOTIFICATIONS_ENABLED='true';
     process.env.VERCEL_ENV='preview';process.env.PETRANS_LIVE_MODE='false';
@@ -1389,8 +1397,9 @@ test('booking and payment guards with signed local fixtures', async t => {
       const tamperedToken=(quote.quoteToken[0]==='A'?'B':'A')+quote.quoteToken.slice(1);
       const tampered=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:tamperedToken});assert.equal(tampered.status,422);assert.equal((await records.list()).length,baseline);
       const confirmed=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});const result=await confirmed.json();
-      assert.equal(confirmed.status,201);assert.equal(result.booking.pricing.grossTotal,199.5);assert.equal(result.booking.status,'PENDING_OWNER_CONFIRMATION');assert.equal(result.booking.paymentStatus,'UNPAID');
-      assert.deepEqual(result.notification,{status:'NOT_SENT',dispatched:false});
+      assert.equal(confirmed.status,201);assert.equal(result.booking.pricing.grossTotal,199.5);assert.equal(result.booking.status,'CONFIRMED');assert.equal(result.booking.paymentStatus,'UNPAID');
+      assert.deepEqual(result.notification,{status:'NOT_SENT',dispatched:false,
+        customerEmail:'NOT_SENT',ownerEmail:'NOT_SENT',agentInbox:'DISABLED'});
       const replay=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});assert.equal(replay.status,201);assert.equal((await records.list()).length,baseline+1);
 
       const germanQuoteResponse=await post('/api/chat/booking/quote',{...payload,lang:'de'});const germanQuote=await germanQuoteResponse.json();
@@ -1405,7 +1414,8 @@ test('booking and payment guards with signed local fixtures', async t => {
       Object.assign(process.env,{NOTIFICATIONS_ENABLED:'true',BREVO_API_KEY:'fixture',BREVO_SANDBOX_MODE:'true'});
       const germanConfirm=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:germanQuote.quoteToken});const germanResult=await germanConfirm.json();
       assert.equal(mockMessages,2);
-      assert.deepEqual(germanResult.notification,{status:'ACCEPTED',dispatched:true});
+      assert.deepEqual(germanResult.notification,{status:'ACCEPTED',dispatched:true,
+        customerEmail:'ACCEPTED',ownerEmail:'ACCEPTED',agentInbox:'DISABLED'});
       assert.equal(germanConfirm.status,201);assert.equal(germanResult.booking.customer.preferredLanguage,'de');
       assert.equal((await records.list()).length,baseline+2);
 
@@ -1819,19 +1829,19 @@ test('confirmation warns when the saved request was not delivered to dispatch', 
     const context=vm.createContext({window:{PETRANS_I18N:{getLang:()=>language}},document:{getElementById:id=>elements.get(id)},
       localText:(en,de)=>language==='de'?de:en});
     vm.runInContext(source.slice(start,end),context);
-    const dispatched=vm.runInContext("updateConfirmationNotificationState({status:'NOT_SENT',dispatched:false},'PET-202612-001')",context);
+    const dispatched=vm.runInContext("updateConfirmationNotificationState({status:'NOT_SENT',dispatched:false},'PET-202612-001','CONFIRMED')",context);
     assert.equal(dispatched,false);
     assert.equal(elements.get('conf-notification-warning').hidden,false);
     assert.equal(elements.get('conf-dispatch-sla').hidden,true);
     assert.match(elements.get('conf-notification-warning-text').textContent,/PET-202612-001/);
-    assert.match(elements.get('conf-notification-warning-text').textContent,language==='de'?/nicht benachrichtigt|keine zweite Anfrage/:/not been notified|Do not send another request/);
-    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/PETRANS kontaktieren/:/Contact PETRANS/);
-    assert.match(elements.get('conf-notification-heading').textContent,language==='de'?/Anfrage wurde gespeichert/:/request is saved/);
-    const accepted=vm.runInContext("updateConfirmationNotificationState({status:'ACCEPTED',dispatched:true},'PET-202612-001')",context);
+    assert.match(elements.get('conf-notification-warning-text').textContent,language==='de'?/Fahrer-E-Mail.*nicht angenommen/:/operator email has not been accepted/);
+    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/Buchung bestätigt/:/Booking Confirmed/);
+    assert.match(elements.get('conf-notification-heading').textContent,language==='de'?/Fahrt ist bestätigt/:/journey is confirmed/);
+    const accepted=vm.runInContext("updateConfirmationNotificationState({status:'ACCEPTED',dispatched:true},'PET-202612-001','CONFIRMED')",context);
     assert.equal(accepted,true);
     assert.equal(elements.get('conf-notification-warning').hidden,true);
     assert.equal(elements.get('conf-dispatch-sla').hidden,false);
-    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/Buchungsanfrage gespeichert/:/Booking Request Saved/);
+    assert.match(elements.get('conf-notification-badge').textContent,language==='de'?/Buchung bestätigt/:/Booking Confirmed/);
   }
   for(const language of ['', 'de/']){
     const html=fs.readFileSync(path.join(__dirname,'../public',language,'booking.html'),'utf8');

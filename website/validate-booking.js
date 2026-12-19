@@ -1,6 +1,7 @@
 const { PETRANS_PRICING, calculatePetransQuote } = require('./pricing-config');
 
 const ViennaTime = require('./public/vienna-time');
+const {normalizeFlightNumber}=require('./flight-tracking');
 
 function requireValid(condition, message = 'Check your booking details.') {
   if (!condition) throw Object.assign(Error(message), { statusCode:422 });
@@ -40,7 +41,14 @@ async function validateRequest(data) {
   if (data.serviceType === 'RETURN') requireValid(returnAtUtc && returnAtUtc > pickupAtUtc);
   requireValid(text(data.pickupAddress,300) && text(data.dropoffAddress,300));
   requireValid(text(data.flightNumber,16,0));
-  if (isAirportPickup(data.pickupAddress)) requireValid(data.flightNumber.trim().length >= 2);
+  if (isAirportPickup(data.pickupAddress)) requireValid(Boolean(normalizeFlightNumber(data.flightNumber)),
+    'Enter a valid flight number, such as OS 915.');
+  const flightArrivalDateTime=data.flightArrivalDateTime||null;
+  if(flightArrivalDateTime){
+    requireValid(isAirportPickup(data.pickupAddress) && typeof flightArrivalDateTime==='string' &&
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:00$/.test(flightArrivalDateTime) &&
+      Boolean(ViennaTime.toUtc(flightArrivalDateTime)), 'Enter a valid local flight arrival date and time.');
+  }
   const validLocation = loc => Number.isFinite(loc?.lat) && Math.abs(loc.lat) <= 90 &&
     Number.isFinite(loc?.lng) && Math.abs(loc.lng) <= 180;
   requireValid(validLocation(data.pickupLoc));

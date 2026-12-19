@@ -21,7 +21,8 @@ module.exports=async function claimNotification(records,reference,pending,eventT
     if(prior?.status==='ACCEPTED')return {accepted:prior};
     if(prior?.leaseToken && Date.parse(prior.leaseExpiresAt)>now())throw Error('Notification delivery already in progress');
     const uncertain=Object.values(prior?.channels || {}).some(channel=>!channel.dispatched &&
-      (channel.lastOutcome==='UNKNOWN' || (prior?.leaseToken && channel.lastOutcome!=='REJECTED')));
+      (['UNKNOWN','STORED_NOT_DELIVERED'].includes(channel.lastOutcome) ||
+        (prior?.leaseToken && channel.lastOutcome!=='REJECTED')));
     if(prior?.status==='RECONCILIATION_REQUIRED' || uncertain || prior?.attemptCount>=5){
       if(prior?.status!=='RECONCILIATION_REQUIRED'){
         const notification={...prior,status:'RECONCILIATION_REQUIRED',leaseToken:null,leaseExpiresAt:null,nextAttemptAt:null};

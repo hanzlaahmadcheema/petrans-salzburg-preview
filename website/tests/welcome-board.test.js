@@ -37,12 +37,14 @@ test('airport board links bind one booking and expire after pickup',()=>{
     assert.match(long,/Alexandra Maria/);
     assert.match(long,/Hohenberg-Salzburg/);
     assert.match(board.boardSvg(booking.customer.fullName,{width:3840,height:2160}),/width="3840" height="2160"/);
-    const html=board.boardHtml(booking.customer.fullName,url.pathname+url.search,'syntheticNonce');
+    const html=board.boardHtml(booking,url.pathname+url.search,'syntheticNonce');
     assert.match(html,/Full screen/);
     assert.match(html,/Exit full screen/);
     assert.match(html,/wakeLock/);
     assert.match(html,/format=print/);
-    assert.match(board.boardHtml('Test Alexandra María von Hohenberg-Salzburg O’Connor',url.pathname+url.search,'syntheticNonce'),
+    assert.match(html,/Pickup details/);
+    assert.doesNotMatch(html,/phoneNumber|paymentStatus|customer\.email/);
+    assert.match(board.boardHtml({...booking,customer:{fullName:'Test Alexandra María von Hohenberg-Salzburg O’Connor'}},url.pathname+url.search,'syntheticNonce'),
       /font-size:clamp\(36px,min\(6\.5vw,11vh\),115px\)/);
   }finally{
     for(const [key,value] of Object.entries(prior)){
@@ -133,8 +135,8 @@ test('board endpoint denies unsigned access and serves only signed airport guest
     const customer=sent.find(email=>email.to[0].email==='hello@hanzlaahmad.com');
     assert.ok(owner?.attachment?.[0]?.content);
     assert.equal(customer.attachment,undefined);
-    assert.match(owner.htmlContent,/Open Welcome Board/);
-    assert.match(owner.htmlContent,/Download print-quality board/);
+    assert.match(owner.htmlContent,/Open meeting board/);
+    assert.match(owner.htmlContent,/Download meeting board/);
     assert.deepEqual(Buffer.from(owner.attachment[0].content,'base64').subarray(0,8),
       Buffer.from([137,80,78,71,13,10,26,10]));
     assert.equal((await dispatchBookingNotifications(await records.find(booking.reference))).status,'ACCEPTED');

@@ -173,6 +173,8 @@ const appState = {
   pickupDate: '',
   pickupTime: '10:00',
   flightNumber: '',
+  flightArrivalDate: '',
+  flightArrivalTime: '',
   returnDate: '',
   returnTime: '10:00',
   vehicleCategory: 'V_CLASS',
@@ -227,6 +229,8 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('tour-hours').addEventListener('input', syncTourDuration);
   document.getElementById('step1-stops-count').textContent = appState.intermediateStops;
   document.getElementById('step1-flight').value = appState.flightNumber;
+  if(document.getElementById('step1-arrival-date'))document.getElementById('step1-arrival-date').value = appState.flightArrivalDate || '';
+  if(document.getElementById('step1-arrival-time'))document.getElementById('step1-arrival-time').value = appState.flightArrivalTime || '';
   for (const type of ['baby', 'child', 'booster', 'ski']) adjustAddon(type, 0);
   const water = appState.hospitality.water === 'SPARKLING' ? 'SPARKLING' : 'STILL';
   document.querySelector('[data-water="' + water + '"]')?.click();
@@ -723,6 +727,11 @@ function setupBookingEventListeners() {
       updateAllSummaries();
     });
   }
+  for(const [id,key] of [['step1-arrival-date','flightArrivalDate'],['step1-arrival-time','flightArrivalTime']]){
+    document.getElementById(id)?.addEventListener('change',event=>{
+      appState[key]=event.target.value;saveBookingDraft();
+    });
+  }
 
   // Driver Notes 500-char counter
   const notesEl = document.getElementById('cust-notes');
@@ -1025,6 +1034,8 @@ async function goToStep(step, pushHistory = true) {
     appState.pickupTime = document.getElementById('step1-time')?.value;
     if (!appState.pickupTime) return showStep1Err(localText('Select a pickup time.', 'Bitte wählen Sie eine Abholzeit.'));
     appState.flightNumber = document.getElementById('step1-flight')?.value.trim() || '';
+    appState.flightArrivalDate = document.getElementById('step1-arrival-date')?.value || '';
+    appState.flightArrivalTime = document.getElementById('step1-arrival-time')?.value || '';
     const pickupAt = date + 'T' + appState.pickupTime;
     const pickupAtUtc = ViennaTime.toUtc(pickupAt + ':00');
     const clockChangeMessage = localText(
@@ -1035,8 +1046,14 @@ async function goToStep(step, pushHistory = true) {
     if (Date.parse(pickupAtUtc) <= Date.now()) {
       return showStep1Err(localText('Choose a future pickup time in Salzburg.', 'Bitte wählen Sie eine zukünftige Abholzeit in Salzburg.'));
     }
-    if (isAirportPickup(appState.pickupAddress) && appState.flightNumber.length < 2) {
-      return showStep1Err(localText('Enter your flight number for airport pickup.', 'Bitte geben Sie für die Abholung am Flughafen Ihre Flugnummer ein.'));
+    if (isAirportPickup(appState.pickupAddress) &&
+      !/^(?=[A-Z0-9]*[A-Z])[A-Z0-9]{2,3}\d{1,4}[A-Z]?$/.test(appState.flightNumber.toUpperCase().replace(/[\s-]/g,''))) {
+      return showStep1Err(localText('Enter a valid flight number, such as OS 915.', 'Bitte geben Sie eine gültige Flugnummer ein, z. B. OS 915.'));
+    }
+    if(Boolean(appState.flightArrivalDate)!==Boolean(appState.flightArrivalTime) ||
+      (appState.flightArrivalDate && !ViennaTime.toUtc(appState.flightArrivalDate+'T'+appState.flightArrivalTime+':00'))){
+      return showStep1Err(localText('Enter both a valid flight arrival date and time, or leave both empty.',
+        'Geben Sie ein gültiges Ankunftsdatum und eine Uhrzeit ein oder lassen Sie beide Felder leer.'));
     }
     if (appState.serviceType === 'RETURN') {
       appState.returnDate = document.getElementById('step1-return-date')?.value || '';
@@ -1404,7 +1421,7 @@ function formatFixedDateTime(dateStr, timeStr) {
   return `${parts[2]} ${months[mIdx]} ${parts[0]}, ${timeStr || '10:00'}`;
 }
 
-function updateConfirmationNotificationState(notification, reference) {
+function updateConfirmationNotificationState(notification, reference, status) {
   const dispatched = notification?.dispatched === true;
   const warning = document.getElementById('conf-notification-warning');
   const warningText = document.getElementById('conf-notification-warning-text');
@@ -1417,21 +1434,18 @@ function updateConfirmationNotificationState(notification, reference) {
     warning.classList.toggle('hidden', dispatched);
   }
   if (warningText) warningText.textContent = dispatched ? '' : localText(
-    `Your request was saved, but PETRANS has not been notified yet. Do not send another request. Contact PETRANS on WhatsApp or call +43 660 1640064 and give them reference ${reference}.`,
-    `Ihre Anfrage wurde gespeichert, aber PETRANS wurde noch nicht benachrichtigt. Bitte senden Sie keine zweite Anfrage. Kontaktieren Sie PETRANS über WhatsApp oder telefonisch unter +43 660 1640064 und nennen Sie die Referenz ${reference}.`);
+    `Your booking is ${status==='CONFIRMED'?'confirmed':'saved'}, but operator email has not been accepted yet. Do not book again. Call PETRANS at +43 660 1640064 with reference ${reference}.`,
+    `Ihre Buchung ist ${status==='CONFIRMED'?'bestätigt':'gespeichert'}, aber die Fahrer-E-Mail wurde noch nicht angenommen. Bitte buchen Sie nicht erneut. Rufen Sie PETRANS unter +43 660 1640064 mit der Referenz ${reference} an.`);
   if (dispatchSla) {
     dispatchSla.hidden = !dispatched;
     dispatchSla.classList.toggle('hidden', !dispatched);
   }
-  if (badge) badge.textContent = dispatched
-    ? localText('Booking Request Saved','Buchungsanfrage gespeichert')
-    : localText('Request Saved — Contact PETRANS','Anfrage gespeichert — PETRANS kontaktieren');
-  if (heading && !dispatched) heading.textContent = isGerman
-    ? 'Ihre Anfrage wurde gespeichert'
-    : 'Your request is saved';
-  else if (heading) heading.textContent = isGerman
-    ? 'Vielen Dank, Ihr Transfer wurde angefragt'
-    : 'Thank You, Your Transfer is Requested';
+  if (badge) badge.textContent = status==='CONFIRMED'
+    ? localText('Booking Confirmed','Buchung bestätigt')
+    : localText('Booking Saved','Buchung gespeichert');
+  if (heading) heading.textContent = status==='CONFIRMED'
+    ? (isGerman?'Ihre Fahrt ist bestätigt':'Your journey is confirmed')
+    : (isGerman?'Schließen Sie Ihre Zahlung ab':'Complete your payment');
   return dispatched;
 }
 
@@ -1490,6 +1504,8 @@ function restoreBookingDraft() {
     if (dIn && appState.dropoffAddress) dIn.value = appState.dropoffAddress;
     if (dtIn && appState.pickupDate) dtIn.value = appState.pickupDate;
     if (tmIn && appState.pickupTime) tmIn.value = appState.pickupTime;
+    if(document.getElementById('step1-arrival-date'))document.getElementById('step1-arrival-date').value=appState.flightArrivalDate||'';
+    if(document.getElementById('step1-arrival-time'))document.getElementById('step1-arrival-time').value=appState.flightArrivalTime||'';
     const paxEl = document.getElementById('step2-pax-count');
     const lugEl = document.getElementById('step2-luggage-count');
     const cabEl = document.getElementById('step2-cabin-count');
@@ -2044,6 +2060,8 @@ async function submitBooking() {
     tourHours: appState.tourHours,
     pickupDateTime: `${appState.pickupDate}T${appState.pickupTime}:00`,
     flightNumber: isAirportPickup(appState.pickupAddress) ? appState.flightNumber : '',
+    flightArrivalDateTime: isAirportPickup(appState.pickupAddress) && appState.flightArrivalDate && appState.flightArrivalTime
+      ? `${appState.flightArrivalDate}T${appState.flightArrivalTime}:00` : null,
     returnDateTime: appState.serviceType === 'RETURN' ? `${appState.returnDate}T${appState.returnTime}:00` : null,
     vehicleCategory: appState.vehicleCategory,
     passengerCount: appState.passengerCount,
@@ -2077,12 +2095,24 @@ async function submitBooking() {
     payload.requestId = sessionStorage.getItem(key) || crypto.randomUUID();
     sessionStorage.setItem(key, payload.requestId);
     if (switchToCash) payload.bookingReference = stripePaymentBookingRef;
-    const response = await fetch(switchToCash ? '/api/stripe/switch-to-cash' : '/api/bookings', {
-      method:'POST', signal:AbortSignal.timeout(25000),
-      headers:{'Content-Type':'application/json', ...account.headers, ...(switchToCash ? {'X-Booking-Token':sessionStorage.getItem('payment:' + stripePaymentBookingRef) || ''} : {})},
-      body:JSON.stringify(payload)
-    });
-    const data = await response.json();
+    const submit=async()=>{
+      const response=await fetch(switchToCash ? '/api/stripe/switch-to-cash' : '/api/bookings', {
+        method:'POST',signal:AbortSignal.timeout(35000),
+        headers:{'Content-Type':'application/json',...account.headers,...(switchToCash?{'X-Booking-Token':sessionStorage.getItem('payment:' + stripePaymentBookingRef)||''}:{})},
+        body:JSON.stringify(payload)
+      });
+      return {response,data:await response.json()};
+    };
+    let result;
+    try{result=await submit();}
+    catch(error){
+      // The first request may have been saved while its response was lost.
+      // Reuse the exact request identity; the server returns that record.
+      if(switchToCash)throw error;
+      label.textContent=button.textContent=localText('Checking your saved request…','Gespeicherte Anfrage wird geprüft…');
+      result=await submit();
+    }
+    const {response,data}=result;
     if(data?.code==='NOTIFICATION_REVIEW_REQUIRED'){
       const reference=/^PET-\d{6}-\d{3,}$/.test(data.bookingReference || '') ? ' '+data.bookingReference : '';
       bookingError(localText('Your request is saved, but email delivery needs review. Do not create another request. Contact PETRANS at +43 660 1640064 with reference',
@@ -2175,7 +2205,10 @@ function renderConfirmationView(booking, overrideTotal = null, notification = nu
 
   if (confRef) confRef.textContent = booking.reference;
   if (confRoute) confRoute.textContent = routeDisplay;
-  updateConfirmationNotificationState(notification, booking.reference);
+  updateConfirmationNotificationState(notification, booking.reference, booking.status);
+  const confStatus=document.getElementById('conf-status-badge');
+  if(confStatus)confStatus.textContent=booking.status==='CONFIRMED'
+    ? localText('Confirmed','Bestätigt') : localText('Awaiting payment','Wartet auf Zahlung');
   if (confDateTime) {
     const dtParts = (booking.pickupDateTime || '').split('T');
     confDateTime.textContent = formatFixedDateTime(dtParts[0] || appState.pickupDate, (dtParts[1] || '').slice(0, 5) || appState.pickupTime);
@@ -2188,21 +2221,23 @@ function renderConfirmationView(booking, overrideTotal = null, notification = nu
   if (confTotal) confTotal.textContent = formatEuro(totalAmount);
 
   if (confPayRow && confPayBadge) {
-    confPayRow.hidden=!['PAID','PAID_TEST_MODE'].includes(booking.paymentStatus);
+    confPayRow.hidden=false;
+    confPayRow.classList.remove('hidden');
     if (booking.paymentStatus === 'PAID' || booking.paymentStatus === 'PAID_TEST_MODE') {
-      confPayRow.classList.remove('hidden');
       const i18n = window.PETRANS_I18N;
       confPayBadge.textContent = booking.paymentStatus === 'PAID'
         ? ((i18n && i18n.t('stripeLivePaidBadge')) || 'Paid Online (Stripe)')
         : ((i18n && i18n.t('stripePaidBadge')) || 'Paid Online (Stripe Test Mode)');
     } else {
-      confPayRow.classList.add('hidden');
+      confPayBadge.textContent=booking.paymentMethod==='PAY_TO_DRIVER_CASH'
+        ? localText('Cash due to driver','Barzahlung beim Fahrer')
+        : localText('Card payment incomplete','Kartenzahlung nicht abgeschlossen');
     }
   }
 
   const waText = encodeURIComponent(window.PETRANS_I18N?.getLang() === 'de'
-    ? `Hallo Omar, ich habe die Buchungsanfrage ${booking.reference} für ${routeDisplay} gesendet. Fahrzeug: ${window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name}. Gesamtpreis: ${formatEuro(totalAmount)}.`
-    : `Hello Omar, I have submitted booking request ${booking.reference} for ${routeDisplay}. Vehicle: ${meta.name}. Total: ${formatEuro(totalAmount)}.`);
+    ? `Hallo Omar, meine Buchung ${booking.reference} für ${routeDisplay} ist ${booking.status==='CONFIRMED'?'bestätigt':'bis zum Abschluss der Kartenzahlung gespeichert'}. Fahrzeug: ${window.PETRANS_I18N.FLEET_DE[booking.vehicleCategory]?.name || meta.name}. Gesamtpreis: ${formatEuro(totalAmount)}.`
+    : `Hello Omar, my booking ${booking.reference} for ${routeDisplay} is ${booking.status==='CONFIRMED'?'confirmed':'saved until card payment is complete'}. Vehicle: ${meta.name}. Total: ${formatEuro(totalAmount)}.`);
   if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 }
 
@@ -2402,7 +2437,7 @@ function startCheckoutGoogle(){
   captureContactDraft();saveBookingDraft();
   const path=document.documentElement.lang==='de'?'/de/booking.html':'/booking.html';
   sessionStorage.setItem('petrans-account-checkout-return',JSON.stringify({path,createdAt:Date.now()}));
-  location.assign(document.documentElement.lang==='de'?'/de/account.html':'/account.html');
+  location.assign(document.documentElement.lang==='de'?'/de/account.html?checkout=1':'/account.html?checkout=1');
 }
 function connectAccountProfile(){
   window.addEventListener('petrans-account-profile',event=>applyVerifiedProfile(event.detail));

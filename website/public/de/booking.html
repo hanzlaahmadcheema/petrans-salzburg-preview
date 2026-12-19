@@ -381,6 +381,11 @@
                   <span class="flight-wait-badge text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60 Min. Gratis-Wartezeit</span>
                 </div>
                 <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="z. B. OS 915 oder LH 1104">
+                <p class="text-xs text-slate-400 mt-2">Der Ankunftsflughafen ist der oben gewählte Abholflughafen. Geben Sie die geplante Ankunft an, falls sie von der Abholzeit abweicht.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                  <div><label class="form-label" for="step1-arrival-date">Flugankunft (Datum, falls bekannt)</label><input type="date" id="step1-arrival-date" class="form-input text-base min-h-[48px]"></div>
+                  <div><label class="form-label" for="step1-arrival-time">Erwartete Ankunftszeit (Ortszeit)</label><input type="time" id="step1-arrival-time" class="form-input text-base min-h-[48px]"></div>
+                </div>
               </div>
 
               <!-- Return Date Box (Conditional) -->
@@ -867,8 +872,8 @@
               <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
             </div>
 
-            <span id="conf-notification-badge" class="badge-gold">Buchungsanfrage gespeichert</span>
-            <h3 id="conf-notification-heading" class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Vielen Dank, Ihr Transfer wurde angefragt</h3>
+            <span id="conf-notification-badge" class="badge-gold">Buchung bestätigt</span>
+            <h3 id="conf-notification-heading" class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Ihre Fahrt ist bestätigt</h3>
             <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
               Buchungsreferenz: <strong id="conf-ref" class="text-gold font-mono font-bold"></strong>
             </p>
@@ -880,15 +885,15 @@
             <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Status:</span>
-                <span id="conf-status-badge" class="text-amber-400 font-bold uppercase tracking-wider">Bestätigung durch den Inhaber ausstehend</span>
+                <span id="conf-status-badge" class="text-emerald-400 font-bold uppercase tracking-wider">Bestätigt</span>
               </div>
               <div id="conf-payment-row" hidden class="hidden flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Zahlung:</span>
                 <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">—</span>
               </div>
               <div id="conf-dispatch-sla" class="flex justify-between border-b border-slate-800 pb-2">
-                <span class="text-slate-400">Rückmeldezeit:</span>
-                <span class="text-snow font-semibold">15–30 Minuten per WhatsApp / E-Mail</span>
+                <span class="text-slate-400">Fahrerbenachrichtigung:</span>
+                <span class="text-snow font-semibold">E-Mail angenommen</span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Strecke:</span>

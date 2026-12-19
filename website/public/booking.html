@@ -378,6 +378,11 @@
                   <span class="flight-wait-badge text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
                 </div>
                 <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
+                <p class="text-xs text-slate-400 mt-2">Arrival airport is the pickup airport above. Add the scheduled flight arrival if it differs from your pickup time.</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-3">
+                  <div><label class="form-label" for="step1-arrival-date">Flight arrival date (if known)</label><input type="date" id="step1-arrival-date" class="form-input text-base min-h-[48px]"></div>
+                  <div><label class="form-label" for="step1-arrival-time">Expected arrival time (local)</label><input type="time" id="step1-arrival-time" class="form-input text-base min-h-[48px]"></div>
+                </div>
               </div>
 
               <!-- Return Date Box (Conditional) -->
@@ -864,8 +869,8 @@
               <iconify-icon icon="lucide:check" width="32" height="32"></iconify-icon>
             </div>
 
-            <span id="conf-notification-badge" class="badge-gold">Booking Request Saved</span>
-            <h3 id="conf-notification-heading" class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Thank You, Your Transfer is Requested</h3>
+            <span id="conf-notification-badge" class="badge-gold">Booking Confirmed</span>
+            <h3 id="conf-notification-heading" class="text-2xl sm:text-3xl font-bold font-outfit text-snow mt-2 mb-2">Your journey is confirmed</h3>
             <p class="text-sm text-slate-300 max-w-lg mx-auto mb-6">
               Booking Reference: <strong id="conf-ref" class="text-gold font-mono font-bold"></strong>
             </p>
@@ -877,15 +882,15 @@
             <div class="p-5 rounded-2xl bg-midnight border border-gold/30 text-left max-w-md mx-auto mb-6 space-y-2 text-xs">
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Status:</span>
-                <span id="conf-status-badge" class="text-amber-400 font-bold uppercase tracking-wider">Pending Owner Confirmation</span>
+                <span id="conf-status-badge" class="text-emerald-400 font-bold uppercase tracking-wider">Confirmed</span>
               </div>
               <div id="conf-payment-row" hidden class="hidden flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Payment:</span>
                 <span id="conf-payment-badge" class="text-emerald-400 font-bold uppercase tracking-wider">—</span>
               </div>
               <div id="conf-dispatch-sla" class="flex justify-between border-b border-slate-800 pb-2">
-                <span class="text-slate-400">Dispatch SLA:</span>
-                <span class="text-snow font-semibold">15–30 Minutes via WhatsApp / Email</span>
+                <span class="text-slate-400">Operator notification:</span>
+                <span class="text-snow font-semibold">Email accepted</span>
               </div>
               <div class="flex justify-between border-b border-slate-800 pb-2">
                 <span class="text-slate-400">Route:</span>
@@ -965,7 +970,7 @@
           <div class="pt-3 border-t border-slate-800 flex items-baseline justify-between">
             <div>
               <span class="text-xs font-bold text-snow block">Estimated Total</span>
-              <span class="text-[10px] text-slate-400">Subject to owner confirmation</span>
+              <span class="text-[10px] text-slate-400">Confirmed after completed booking or verified payment</span>
             </div>
             <span id="sticky-total-desktop" class="text-2xl font-mono font-bold text-gold">—</span>
           </div>

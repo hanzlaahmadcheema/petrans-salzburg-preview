@@ -157,7 +157,7 @@ app.get('/api/owner/welcome-board/:reference',async(req,res)=>{
       url.searchParams.delete('format');
       const nonce=randomBytes(16).toString('base64');
       res.set('Content-Security-Policy',`default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
-      return res.type('html').send(welcomeBoard.boardHtml(booking.customer.fullName,url.pathname+url.search,nonce));
+      return res.type('html').send(welcomeBoard.boardHtml(booking,url.pathname+url.search,nonce));
     }
     const size=format==='print'?{width:3840,height:2160}:{width:1920,height:1080};
     const png=await require('sharp')(Buffer.from(welcomeBoard.boardSvg(booking.customer.fullName,size)))
@@ -294,12 +294,19 @@ function publicNotificationState(booking){
   const notification=booking?.notification;
   return {
     status:notification?.status || 'NOT_SENT',
-    dispatched:notification?.channels?.ownerAlert?.dispatched === true
+    dispatched:notification?.channels?.ownerAlert?.dispatched === true,
+    customerEmail:notification?.channels?.customerEmail?.lastOutcome || 'NOT_SENT',
+    ownerEmail:notification?.channels?.ownerAlert?.lastOutcome || 'NOT_SENT',
+    agentInbox:notification?.channels?.agentInbox?.lastOutcome || 'DISABLED'
   };
 }
 async function dispatchRequestNotification(booking){
   try{return await dispatchBookingNotifications(booking);}
-  catch{throw notificationReviewError(booking.reference);}
+  catch{
+    console.error('[Notifications] Booking saved; delivery needs review',booking.reference);
+    try{return (await records.find(booking.reference))?.notification || null;}
+    catch{return null;}
+  }
 }
 async function createBookingRecord(data, schedule, dryRun = false, account = null) {
   const passengers = parseInt(data.passengerCount) || 1;
@@ -366,8 +373,8 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
   const customer = data.customer;
   const newBooking = {
     id: randomUUID(),
-    testMode: process.env.VERCEL_ENV === 'preview',
-    status: 'PENDING_OWNER_CONFIRMATION',
+    testMode: process.env.VERCEL_ENV === 'preview' || getStripeMode() === 'test',
+    status: data.paymentMethod === 'STRIPE_ONLINE' ? 'PENDING_PAYMENT' : 'CONFIRMED',
     tourKey: isTour ? data.tourKey : null,
     tourHours: isTour ? data.tourHours : null,
     intermediateStopsCount: data.intermediateStopsCount || 0,
@@ -395,7 +402,8 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
     pickupDateTime: data.pickupDateTime,
     returnDateTime: data.serviceType === 'RETURN' ? data.returnDateTime : null,
     waterPreference: isTour ? data.waterPreference || 'STILL' : null,
-    flightNumber: data.flightNumber || null,
+    flightNumber: require('./flight-tracking').normalizeFlightNumber(data.flightNumber) || null,
+    flightArrivalDateTime:data.flightArrivalDateTime||null,
     passengerCount: passengers,
     largeLuggageCount: luggage,
     cabinBagsCount: parseInt(data.cabinBagsCount) || 0,
@@ -419,14 +427,15 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
     for (const key of Object.keys(newBooking)) {
       // Pre-UTC records already compare the exact local pickup and return fields below.
       if ((key === 'pickupAtUtc' || key === 'returnAtUtc') && !Object.hasOwn(stored,key)) continue;
+      if(key==='flightArrivalDateTime' && !newBooking[key] && !stored[key])continue;
+      if(key==='flightNumber' && require('./flight-tracking').normalizeFlightNumber(stored[key])===newBooking[key])continue;
       if (!generated.includes(key) && !isDeepStrictEqual(stored[key],newBooking[key])) {
         throw Object.assign(Error('Request changed'), {statusCode:409});
       }
     }
     let notificationRecord = stored.notification;
-    if(stored.paymentMethod==='PAY_TO_DRIVER_CASH' && notificationRecord?.status==='RECONCILIATION_REQUIRED'){
-      throw notificationReviewError(stored.reference);
-    }
+    if(stored.paymentMethod==='PAY_TO_DRIVER_CASH' && notificationRecord?.status==='RECONCILIATION_REQUIRED')
+      return {newBooking:stored,notificationRecord};
     if (stored.paymentMethod === 'PAY_TO_DRIVER_CASH' &&
         (!notificationRecord || ['PENDING','DELIVERY_INCOMPLETE'].includes(notificationRecord.status))) {
       notificationRecord = await dispatchRequestNotification(stored);
@@ -534,11 +543,7 @@ app.post('/api/bookings', async (req, res) => {
     res.status(201).json({
       success: true,
       booking: publicBooking,
-      notification: {
-        dispatched: notificationRecord?.channels.ownerAlert.dispatched === true,
-        status: notificationRecord?.status || 'NOT_SENT',
-        recordId: notificationRecord?.id || null
-      },
+      notification: publicNotificationState({notification:notificationRecord}),
       instructions: {
         meetingPoint: isAirportPickup
           ? (isDe
@@ -644,7 +649,8 @@ app.post('/api/bookings/:reference/decision', ownerOnly, async (req,res)=>{
     const cashUnpaid=booking.paymentMethod==='PAY_TO_DRIVER_CASH'&&booking.paymentStatus==='UNPAID';
     const paid=booking.paymentMethod==='STRIPE_ONLINE'&&['PAID','PAID_TEST_MODE'].includes(booking.paymentStatus);
     const safelyCancellable=cashUnpaid||isRefunded(booking.paymentStatus);
-    if(booking.status!=='PENDING_OWNER_CONFIRMATION' || (decision==='accept'&&!(cashUnpaid||paid)) ||
+    if(!['PENDING_OWNER_CONFIRMATION','PENDING_PAYMENT','CONFIRMED'].includes(booking.status) ||
+       (decision==='accept'&&!(cashUnpaid||paid)) ||
        (decision==='cancel'&&!safelyCancellable))return res.sendStatus(409);
     const decisionAt=new Date().toISOString();
     if(!await records.update(booking,{status:targetStatus,ownerDecision:decision,ownerDecisionAt:decisionAt}))return res.sendStatus(409);
@@ -710,18 +716,24 @@ async function recordPayment(booking, intent) {
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
   if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
-    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchBookingNotifications(booking,'request');
+    if(booking.status!=='CONFIRMED' && !await records.update(booking,{status:'CONFIRMED'}) &&
+      (await records.find(booking.reference))?.status!=='CONFIRMED')return false;
+    const confirmed={...booking,status:'CONFIRMED'};
+    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchRequestNotification(confirmed);
     if (!booking.notificationEvents?.payment_confirmed || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notificationEvents.payment_confirmed.status)) {
-      await dispatchBookingNotifications(booking,'payment_confirmed');
+      try{await dispatchBookingNotifications(confirmed,'payment_confirmed');}
+      catch{console.error('[Notifications] Payment email needs review',booking.reference);}
     }
     return true;
   }
   if (booking.paymentStatus !== 'PENDING_ONLINE_PAYMENT') return false;
-  if (!await records.update(booking, {paymentStatus})) {
-    return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
+  if (!await records.update(booking, {paymentStatus,status:'CONFIRMED'})) {
+    const latest=await records.find(booking.reference);
+    return latest?.paymentStatus === paymentStatus && latest?.status === 'CONFIRMED';
   }
-  await dispatchBookingNotifications({...booking,paymentStatus},'request');
-  await dispatchBookingNotifications({...booking, paymentStatus},'payment_confirmed');
+  await dispatchRequestNotification({...booking,paymentStatus,status:'CONFIRMED'});
+  try{await dispatchBookingNotifications({...booking,paymentStatus,status:'CONFIRMED'},'payment_confirmed');}
+  catch{console.error('[Notifications] Payment email needs review',booking.reference);}
   return true;
 }
 
@@ -760,9 +772,13 @@ async function recordCheckoutSessionPayment(booking, session, eventId = null) {
   const paymentStatus = intent.livemode ? 'PAID' : 'PAID_TEST_MODE';
   if(isRefunded(booking.paymentStatus))return true;
   if (booking.paymentStatus === paymentStatus) {
-    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchBookingNotifications(booking,'request');
+    if(booking.status!=='CONFIRMED' && !await records.update(booking,{status:'CONFIRMED'}) &&
+      (await records.find(booking.reference))?.status!=='CONFIRMED')return false;
+    const confirmed={...booking,status:'CONFIRMED'};
+    if(!booking.notification||['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status))await dispatchRequestNotification(confirmed);
     if (!booking.notificationEvents?.payment_confirmed || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notificationEvents.payment_confirmed.status)) {
-      await dispatchBookingNotifications(booking,'payment_confirmed');
+      try{await dispatchBookingNotifications(confirmed,'payment_confirmed');}
+      catch{console.error('[Notifications] Payment email needs review',booking.reference);}
     }
     return true;
   }
@@ -770,13 +786,15 @@ async function recordCheckoutSessionPayment(booking, session, eventId = null) {
   const stripeWebhookEvents = eventId
     ? [...new Set([...(booking.stripeWebhookEvents || []), eventId])].slice(-100)
     : booking.stripeWebhookEvents;
-  const changes = {paymentStatus, stripePaymentIntentId:intent.id};
+  const changes = {paymentStatus,status:'CONFIRMED',stripePaymentIntentId:intent.id};
   if (stripeWebhookEvents) changes.stripeWebhookEvents = stripeWebhookEvents;
   if (!await records.update(booking, changes)) {
-    return (await records.find(booking.reference))?.paymentStatus === paymentStatus;
+    const latest=await records.find(booking.reference);
+    return latest?.paymentStatus === paymentStatus && latest?.status === 'CONFIRMED';
   }
-  await dispatchBookingNotifications({...booking,...changes},'request');
-  await dispatchBookingNotifications({...booking, ...changes},'payment_confirmed');
+  await dispatchRequestNotification({...booking,...changes});
+  try{await dispatchBookingNotifications({...booking,...changes},'payment_confirmed');}
+  catch{console.error('[Notifications] Payment email needs review',booking.reference);}
   return true;
 }
 
@@ -798,8 +816,10 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
     if (Object.keys(candidate).some(key => !ignored.has(key) && !isDeepStrictEqual(candidate[key], booking[key])) ||
         data.expectedCents !== Math.round(candidate.pricing.grossTotal * 100)) return res.sendStatus(409);
     if (booking.paymentMethod === 'PAY_TO_DRIVER_CASH' && booking.paymentStatus === 'UNPAID') {
+      if (booking.status !== 'CONFIRMED' && !await records.update(booking,{status:'CONFIRMED'}))
+        return res.sendStatus(409);
       if (!booking.notification || ['PENDING','DELIVERY_INCOMPLETE'].includes(booking.notification.status)) {
-        await dispatchBookingNotifications(booking);
+        await dispatchRequestNotification({...booking,status:'CONFIRMED'});
       }
       const latest=await records.find(booking.reference);
       const {notification, requestId, ...publicBooking} = latest;
@@ -835,11 +855,11 @@ app.post('/api/stripe/switch-to-cash', async (req, res) => {
         if (canceled.status !== 'canceled') return res.sendStatus(409);
       }
     }
-    const changes = {paymentMethod:'PAY_TO_DRIVER_CASH', paymentStatus:'UNPAID', pricing:candidate.pricing,
+    const changes = {paymentMethod:'PAY_TO_DRIVER_CASH', paymentStatus:'UNPAID', status:'CONFIRMED',pricing:candidate.pricing,
       stripeCheckoutSessionId:null};
     if (!await records.update(booking, changes)) return res.sendStatus(409);
     const converted = {...booking, ...changes};
-    await dispatchBookingNotifications(converted);
+    await dispatchRequestNotification(converted);
     const latest=await records.find(booking.reference);
     const {notification, requestId, ...publicBooking} = latest;
     res.json({success:true, booking:publicBooking, notification:publicNotificationState(latest)});
