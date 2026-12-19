@@ -1046,6 +1046,26 @@ test('booking and payment guards with signed local fixtures', async t => {
       for(const key of ['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE'])delete process.env[key];
     }
   });
+  await t.test('AI booking is enabled only in test or Preview with a 32-character secret',async()=>{
+    const keys=['NODE_ENV','VERCEL_ENV','AI_BOOKING_ENABLED','AI_BOOKING_SIGNING_SECRET'];
+    const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+    const check=async()=>post('/api/chat/booking/quote',{});
+    try{
+      process.env.NODE_ENV='test';process.env.VERCEL_ENV='production';
+      process.env.AI_BOOKING_ENABLED='true';process.env.AI_BOOKING_SIGNING_SECRET='x'.repeat(32);
+      assert.equal((await check()).status,503,'Production must override NODE_ENV=test');
+      process.env.VERCEL_ENV='preview';process.env.AI_BOOKING_SIGNING_SECRET='x'.repeat(31);
+      assert.equal((await check()).status,503,'short Preview signing secrets must disable AI booking');
+      process.env.AI_BOOKING_SIGNING_SECRET='x'.repeat(32);
+      assert.equal((await check()).status,422,'configured Preview reaches request validation');
+      delete process.env.VERCEL_ENV;
+      assert.equal((await check()).status,422,'local test mode remains available');
+      process.env.NODE_ENV='development';
+      assert.equal((await check()).status,503,'development mode remains disabled');
+    }finally{
+      for(const [key,value] of Object.entries(previous))if(value===undefined)delete process.env[key];else process.env[key]=value;
+    }
+  });
   await t.test('AI booking server quote, explicit confirmation, tamper rejection and request idempotency',async()=>{
     const originalFetch=global.fetch;const baseline=(await records.list()).length;
     process.env.AI_BOOKING_ENABLED='true';process.env.AI_BOOKING_SIGNING_SECRET='qa-only-signing-secret-longer-than-32-characters';

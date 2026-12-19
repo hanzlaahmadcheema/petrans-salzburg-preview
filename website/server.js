@@ -393,10 +393,15 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
 
 function aiBookingKey(){
   const secret=process.env.AI_BOOKING_SIGNING_SECRET;
-  if(!aiBookingEnabled() || typeof secret!=='string' || secret.length<32)return null;
+  if(!aiBookingEnabled())return null;
   return createHash('sha256').update(secret).digest();
 }
-function aiBookingEnabled(){return process.env.AI_BOOKING_ENABLED==='true'&&(process.env.NODE_ENV==='test'||process.env.VERCEL_ENV==='preview');}
+function aiBookingEnabled(){
+  const deploymentEnvironment=process.env.VERCEL_ENV||process.env.NODE_ENV;
+  const secret=process.env.AI_BOOKING_SIGNING_SECRET;
+  return ['test','preview'].includes(deploymentEnvironment) && process.env.AI_BOOKING_ENABLED==='true' &&
+    typeof secret==='string' && secret.length>=32;
+}
 function sealAiBooking(data,now=Date.now()){
   const key=aiBookingKey();if(!key)throw Object.assign(Error('AI booking is unavailable'),{statusCode:503});
   const iv=require('node:crypto').randomBytes(12);
