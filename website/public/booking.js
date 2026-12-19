@@ -2633,6 +2633,12 @@ function renderAiRichElements(msgContainer, data) {
     link.className = 'inline-flex items-center min-h-[44px] text-gold underline';
     link.textContent = localText('Call PETRANS', 'PETRANS anrufen');
     msgContainer.appendChild(link);
+  } else if (data.guidedBookingEnabled && (data.bookingTour || data.bookingVehicle) &&
+      window.PETRANS_LOCATIONS?.createChatBookingButton) {
+    msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton({
+      tourKey:data.bookingTour, tourHours:data.bookingTourHours,
+      vehicleCategory:data.bookingVehicle, passengerCount:data.bookingPassengers
+    }));
   }
 
   if (Array.isArray(data.cards) && data.cards.length > 0) {

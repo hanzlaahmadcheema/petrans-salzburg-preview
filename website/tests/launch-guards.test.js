@@ -1444,9 +1444,12 @@ test('booking and payment guards with signed local fixtures', async t => {
   });
   await t.test('AI tour and selected-vehicle chat exposes the guided, prefilled booking dialog',()=>{
     const appSource=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+    const bookingSource=fs.readFileSync(path.join(__dirname,'../public/booking.js'),'utf8');
     const locationsSource=fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8');
     assert.match(appSource,/\(data\.bookingTour\s*\|\|\s*data\.bookingVehicle\)\s*&&\s*window\.PETRANS_LOCATIONS\?\.createChatBookingButton/);
     assert.match(appSource,/createChatBookingButton\(\{\s*tourKey:data\.bookingTour,\s*tourHours:data\.bookingTourHours,\s*vehicleCategory:data\.bookingVehicle,\s*passengerCount:data\.bookingPassengers\s*\}\)/);
+    assert.match(bookingSource,/data\.guidedBookingEnabled && \(data\.bookingTour \|\| data\.bookingVehicle\) &&\s*window\.PETRANS_LOCATIONS\?\.createChatBookingButton/);
+    assert.match(bookingSource,/createChatBookingButton\(\{\s*tourKey:data\.bookingTour, tourHours:data\.bookingTourHours,\s*vehicleCategory:data\.bookingVehicle, passengerCount:data\.bookingPassengers/);
     assert.match(locationsSource,/function createChatBookingButton\(prefill=\{\}\)/);
     assert.match(appSource,/url\.searchParams\.set\('hours', data\.bookingTourHours\)/);
     assert.match(locationsSource,/hours\.value=String\(prefill\.tourHours\)/);
