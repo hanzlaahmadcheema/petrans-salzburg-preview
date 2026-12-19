@@ -99,6 +99,23 @@ test('booking and payment guards with signed local fixtures', async t => {
   });
   const quoteRequest = {serviceType:'ONE_WAY',vehicleCategory:'V_CLASS',distanceKm:82};
   const calculator = require('../pricing-config').calculatePetransQuote;
+  await t.test('AI booking asks for an exact date when weekdays or relative dates are ambiguous',async()=>{
+    for(const [lang,message,expected] of [
+      ['en','I want to book a transfer for Friday at 09:00.','Which exact calendar date'],
+      ['de','Ich möchte eine Fahrt für Freitag um 09:00 buchen.','Welches genaue Kalenderdatum'],
+      ['en','Book my ride for Friday, 2026-12-29','Which exact calendar date']
+    ]){
+      const response=await post('/api/chat',{lang,message});
+      assert.equal(response.status,200);
+      const data=await response.json();
+      assert.match(data.reply,new RegExp(expected));
+      assert.equal(data.bookingConfirmation,null);
+      assert.equal(data.bookingTransfer,null);
+    }
+    const exact=await post('/api/chat',{lang:'en',message:'Book my ride on 2026-12-25'});
+    assert.equal(exact.status,200);
+    assert.equal((await exact.json()).bookingConfirmation,null);
+  });
   await t.test('disabled account booking rejects before validation or storage',async()=>{
     const previous=process.env.PETRANS_ACCOUNTS_ENABLED;
     process.env.PETRANS_ACCOUNTS_ENABLED='false';

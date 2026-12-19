@@ -1089,6 +1089,29 @@ function getRequestedPassengerCount(messages = []) {
   return null;
 }
 
+function needsExactBookingDate(text) {
+  const value=String(text||'');
+  const bookingIntent=/\b(?:book(?:ing)?|reserve|reservation|schedule|pickup|pick-up|pick up|ride|trip|transfer|travel|buchen|buchung|reservieren|reservierung|abholung|abholen|fahrt|reise)\b/i.test(value)||/(?:यात्रा|टैक्सी|बुक|بک|سفر|ٹیکسی)/u.test(value);
+  if(!bookingIntent)return false;
+  const weekdays={
+    monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,sunday:0,
+    montag:1,dienstag:2,mittwoch:3,donnerstag:4,freitag:5,samstag:6,sonntag:0,
+    'सोमवार':1,'मंगलवार':2,'बुधवार':3,'गुरुवार':4,'शुक्रवार':5,'शनिवार':6,'रविवार':0,
+    'پیر':1,'منگل':2,'بدھ':3,'جمعرات':4,'جمعہ':5,'ہفتہ':6,'اتوار':0
+  };
+  const lower=value.toLocaleLowerCase();
+  const weekday=Object.keys(weekdays).find(day=>/^[a-z]+$/i.test(day)?new RegExp(`\\b${day}\\b`,'i').test(value):lower.includes(day));
+  const relative=/\b(?:today|tomorrow|tonight|day after tomorrow|this week|next week|this weekend|next weekend|next month|morgen|übermorgen|heute|heute abend|diese woche|nächste woche|dieses wochenende|nächstes wochenende|nächsten monat)\b/i.test(value)||/(?:आज|कल|परसों|अगले सप्ताह|अगले हफ्ते|آج|کل|پرسوں|اگلے ہفتے)/u.test(value);
+  const iso=value.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  const dmy=value.match(/\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/);
+  const date=iso?{year:+iso[1],month:+iso[2],day:+iso[3]}:dmy?{year:+dmy[3],month:+dmy[2],day:+dmy[1]}:null;
+  if(!weekday&&!relative)return false;
+  if(!date)return true;
+  const parsed=new Date(Date.UTC(date.year,date.month-1,date.day));
+  if(parsed.getUTCFullYear()!==date.year||parsed.getUTCMonth()!==date.month-1||parsed.getUTCDate()!==date.day)return true;
+  return !!weekday&&parsed.getUTCDay()!==weekdays[weekday];
+}
+
 function containsContactDetails(value) {
   const text = String(value || '');
   if (/\S+@\S+\.\S+/.test(text)) return true;
@@ -1767,6 +1790,17 @@ app.post('/api/chat', async (req, res) => {
   const conversationIntentText = conversationText.toLowerCase();
   const partySize = getRequestedPassengerCount([...priorUserMessages, cleanMessage]);
   const maxPassengers = Math.max(...Object.values(AI_VEHICLE_CAPACITY));
+  if(needsExactBookingDate(conversationText)){
+    const reply=lang==='de'
+      ? 'Welches genaue Kalenderdatum meinen Sie? Bitte geben Sie das Datum im Format JJJJ-MM-TT an. Es wurde keine Buchung erstellt.'
+      : lang==='hi'
+        ? 'कृपया सही कैलेंडर तारीख YYYY-MM-DD प्रारूप में बताएं। अभी कोई बुकिंग नहीं की गई है।'
+        : lang==='ur'
+          ? 'براہِ کرم درست تاریخ YYYY-MM-DD کی شکل میں بتائیں۔ ابھی کوئی بکنگ نہیں کی گئی۔'
+          : 'Which exact calendar date do you mean? Please enter it as YYYY-MM-DD. No booking has been created.';
+    return res.json({success:true,reply,provider:'fallback',cards:[],quickReplies:[],bookingConfirmation:null,
+      bookingTransfer:null,bookingVehicle:null,bookingPassengers:partySize,bookingTour:null});
+  }
   if (partySize > maxPassengers) {
     return res.json({
       success: true,
