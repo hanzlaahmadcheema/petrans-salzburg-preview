@@ -42,6 +42,8 @@ test('airport board links bind one booking and expire after pickup',()=>{
     assert.match(html,/Exit full screen/);
     assert.match(html,/wakeLock/);
     assert.match(html,/format=print/);
+    assert.match(board.boardHtml('Test Alexandra María von Hohenberg-Salzburg O’Connor',url.pathname+url.search,'syntheticNonce'),
+      /font-size:clamp\(36px,min\(6\.5vw,11vh\),115px\)/);
   }finally{
     for(const [key,value] of Object.entries(prior)){
       if(value===undefined)delete process.env[key];else process.env[key]=value;
