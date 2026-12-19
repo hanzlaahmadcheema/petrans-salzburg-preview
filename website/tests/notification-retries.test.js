@@ -1,8 +1,43 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
 const {eligible,runRetries,registerRetries}=require('../notification-retries');
+const {notificationDeliveryEnabled}=require('../notifications');
 const reference='PET-202612-001';
 const ready={reference,paymentMethod:'PAY_TO_DRIVER_CASH',paymentStatus:'UNPAID'};
+
+test('Vercel retry schedule uses the authenticated GET route at a Hobby-compatible interval',()=>{
+  const config=JSON.parse(fs.readFileSync(path.join(__dirname,'../../vercel.json'),'utf8'));
+  assert.deepEqual(config.schedules['petrans-notification-retries'],{
+    schedule:'*/15 * * * *',path:'/api/internal/notifications/retry',requestMethod:'GET'
+  });
+});
+
+test('transactional notifications have an independent fail-closed production gate',()=>{
+  const keys=['NODE_ENV','VERCEL_ENV','NOTIFICATIONS_ENABLED','NOTIFICATIONS_LIVE_MODE','BREVO_SANDBOX_MODE','PETRANS_LIVE_MODE'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  try{
+    for(const key of keys)delete process.env[key];
+    process.env.VERCEL_ENV='production';process.env.NOTIFICATIONS_ENABLED='true';
+    process.env.PETRANS_LIVE_MODE='false';
+    assert.equal(notificationDeliveryEnabled(),false);
+    process.env.NOTIFICATIONS_LIVE_MODE='true';
+    assert.equal(notificationDeliveryEnabled(),true);
+    process.env.BREVO_SANDBOX_MODE='true';
+    assert.equal(notificationDeliveryEnabled(),false);
+    process.env.VERCEL_ENV='preview';
+    assert.equal(notificationDeliveryEnabled(),true);
+    process.env.BREVO_SANDBOX_MODE='false';
+    assert.equal(notificationDeliveryEnabled(),false);
+    process.env.NOTIFICATIONS_ENABLED='false';
+    assert.equal(notificationDeliveryEnabled(),false);
+  }finally{
+    for(const [key,value] of Object.entries(previous)){
+      if(value===undefined)delete process.env[key];else process.env[key]=value;
+    }
+  }
+});
 
 test('retry eligibility rechecks payment, outcome, schedule and active leases',()=>{
   const now=Date.parse('2026-12-16T10:00:00Z');
@@ -41,10 +76,10 @@ test('recovery endpoint requires dedicated credentials and all release gates, re
   const keys=['NOTIFICATION_RETRY_TOKEN','CRON_SECRET','NOTIFICATION_RETRIES_ENABLED','NOTIFICATIONS_ENABLED','PETRANS_BOOKING_STORE','BREVO_API_KEY'];
   const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
   const handlers={},token='fixture-recovery-token-with-32-characters';
-  let limited=false,live=true,reads=0,fail=false;
+  let limited=false,enabled=true,reads=0,fail=false;
   const app={get:(path,handler)=>{handlers.GET=handler;},post:(path,handler)=>{handlers.POST=handler;}};
   const records={dueNotifications:async()=>{reads++;if(fail)throw Error('PRIVATE_KEY_AND_CUSTOMER');return [];}};
-  registerRetries(app,{records,dispatch:async()=>{throw Error('Unexpected dispatch');},rateLimit:()=>!limited,isLive:()=>live});
+  registerRetries(app,{records,dispatch:async()=>{throw Error('Unexpected dispatch');},rateLimit:()=>!limited,isEnabled:()=>enabled});
   const invoke=async(method='POST',options={})=>{
     const req={method,ip:'127.0.0.1',query:options.query || {},body:options.body===undefined?{}:options.body,get:()=>options.auth};
     const res={statusCode:200,status(code){this.statusCode=code;return this;},set(){},json(body){this.body=body;return this;}};
@@ -61,7 +96,7 @@ test('recovery endpoint requires dedicated credentials and all release gates, re
     const auth='Bearer '+token;
     assert.equal((await invoke('POST',{auth})).status,503);assert.equal(reads,0);
     Object.assign(process.env,{NOTIFICATION_RETRIES_ENABLED:'true',NOTIFICATIONS_ENABLED:'true',PETRANS_BOOKING_STORE:'supabase',BREVO_API_KEY:'fixture-only'});
-    live=false;assert.equal((await invoke('POST',{auth})).status,503);live=true;
+    enabled=false;assert.equal((await invoke('POST',{auth})).status,503);enabled=true;
     assert.equal((await invoke('POST',{auth,body:{reference}})).status,422);
     assert.equal((await invoke('GET',{auth,query:{reference}})).status,422);
     assert.equal((await invoke('POST',{auth,body:[]})).status,422);

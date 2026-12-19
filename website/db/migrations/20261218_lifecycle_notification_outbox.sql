@@ -1,6 +1,4 @@
--- PETRANS QA: allow event-scoped lifecycle mail state on durable booking rows.
--- Apply only after confirming the dedicated PETRANS QA project and a protected backup.
-begin;
+-- Extend the service-only update RPC and due query to event-scoped notification state.
 
 create or replace function public.petrans_update_booking(previous jsonb, changes jsonb) returns boolean
 language plpgsql security invoker set search_path = '' as $$
@@ -44,5 +42,3 @@ revoke all on function public.petrans_update_booking(jsonb,jsonb),public.petrans
   from public,anon,authenticated;
 grant execute on function public.petrans_update_booking(jsonb,jsonb),public.petrans_due_notifications(integer)
   to service_role;
-
-commit;

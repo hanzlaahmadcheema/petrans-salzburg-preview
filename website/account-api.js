@@ -16,16 +16,18 @@ function decodeCursor(value) {
 
 module.exports = function registerAccountRoutes(app, {rateLimit, authenticate=auth.requireAccount, store=storage}) {
   if (typeof rateLimit !== 'function') throw Error('Account rate limiter required');
-  app.get('/api/account/config',(req,res)=>{
+  app.get('/api/account/config',async(req,res)=>{
     res.set('Cache-Control','no-store');
-    if (!rateLimit('account-config:' + req.ip,30)) return res.status(429).json({success:false});
-    const config=process.env.PETRANS_ACCOUNTS_ENABLED === 'true' && auth.authConfiguration();
+    if (!await rateLimit('account-config:' + req.ip,30)) return res.status(429).json({success:false});
+    const storageConfigured=process.env.PETRANS_BOOKING_STORE==='supabase' &&
+      process.env.SUPABASE_SECRET_KEY?.trim().startsWith('sb_secret_');
+    const config=process.env.PETRANS_ACCOUNTS_ENABLED === 'true' && storageConfigured && auth.authConfiguration();
     res.json(config ? {success:true,configured:true,url:config.origin,publishableKey:config.key}
       : {success:true,configured:false});
   });
   const guarded = (operation, sessionOnly=false) => async (req,res) => {
     res.set('Cache-Control','no-store');
-    if (!rateLimit('account:' + req.ip,30)) return res.status(429).json({success:false,error:'Please try again shortly.'});
+    if (!await rateLimit('account:' + req.ip,30)) return res.status(429).json({success:false,error:'Please try again shortly.'});
     try {
       if (!sessionOnly && process.env.PETRANS_ACCOUNTS_ENABLED !== 'true') {
         return res.status(503).json({success:false,error:'Account services are temporarily unavailable. You can still book as a guest.'});

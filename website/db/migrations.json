@@ -1,0 +1,11 @@
+{
+  "migrations": [
+    "202612140001_booking_store.sql",
+    "20261216_stripe_checkout_sessions.sql",
+    "20261218_notification_due_queue.sql",
+    "20261218_lifecycle_notification_outbox.sql",
+    "20261218_marketing_consent.sql",
+    "20261218_booking_storage_health.sql",
+    "202612190001_account_ownership.sql"
+  ]
+}

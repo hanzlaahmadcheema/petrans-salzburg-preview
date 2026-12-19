@@ -1,6 +1,6 @@
 // Service-only account RPCs. Supabase credentials never leave this process.
 async function rpc(name, args) {
-  const key = process.env.SUPABASE_SECRET_KEY;
+  const key = process.env.SUPABASE_SECRET_KEY?.trim();
   const url = new URL(process.env.SUPABASE_URL);
   if (url.protocol !== 'https:' || url.username || url.password || !key?.startsWith('sb_secret_')) throw Error('Account storage unavailable');
   const response = await fetch(new URL('/rest/v1/rpc/' + name,url), {

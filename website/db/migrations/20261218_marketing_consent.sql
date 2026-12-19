@@ -1,5 +1,4 @@
--- PETRANS isolated QA: private consent ledger and hashed, one-use confirmation/unsubscribe tokens.
-begin;
+-- Private consent ledger with hashed, one-use confirmation and unsubscribe tokens.
 create table if not exists petrans.marketing_consents(
   id uuid primary key default gen_random_uuid(),
   email text not null,
@@ -49,4 +48,3 @@ returns boolean language sql security invoker set search_path='' as $$
 $$;
 revoke all on function public.petrans_marketing_record(text,text,text,text,text),public.petrans_marketing_confirm(text),public.petrans_marketing_unsubscribe(text) from public,anon,authenticated;
 grant execute on function public.petrans_marketing_record(text,text,text,text,text),public.petrans_marketing_confirm(text),public.petrans_marketing_unsubscribe(text) to service_role;
-commit;

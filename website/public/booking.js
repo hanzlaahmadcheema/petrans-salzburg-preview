@@ -621,9 +621,11 @@ function setupBookingEventListeners() {
       document.querySelectorAll('.service-opt-btn').forEach(b => {
         b.classList.remove('active', 'border-gold', 'bg-gold/15', 'text-gold');
         b.classList.add('border-slate-700', 'bg-midnight', 'text-slate-300');
+        b.setAttribute('aria-pressed', 'false');
       });
       btn.classList.add('active', 'border-gold', 'bg-gold/15', 'text-gold');
       btn.classList.remove('border-slate-700', 'bg-midnight', 'text-slate-300');
+      btn.setAttribute('aria-pressed', 'true');
 
       const val = btn.getAttribute('data-val');
       document.getElementById('hourly-unavailable')?.remove();
@@ -787,9 +789,11 @@ function setupBookingEventListeners() {
       document.querySelectorAll('.water-opt-btn').forEach(b => {
         b.classList.remove('active', 'border-gold', 'bg-gold/15', 'text-gold');
         b.classList.add('border-slate-700', 'bg-midnight', 'text-slate-300');
+        b.setAttribute('aria-pressed', 'false');
       });
       btn.classList.add('active', 'border-gold', 'bg-gold/15', 'text-gold');
       btn.classList.remove('border-slate-700', 'bg-midnight', 'text-slate-300');
+      btn.setAttribute('aria-pressed', 'true');
       appState.hospitality.water = btn.getAttribute('data-water');
       saveBookingDraft();
     });
@@ -852,6 +856,7 @@ function syncVehicleCardSelection() {
     if (veh === appState.vehicleCategory) {
       card.classList.add('active', 'border-gold', 'bg-gold/10');
       card.classList.remove('border-slate-700', 'bg-midnight');
+      card.setAttribute('aria-pressed', 'true');
       if (check) {
         check.setAttribute('icon', 'lucide:check-circle');
         check.className = 'text-gold veh-check';
@@ -859,6 +864,7 @@ function syncVehicleCardSelection() {
     } else {
       card.classList.remove('active', 'border-gold', 'bg-gold/10');
       card.classList.add('border-slate-700', 'bg-midnight');
+      card.setAttribute('aria-pressed', 'false');
       if (check) {
         check.setAttribute('icon', 'lucide:circle');
         check.className = 'text-slate-500 veh-check';
@@ -1080,8 +1086,11 @@ async function goToStep(step, pushHistory = true) {
 
   const displayStep = Math.min(step, 3);
   document.querySelectorAll('.step-indicator').forEach(ind => {
-    ind.disabled = step === 4;
+    ind.setAttribute('aria-disabled', String(step === 4));
+    ind.tabIndex = step === 4 ? -1 : 0;
     const s = parseInt(ind.getAttribute('data-step'), 10);
+    if (step !== 4 && s === step) ind.setAttribute('aria-current', 'step');
+    else ind.removeAttribute('aria-current');
     const bubble = ind.querySelector('.step-bubble');
     const label = ind.querySelector('span');
     if (s < step) {
@@ -1970,6 +1979,7 @@ function clearStripeBookingSession(reference = stripePaymentBookingRef) {
   try {
     sessionStorage.removeItem('payment:' + reference);
     sessionStorage.removeItem('stripeSession:' + reference);
+    sessionStorage.removeItem('chatCheckout:' + reference);
     if (sessionStorage.getItem('stripeBookingRef') === reference) sessionStorage.removeItem('stripeBookingRef');
   } catch {}
   if (stripePaymentBookingRef === reference) stripePaymentBookingRef = null;
@@ -2203,6 +2213,62 @@ function renderConfirmationView(booking, overrideTotal = null, notification = nu
   if (confWaBtn) confWaBtn.href = `https://wa.me/436601640064?text=${waText}`;
 }
 
+// Chat has no three-step draft. Recover only the server-verified booking, never
+// the unrelated trip that happens to be open in the booking form.
+function recoverChatCheckout(booking, notice, unlock) {
+  const ref = booking.reference;
+  const cash = {...booking, paymentMethod:'PAY_TO_DRIVER_CASH', distanceKm:booking.pricing.distanceKm,
+    flightNumber:booking.flightNumber || '', bookingReference:ref, requestId:crypto.randomUUID()};
+  const cashTotal = window.calculatePetransQuote(cash).grossTotal;
+  cash.expectedCents = Math.round(cashTotal * 100);
+  notice.textContent = localText('Payment incomplete. ', 'Zahlung nicht abgeschlossen. ') +
+    [ref, booking.pickupAddress + ' → ' + booking.dropoffAddress, booking.pickupDateTime.replace('T',' '),
+      booking.passengerCount + localText(' passengers',' Fahrgäste')].join(' · ');
+  const error = document.createElement('p');
+  const action = (label, useCash) => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'block mt-3 btn-outline-gold px-4 min-h-[48px]';
+    button.textContent = label;
+    button.addEventListener('click',async () => {
+      notice.querySelectorAll('button').forEach(b => b.disabled = true);
+      error.textContent = '';
+      try {
+        const response = await fetch('/api/stripe/' + (useCash ? 'switch-to-cash' : 'create-checkout-session'), {
+          method:'POST',signal:AbortSignal.timeout(25000),
+          headers:{'Content-Type':'application/json','X-Booking-Token':sessionStorage.getItem('payment:' + ref)},
+          body:JSON.stringify(useCash ? cash : {bookingReference:ref,expectedCents:Math.round(booking.pricing.grossTotal*100)})
+        });
+        const result = await response.json();
+        if (!response.ok || !result.success) throw Error();
+        if (!useCash && !result.paid) {
+          if (result.amountEur !== booking.pricing.grossTotal || !result.sessionId || new URL(result.url).protocol !== 'https:') throw Error();
+          sessionStorage.setItem('stripeSession:' + ref,result.sessionId);
+          redirectingToStripe = true;
+          location.assign(result.url);
+          return;
+        }
+        if (result.booking?.reference !== ref || (useCash
+          ? result.booking.paymentMethod !== 'PAY_TO_DRIVER_CASH' || result.booking.pricing.grossTotal !== cashTotal
+          : !['PAID','PAID_TEST_MODE'].includes(result.booking.paymentStatus))) throw Error();
+        renderConfirmationView(result.booking,null,result.notification);
+        clearStripeBookingSession(ref);
+        history.replaceState({stage:4},'',location.pathname + '#step-4');
+        unlock();
+        await goToStep(4,false);
+      } catch {
+        error.textContent = localText('Payment status unclear. Do not book again. Contact PETRANS with your reference.',
+          'Zahlungsstatus unklar. Bitte nicht erneut buchen. Kontaktieren Sie PETRANS mit Ihrer Referenz.');
+      }
+    });
+    notice.append(button);
+  };
+  action(localText('Retry card payment','Kartenzahlung erneut versuchen') + ' · ' + formatEuro(booking.pricing.grossTotal),false);
+  action(localText('Switch to cash (−5%)','Zur Barzahlung wechseln (−5 %)') + ' · ' + formatEuro(cashTotal),true);
+  notice.append(error);
+  notice.scrollIntoView({block:'center'});
+}
+
 async function handleStripeReturnParams(resumePending = false) {
   const params = new URLSearchParams(window.location.search);
   const receiptRef = params.get('receipt');
@@ -2244,6 +2310,9 @@ async function handleStripeReturnParams(resumePending = false) {
   }
   if (data?.success && data.booking?.paymentStatus === 'PENDING_ONLINE_PAYMENT' &&
       ['open','expired','unpaid'].includes(data.status)) {
+    if (sessionStorage.getItem('chatCheckout:' + ref) === '1') {
+      return recoverChatCheckout(data.booking,notice,unlock);
+    }
     history.replaceState(history.state,'',location.pathname + location.hash);
     unlock();
     await goToStep(3,false);
@@ -2550,7 +2619,13 @@ function deactivatePreviousInteractiveControls(msgContainer) {
 
 function renderAiRichElements(msgContainer, data) {
   if (data.bookingTransfer && window.PETRANS_LOCATIONS?.createChatTransferButton) {
-    if (window.PETRANS_LOCATIONS?.createChatBookingButton) msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton());
+    if (data.guidedBookingEnabled && window.PETRANS_LOCATIONS?.createChatBookingButton) {
+      const trip = data.bookingTransfer;
+      msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton({
+        serviceType:trip.serviceType, pickupAddress:trip.pickup?.label, dropoffAddress:trip.dropoff?.label,
+        vehicleCategory:trip.vehicle, passengerCount:trip.passengers, intermediateStopsCount:trip.intermediateStopsCount
+      }));
+    }
     const path = localText('/booking.html', '/de/booking.html');
     msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatTransferButton(data.bookingTransfer, path));
   } else if (data.bookingAction === 'contact') {

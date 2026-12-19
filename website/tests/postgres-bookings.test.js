@@ -13,15 +13,21 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const root = mkdtempSync(path.join(tmpdir(),'petrans-postgres-'));
   const data = path.join(root,'db');
   const bin = execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
-  const env = {PATH:process.env.PATH, LANG:'C', PGHOST:root, PGDATABASE:'postgres', PGUSER:userInfo().username};
+  const env = {PATH:process.env.PATH, LANG:'C', TMPDIR:root, PGHOST:root, PGDATABASE:'postgres', PGUSER:userInfo().username};
   const pg = (name, args) => exec(path.join(bin,name),args,{env,timeout:20000});
   await pg('initdb',['-D',data,'-A','peer','--no-locale','-E','UTF8']);
   await pg('pg_ctl',['-D',data,'-l',path.join(root,'postgres.log'),'-o',"-c listen_addresses='' -k " + root,'-w','start']);
   t.after(() => pg('pg_ctl',['-D',data,'-m','fast','-w','stop']));
   const sql = async statement => (await pg('psql',['-XqAt','-v','ON_ERROR_STOP=1','-c',statement])).stdout.trim();
-  await sql('create role anon; create role authenticated; create role service_role bypassrls;');
-  await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/booking-store.sql')]);
-  await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_booking_storage_health.sql')]);
+  await sql(`create role anon; create role authenticated; create role service_role bypassrls;
+    create schema auth; create table auth.users(id uuid primary key);
+    create function auth.uid() returns uuid language sql stable as
+      $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
+    grant usage on schema auth to authenticated;`);
+  const migrationEnv={...env};
+  await exec(process.execPath,[path.join(__dirname,'../db/migrate.js')],{env:migrationEnv,timeout:60000});
+  await exec(process.execPath,[path.join(__dirname,'../db/migrate.js')],{env:migrationEnv,timeout:60000});
+  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'7');
 
   // Translate the five known RPCs to real SQL. Hosted gateway authentication is tested separately.
   const sent = [];
@@ -84,8 +90,9 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   assert.equal((await records.find(other.reference)).pricing.grossTotal,218.12);
   for (const role of ['anon','authenticated']) {
     assert.equal(await sql("select has_function_privilege('" + role +
-      "',p.oid,'EXECUTE') from pg_proc p where p.proname like 'petrans_%'"),'f\nf\nf\nf\nf');
-    assert.equal(await sql("select has_schema_privilege('" + role + "','petrans','USAGE')"),'f');
+      "',p.oid,'EXECUTE') from pg_proc p where p.proname in ('petrans_book','petrans_booking','petrans_recent_bookings','petrans_update_booking','petrans_storage_ready')"),'f\nf\nf\nf\nf');
+    assert.equal(await sql("select has_schema_privilege('" + role + "','petrans','USAGE')"),role==='anon'?'f':'t');
+    assert.equal(await sql("select has_table_privilege('"+role+"','public.petrans_schema_migrations','SELECT')"),'f');
   }
   const month = stored.reference.slice(4,10);
   const historic = {
@@ -181,9 +188,6 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const restoredCounters = await pg('psql',['-XqAt','-d','petrans_restore_qa','-c',countersQuery]);
   assert.equal(restoredCounters.stdout.trim(),await sql(countersQuery));
   await t.test('due-notification RPC selects only eligible oldest jobs and denies public execution',async tDue=>{
-    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_notification_due_queue.sql')]);
-    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_lifecycle_notification_outbox.sql')]);
-    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.join(__dirname,'../db/migrations/20261218_marketing_consent.sql')]);
     const literal=value=>"'"+JSON.stringify(value).replaceAll("'","''")+"'::jsonb";
     const due={...booking,paymentMethod:'PAY_TO_DRIVER_CASH',paymentStatus:'UNPAID',
       createdAt:new Date(Date.now()-120000).toISOString()};

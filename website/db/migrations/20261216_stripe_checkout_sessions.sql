@@ -1,5 +1,5 @@
--- Apply to the dedicated PETRANS QA database first. Existing payment intent data is preserved.
-begin;
+-- Add the unique Checkout Session reference after the initial booking schema.
+-- The baseline intentionally omits this generated column to prevent duplication.
 alter table petrans.bookings
   add column stripe_checkout_session text generated always as (record->>'stripeCheckoutSessionId') stored unique;
 create or replace function public.petrans_update_booking(previous jsonb, changes jsonb) returns boolean
@@ -17,4 +17,3 @@ end
 $$;
 revoke all on function public.petrans_update_booking(jsonb,jsonb) from public, anon, authenticated;
 grant execute on function public.petrans_update_booking(jsonb,jsonb) to service_role;
-commit;

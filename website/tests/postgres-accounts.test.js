@@ -10,11 +10,11 @@ const path=require('node:path');
 const {randomUUID}=require('node:crypto');
 const exec=promisify(execFile);
 
-test('account proposal enforces real PostgreSQL RLS, ownership, replay and pagination',async t=>{
+test('tracked migration chain enforces PostgreSQL account RLS, ownership, replay and pagination',async t=>{
   const root=mkdtempSync(path.join(tmpdir(),'petrans-accounts-'));
   const data=path.join(root,'db');
   const bin=execFileSync('pg_config',['--bindir'],{encoding:'utf8'}).trim();
-  const env={PATH:process.env.PATH,LANG:'C',PGHOST:root,PGDATABASE:'postgres',PGUSER:userInfo().username};
+  const env={PATH:process.env.PATH,LANG:'C',TMPDIR:root,PGHOST:root,PGDATABASE:'postgres',PGUSER:userInfo().username};
   const pg=(name,args)=>exec(path.join(bin,name),args,{env,timeout:20000});
   await pg('initdb',['-D',data,'-A','peer','--no-locale','-E','UTF8']);
   await pg('pg_ctl',['-D',data,'-l',path.join(root,'postgres.log'),'-o',"-c listen_addresses='' -k "+root,'-w','start']);
@@ -30,8 +30,8 @@ test('account proposal enforces real PostgreSQL RLS, ownership, replay and pagin
       $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;
     grant usage on schema auth to authenticated;
     insert into auth.users values ('${a}'),('${b}');`);
-  for(const file of ['website/db/booking-store.sql','docs/PETRANS_ACCOUNT_SCHEMA_PROPOSAL.sql'])
-    await pg('psql',['-Xq','-v','ON_ERROR_STOP=1','-f',path.resolve(__dirname,'../..',file)]);
+  await exec(process.execPath,[path.resolve(__dirname,'../db/migrate.js')],{env,timeout:60000});
+  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'7');
   const profile=(id,email)=>call(`public.petrans_account_profile('${id}',${literal(email)},now()-interval '1 minute','Test User',null)`);
   await profile(a,'a@example.com');await profile(b,'b@example.com');
   const makeBooking=(email='a@example.com')=>({id:randomUUID(),requestId:randomUUID(),createdAt:new Date().toISOString(),

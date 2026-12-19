@@ -29,11 +29,27 @@ test('AI chat language follows Hindi and Urdu script while preserving English an
   assert.equal(detect('I need a taxi to Hallstatt', 'de'), 'de');
   assert.equal(detect('', 'unexpected'), 'en');
   for (const file of ['../public/app.js','../public/booking.js']) {
-    assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/detectChatLanguage\(message, fallbackLang\)|detectChatLanguage\(message, window\.PETRANS_I18N\.getLang\(\)\)/);
+    assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/detectChatLanguage\(message, fallbackLang\)|detectChatLanguage\(displayText \|\| message, window\.PETRANS_I18N\.getLang\(\)\)/);
   }
   const server = fs.readFileSync(path.join(__dirname,'../server.js'),'utf8');
   assert.match(server,/Required response language: Hindi in Devanagari script/);
   assert.match(server,/Required response language: Urdu in Urdu script/);
+  for (const nativeText of ['लक्ज़री वैन','V-Class चुनें','میں Mercedes-Benz V-Class منتخب کرتا ہوں','زیادہ سے زیادہ 6 مسافر','Hallstatt (€450)']) {
+    assert.ok(server.includes(nativeText),`localized AI choice text missing: ${nativeText}`);
+  }
+  const app = fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+  assert.match(app,/card\.actionDisplayValue \|\| card\.actionLabel/);
+  assert.match(app,/qr\.displayLabel \|\| qr\.label/);
+  assert.match(app,/detectChatLanguage\(displayText \|\| message/);
+});
+
+test('mobile chat toggle announces its open state so the booking overlap guard reveals it',()=>{
+  for(const file of ['../public/index.html','../public/de/index.html'])
+    assert.match(fs.readFileSync(path.join(__dirname,file),'utf8'),/id="ai-chat-toggle"[^>]*aria-expanded="false"/);
+  const app=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+  assert.match(app,/const isOpen = !chatWindow\.classList\.toggle\('hidden'\);\s*chatToggle\.setAttribute\('aria-expanded', String\(isOpen\)\)/);
+  assert.match(app,/chatClose\.addEventListener\('click',[\s\S]{0,180}chatToggle\?\.setAttribute\('aria-expanded', 'false'\)/);
+  assert.match(app,/const chatOpen = chatToggle\?\.getAttribute\('aria-expanded'\) === 'true'/);
 });
 
 test('English and German homepages do not expose a synthetic booking confirmation', () => {
@@ -118,6 +134,31 @@ test('booking and payment guards with signed local fixtures', async t => {
     const response=await fetch(base+'/api/internal/notifications/retry');
     assert.equal(response.status,503);assert.equal((await response.json()).success,false);
     assert.deepEqual(await records.list(),before);
+  });
+  await t.test('public chat rate limit is shared through Upstash across function instances',async()=>{
+    const keys=['UPSTASH_REDIS_REST_URL','UPSTASH_REDIS_REST_TOKEN'];
+    const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+    const originalFetch=global.fetch;const counts=new Map();const requests=[];
+    process.env.UPSTASH_REDIS_REST_URL='https://qa-ratelimit.example.test';
+    process.env.UPSTASH_REDIS_REST_TOKEN='fixture-shared-ratelimit-token';
+    global.fetch=async(input,options)=>{
+      const url=new URL(String(input));
+      if(url.hostname!=='qa-ratelimit.example.test')return originalFetch(input,options);
+      const command=JSON.parse(options.body);requests.push({command,headers:options.headers});
+      const key=command[3];const count=(counts.get(key)||0)+1;counts.set(key,count);
+      return {ok:true,json:async()=>({result:count})};
+    };
+    try{
+      const identity='198.51.100.88';
+      for(let attempt=0;attempt<20;attempt++)assert.equal((await post('/api/chat',{message:'Hello',lang:'en'},{'X-Forwarded-For':identity})).status,200);
+      assert.equal((await post('/api/chat',{message:'Hello',lang:'en'},{'X-Forwarded-For':identity})).status,429);
+      assert.equal(counts.size,1);assert.equal(requests.length,21);
+      assert.ok(requests.every(row=>row.command[0]==='EVAL'&&row.command[3]));
+      assert.ok(requests.every(row=>!JSON.stringify(row.command).includes(identity)));
+    }finally{
+      global.fetch=originalFetch;
+      for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    }
   });
   await t.test('legacy helpers share the approved calculator', () => {
     const vm = require('node:vm');
@@ -286,6 +327,10 @@ test('booking and payment guards with signed local fixtures', async t => {
   for (const route of ['/api/bookings','/api/customers','/api/customers/lookup','/api/notifications']) {
     assert.equal((await fetch(base + route)).status,403);
   }
+  const ownerToken = randomUUID();
+  process.env.OWNER_API_TOKEN = ownerToken;
+  assert.equal((await fetch(base + '/api/bookings',{headers:{Authorization:'Bearer '+ownerToken.slice(0,-1)+'x'}})).status,403);
+  delete process.env.OWNER_API_TOKEN;
   for (const route of ['/api/bookings','/api/notifications']) {
     assert.equal((await fetch(base + route,{method:'HEAD'})).status,403);
   }
@@ -348,6 +393,31 @@ test('booking and payment guards with signed local fixtures', async t => {
     marketingConsent.record=originalRecordConsent;
   }
   assert.equal(consentStoreCalls,0,'disabled marketing signup must not persist consent');
+  await t.test('mock marketing signup cannot be enabled by NODE_ENV in Vercel Production, while token actions remain usable',async()=>{
+    const keys=['NODE_ENV','VERCEL_ENV','MARKETING_MOCK_DELIVERY'];
+    const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+    const originalRecord=marketingConsent.record,originalConfirm=marketingConsent.confirm,originalUnsubscribe=marketingConsent.unsubscribe;
+    let recordCalls=0,tokenCalls=0;
+    marketingConsent.record=async()=>{recordCalls++;return {status:'PENDING_CONFIRMATION'};};
+    marketingConsent.confirm=async()=>{tokenCalls++;return true;};
+    marketingConsent.unsubscribe=async()=>{tokenCalls++;return true;};
+    process.env.NODE_ENV='test';process.env.VERCEL_ENV='production';process.env.MARKETING_MOCK_DELIVERY='true';
+    try{
+      const blocked=await post('/api/marketing/consent',{email:'test@example.test',consent:true,language:'de',source:'website'});
+      assert.equal(blocked.status,503);
+      assert.equal((await blocked.json()).error,'Die Marketing-Anmeldung ist in dieser Umgebung derzeit deaktiviert.');
+      assert.equal(recordCalls,0);
+      const token=Buffer.alloc(32,7).toString('base64url');
+      const confirm=await post('/api/marketing/confirm',{token});
+      const unsubscribe=await post('/api/marketing/unsubscribe',{token});
+      assert.equal(confirm.status,200);assert.deepEqual(await confirm.json(),{success:true});
+      assert.equal(unsubscribe.status,200);assert.deepEqual(await unsubscribe.json(),{success:true});
+      assert.equal(tokenCalls,2);
+    }finally{
+      marketingConsent.record=originalRecord;marketingConsent.confirm=originalConfirm;marketingConsent.unsubscribe=originalUnsubscribe;
+      for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    }
+  });
   const contact = await (await post('/api/chat',{message:'Pickup Salzburg, 4 passengers, name Test User, phone +43 660 000 0000'})).json();
   assert.equal(contact.bookingConfirmation,null);
   assert.match(contact.reply,/booking form/);
@@ -371,11 +441,123 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.ok(!rejected.cards.some(card=>card.id==='E_CLASS'));
     assert.match(rejected.reply,/E-Class.*3|3 passengers/i);
   }
+  for (const [lang,message,expectedRate] of [
+    ['de','Welche Fahrzeuge eignen sich für 9 Fahrgäste?','€3,50/km'],
+    ['en','Which vehicles fit 9 passengers?','€3.50/km'],
+    ['hi','9 यात्रियों के लिए कौन सी गाड़ी ठीक है?','€3.50 प्रति किमी'],
+    ['ur','9 مسافروں کے لیے کون سی گاڑی مناسب ہے؟','€3.50 فی کلومیٹر']
+  ]) {
+    const fit = await (await post('/api/chat',{message,lang})).json();
+    assert.equal(fit.bookingPassengers,9,`${lang} passenger count should be read`);
+    assert.match(fit.reply,/Sprinter/);
+    assert.match(fit.reply,new RegExp(expectedRate.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+    assert.ok(fit.cards.some(card=>card.id==='SPRINTER'),`${lang} should offer the fitting Sprinter`);
+    assert.ok(!fit.cards.some(card=>['E_CLASS','V_CLASS','VITO','RENAULT'].includes(card.id)),`${lang} should not show undersized vehicles`);
+  }
   const tour = await (await post('/api/chat',{message:'I choose Mercedes-Benz V-Class',history:[
     {role:'user',content:'I want to book the Hallstatt tour for 4 passengers'}
   ]})).json();
   assert.deepEqual([tour.bookingVehicle,tour.bookingTour,tour.bookingPassengers],['V_CLASS','hallstatt',4]);
+  const germanTour = await (await post('/api/chat',{lang:'de',
+    message:'Ich möchte die Hallstatt Tour für 4 Personen mit Mercedes Vito buchen.'})).json();
+  assert.deepEqual([germanTour.bookingVehicle,germanTour.bookingTour,germanTour.bookingPassengers],['VITO','hallstatt',4]);
+  assert.equal(germanTour.guidedBookingEnabled,false);
+  await t.test('payment questions get deterministic pending-confirmation facts in all supported chat languages',async()=>{
+    const before=(await records.list()).length;
+    for(const [lang,message,pattern] of [
+      ['en','If I pay by card, is my booking automatically confirmed?',/does not automatically confirm.*Pending Owner Confirmation.*15–30 minutes/s],
+      ['de','Wenn ich mit Karte bezahle, wird die Buchung automatisch bestätigt?',/nicht automatisch.*Pending Owner Confirmation.*15–30 Minuten/s],
+      ['hi','कार्ड से भुगतान करने पर क्या बुकिंग अपने आप पक्की होती है?',/अपने आप पक्की नहीं.*Pending Owner Confirmation.*15–30 मिनट/u],
+      ['ur','کارڈ سے ادائیگی پر کیا بکنگ خود بخود پکی ہوتی ہے؟',/خود بخود پکی نہیں.*Pending Owner Confirmation.*15–30 منٹ/u]
+    ]){
+      const response=await post('/api/chat',{lang,message});const result=await response.json();
+      assert.equal(response.status,200,lang);assert.equal(result.provider,'policy',lang);assert.match(result.reply,pattern,lang);
+      assert.equal(result.bookingConfirmation,null,lang);assert.equal(result.bookingTransfer,null,lang);
+    }
+    const paymentMethodQuestion=await (await post('/api/chat',{lang:'en',message:'Which payment methods can I use for a booking?'})).json();
+    assert.notEqual(paymentMethodQuestion.provider,'policy','ordinary payment questions must continue to the regular assistant');
+    assert.doesNotMatch(paymentMethodQuestion.reply,/Pending Owner Confirmation/);
+    assert.equal((await records.list()).length,before,'answering a payment policy question must never create a booking');
+  });
+  await t.test('Hindi and Urdu fallback chat replies use native scripts and never guess a route fare',async()=>{
+    const before=(await records.list()).length;
+    const cases=[
+      ['hi','नमस्ते, आप मेरी कैसे मदद कर सकते हैं?',/नमस्ते.*आभासी सहायक/u],
+      ['ur','السلام علیکم، آپ میری کیسے مدد کر سکتے ہیں؟',/السلام علیکم.*ورچوئل معاون/u],
+      ['hi','हवाई अड्डे पर पिकअप और प्रतीक्षा के बारे में बताएँ',/आगमन हॉल.*60 मिनट.*निःशुल्क/u],
+      ['ur','ہوائی اڈے پر پک اپ اور انتظار کے بارے میں بتائیں',/آمد ہال.*60 منٹ.*مفت/u],
+      ['hi','साल्ज़बर्ग से हॉलश्टाट का किराया क्या है?',/सत्यापित मार्ग.*कीमत का अनुमान नहीं/u],
+      ['ur','سالزبرگ سے ہالشتات کا کرایہ کیا ہے؟',/تصدیق شدہ راستے.*قیمت کا اندازہ نہیں/u]
+    ];
+    for(const [lang,message,pattern] of cases){
+      const response=await post('/api/chat',{lang,message});const result=await response.json();
+      assert.equal(response.status,200,lang);assert.equal(result.provider,'fallback',lang);assert.match(result.reply,pattern,lang);
+      assert.equal(result.bookingConfirmation,null,lang);
+    }
+    for(const [lang,message] of [
+      ['hi','साल्ज़बर्ग से हॉलश्टाट तक चार यात्रियों का किराया क्या है?'],
+      ['ur','سالزبرگ سے ہالشتات تک چار مسافروں کا کرایہ کیا ہے؟']
+    ]){
+      const response=await post('/api/chat',{lang,message});const result=await response.json();
+      assert.equal(response.status,200,lang);assert.equal(result.provider,'fallback',lang);assert.equal(result.bookingPassengers,4,lang);
+      assert.match(result.reply,/Mercedes-Benz V-Class.*Mercedes-Benz Vito.*Renault/);
+      assert.match(result.reply,/€2\.80\/km.*€2\.60\/km.*€2\.50\/km/);
+      assert.doesNotMatch(result.reply,/E-Class|€45|€450/);
+      assert.match(result.reply,lang==='hi'?/कुल कीमत का अनुमान नहीं/u:/کل قیمت کا اندازہ نہیں/u);
+    }
+    assert.equal((await records.list()).length,before,'fallback chat must not create a booking');
+  });
+  await t.test('Groq vehicle cards and quick replies localize while preserving server-recognized actions',async()=>{
+    const previousKey=process.env.GROQ_API_KEY;
+    const originalFetch=global.fetch;
+    let calls=0;
+    process.env.GROQ_API_KEY='isolated-test-fixture';
+    global.fetch=async(input,options)=>{
+      if(String(input)!=='https://api.groq.com/openai/v1/chat/completions')return originalFetch(input,options);
+      calls++;
+      const message=calls===1?{tool_calls:[{id:'fixture-vehicle-options',type:'function',function:{name:'show_vehicle_options',arguments:'{}'}}]}
+        :{content:'چار مسافروں کے لیے یہ گاڑیاں موزوں ہیں۔'};
+      return new Response(JSON.stringify({choices:[{message}]}),{status:200,headers:{'Content-Type':'application/json'}});
+    };
+    try{
+      const result=await (await post('/api/chat',{
+        lang:'ur',message:'مجھے چار مسافروں کے لیے گاڑیوں کے اختیارات دکھائیں۔'
+      })).json();
+      assert.equal(result.provider,'groq');
+      assert.equal(calls,2);
+      assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.subtitle.includes('زیادہ سے زیادہ 6 مسافر')));
+      assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.actionLabel==='V-Class منتخب کریں'));
+      assert.ok(result.cards.some(card=>card.id==='V_CLASS'&&card.actionDisplayValue.includes('منتخب کرتا ہوں')));
+      assert.ok(!result.cards.some(card=>card.id==='E_CLASS'));
+      assert.ok(result.quickReplies.some(reply=>reply.label==='V-Class منتخب کریں (1–6)'&&reply.value.includes('I choose Mercedes-Benz V-Class')));
+      assert.ok(result.quickReplies.every(reply=>!reply.label.includes('E-Class')));
+    }finally{
+      global.fetch=originalFetch;
+      if(previousKey===undefined)delete process.env.GROQ_API_KEY;else process.env.GROQ_API_KEY=previousKey;
+    }
+  });
   assert.equal((await post('/api/chat/booking/quote',{})).status,503,'in-chat booking remains disabled until explicit QA configuration');
+  await t.test('AI route provider outage keeps capacity guidance and never invents a route total',async()=>{
+    const originalFetch=global.fetch;const before=(await records.list()).length;
+    global.fetch=async(input,options)=>{
+      if(new URL(String(input)).hostname==='photon.komoot.io')throw Error('isolated Photon outage fixture');
+      return originalFetch(input,options);
+    };
+    try{
+      const cases=[
+        ['en','We are 4 passengers travelling from Salzburg Airport to Hallstatt. Which vehicle fits us, and what is the fare?'],
+        ['de','Wir sind 4 Personen und möchten einen Transfer vom Flughafen Salzburg nach Hallstatt, keine Tour. Welche Fahrzeuge passen und wie hoch ist der Preis?']
+      ];
+      for(const [lang,message]of cases){
+        const response=await post('/api/chat',{lang,message});const result=await response.json();
+        assert.equal(response.status,200,lang);assert.equal(result.provider,'fallback',lang);assert.equal(result.bookingPassengers,4,lang);
+        assert.match(result.reply,/route|Route/);assert.match(result.reply,/booking form|Buchungsformular/);
+        assert.match(result.reply,/V-Class.*Vito.*Renault/i);assert.doesNotMatch(result.reply,/E-Class|€45\.00|€450/);
+        assert.ok(!result.cards.some(card=>card.type==='tour'));
+      }
+      assert.equal((await records.list()).length,before,'provider outage guidance must never create a booking');
+    }finally{global.fetch=originalFetch;}
+  });
   await t.test('AI transfer quote uses verified Photon places, OSRM distance and the shared fare calculator',async()=>{
     const originalFetch=global.fetch;
     const upstream=[];
@@ -545,7 +727,8 @@ test('booking and payment guards with signed local fixtures', async t => {
       const failed=await failedResponse.json();
       assert.equal(failedResponse.status,200);
       assert.match(failed.reply,/could not verify the route.*booking form/i);
-      assert.doesNotMatch(failed.reply,/€\s*\d/);
+      assert.match(failed.reply,/V-Class.*€2\.80\/km.*Vito.*€2\.60\/km.*Renault.*€2\.50\/km/);
+      assert.doesNotMatch(failed.reply,/Calculated one-way route|total fare.*€\s*\d/i);
       assert.equal(failed.bookingTransfer, undefined);
     }finally{global.fetch=originalFetch;}
   });
@@ -750,7 +933,49 @@ test('booking and payment guards with signed local fixtures', async t => {
     const checkoutRoute='/api/stripe/create-checkout-session';
     const checkoutHeaders={'X-Booking-Token':checkoutCard.id};
     assert.equal((await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:1},checkoutHeaders)).status,409);
-    const checkoutResponse=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},checkoutHeaders);
+    const originKeys=['VERCEL','VERCEL_ENV','VERCEL_URL','PETRANS_PUBLIC_URL'];
+    const originalOriginEnv=Object.fromEntries(originKeys.map(key=>[key,process.env[key]]));
+    let checkoutResponse;
+    try {
+      process.env.VERCEL='1';process.env.VERCEL_ENV='production';
+      delete process.env.VERCEL_URL;delete process.env.PETRANS_PUBLIC_URL;
+      const withoutTrustedOrigin=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},
+        {...checkoutHeaders,host:'attacker.invalid'});
+      assert.equal(withoutTrustedOrigin.status,503);
+      assert.equal(checkoutCreateCount,0);
+
+      process.env.VERCEL_URL='petrans-production-fixture.vercel.app';
+      const productionDeploymentUrlOnly=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},
+        {...checkoutHeaders,host:'attacker.invalid'});
+      assert.equal(productionDeploymentUrlOnly.status,503);
+      assert.equal(checkoutCreateCount,0);
+
+      process.env.PETRANS_PUBLIC_URL='https://petrans-canonical-fixture.example';
+      const productionOriginCard=(await (await post('/api/bookings',{
+        ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+      })).json()).booking;
+      const productionOriginCheckout=await post(checkoutRoute,{bookingReference:productionOriginCard.reference,expectedCents:21000,language:'en'},
+        {'X-Booking-Token':productionOriginCard.id,host:'attacker.invalid'});
+      assert.equal(productionOriginCheckout.status,200);
+      assert.match(lastCheckoutParams.success_url,/^https:\/\/petrans-canonical-fixture\.example\/booking\.html\?/);
+      assert.match(lastCheckoutParams.cancel_url,/^https:\/\/petrans-canonical-fixture\.example\/booking\.html\?/);
+
+      delete process.env.PETRANS_PUBLIC_URL;
+      process.env.VERCEL_ENV='preview';process.env.VERCEL_URL='petrans-qa-fixture.vercel.app';
+      process.env.PETRANS_PUBLIC_URL='http://untrusted-fixture.invalid';
+      const invalidConfiguredOrigin=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},
+        {...checkoutHeaders,host:'attacker.invalid'});
+      assert.equal(invalidConfiguredOrigin.status,503);
+      assert.equal(checkoutCreateCount,1);
+      delete process.env.PETRANS_PUBLIC_URL;
+      checkoutResponse=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},
+        {...checkoutHeaders,host:'attacker.invalid'});
+      assert.equal(checkoutResponse.status,200);
+      assert.match(lastCheckoutParams.success_url,/^https:\/\/petrans-qa-fixture\.vercel\.app\/booking\.html\?/);
+      assert.match(lastCheckoutParams.cancel_url,/^https:\/\/petrans-qa-fixture\.vercel\.app\/booking\.html\?/);
+    } finally {
+      for(const [key,value] of Object.entries(originalOriginEnv)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    }
     assert.equal(checkoutResponse.status,200);
     const checkoutResult=await checkoutResponse.json();
     assert.equal(checkoutResult.mode,'test');
@@ -764,7 +989,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal((await (await records.find(checkoutCard.reference)).paymentStatus),'PENDING_ONLINE_PAYMENT');
     const repeatedCheckout=await post(checkoutRoute,{bookingReference:checkoutCard.reference,expectedCents:21000,language:'en'},checkoutHeaders);
     assert.equal((await repeatedCheckout.json()).sessionId,checkoutResult.sessionId);
-    assert.equal(checkoutCreateCount,1);
+    assert.equal(checkoutCreateCount,2);
     const checkoutStatus=await fetch(base+'/api/stripe/session-status?ref='+encodeURIComponent(checkoutCard.reference)+
       '&session_id='+encodeURIComponent(checkoutResult.sessionId),{headers:checkoutHeaders});
     assert.equal(checkoutStatus.status,200);
@@ -775,7 +1000,7 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.equal(retryCheckout.status,200);
     const retryCheckoutResult=await retryCheckout.json();
     assert.notEqual(retryCheckoutResult.sessionId,checkoutResult.sessionId);
-    assert.equal(checkoutCreateCount,2);
+    assert.equal(checkoutCreateCount,3);
     assert.equal((await records.find(checkoutCard.reference)).stripeCheckoutAttempts,2);
 
     const cashCheckoutCard=(await (await post('/api/bookings',{
@@ -941,8 +1166,9 @@ test('booking and payment guards with signed local fixtures', async t => {
     const calls = [];
     process.env.BREVO_API_KEY = 'isolated-fixture';
     process.env.NOTIFICATIONS_ENABLED = 'true';
+    process.env.NOTIFICATIONS_LIVE_MODE = 'true';
     process.env.VERCEL_ENV = 'production';
-    process.env.PETRANS_LIVE_MODE = 'true';
+    process.env.PETRANS_LIVE_MODE = 'false';
     global.fetch = async (url, options) => {
       assert.equal(url,'https://api.brevo.com/v3/smtp/email');
       assert.equal(options.headers['api-key'],'isolated-fixture');
@@ -964,7 +1190,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       assert.equal(result.channels.ownerAlert.brevoMessageId,partial.notification.channels.ownerAlert.brevoMessageId);
     } finally {
       global.fetch = originalFetch;
-      for (const key of ['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE']) delete process.env[key];
+      for (const key of ['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','NOTIFICATIONS_LIVE_MODE','VERCEL_ENV','PETRANS_LIVE_MODE']) delete process.env[key];
     }
   });
   await t.test('concurrent live dispatch claims persist before provider calls and exclude a second sender',async()=>{
@@ -1029,23 +1255,117 @@ test('booking and payment guards with signed local fixtures', async t => {
       for(const key of ['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','VERCEL_ENV','PETRANS_LIVE_MODE'])delete process.env[key];
     }
   });
-  await t.test('AI booking server quote, explicit confirmation, tamper rejection and request idempotency',async()=>{
+  await t.test('AI booking stays disabled by default and is hard-disabled in Production even with a valid secret',async()=>{
     const originalFetch=global.fetch;const baseline=(await records.list()).length;
-    process.env.AI_BOOKING_ENABLED='true';process.env.AI_BOOKING_SIGNING_SECRET='qa-only-signing-secret-longer-than-32-characters';
-    global.fetch=async(input,options)=>{if(new URL(String(input)).hostname==='photon.komoot.io')return new Response(JSON.stringify({features:[{geometry:{coordinates:[13.04,47.8]},properties:{name:'Salzburg Old Town',city:'Salzburg',osm_value:'city'}}]}),{status:200});return originalFetch(input,options);};
+    const envKeys=['NODE_ENV','VERCEL_ENV','PETRANS_LIVE_MODE','NOTIFICATIONS_ENABLED','AI_BOOKING_ENABLED','AI_BOOKING_SIGNING_SECRET','BREVO_API_KEY','BREVO_SANDBOX_MODE'];
+    const originalEnv=Object.fromEntries(envKeys.map(key=>[key,process.env[key]]));
+    let geocodeCalls=0;
+    process.env.NODE_ENV='production';process.env.VERCEL_ENV='production';process.env.PETRANS_LIVE_MODE='false';
+    process.env.NOTIFICATIONS_ENABLED='false';process.env.AI_BOOKING_ENABLED='false';delete process.env.AI_BOOKING_SIGNING_SECRET;
+    global.fetch=async(input,options)=>{
+      const url=new URL(String(input));
+      if(url.hostname==='photon.komoot.io'){
+        geocodeCalls++;
+        const feature=/airport/i.test(url.searchParams.get('q')||'')
+          ? {geometry:{coordinates:[13.0043,47.7933]},properties:{name:'Salzburg Airport',city:'Salzburg',osm_value:'aerodrome'}}
+          : /hallstatt/i.test(url.searchParams.get('q')||'')
+            ? {geometry:{coordinates:[13.6493,47.5622]},properties:{name:'Hallstatt',city:'Hallstatt',osm_value:'village'}}
+            : {geometry:{coordinates:[13.04,47.8]},properties:{name:'Salzburg Old Town',city:'Salzburg',osm_value:'city'}};
+        return new Response(JSON.stringify({features:[feature]}),{status:200});
+      }
+      if(url.hostname==='router.project-osrm.org')return new Response(JSON.stringify({routes:[{distance:82000}]}),{status:200});
+      return originalFetch(input,options);
+    };
     const pickupDateTime=require('../public/vienna-time').wallTime(new Date(Date.now()+3600000)).slice(0,16)+':00';
     const payload={serviceType:'TOUR',tourKey:'salzburg-city',tourHours:3,pickupAddress:'Salzburg Old Town',pickupDateTime,
       passengerCount:2,vehicleCategory:'E_CLASS',paymentMethod:'PAY_TO_DRIVER_CASH',fullName:'Test User',email:'test@example.com',phoneNumber:'+43 660 000 0000',lang:'en'};
     try{
+      const disabled=await post('/api/chat/booking/quote',payload);assert.equal(disabled.status,503);assert.equal(geocodeCalls,0);
+      process.env.AI_BOOKING_ENABLED='true';
+      const missingSecret=await post('/api/chat/booking/quote',payload);assert.equal(missingSecret.status,503);assert.equal(geocodeCalls,0);
+      process.env.AI_BOOKING_SIGNING_SECRET='local-production-simulation-signing-secret-32-plus';
+      const productionPayload={...payload,serviceType:'ONE_WAY',tourKey:undefined,tourHours:undefined,
+        pickupAddress:'Salzburg Airport',dropoffAddress:'Hallstatt',flightNumber:'OS915',vehicleCategory:'V_CLASS'};
+      const productionEnabled=await post('/api/chat/booking/quote',productionPayload);
+      assert.equal(productionEnabled.status,503);assert.equal(geocodeCalls,0);
+      process.env.AI_BOOKING_ENABLED='true';
+      geocodeCalls=0;
+      process.env.VERCEL_ENV='development';
+      const unsupportedEnvironment=await post('/api/chat/booking/quote',payload);assert.equal(unsupportedEnvironment.status,503);assert.equal(geocodeCalls,0);
+      process.env.VERCEL_ENV='preview';
       const quoteResponse=await post('/api/chat/booking/quote',payload);const quote=await quoteResponse.json();
       assert.equal(quoteResponse.status,200);assert.equal(quote.amountEur,199.5);assert.equal(quote.currency,'EUR');assert.equal((await records.list()).length,baseline);
+      const tooMany=await post('/api/chat/booking/quote',{...payload,passengerCount:4});assert.equal(tooMany.status,422);assert.equal(geocodeCalls,1);
+      const declined=await post('/api/chat/booking/confirm',{confirmed:false,quoteToken:quote.quoteToken});assert.equal(declined.status,422);assert.equal((await records.list()).length,baseline);
       const tamperedToken=(quote.quoteToken[0]==='A'?'B':'A')+quote.quoteToken.slice(1);
       const tampered=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:tamperedToken});assert.equal(tampered.status,422);assert.equal((await records.list()).length,baseline);
       const confirmed=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});const result=await confirmed.json();
       assert.equal(confirmed.status,201);assert.equal(result.booking.pricing.grossTotal,199.5);assert.equal(result.booking.status,'PENDING_OWNER_CONFIRMATION');assert.equal(result.booking.paymentStatus,'UNPAID');
       assert.deepEqual(result.notification,{status:'NOT_SENT',dispatched:false});
       const replay=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:quote.quoteToken});assert.equal(replay.status,201);assert.equal((await records.list()).length,baseline+1);
-    }finally{global.fetch=originalFetch;delete process.env.AI_BOOKING_ENABLED;delete process.env.AI_BOOKING_SIGNING_SECRET;}
+
+      const germanQuoteResponse=await post('/api/chat/booking/quote',{...payload,lang:'de'});const germanQuote=await germanQuoteResponse.json();
+      assert.equal(germanQuoteResponse.status,200);assert.equal(germanQuote.amountEur,199.5);
+      const quoteFetch=global.fetch;
+      let mockMessages=0;
+      global.fetch=async(input,options)=>{
+        if(new URL(input).hostname!=='api.brevo.com')return quoteFetch(input,options);
+        assert.equal(JSON.parse(options.body).headers['X-Sib-Sandbox'],'drop');
+        return Response.json({messageId:'mock-'+(++mockMessages)});
+      };
+      Object.assign(process.env,{NOTIFICATIONS_ENABLED:'true',BREVO_API_KEY:'fixture',BREVO_SANDBOX_MODE:'true'});
+      const germanConfirm=await post('/api/chat/booking/confirm',{confirmed:true,quoteToken:germanQuote.quoteToken});const germanResult=await germanConfirm.json();
+      assert.equal(mockMessages,2);
+      assert.deepEqual(germanResult.notification,{status:'ACCEPTED',dispatched:true});
+      assert.equal(germanConfirm.status,201);assert.equal(germanResult.booking.customer.preferredLanguage,'de');
+      assert.equal((await records.list()).length,baseline+2);
+
+      const eightSeatSprinterTour=await post('/api/chat/booking/quote',{...payload,passengerCount:8,vehicleCategory:'SPRINTER'});
+      assert.equal(eightSeatSprinterTour.status,200);assert.equal((await eightSeatSprinterTour.json()).amountEur,199.5);
+      assert.equal((await post('/api/chat/booking/quote',{...payload,passengerCount:9,vehicleCategory:'SPRINTER'})).status,422);
+      const twelveSeatSprinterTransfer=await post('/api/chat/booking/quote',{...payload,serviceType:'ONE_WAY',tourKey:undefined,tourHours:undefined,
+        pickupAddress:'Salzburg Airport',dropoffAddress:'Hallstatt',flightNumber:'OS915',passengerCount:12,vehicleCategory:'SPRINTER'});
+      const sprinterQuote=await twelveSeatSprinterTransfer.json();
+      assert.equal(twelveSeatSprinterTransfer.status,200,JSON.stringify(sprinterQuote));assert.equal(sprinterQuote.amountEur,272.65);
+      assert.equal((await post('/api/chat/booking/quote',{...payload,serviceType:'ONE_WAY',passengerCount:13,vehicleCategory:'SPRINTER'})).status,422);
+      assert.match(fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8'),/\['SPRINTER',de\?'Mercedes Sprinter • 12 Fahrgäste':'Mercedes Sprinter • 12 passengers'\]/);
+      assert.match(fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8'),/service\.value==='TOUR'\?8:12/);
+    }finally{
+      global.fetch=originalFetch;
+      for(const [key,value] of Object.entries(originalEnv)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+    }
+  });
+  await t.test('AI chat asks for an exact date instead of guessing weekdays or relative dates',async()=>{
+    process.env.VERCEL_ENV='preview';
+    for(const [lang,message,pattern] of [
+      ['en','I want to book for Friday at 09:00.',/exact calendar date/i],
+      ['en','Can I book a pickup tomorrow morning?',/exact calendar date/i],
+      ['de','Ich möchte für Freitag um 09:00 buchen.',/genaue Kalenderdatum/i],
+      ['hi','मैं शुक्रवार को यात्रा बुक करना चाहता हूँ।',/सही कैलेंडर तारीख/u],
+      ['ur','میں جمعہ کے لیے بکنگ چاہتا ہوں۔',/درست تاریخ/u],
+      ['en','I want to book Friday 2026-12-22 at 09:00.',/exact calendar date/i]
+    ]){
+      const response=await post('/api/chat',{lang,message});const result=await response.json();
+      assert.equal(response.status,200);assert.equal(result.provider,'fallback');assert.match(result.reply,pattern);
+      assert.equal(result.bookingConfirmation,null);assert.equal(result.bookingTransfer,null);
+    }
+    const exactDate=await post('/api/chat',{lang:'en',message:'I want to book Friday 2026-12-25 at 09:00.'});
+    const exactDateResult=await exactDate.json();
+    assert.equal(exactDate.status,200);assert.doesNotMatch(exactDateResult.reply,/exact calendar date/i);
+  });
+  await t.test('AI tour and selected-vehicle chat exposes the guided, prefilled booking dialog',()=>{
+    const appSource=fs.readFileSync(path.join(__dirname,'../public/app.js'),'utf8');
+    const locationsSource=fs.readFileSync(path.join(__dirname,'../public/locations.js'),'utf8');
+    assert.match(appSource,/\(data\.bookingTour\s*\|\|\s*data\.bookingVehicle\)\s*&&\s*window\.PETRANS_LOCATIONS\?\.createChatBookingButton/);
+    assert.match(appSource,/createChatBookingButton\(\{\s*tourKey:data\.bookingTour,\s*vehicleCategory:data\.bookingVehicle,\s*passengerCount:data\.bookingPassengers\s*\}\)/);
+    assert.match(locationsSource,/function createChatBookingButton\(prefill=\{\}\)/);
+    assert.match(locationsSource,/dialog\.setAttribute\('aria-label',de\?'Buchungsanfrage':'Booking request'\)/);
+    assert.match(locationsSource,/if\(validTours\.includes\(prefill\.tourKey\)\)\{service\.value='TOUR';tour\.value=prefill\.tourKey;\}/);
+    assert.match(locationsSource,/if\(validVehicles\.includes\(prefill\.vehicleCategory\)\)vehicle\.value=prefill\.vehicleCategory/);
+    assert.match(locationsSource,/pickup\.value=validText\(prefill\.pickupAddress\)/);
+    assert.match(locationsSource,/dropoff\.value=validText\(prefill\.dropoffAddress\)/);
+    assert.match(locationsSource,/tourHours:values\.tour==='salzburg-city'\?Number\(values\.hours\):8/);
+    assert.match(locationsSource,/sessionStorage\.setItem\('payment:'\+ref,booked\.bookingToken\)[\s\S]*sessionStorage\.setItem\('stripeSession:'\+ref,payment\.sessionId\)[\s\S]*location\.assign\(payment\.url\)/);
   });
 });
 
@@ -1072,7 +1392,7 @@ test('trip option changes reuse only fresh verified routes for unchanged coordin
   [state.pickupLoc,state.dropoffLoc]=[state.dropoffLoc,state.pickupLoc];
   await recalc(); assert.equal(calls,4, 'reverse direction requires its own route');
   approximate=true; state.dropoffLoc.lng=13.07;
-  await recalc(); assert.equal(state.routeReady,false);
+  await recalc(); assert.equal(state.routeReady,false);assert.equal(state.routeApprox,true);
   await recalc(); assert.equal(calls,6, 'approximate fallback must not be cached');
 });
 

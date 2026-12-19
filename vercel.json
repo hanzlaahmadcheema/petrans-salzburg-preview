@@ -29,5 +29,12 @@
       "src": "/(.*)",
       "dest": "website/server.js"
     }
-  ]
+  ],
+  "schedules": {
+    "petrans-notification-retries": {
+      "schedule": "*/15 * * * *",
+      "path": "/api/internal/notifications/retry",
+      "requestMethod": "GET"
+    }
+  }
 }

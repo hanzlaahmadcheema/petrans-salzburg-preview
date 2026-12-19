@@ -1,5 +1,5 @@
 const {timingSafeEqual}=require('node:crypto');
-const {liveModeEnabled}=require('./notifications');
+const {notificationDeliveryEnabled}=require('./notifications');
 const referencePattern=/^PET-\d{6}-\d{3,}$/;
 
 function eligible(booking,now){
@@ -38,10 +38,10 @@ async function runRetries({records,dispatch,now=Date.now}){
   return result;
 }
 
-function registerRetries(app,{records,dispatch,rateLimit,isLive=liveModeEnabled}){
+function registerRetries(app,{records,dispatch,rateLimit,isEnabled=notificationDeliveryEnabled}){
   const handler=async(req,res)=>{
     res.set('Cache-Control','no-store');
-    if(!rateLimit('notification-retry:'+req.ip,10))return res.status(429).json({success:false});
+    if(!await rateLimit('notification-retry:'+req.ip,10))return res.status(429).json({success:false});
     const secrets=[process.env.NOTIFICATION_RETRY_TOKEN,process.env.CRON_SECRET]
       .filter(secret=>typeof secret==='string' && secret.length>=32);
     if(!secrets.length)return res.status(503).json({success:false,error:'Notification recovery is unavailable.'});
@@ -52,8 +52,8 @@ function registerRetries(app,{records,dispatch,rateLimit,isLive=liveModeEnabled}
       if(supplied.length===expected.length && timingSafeEqual(supplied,expected))authorized=true;
     }
     if(!authorized)return res.status(401).json({success:false});
-    if(process.env.NOTIFICATION_RETRIES_ENABLED!=='true' || process.env.NOTIFICATIONS_ENABLED!=='true' ||
-      process.env.PETRANS_BOOKING_STORE!=='supabase' || !process.env.BREVO_API_KEY || !isLive()){
+    if(process.env.NOTIFICATION_RETRIES_ENABLED!=='true' ||
+      process.env.PETRANS_BOOKING_STORE!=='supabase' || !process.env.BREVO_API_KEY || !isEnabled()){
       return res.status(503).json({success:false,error:'Notification recovery is disabled or unavailable.'});
     }
     if(Object.keys(req.query || {}).length || (req.method==='POST' && (!req.body || Array.isArray(req.body) ||

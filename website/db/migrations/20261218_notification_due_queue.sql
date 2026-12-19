@@ -1,7 +1,4 @@
--- PETRANS QA migration: service-only due-notification lookup.
--- Production application requires a separate release approval.
--- Applies to the existing booking row queue; it creates no messages or bookings.
-begin;
+-- Service-only due-notification lookup over durable booking notification state.
 
 create or replace function public.petrans_due_notifications(batch_size integer default 1)
 returns jsonb language sql stable security invoker set search_path = '' as $$
@@ -25,5 +22,3 @@ $$;
 
 revoke all on function public.petrans_due_notifications(integer) from public,anon,authenticated;
 grant execute on function public.petrans_due_notifications(integer) to service_role;
-
-commit;

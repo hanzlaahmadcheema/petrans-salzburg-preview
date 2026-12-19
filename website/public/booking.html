@@ -58,7 +58,7 @@
       
       <!-- Logo linking back to homepage -->
       <a href="/" class="flex items-center group min-h-[44px]">
-        <img src="/images/petrans-logo.png" alt="PETRANS Logo" class="h-11 sm:h-12 w-auto shrink-0 mr-2.5">
+        <img src="/images/petrans-logo-small.webp" alt="PETRANS Logo" class="h-11 sm:h-12 w-auto shrink-0 mr-2.5">
         <div>
           <span class="font-cinzel text-lg sm:text-xl font-bold tracking-wider text-snow block leading-none">PETRANS</span>
           <span class="text-[9px] font-sans font-semibold tracking-widest text-gold uppercase block mt-1">Salzburg Driver</span>
@@ -186,7 +186,7 @@
           </div>
 
           <!-- Step 1 -->
-          <div class="step-indicator flex flex-col items-center gap-1.5 z-10 cursor-pointer" data-step="1" onclick="goToStep(1)">
+          <div class="step-indicator flex flex-col items-center gap-1.5 z-10 cursor-pointer" data-step="1" aria-current="step" onclick="goToStep(1)">
             <div class="step-bubble w-8 h-8 rounded-full bg-gold text-midnight font-bold flex items-center justify-center text-xs shadow-lg">1</div>
             <span class="text-xs font-bold text-gold">1. Your Trip</span>
           </div>
@@ -236,15 +236,15 @@
             <div class="space-y-5">
               <!-- Trip Type -->
               <div>
-                <label class="form-label text-sm sm:text-base">Choose Trip Type</label>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  <button type="button" class="service-opt-btn active p-3.5 rounded-xl border border-gold bg-gold/15 text-gold text-sm font-bold text-left sm:text-center min-h-[52px]" data-val="ONE_WAY">
+                <p id="trip-type-label" class="form-label text-sm sm:text-base">Choose Trip Type</p>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5" role="group" aria-labelledby="trip-type-label">
+                  <button type="button" aria-pressed="true" class="service-opt-btn active p-3.5 rounded-xl border border-gold bg-gold/15 text-gold text-sm font-bold text-left sm:text-center min-h-[52px]" data-val="ONE_WAY">
                     One-Way Transfer
                   </button>
-                  <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="RETURN">
+                  <button type="button" aria-pressed="false" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="RETURN">
                     Return Trip (-5%)
                   </button>
-                  <button type="button" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="TOUR">
+                  <button type="button" aria-pressed="false" class="service-opt-btn p-3.5 rounded-xl border border-slate-700 bg-midnight text-slate-200 text-sm font-semibold text-left sm:text-center hover:border-gold min-h-[52px]" data-val="TOUR">
                     8-Hour Day Tour
                   </button>
                 </div>
@@ -373,11 +373,11 @@
 
               <!-- Flight Tracking Field -->
               <div id="step1-flight-fields" hidden>
-                <label class="form-label" for="step1-flight">Flight number (required for airport pickups)</label>
-                <div class="relative">
-                  <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
-                  <span class="absolute right-3 top-3 text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
+                <div class="flex flex-wrap items-center justify-between gap-x-2">
+                  <label class="form-label" for="step1-flight">Flight number (required for airport pickups)</label>
+                  <span class="flight-wait-badge text-[10px] text-emerald-400 font-semibold bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-800/60">60m Free Waiting</span>
                 </div>
+                <input type="text" id="step1-flight" maxlength="16" class="form-input text-base uppercase min-h-[48px]" placeholder="e.g. OS 915 or LH 1104">
               </div>
 
               <!-- Return Date Box (Conditional) -->
@@ -467,14 +467,14 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
 
               <!-- 1. V-Class (Luxury Van) -->
-              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" data-veh="V_CLASS">
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-gold bg-gold/10 hover:border-gold cursor-pointer transition flex flex-col justify-between active" role="button" aria-pressed="true" data-veh="V_CLASS">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-gold">Luxury Van</span>
                     <iconify-icon icon="lucide:check-circle" width="20" height="20" class="text-gold veh-check"></iconify-icon>
                   </div>
                   <div class="h-28 flex items-center justify-center my-2 overflow-hidden">
-                    <img src="/images/mercedes-v-class-updated.png" alt="Mercedes-Benz V-Class" class="max-h-full max-w-full w-auto h-auto object-contain">
+                    <img src="/images/mercedes-v-class-updated.png" alt="Mercedes-Benz V-Class" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
                   </div>
                   <h3 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz V-Class</h3>
                   <p class="text-xs text-slate-300 mt-1">VIP flagship luxury van with nappa leather seating.</p>
@@ -494,7 +494,7 @@
               </div>
 
               <!-- 2. Vito (or similar van) (Premium Van) -->
-              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="VITO">
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" role="button" aria-pressed="false" data-veh="VITO">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <div class="flex items-center gap-1.5">
@@ -504,7 +504,7 @@
                     <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
                   </div>
                   <div class="h-28 flex items-center justify-center my-2 overflow-hidden">
-                    <img src="/images/mercedes-vito-updated.png" alt="Mercedes-Benz Vito (or similar van)" class="max-h-full max-w-full w-auto h-auto object-contain">
+                    <img src="/images/mercedes-vito-updated.png" alt="Mercedes-Benz Vito (or similar van)" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
                   </div>
                   <h3 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz Vito (or similar van)</h3>
                   <p class="text-xs text-slate-300 mt-1">4MATIC all-wheel drive van for alpine ski transport and large groups.</p>
@@ -524,14 +524,14 @@
               </div>
 
               <!-- 3. E-Class (Premium Car) -->
-              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="E_CLASS">
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" role="button" aria-pressed="false" data-veh="E_CLASS">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Premium Car</span>
                     <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
                   </div>
                   <div class="h-28 flex items-center justify-center my-2 overflow-hidden">
-                    <img src="/images/mercedes-e-class-updated.png" alt="Mercedes-Benz E-Class" class="max-h-full max-w-full w-auto h-auto object-contain">
+                    <img src="/images/mercedes-e-class-updated.png" alt="Mercedes-Benz E-Class" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
                   </div>
                   <h3 class="font-outfit font-bold text-lg text-snow">Mercedes-Benz E-Class</h3>
                   <p class="text-xs text-slate-300 mt-1">Executive sedan for solo travelers, couples &amp; corporate guests.</p>
@@ -551,14 +551,14 @@
               </div>
 
               <!-- 4. Renault (or similar van) (Standard Van) -->
-              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="RENAULT">
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" role="button" aria-pressed="false" data-veh="RENAULT">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Standard Van</span>
                     <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
                   </div>
                   <div class="h-28 flex items-center justify-center my-2 overflow-hidden">
-                    <img src="/images/renault-traffic-updated.png" alt="Renault (or similar van)" class="max-h-full max-w-full w-auto h-auto object-contain">
+                    <img src="/images/renault-traffic-updated.png" alt="Renault (or similar van)" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
                   </div>
                   <h3 class="font-outfit font-bold text-lg text-snow">Renault (or similar van)</h3>
                   <p class="text-xs text-slate-300 mt-1">Spacious 8-passenger standard van ideal for families, luggage &amp; ski gear.</p>
@@ -578,14 +578,14 @@
               </div>
 
               <!-- 5. Sprinter (or similar) (Group Minibus) -->
-              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" data-veh="SPRINTER">
+              <div class="vehicle-card spotlight-card p-4 rounded-xl border border-slate-700 bg-midnight hover:border-gold/50 cursor-pointer transition flex flex-col justify-between" role="button" aria-pressed="false" data-veh="SPRINTER">
                 <div>
                   <div class="flex items-center justify-between mb-2">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-300">Group Minibus</span>
                     <iconify-icon icon="lucide:circle" width="20" height="20" class="text-slate-500 veh-check"></iconify-icon>
                   </div>
                   <div class="h-28 flex items-center justify-center my-2 overflow-hidden">
-                    <img src="/images/sprinter-car.png" alt="Sprinter (or similar)" class="max-h-full max-w-full w-auto h-auto object-contain">
+                    <img src="/images/sprinter-car.png" alt="Sprinter (or similar)" class="max-h-full max-w-full w-auto h-auto object-contain" loading="lazy" decoding="async">
                   </div>
                   <h3 class="font-outfit font-bold text-lg text-snow">Sprinter (or similar)</h3>
                   <p class="text-xs text-slate-300 mt-1">Spacious 12-passenger group minibus ideal for larger groups, ski teams &amp; tour delegations.</p>
@@ -746,12 +746,12 @@
 
                 <!-- Water Preference (Exclusive to Day Tours) -->
                 <div id="water-preference-block" class="p-3 rounded bg-midnight border border-slate-800 hidden">
-                  <span class="text-xs font-semibold text-slate-300 block mb-2">Complimentary Austrian Mineral Water (Day Tour Exclusive)</span>
-                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <button type="button" class="water-opt-btn active p-3 rounded-lg border border-gold bg-gold/15 text-gold text-sm sm:text-xs font-bold min-h-[48px]" data-water="STILL">
+                  <span id="water-preference-label" class="text-xs font-semibold text-slate-300 block mb-2">Complimentary Austrian Mineral Water (Day Tour Exclusive)</span>
+                  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3" role="group" aria-labelledby="water-preference-label">
+                    <button type="button" aria-pressed="true" class="water-opt-btn active p-3 rounded-lg border border-gold bg-gold/15 text-gold text-sm sm:text-xs font-bold min-h-[48px]" data-water="STILL">
                       Still Natural Alpine Water
                     </button>
-                    <button type="button" class="water-opt-btn p-3 rounded-lg border border-slate-700 bg-surface text-slate-300 text-sm sm:text-xs font-semibold hover:border-gold min-h-[48px]" data-water="SPARKLING">
+                    <button type="button" aria-pressed="false" class="water-opt-btn p-3 rounded-lg border border-slate-700 bg-surface text-slate-300 text-sm sm:text-xs font-semibold hover:border-gold min-h-[48px]" data-water="SPARKLING">
                       Sparkling Mineral Water
                     </button>
                   </div>

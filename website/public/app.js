@@ -168,6 +168,7 @@ document.addEventListener('DOMContentLoaded', () => {
   checkCapacityWarning();
   initScrollAnimations();
   initSpotlightCards();
+  setupHomeBookingFloatGuard();
 });
 
 // Default dates
@@ -395,15 +396,7 @@ const FLEET_VEHICLES = [
 let fleetActiveIndex = 0;
 let hasInteractedWithStage = false;
 
-// Preload all fleet vehicle images so toggling is instant with zero delay
-(function preloadFleetImages() {
-  FLEET_VEHICLES.forEach((v) => {
-    if (v.poster) {
-      const img = new Image();
-      img.src = v.poster;
-    }
-  });
-})();
+// Load fleet images on demand instead of downloading the entire fleet on page startup.
 window.fleetActiveIndex = 0;
 
 function initFleetCarousel() {
@@ -1191,10 +1184,16 @@ function setupEventListeners() {
   const chatClose = document.getElementById('ai-chat-close');
 
   if (chatToggle && chatWindow) {
-    chatToggle.addEventListener('click', () => chatWindow.classList.toggle('hidden'));
+    chatToggle.addEventListener('click', () => {
+      const isOpen = !chatWindow.classList.toggle('hidden');
+      chatToggle.setAttribute('aria-expanded', String(isOpen));
+    });
   }
   if (chatClose && chatWindow) {
-    chatClose.addEventListener('click', () => chatWindow.classList.add('hidden'));
+    chatClose.addEventListener('click', () => {
+      chatWindow.classList.add('hidden');
+      chatToggle?.setAttribute('aria-expanded', 'false');
+    });
   }
 
   const chatSend = document.getElementById('ai-chat-send');
@@ -1999,7 +1998,7 @@ function renderAiRichElements(msgContainer, data) {
       btn.type = 'button';
       btn.className = 'ai-card-action px-2.5 py-1 rounded-lg bg-gold text-midnight font-bold text-[10px] hover:bg-amber-300 transition shrink-0 cursor-pointer';
       btn.textContent = card.actionLabel || 'Select';
-      btn.addEventListener('click', () => sendAiMessage(card.actionValue || card.title));
+      btn.addEventListener('click', () => sendAiMessage(card.actionValue || card.title, card.actionDisplayValue || card.actionLabel));
       bottomRow.appendChild(btn);
 
       info.appendChild(bottomRow);
@@ -2010,11 +2009,25 @@ function renderAiRichElements(msgContainer, data) {
   }
 
   if (data.bookingTransfer && window.PETRANS_LOCATIONS?.createChatTransferButton) {
-    if (window.PETRANS_LOCATIONS?.createChatBookingButton) msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton());
+    if (data.guidedBookingEnabled && window.PETRANS_LOCATIONS?.createChatBookingButton) msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton({
+      serviceType:data.bookingTransfer.serviceType,
+      pickupAddress:data.bookingTransfer.pickup?.label,
+      dropoffAddress:data.bookingTransfer.dropoff?.label,
+      passengerCount:data.bookingTransfer.passengers,
+      vehicleCategory:data.bookingTransfer.vehicle,
+      intermediateStopsCount:data.bookingTransfer.intermediateStopsCount
+    }));
     const path = document.documentElement.lang.startsWith('de') ? '/de/booking.html' : '/booking.html';
     msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatTransferButton(data.bookingTransfer, path));
   } else if (data.success) {
     const de = document.documentElement.lang.startsWith('de');
+    if (data.guidedBookingEnabled && (data.bookingTour || data.bookingVehicle) && window.PETRANS_LOCATIONS?.createChatBookingButton) {
+      msgContainer.appendChild(window.PETRANS_LOCATIONS.createChatBookingButton({
+        tourKey:data.bookingTour,
+        vehicleCategory:data.bookingVehicle,
+        passengerCount:data.bookingPassengers
+      }));
+    }
     const link = document.createElement('a');
     const url = new URL(de ? '/de/booking.html' : '/booking.html', location.origin);
     if (data.bookingVehicle) url.searchParams.set('vehicle', data.bookingVehicle);
@@ -2036,14 +2049,14 @@ function renderAiRichElements(msgContainer, data) {
       btn.type = 'button';
       btn.className = 'px-2.5 py-1.5 rounded-full bg-midnight border border-gold/40 text-gold hover:bg-gold hover:text-midnight text-[11px] font-semibold transition cursor-pointer';
       btn.textContent = qr.label || qr.value;
-      btn.addEventListener('click', () => sendAiMessage(qr.value || qr.label));
+      btn.addEventListener('click', () => sendAiMessage(qr.value || qr.label, qr.displayLabel || qr.label));
       qrWrap.appendChild(btn);
     });
     msgContainer.appendChild(qrWrap);
   }
 }
 
-async function sendAiMessage(customText) {
+async function sendAiMessage(customText, displayText) {
   const inputEl = document.getElementById('ai-chat-input');
   const message = customText || (inputEl ? inputEl.value.trim() : '');
   if (!message) return;
@@ -2056,7 +2069,7 @@ async function sendAiMessage(customText) {
   // Append user message
   const userDiv = document.createElement('div');
   userDiv.className = 'bg-gold/15 border border-gold/30 p-2.5 rounded-xl text-snow ml-6 text-right text-xs';
-  userDiv.textContent = message;
+  userDiv.textContent = displayText || message;
   msgContainer.appendChild(userDiv);
 
   if (!customText && inputEl) inputEl.value = '';
@@ -2069,7 +2082,7 @@ async function sendAiMessage(customText) {
   msgContainer.scrollTop = msgContainer.scrollHeight;
 
   const currentLang = window.PETRANS_I18N
-    ? window.PETRANS_I18N.detectChatLanguage(message, window.PETRANS_I18N.getLang())
+    ? window.PETRANS_I18N.detectChatLanguage(displayText || message, window.PETRANS_I18N.getLang())
     : 'en';
   const historyPayload = aiChatHistory.slice(-10);
 
@@ -2107,6 +2120,31 @@ async function sendAiMessage(customText) {
 
 function sendAiQuick(text) {
   sendAiMessage(text);
+}
+
+// Keep the mobile floating assistant from covering the homepage booking controls.
+function setupHomeBookingFloatGuard() {
+  const routeBar = document.querySelector('#hero #routes');
+  const floatingActions = document.getElementById('ai-chat-root');
+  const chatToggle = document.getElementById('ai-chat-toggle');
+  if (!routeBar || !floatingActions || !('IntersectionObserver' in window)) return;
+
+  const smallScreen = window.matchMedia('(max-width: 767px)');
+  let bookingControlsVisible = false;
+  const updateVisibility = () => {
+    const chatOpen = chatToggle?.getAttribute('aria-expanded') === 'true';
+    const hideActions = smallScreen.matches && bookingControlsVisible && !chatOpen;
+    floatingActions.classList.toggle('mobile-booking-visible', hideActions);
+    floatingActions.setAttribute('aria-hidden', String(hideActions));
+    floatingActions.inert = hideActions;
+  };
+  const observer = new IntersectionObserver((entries) => {
+    bookingControlsVisible = entries.some((entry) => entry.isIntersecting);
+    updateVisibility();
+  }, { threshold: 0 });
+  observer.observe(routeBar);
+  smallScreen.addEventListener('change', updateVisibility);
+  chatToggle?.addEventListener('click', () => window.requestAnimationFrame(updateVisibility));
 }
 
 // Bespoke Scroll Animation Controller

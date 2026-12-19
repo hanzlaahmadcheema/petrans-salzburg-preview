@@ -32,7 +32,19 @@ test('HTML uses static utility CSS and defers decorative icons; confirmation is 
     assert.match(html,/id="conf-payment-row" hidden/);assert.match(html,/id="sum-flight-row" hidden/);
     assert.match(html,/id="conf-payment-badge"[^>]*>—<\/span>/);
     assert.match(html,/\[hidden\]\s*\{\s*display:\s*none\s*!important/);
+    const vehicleStep=html.slice(html.indexOf('id="step-pane-2"'),html.indexOf('id="step-pane-3"'));
+    const vehicleImages=[...vehicleStep.matchAll(/<img\b[^>]*>/g)];
+    assert.equal(vehicleImages.length,5,`${language||'en'} booking must retain all five vehicle images`);
+    assert.ok(vehicleImages.every(([image])=>/\bloading="lazy"/.test(image)&&/\bdecoding="async"/.test(image)),`${language||'en'} vehicle images should load only when the vehicle step is approached`);
   }
+  for(const language of ['','de/']){
+    const home=fs.readFileSync(path.join(publicDir,language,'index.html'),'utf8');
+    assert.doesNotMatch(home,/model-viewer(?:\.min)?\.js|<model-viewer\b/,'Home pages must not load the unused model-viewer dependency.');
+  }
+  const app=fs.readFileSync(path.join(publicDir,'app.js'),'utf8');
+  assert.doesNotMatch(app,/Preload all fleet vehicle images|new Image\(\)/,'Homepage startup must not preload every fleet photo.');
+  const home=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
+  assert.match(home,/id="fallback-img"[\s\S]{0,250}loading="lazy"/);
 });
 
 test('self-hosted fonts retain their source checksums and redistribution licenses',()=>{

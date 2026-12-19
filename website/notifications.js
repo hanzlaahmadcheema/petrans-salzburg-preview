@@ -337,6 +337,16 @@ function liveModeEnabled() {
     (process.env.VERCEL_ENV || process.env.NODE_ENV) === 'production';
 }
 
+function notificationDeliveryEnabled() {
+  const environment = process.env.VERCEL_ENV || process.env.NODE_ENV;
+  const sandboxMode = process.env.BREVO_SANDBOX_MODE === 'true' &&
+    (environment === 'test' || environment === 'preview');
+  const productionMode = environment === 'production' &&
+    process.env.NOTIFICATIONS_LIVE_MODE === 'true' &&
+    process.env.BREVO_SANDBOX_MODE !== 'true';
+  return process.env.NOTIFICATIONS_ENABLED === 'true' && (sandboxMode || productionMode);
+}
+
 const NOTIFICATION_EVENTS=new Set(['request','payment_confirmed','owner_accepted','owner_cancelled']);
 function notificationState(booking,eventType){
   return eventType==='request'?booking?.notification:booking?.notificationEvents?.[eventType];
@@ -378,8 +388,8 @@ async function dispatchBookingNotifications(booking,eventType='request') {
   };
 
   const sandboxMode=process.env.BREVO_SANDBOX_MODE==='true'&&
-    (process.env.NODE_ENV==='test'||process.env.VERCEL_ENV==='preview');
-  const enabled = process.env.NOTIFICATIONS_ENABLED === 'true' && (liveModeEnabled()||sandboxMode);
+    ((process.env.VERCEL_ENV||process.env.NODE_ENV)==='test'||(process.env.VERCEL_ENV||process.env.NODE_ENV)==='preview');
+  const enabled = notificationDeliveryEnabled();
   const records = require('./booking-store');
   const already=notificationState(booking,eventType);
   if(already?.status==='ACCEPTED')return already;
@@ -502,6 +512,7 @@ function escapeHtml(str) {
 
 module.exports = {
   liveModeEnabled,
+  notificationDeliveryEnabled,
   buildCustomerEmail,
   buildOwnerAlert,
   buildLifecycleEmail,

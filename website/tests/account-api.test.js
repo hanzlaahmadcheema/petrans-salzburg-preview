@@ -87,3 +87,29 @@ test('account storage sends bounded service RPCs using only verified ownership a
     }
   }
 });
+
+test('account configuration does not enable Google sign-in until both auth and account storage are configured',async()=>{
+  const keys=['PETRANS_ACCOUNTS_ENABLED','PETRANS_BOOKING_STORE','SUPABASE_URL','SUPABASE_PUBLISHABLE_KEY','SUPABASE_SECRET_KEY'];
+  const previous=Object.fromEntries(keys.map(key=>[key,process.env[key]]));
+  const routes=new Map();const app={get:(path,fn)=>routes.set('GET '+path,fn),post(){}};
+  register(app,{rateLimit:()=>true});
+  async function config(){
+    const result={headers:{}};const res={set(k,v){result.headers[k]=v;return res;},status(n){result.status=n;return res;},json(body){result.body=body;return res;}};
+    await routes.get('GET /api/account/config')({ip:'fixture'},res);return result;
+  }
+  try{
+    process.env.PETRANS_ACCOUNTS_ENABLED='true';process.env.SUPABASE_URL='https://qa-account.example.test';
+    process.env.SUPABASE_PUBLISHABLE_KEY='sb_publishable_fixture';process.env.PETRANS_BOOKING_STORE='supabase';
+    delete process.env.SUPABASE_SECRET_KEY;
+    assert.deepEqual((await config()).body,{success:true,configured:false});
+    process.env.SUPABASE_SECRET_KEY='sb_secret_fixture';process.env.PETRANS_BOOKING_STORE='legacy';
+    assert.deepEqual((await config()).body,{success:true,configured:false});
+    process.env.PETRANS_BOOKING_STORE='supabase';
+    const ready=await config();
+    assert.deepEqual(ready.body,{success:true,configured:true,url:'https://qa-account.example.test',publishableKey:'sb_publishable_fixture'});
+    assert.equal(ready.headers['Cache-Control'],'no-store');
+    assert.doesNotMatch(JSON.stringify(ready),/sb_secret_fixture/);
+  }finally{
+    for(const [key,value]of Object.entries(previous)){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+  }
+});

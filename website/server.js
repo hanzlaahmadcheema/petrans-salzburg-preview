@@ -1,5 +1,5 @@
 const express = require('express');
-const { randomUUID, createHash, createCipheriv, createDecipheriv } = require('node:crypto');
+const { randomUUID, createHash, createCipheriv, createDecipheriv, timingSafeEqual } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('path');
 const fs = require('fs');
@@ -7,9 +7,11 @@ const { PETRANS_PRICING, calculatePetransQuote } = require('./pricing-config.js'
 const { dispatchBookingNotifications, dispatchPendingNotifications, loadOutbox, liveModeEnabled } = require('./notifications.js');
 const {recordRefund,isRefunded}=require('./stripe-refunds');
 const marketingConsent=require('./marketing-consent');
+const {createRateLimiter}=require('./rate-limiter');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+const checkChatRateLimit=createRateLimiter();
 app.set('trust proxy', 1);
 
 function getStripeMode() {
@@ -35,7 +37,7 @@ app.use((req, res, next) => {
   if (!liveModeEnabled()) res.set('X-Robots-Tag', 'noindex');
   next();
 });
-app.use('/api', (req, res, next) => {
+app.use('/api', async (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   if (req.method === 'POST' && req.headers.origin) {
     try {
@@ -44,21 +46,24 @@ app.use('/api', (req, res, next) => {
   }
   if (req.method === 'POST' && req.path !== '/stripe/webhook' && !req.is('application/json')) return res.sendStatus(415);
   if (req.method === 'POST' && ['/bookings', '/stripe/create-payment-intent', '/stripe/create-checkout-session','/chat/booking/quote','/chat/booking/confirm'].includes(req.path)
-      && !checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
+      && !await checkChatRateLimit('booking:' + req.ip)) return res.status(429).json({success:false, error:'Please try again later.'});
   if (req.method === 'POST' && req.path === '/stripe/switch-to-cash'
-      && !checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
+      && !await checkChatRateLimit('cash-switch:' + req.ip, 10)) return res.status(429).json({success:false, error:'Please try again later.'});
   if(req.method==='POST'&&['/marketing/consent','/marketing/confirm','/marketing/unsubscribe'].includes(req.path)&&
-      !checkChatRateLimit('marketing:'+req.ip,10))return res.status(429).json({success:false,error:'Please try again later.'});
+      !await checkChatRateLimit('marketing:'+req.ip,10))return res.status(429).json({success:false,error:'Please try again later.'});
   if (req.method === 'GET' && ['/stripe/session-status','/stripe/payment-intent-status'].includes(req.path)
-      && !checkChatRateLimit('stripe-status:' + req.ip, 60)) return res.status(429).json({success:false,error:'Payment status checks are busy. Please try again shortly.'});
+      && !await checkChatRateLimit('stripe-status:' + req.ip, 60)) return res.status(429).json({success:false,error:'Payment status checks are busy. Please try again shortly.'});
   if (req.method === 'POST' && ['/locations/search', '/locations/reverse'].includes(req.path)
-      && !checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
+      && !await checkChatRateLimit('locations:' + req.ip, 60)) return res.status(429).json({success:false, error:'Address search is busy. Please try again shortly.'});
   next();
 });
 
 function ownerOnly(req, res, next) {
   const token = process.env.OWNER_API_TOKEN;
-  if (!token || token.length < 32 || req.get('authorization') !== 'Bearer ' + token) return res.sendStatus(403);
+  if (!token || token.length < 32) return res.sendStatus(403);
+  const expected = Buffer.from('Bearer ' + token);
+  const supplied = Buffer.from(req.get('authorization') || '');
+  if (supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return res.sendStatus(403);
   next();
 }
 
@@ -125,9 +130,14 @@ const accountStore = require('./account-store');
 require('./account-api')(app, {rateLimit:checkChatRateLimit});
 require('./notification-retries').registerRetries(app,{records,dispatch:dispatchPendingNotifications,rateLimit:checkChatRateLimit});
 
+function mockMarketingEnabled(){
+  const environment=process.env.VERCEL_ENV||process.env.NODE_ENV;
+  return process.env.MARKETING_MOCK_DELIVERY==='true' && ['test','preview'].includes(environment);
+}
+
 app.post('/api/marketing/consent',async(req,res)=>{
   const language=req.body?.language==='de'?'de':'en';
-  if(process.env.MARKETING_MOCK_DELIVERY!=='true' || !['test','preview'].includes(process.env.NODE_ENV==='test'?'test':process.env.VERCEL_ENV))
+  if(!mockMarketingEnabled())
     return res.status(503).json({success:false,error:language==='de'
       ? 'Die Marketing-Anmeldung ist in dieser Umgebung derzeit deaktiviert.'
       : 'Marketing signup is currently disabled in this environment.'});
@@ -144,12 +154,10 @@ app.post('/api/marketing/consent',async(req,res)=>{
   }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422?err.message:'Consent could not be recorded. Please try again later.'});}
 });
 app.post('/api/marketing/confirm',async(req,res)=>{
-  if(process.env.MARKETING_MOCK_DELIVERY!=='true')return res.sendStatus(503);
   if(!req.body||Object.keys(req.body).join(',')!=='token')return res.sendStatus(422);
   try{return res.json({success:await marketingConsent.confirm(req.body.token)});}catch{return res.status(503).json({success:false,error:'Consent confirmation is unavailable.'});}
 });
 app.post('/api/marketing/unsubscribe',async(req,res)=>{
-  if(process.env.MARKETING_MOCK_DELIVERY!=='true')return res.sendStatus(503);
   if(!req.body||Object.keys(req.body).join(',')!=='token')return res.sendStatus(422);
   try{return res.json({success:await marketingConsent.unsubscribe(req.body.token)});}catch{return res.status(503).json({success:false,error:'Unsubscribe is unavailable.'});}
 });
@@ -393,10 +401,15 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
 
 function aiBookingKey(){
   const secret=process.env.AI_BOOKING_SIGNING_SECRET;
-  if(!aiBookingEnabled() || typeof secret!=='string' || secret.length<32)return null;
+  if(!aiBookingEnabled())return null;
   return createHash('sha256').update(secret).digest();
 }
-function aiBookingEnabled(){return process.env.AI_BOOKING_ENABLED==='true'&&(process.env.NODE_ENV==='test'||process.env.VERCEL_ENV==='preview');}
+function aiBookingEnabled(){
+  const deploymentEnvironment=process.env.VERCEL_ENV||process.env.NODE_ENV;
+  const supportedEnvironment=['test','preview'].includes(deploymentEnvironment);
+  return supportedEnvironment && process.env.AI_BOOKING_ENABLED==='true' && typeof process.env.AI_BOOKING_SIGNING_SECRET==='string' &&
+    process.env.AI_BOOKING_SIGNING_SECRET.length>=32;
+}
 function sealAiBooking(data,now=Date.now()){
   const key=aiBookingKey();if(!key)throw Object.assign(Error('AI booking is unavailable'),{statusCode:503});
   const iv=require('node:crypto').randomBytes(12);
@@ -428,8 +441,9 @@ async function prepareAiBookingData(input){
      !['STRIPE_ONLINE','PAY_TO_DRIVER_CASH'].includes(input.paymentMethod))throw Object.assign(Error('Choose a valid trip, vehicle and payment method.'),{statusCode:422});
   if(input.paymentMethod==='STRIPE_ONLINE'&&!cardAvailable())throw Object.assign(Error('Online card payment is unavailable. Choose cash or use the booking form.'),{statusCode:503});
   const passengerCount=Number(input.passengerCount);
-  if(!Number.isInteger(passengerCount) || passengerCount<1 || passengerCount>(input.serviceType==='TOUR'?8:AI_VEHICLE_CAPACITY.SPRINTER) ||
-     passengerCount>AI_VEHICLE_CAPACITY[input.vehicleCategory])throw Object.assign(Error('Selected vehicle does not fit the passenger count.'),{statusCode:422});
+  const tripCapacity=Math.min(AI_VEHICLE_CAPACITY[input.vehicleCategory],input.serviceType==='TOUR'?8:AI_VEHICLE_CAPACITY.SPRINTER);
+  if(!Number.isInteger(passengerCount) || passengerCount<1 || passengerCount>tripCapacity)
+    throw Object.assign(Error('Selected vehicle does not fit the passenger count.'),{statusCode:422});
   const pickupAddress=String(input.pickupAddress||'').trim();
   if(pickupAddress.length<3||pickupAddress.length>200)throw Object.assign(Error('Enter a valid pickup address.'),{statusCode:422});
   const customer={fullName:String(input.fullName||'').trim(),email:String(input.email||'').trim(),
@@ -526,7 +540,7 @@ app.post('/api/bookings', async (req, res) => {
 // quote is recalculated by the server and creates a booking only after consent.
 app.post('/api/chat/booking/quote',async(req,res)=>{
   if(!aiBookingEnabled())return res.status(503).json({success:false,error:'Conversational booking is unavailable. Please use the booking form.'});
-  if(!checkChatRateLimit('ai-booking-quote:'+req.ip,10))return res.sendStatus(429);
+  if(!await checkChatRateLimit('ai-booking-quote:'+req.ip,10))return res.sendStatus(429);
   try{
     const prepared=await prepareAiBookingData(req.body);
     return res.json({success:true,quoteToken:sealAiBooking({...req.body,requestId:prepared.data.requestId,expectedCents:prepared.data.expectedCents}),expiresInSeconds:600,
@@ -539,7 +553,7 @@ app.post('/api/chat/booking/quote',async(req,res)=>{
 
 app.post('/api/chat/booking/confirm',async(req,res)=>{
   if(!aiBookingEnabled())return res.status(503).json({success:false,error:'Conversational booking is unavailable. Please use the booking form.'});
-  if(!checkChatRateLimit('ai-booking-confirm:'+req.ip,5))return res.sendStatus(429);
+  if(!await checkChatRateLimit('ai-booking-confirm:'+req.ip,5))return res.sendStatus(429);
   if(!req.body||Array.isArray(req.body)||Object.keys(req.body).sort().join(',')!=='confirmed,quoteToken'||req.body.confirmed!==true||typeof req.body.quoteToken!=='string'||req.body.quoteToken.length>22000)
     return res.status(422).json({success:false,error:'Review the fare and explicitly confirm before booking.'});
   try{
@@ -555,9 +569,13 @@ app.post('/api/chat/booking/confirm',async(req,res)=>{
       status:booking.status,customer:booking.customer,serviceType:booking.serviceType,
       pickupAddress:booking.pickupAddress,dropoffAddress:booking.dropoffAddress,
       distanceKm:booking.distanceKm,vehicleCategory:booking.vehicleCategory},
-      notification:publicNotificationState(notificationRecord||booking.notification),
+      notification:publicNotificationState({notification:notificationRecord||booking.notification}),
       bookingToken:booking.id,requiresPayment:booking.paymentMethod==='STRIPE_ONLINE'});
-  }catch(err){return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422||err.statusCode===503?err.message:'Booking could not be saved. Please use the booking form.'});}
+  }catch(err){
+    if(err.code==='NOTIFICATION_REVIEW_REQUIRED')return res.status(503).json({
+      success:false,code:err.code,bookingReference:err.bookingReference,error:'Booking saved. Notification needs review.'});
+    return res.status(err.statusCode||503).json({success:false,error:err.statusCode===422?err.message:'Booking could not be saved. Please use the booking form.'});
+  }
 });
 
 // 3. List Recent Bookings (for Verification / Dashboard)
@@ -567,7 +585,7 @@ app.get('/api/bookings', async (req, res) => {
 });
 
 app.post('/api/bookings/:reference/decision', ownerOnly, async (req,res)=>{
-  if(!checkChatRateLimit('owner-decision:'+req.ip,20))return res.sendStatus(429);
+  if(!await checkChatRateLimit('owner-decision:'+req.ip,20))return res.sendStatus(429);
   if(!/^PET-\d{6}-\d{3,}$/.test(req.params.reference) ||
      !req.body || Array.isArray(req.body) || typeof req.body!=='object' ||
      Object.keys(req.body).length!==1 || !['accept','cancel'].includes(req.body.decision))return res.sendStatus(422);
@@ -603,6 +621,35 @@ app.post('/api/bookings/:reference/decision', ownerOnly, async (req,res)=>{
 // A booking reference is public. Payment operations also require the private booking ID.
 function cardAvailable() {
   return getStripeMode() !== 'unconfigured' && Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim());
+}
+
+function checkoutReturnOrigin(req) {
+  const configured = process.env.PETRANS_PUBLIC_URL?.trim();
+  if (configured) {
+    try {
+      const url = new URL(configured);
+      if (url.protocol !== 'https:' || url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null;
+      return url.origin;
+    } catch { return null; }
+  }
+
+  if (process.env.VERCEL_ENV === 'production') return null;
+
+  const deploymentHost = process.env.VERCEL_URL?.trim();
+  if (deploymentHost) {
+    try {
+      const url = new URL(`https://${deploymentHost}`);
+      if (url.username || url.password || url.pathname !== '/' || url.search || url.hash) return null;
+      return url.origin;
+    } catch { return null; }
+  }
+
+  if (process.env.VERCEL === '1' || process.env.VERCEL_ENV) return null;
+  try {
+    const url = new URL(`${req.protocol}://${req.get('host')}`);
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(url.hostname)) return null;
+    return url.origin;
+  } catch { return null; }
 }
 
 app.get('/api/stripe/config', (req, res) => {
@@ -812,7 +859,8 @@ app.post('/api/stripe/create-checkout-session', async (req, res) => {
     const isTour = current.serviceType === 'TOUR';
     const trip = checkoutTripSummary(current).slice(0, 450);
     const successPath = lang === 'de' ? '/de/booking.html' : '/booking.html';
-    const origin = `${req.protocol}://${req.get('host')}`;
+    const origin = checkoutReturnOrigin(req);
+    if (!origin) return res.sendStatus(503);
     const originKey = createHash('sha256').update(origin).digest('hex').slice(0,16);
     const session = await stripe.checkout.sessions.create({
       mode:'payment', allowed_payment_method_types:['card'], currency:'eur',
@@ -985,24 +1033,6 @@ app.post('/api/locations/reverse', async (req, res) => {
 });
 
 // 5. Multilingual AI Concierge Chat Assistant Endpoint (Groq-Powered + Deterministic Fallback)
-const chatRateLimitMap = new Map();
-
-function checkChatRateLimit(ip, maxRequests = 20) {
-  const now = Date.now();
-  const windowMs = 60 * 1000;
-  const recent = (chatRateLimitMap.get(ip) || []).filter(ts => now - ts < windowMs);
-  if (recent.length >= maxRequests) {
-    return false;
-  }
-  recent.push(now);
-  chatRateLimitMap.set(ip, recent);
-  if (chatRateLimitMap.size > 1000) {
-    const firstKey = chatRateLimitMap.keys().next().value;
-    chatRateLimitMap.delete(firstKey);
-  }
-  return true;
-}
-
 const AI_VEHICLE_CARDS = [
   {
     type: 'vehicle',
@@ -1068,7 +1098,7 @@ function getRequestedPassengerCount(messages = []) {
   const quantity = '(\\d{1,2}|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|ein|eine|einen|eins|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)';
   const patterns = [
     new RegExp('(?:party|group|family)\\s+of\\s+'+quantity,'i'),
-    new RegExp('\\b'+quantity+'\\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|gäste|personen?)\\b','i'),
+    new RegExp('\\b'+quantity+'\\s*(?:passengers?|pax|guests?|people|persons?|travelers?|travellers?|passagiere?|fahrgäste?|gäste|personen?)\\b','i'),
     new RegExp('\\b(?:we are|there are|wir sind)\\s+'+quantity+'\\b','i'),
     new RegExp('(?:^|[^\\p{L}\\p{N}])([0-9٠-٩۰-۹०-९]{1,2}|'+Object.keys(countWords).sort((a,b)=>b.length-a.length).join('|')+')\\s*(?:लोगों?|लोग|यात्री|यात्रियों|व्यक्ति|व्यक्तियों|مسافروں|مسافر|افراد|لوگوں|لوگ)(?=$|[^\\p{L}\\p{N}])','iu')
   ];
@@ -1087,6 +1117,50 @@ function getRequestedPassengerCount(messages = []) {
     }
   }
   return null;
+}
+
+function needsExactBookingDate(text) {
+  const value=String(text||'');
+  const bookingIntent=/\b(?:book(?:ing)?|reserve|reservation|schedule|pickup|pick-up|pick up|ride|trip|transfer|travel|buchen|buchung|reservieren|reservierung|abholung|abholen|fahrt|reise)\b/i.test(value)||/(?:यात्रा|टैक्सी|बुक|بک|سفر|ٹیکسی)/u.test(value);
+  if(!bookingIntent)return false;
+  const weekdays={
+    en:{monday:1,tuesday:2,wednesday:3,thursday:4,friday:5,saturday:6,sunday:0},
+    de:{montag:1,dienstag:2,mittwoch:3,donnerstag:4,freitag:5,samstag:6,sonntag:0},
+    hi:{'सोमवार':1,'मंगलवार':2,'बुधवार':3,'गुरुवार':4,'शुक्रवार':5,'शनिवार':6,'रविवार':0},
+    ur:{'پیر':1,'منگل':2,'بدھ':3,'جمعرات':4,'جمعہ':5,'ہفتہ':6,'اتوار':0}
+  };
+  const knownWeekdays={...weekdays.en,...weekdays.de,...weekdays.hi,...weekdays.ur};
+  const lower=value.toLocaleLowerCase();
+  const weekdayName=Object.keys(knownWeekdays).find(day=>/^[a-z]+$/i.test(day)
+    ? new RegExp(`\\b${day}\\b`,'i').test(value) : lower.includes(day));
+  const hasRelativeDate=/\b(?:today|tomorrow|tonight|day after tomorrow|this week|next week|this weekend|next weekend|next month|morgen|übermorgen|heute|heute abend|diese woche|nächste woche|dieses wochenende|nächstes wochenende|nächsten monat)\b/i.test(value)||/(?:आज|कल|परसों|अगले सप्ताह|अगले हफ्ते|آج|کل|پرسوں|اگلے ہفتے)/u.test(value);
+  const iso=value.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
+  const dmy=value.match(/\b(\d{1,2})\.(\d{1,2})\.(20\d{2})\b/);
+  const fullDate=iso
+    ? {year:Number(iso[1]),month:Number(iso[2]),day:Number(iso[3])}
+    : dmy ? {year:Number(dmy[3]),month:Number(dmy[2]),day:Number(dmy[1])} : null;
+  if(!weekdayName&&!hasRelativeDate)return false;
+  if(!fullDate)return true;
+  const date=new Date(Date.UTC(fullDate.year,fullDate.month-1,fullDate.day));
+  if(date.getUTCFullYear()!==fullDate.year||date.getUTCMonth()!==fullDate.month-1||date.getUTCDate()!==fullDate.day)return true;
+  return !!weekdayName&&date.getUTCDay()!==knownWeekdays[weekdayName];
+}
+
+function isPaymentConfirmationQuestion(text) {
+  const value=String(text||'');
+  const mentionsPayment=/(?:\bstripe\b|\bcard\b|\bcredit\b|\bdebit\b|\bpayment\b|\bpaid\b|\bpay\b|\bzahlung\b|\bkarte\b|\bbezahlt\b|भुगतान|कार्ड|ادائیگی|کارڈ)/iu.test(value);
+  const mentionsBookingState=/(?:\bconfirm\w*\b|\bautomatically\b|\bauto[- ]?confirm\w*\b|\bbestätig\w*\b|\bbestätigung\b|\bautomatisch\b|(?:बुकिंग.{0,30})?(?:अपने आप|खुद से|स्वतः|पक्की|पुष्टि)|(?:خود بخود|خودکار|تصدیق|پکی))/iu.test(value);
+  return mentionsPayment&&mentionsBookingState;
+}
+
+function paymentConfirmationReply(lang) {
+  const replies={
+    en:'A successful Stripe payment does not automatically confirm your ride. The booking stays Pending Owner Confirmation until PETRANS confirms it. Dispatch responds within 15–30 minutes by WhatsApp or email.',
+    de:'Eine erfolgreiche Stripe-Zahlung bestätigt Ihre Fahrt nicht automatisch. Die Buchung bleibt „Pending Owner Confirmation“, bis PETRANS sie bestätigt. Der Dispatch meldet sich innerhalb von 15–30 Minuten per WhatsApp oder E-Mail.',
+    hi:'Stripe से भुगतान सफल होने पर आपकी बुकिंग अपने आप पक्की नहीं होती। PETRANS की पुष्टि तक स्थिति “Pending Owner Confirmation” रहती है। डिस्पैच 15–30 मिनट में WhatsApp या ईमेल से जवाब देगा।',
+    ur:'Stripe کی ادائیگی کامیاب ہونے سے بکنگ خود بخود پکی نہیں ہوتی۔ PETRANS کی تصدیق تک اس کی حالت “Pending Owner Confirmation” رہتی ہے۔ ڈسپیچ 15–30 منٹ میں WhatsApp یا ای میل کے ذریعے جواب دے گا۔'
+  };
+  return replies[lang]||replies.en;
 }
 
 function containsContactDetails(value) {
@@ -1198,6 +1272,21 @@ async function calculateAiTransferQuotes(route, lang, passengers, options) {
   }))};
 }
 
+function formatAiTransferVehicleGuidance(passengers,lang){
+  return Object.entries(AI_VEHICLE_CAPACITY)
+    .filter(([,capacity])=>passengers<=capacity)
+    .map(([vehicleCategory,capacity])=>{
+      const name=PETRANS_PRICING.CAPACITIES[vehicleCategory]?.name||vehicleCategory;
+      const rate=PETRANS_PRICING.VEHICLE_RATES[vehicleCategory];
+      const formattedRate=new Intl.NumberFormat(lang==='de'?'de-AT':'en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}).format(rate);
+      const capacityLabel=lang==='de'?`bis zu ${capacity} Fahrgäste`
+        :lang==='hi'?`अधिकतम ${capacity} यात्री`
+        :lang==='ur'?`زیادہ سے زیادہ ${capacity} مسافر`
+        :`up to ${capacity} passengers`;
+      return `${name} (${capacityLabel}, €${formattedRate}/km)`;
+    }).join(lang==='de'?' oder ':lang==='ur'?'، ':', ');
+}
+
 function formatAiTransferQuote(result,lang,passengers){
   const fmt=value=>`€${Number(value).toFixed(2)}`;
   const route=`${result.route.pickup} → ${result.route.dropoff}`;
@@ -1236,7 +1325,7 @@ function selectedTour(messages) {
 
 function getSelectedAiVehicle(message) {
   const text = String(message || '').toLowerCase();
-  if (!/(?:choose|select|take|book|wähle|nehme|auswähle)/i.test(text)) return null;
+  if (!/(?:choose|select|take|book|wähle|nehme|auswähle|\bbuche[n]?\b)/i.test(text)) return null;
   if (text.includes('e-class') || text.includes('e class')) return 'E_CLASS';
   if (text.includes('v-class') || text.includes('v class')) return 'V_CLASS';
   if (text.includes('vito')) return 'VITO';
@@ -1385,11 +1474,91 @@ const AI_TOUR_CARDS_DE = [
 ];
 
 function getLocalizedVehicleCards(lang) {
-  return lang === 'de' ? AI_VEHICLE_CARDS_DE : AI_VEHICLE_CARDS;
+  if (lang === 'de') return AI_VEHICLE_CARDS_DE;
+  if (lang !== 'hi' && lang !== 'ur') return AI_VEHICLE_CARDS;
+  const labels = lang === 'hi' ? {
+    V_CLASS: ['लक्ज़री वैन • अधिकतम 6 यात्री • 6 बड़े और 6 केबिन बैग', 'V-Class चुनें', 'मैं Mercedes-Benz V-Class चुनता हूँ'],
+    VITO: ['प्रीमियम वैन • अधिकतम 8 यात्री • ऑल-व्हील ड्राइव', 'Vito चुनें', 'मैं Mercedes-Benz Vito चुनता हूँ'],
+    E_CLASS: ['प्रीमियम कार • अधिकतम 3 यात्री • 2 बड़े और 2 केबिन बैग', 'E-Class चुनें', 'मैं Mercedes-Benz E-Class चुनता हूँ'],
+    RENAULT: ['स्टैंडर्ड वैन • अधिकतम 8 यात्री • 8 बड़े और 8 केबिन बैग', 'Renault चुनें', 'मैं Renault चुनता हूँ'],
+    SPRINTER: ['ग्रुप मिनीबस • अधिकतम 12 यात्री • 12 बड़े और 12 केबिन बैग', 'Sprinter चुनें', 'मैं Sprinter चुनता हूँ']
+  } : {
+    V_CLASS: ['لگژری وین • زیادہ سے زیادہ 6 مسافر • 6 بڑے اور 6 کیبن بیگ', 'V-Class منتخب کریں', 'میں Mercedes-Benz V-Class منتخب کرتا ہوں'],
+    VITO: ['پریمیم وین • زیادہ سے زیادہ 8 مسافر • آل وہیل ڈرائیو', 'Vito منتخب کریں', 'میں Mercedes-Benz Vito منتخب کرتا ہوں'],
+    E_CLASS: ['پریمیم کار • زیادہ سے زیادہ 3 مسافر • 2 بڑے اور 2 کیبن بیگ', 'E-Class منتخب کریں', 'میں Mercedes-Benz E-Class منتخب کرتا ہوں'],
+    RENAULT: ['معیاری وین • زیادہ سے زیادہ 8 مسافر • 8 بڑے اور 8 کیبن بیگ', 'Renault منتخب کریں', 'میں Renault منتخب کرتا ہوں'],
+    SPRINTER: ['گروپ منی بس • زیادہ سے زیادہ 12 مسافر • 12 بڑے اور 12 کیبن بیگ', 'Sprinter منتخب کریں', 'میں Sprinter منتخب کرتا ہوں']
+  };
+  return AI_VEHICLE_CARDS.map(card => {
+    const [subtitle, actionLabel, actionDisplayValue] = labels[card.id];
+    return { ...card, subtitle, actionLabel, actionDisplayValue };
+  });
 }
 
 function getLocalizedTourCards(lang) {
-  return lang === 'de' ? AI_TOUR_CARDS_DE : AI_TOUR_CARDS;
+  if (lang === 'de') return AI_TOUR_CARDS_DE;
+  if (lang !== 'hi' && lang !== 'ur') return AI_TOUR_CARDS;
+  const labels = lang === 'hi' ? {
+    hallstatt: ['8 मेहमान तक • निजी Mercedes मिनीवैन', 'Hallstatt चुनें', 'मैं Hallstatt की 8 घंटे की डे टूर बुक करना चाहता हूँ'],
+    'eagles-nest': ['8 मेहमान तक • Berchtesgaden और Königssee', 'Eagle’s Nest चुनें', 'मैं Eagle’s Nest की 8 घंटे की डे टूर बुक करना चाहता हूँ'],
+    'zell-am-see': ['8 मेहमान तक • अल्पाइन ग्लेशियर और झील', 'Zell am See चुनें', 'मैं Zell am See और Kaprun की 8 घंटे की डे टूर बुक करना चाहता हूँ'],
+    innsbruck: ['8 मेहमान तक • Golden Roof और Alps', 'Innsbruck चुनें', 'मैं Innsbruck की डे टूर बुक करना चाहता हूँ']
+  } : {
+    hallstatt: ['8 مہمانوں تک • نجی Mercedes منی وین', 'Hallstatt منتخب کریں', 'میں Hallstatt کا 8 گھنٹے کا ڈے ٹور بک کرنا چاہتا ہوں'],
+    'eagles-nest': ['8 مہمانوں تک • Berchtesgaden اور Königssee', 'Eagle’s Nest منتخب کریں', 'میں Eagle’s Nest کا 8 گھنٹے کا ڈے ٹور بک کرنا چاہتا ہوں'],
+    'zell-am-see': ['8 مہمانوں تک • الپائن گلیشیئر اور جھیل', 'Zell am See منتخب کریں', 'میں Zell am See اور Kaprun کا 8 گھنٹے کا ڈے ٹور بک کرنا چاہتا ہوں'],
+    innsbruck: ['8 مہمانوں تک • Golden Roof اور Alps', 'Innsbruck منتخب کریں', 'میں Innsbruck کا ڈے ٹور بک کرنا چاہتا ہوں']
+  };
+  return AI_TOUR_CARDS.map(card => {
+    const [subtitle, actionLabel, actionDisplayValue] = labels[card.id];
+    return { ...card, subtitle, actionLabel, actionDisplayValue };
+  });
+}
+
+function getLocalizedVehicleQuickReplies(lang) {
+  if (lang === 'de') return [
+    { label: 'E-Class wählen (1–3)', value: 'Ich wähle Mercedes-Benz E-Class Limousine' },
+    { label: 'V-Class wählen (1–6)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
+    { label: 'Vito 4MATIC wählen', value: 'Ich wähle Mercedes-Benz Vito Tourer 4MATIC' }
+  ];
+  if (lang === 'hi') return [
+    { label: 'E-Class चुनें (1–3)', displayLabel: 'मैं Mercedes-Benz E-Class चुनता हूँ', value: 'I choose Mercedes-Benz E-Class Sedan' },
+    { label: 'V-Class चुनें (1–6)', displayLabel: 'मैं Mercedes-Benz V-Class चुनता हूँ', value: 'I choose Mercedes-Benz V-Class VIP' },
+    { label: 'Vito चुनें', displayLabel: 'मैं Mercedes-Benz Vito चुनता हूँ', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+  ];
+  if (lang === 'ur') return [
+    { label: 'E-Class منتخب کریں (1–3)', displayLabel: 'میں Mercedes-Benz E-Class منتخب کرتا ہوں', value: 'I choose Mercedes-Benz E-Class Sedan' },
+    { label: 'V-Class منتخب کریں (1–6)', displayLabel: 'میں Mercedes-Benz V-Class منتخب کرتا ہوں', value: 'I choose Mercedes-Benz V-Class VIP' },
+    { label: 'Vito منتخب کریں', displayLabel: 'میں Mercedes-Benz Vito منتخب کرتا ہوں', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+  ];
+  return [
+    { label: 'Select E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
+    { label: 'Select V-Class (1-6)', value: 'I choose Mercedes-Benz V-Class VIP' },
+    { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
+  ];
+}
+
+function getLocalizedTourQuickReplies(lang) {
+  if (lang === 'de') return [
+    { label: 'Hallstatt (€450)', value: 'Ich möchte die 8-Stunden-Tagestour nach Hallstatt buchen' },
+    { label: 'Kehlsteinhaus (€450)', value: 'Ich möchte die 8-Stunden-Tagestour zum Kehlsteinhaus buchen' },
+    { label: 'Zell am See (€500)', value: 'Ich möchte die 8-Stunden-Tagestour nach Zell am See & Kaprun buchen' }
+  ];
+  if (lang === 'hi') return [
+    { label: 'Hallstatt (€450)', displayLabel: 'मैं Hallstatt की 8 घंटे की डे टूर बुक करना चाहता हूँ', value: 'I want to book the Hallstatt 8-hour day tour' },
+    { label: 'Eagle’s Nest (€450)', displayLabel: 'मैं Eagle’s Nest की 8 घंटे की डे टूर बुक करना चाहता हूँ', value: "I want to book the Eagle's Nest 8-hour day tour" },
+    { label: 'Zell am See (€500)', displayLabel: 'मैं Zell am See और Kaprun की डे टूर बुक करना चाहता हूँ', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
+  ];
+  if (lang === 'ur') return [
+    { label: 'Hallstatt (€450)', displayLabel: 'میں Hallstatt کا 8 گھنٹے کا ڈے ٹور بک کرنا چاہتا ہوں', value: 'I want to book the Hallstatt 8-hour day tour' },
+    { label: 'Eagle’s Nest (€450)', displayLabel: 'میں Eagle’s Nest کا 8 گھنٹے کا ڈے ٹور بک کرنا چاہتا ہوں', value: "I want to book the Eagle's Nest 8-hour day tour" },
+    { label: 'Zell am See (€500)', displayLabel: 'میں Zell am See اور Kaprun کا ڈے ٹور بک کرنا چاہتا ہوں', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
+  ];
+  return [
+    { label: 'Hallstatt (€450)', value: 'I want to book the Hallstatt 8-hour day tour' },
+    { label: "Eagle's Nest (€450)", value: "I want to book the Eagle's Nest 8-hour day tour" },
+    { label: 'Zell am See (€500)', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
+  ];
 }
 
 const AI_TOOLS = [
@@ -1446,19 +1615,8 @@ async function executeAiTool(name, args, uiState, context = {}) {
     if (context.vehicleAlreadyChosen && !context.explicitVehicleRequest) {
       return { ok: true, skipped: 'Vehicle already chosen by user; do not re-display vehicle cards.' };
     }
-    const isDe = context.lang === 'de';
     uiState.cards = getLocalizedVehicleCards(context.lang);
-    uiState.quickReplies = isDe
-      ? [
-          { label: 'E-Class wählen (1–3)', value: 'Ich wähle Mercedes-Benz E-Class Limousine' },
-          { label: 'V-Class wählen (1–6)', value: 'Ich wähle Mercedes-Benz V-Class VIP' },
-          { label: 'Vito 4MATIC wählen', value: 'Ich wähle Mercedes-Benz Vito Tourer 4MATIC' }
-        ]
-      : [
-          { label: 'Select E-Class (1-3)', value: 'I choose Mercedes-Benz E-Class Sedan' },
-          { label: 'Select V-Class (1-6)', value: 'I choose Mercedes-Benz V-Class VIP' },
-          { label: 'Select Vito 4MATIC', value: 'I choose Mercedes-Benz Vito Tourer 4MATIC' }
-        ];
+    uiState.quickReplies = getLocalizedVehicleQuickReplies(context.lang);
     return { ok: true, shown: ['V_CLASS', 'VITO', 'E_CLASS', 'RENAULT', 'SPRINTER'] };
   }
   if (name === 'show_destination_suggestions') {
@@ -1483,20 +1641,9 @@ async function executeAiTool(name, args, uiState, context = {}) {
     return { ok: true, destinations: uiState.quickReplies.map(q => q.label) };
   }
   if (name === 'show_tour_options') {
-    const isDe = context.lang === 'de';
     const tourCards = getLocalizedTourCards(context.lang);
     uiState.cards = tourCards;
-    uiState.quickReplies = isDe
-      ? [
-          { label: 'Hallstatt (€450)', value: 'Ich möchte die 8-Stunden-Tagestour nach Hallstatt buchen' },
-          { label: 'Kehlsteinhaus (€450)', value: 'Ich möchte die 8-Stunden-Tagestour zum Kehlsteinhaus buchen' },
-          { label: 'Zell am See (€500)', value: 'Ich möchte die 8-Stunden-Tagestour nach Zell am See & Kaprun buchen' }
-        ]
-      : [
-          { label: 'Hallstatt (€450)', value: 'I want to book the Hallstatt 8-hour day tour' },
-          { label: "Eagle's Nest (€450)", value: "I want to book the Eagle's Nest 8-hour day tour" },
-          { label: 'Zell am See (€500)', value: 'I want to book the Zell am See & Kaprun 8-hour day tour' }
-        ];
+    uiState.quickReplies = getLocalizedTourQuickReplies(context.lang);
     return { ok: true, shown: tourCards.map(t => ({ id: t.id, title: t.title, price: t.priceLabel })) };
   }
   if (name === 'calculate_trip_quote') {
@@ -1533,7 +1680,7 @@ Booking guidance:
   2. A route such as Salzburg Airport to Hallstatt is a transfer unless the user explicitly asks for a tour/day trip. Never show a tour card or flat tour price for a transfer. Never invent or quote a fare yourself. For a named tour, show_vehicle_options ONLY if they haven't picked a vehicle yet.
   3. Once they pick a vehicle, NEVER call show_vehicle_options again unless they explicitly ask to see or change cars. Ask ONLY for the missing trip details (pickup, dropoff for transfers, date/time, passengers).
   4. If the user asks for destination or drop-off suggestions, IMMEDIATELY call show_destination_suggestions so they get clickable destination buttons.
-- Never ask for customer contact or payment details in free-form chat, create a reservation, invent a booking reference, claim owner acceptance, or say a payment succeeded. When a calculated route and vehicle are available, direct the guest to the structured "Start booking here" card. That secure form gathers details, calls the server-only fare calculator, shows the exact price and requires the customer to explicitly confirm before a booking is created. Payment is completed separately through Stripe Checkout; never claim it succeeded before server confirmation. Otherwise use the regular booking form.
+- Never ask for customer contact or payment details in free-form chat, create a reservation, invent a booking reference, claim owner acceptance, or say a payment succeeded. A successful Stripe payment does not confirm a driver or reservation by itself: every booking remains Pending Owner Confirmation until the owner accepts it. Dispatch responds within 15–30 minutes by WhatsApp/email. Never promise an email, SMS, receipt or confirmation unless the server has recorded that exact event. When a calculated route and vehicle are available, direct the guest to the structured "Start booking here" card. That secure form gathers details, calls the server-only fare calculator, shows the exact price and requires the customer to explicitly confirm before a booking is created. Payment is completed separately through Stripe Checkout; never claim it succeeded before server confirmation. Otherwise use the regular booking form.
 - Capacity is a hard constraint: never offer or confirm a vehicle that cannot seat the full passenger count. E-Class fits at most 3, V-Class 6, Vito/Renault 8, and Sprinter 12. Filter vehicle options before showing them, including across chat turns. If a selected vehicle is too small, explain the limit and show only vehicles with enough seats.
 
 Key Facts:
@@ -1643,13 +1790,26 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
     };
   }
   if (lang === 'ur' || lang === 'hi') {
-    if (text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
-      return { reply: 'Salzburg Airport par hamara driver arrival hall mein aapke naam ke digital board ke saath aapka intezaar karega. Flight land hone ke baad 60 minutes tak complimentary waiting shamil hai.' };
+    const mentionsNativeAirport = lang === 'hi'
+      ? /हवाई अड्ड(?:ा|े)|एयरपोर्ट|विमान|उड़ान/u.test(text)
+      : /ہوائی اڈ(?:ہ|ے)|ائیرپورٹ|ایئرپورٹ|پرواز/u.test(text);
+    if (mentionsNativeAirport || text.includes('airport') || text.includes('flight') || text.includes('milega') || text.includes('milna')) {
+      return { reply: lang === 'hi'
+        ? 'Salzburg Airport (SZG) पर आपका ड्राइवर आगमन हॉल में आपके नाम के बोर्ड के साथ मिलेगा। वास्तविक लैंडिंग के बाद 60 मिनट तक प्रतीक्षा निःशुल्क है।'
+        : 'Salzburg Airport (SZG) پر آپ کا ڈرائیور آمد ہال میں آپ کے نام کے بورڈ کے ساتھ ملے گا۔ اصل لینڈنگ کے بعد 60 منٹ تک انتظار مفت ہے۔' };
     }
-    if (text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
-      return { reply: 'PETRANS ke rates transparent fixed pricing par mabni hain (minimum fare €45.00). Hallstatt jaisi 8-hour day tour flat €450 mein 8 passengers ke liye available hai. Ski gear aur child seats bilkul free hain.' };
+    const mentionsNativeFare = lang === 'hi'
+      ? /किराया|कीमत|मूल्य|दर/u.test(text)
+      : /کرایہ|قیمت|ریٹ|فیس/u.test(text);
+    if (mentionsNativeFare || text.includes('kiraya') || text.includes('price') || text.includes('rate')) {
+      const vehicleGuidance=pax?formatAiTransferVehicleGuidance(pax,lang):'';
+      return { reply: lang === 'hi'
+        ? `सटीक यात्रा किराया सत्यापित मार्ग, चुने गए वाहन और विकल्पों पर निर्भर करता है।${pax?` ${pax} यात्रियों के लिए उपयुक्त वाहन: ${vehicleGuidance}.`:''} कृपया पिकअप स्थान, गंतव्य और यात्रियों की संख्या बताएँ, या बुकिंग फॉर्म में मार्ग जाँचें। सत्यापित मार्ग के बिना मैं कुल कीमत का अनुमान नहीं दूँगा।`
+        : `درست سفر کا کرایہ تصدیق شدہ راستے، منتخب گاڑی اور اختیارات پر منحصر ہے۔${pax?` ${pax} مسافروں کے لیے موزوں گاڑیاں: ${vehicleGuidance}۔`:''} براہِ کرم پک اپ مقام، منزل اور مسافروں کی تعداد بتائیں، یا بکنگ فارم میں راستہ چیک کریں۔ تصدیق شدہ راستے کے بغیر میں کل قیمت کا اندازہ نہیں دوں گا۔` };
     }
-    return { reply: 'Aadab! Main PETRANS ka AI Concierge hoon. Salzburg transfers ya 8-hour day tours ke bare mein aap mujh se poochein. Omar Farooq (+43 660 1640064) se bhi direct WhatsApp par baat kar sakte hain.' };
+    return { reply: lang === 'hi'
+      ? 'नमस्ते! मैं PETRANS Salzburg का आभासी सहायक हूँ। मैं ट्रांसफ़र, निजी टूर और बुकिंग प्रक्रिया के बारे में मदद कर सकता हूँ। बताइए, आपको किस जानकारी की ज़रूरत है?'
+      : 'السلام علیکم! میں PETRANS Salzburg کا ورچوئل معاون ہوں۔ میں ٹرانسفر، نجی ٹور اور بکنگ کے طریقہ کار میں مدد کر سکتا ہوں۔ بتائیں، آپ کو کس معلومات کی ضرورت ہے؟' };
   }
 
   // Vehicle explicitly chosen -> move forward to trip details & contact
@@ -1745,7 +1905,7 @@ async function getFallbackChatReply(rawMessage, text, lang, history) {
 
 app.post('/api/chat', async (req, res) => {
   const clientIp = req.ip || 'unknown';
-  if (!checkChatRateLimit(clientIp)) {
+  if (!await checkChatRateLimit(clientIp)) {
     return res.status(429).json({
       success: false,
       reply: 'Too many requests. Please wait a moment or contact Omar Farooq directly on WhatsApp (+43 660 1640064).',
@@ -1767,6 +1927,8 @@ app.post('/api/chat', async (req, res) => {
   const conversationIntentText = conversationText.toLowerCase();
   const partySize = getRequestedPassengerCount([...priorUserMessages, cleanMessage]);
   const maxPassengers = Math.max(...Object.values(AI_VEHICLE_CAPACITY));
+  const capacityQuestion = /vehicle|vehicles|fleet|car|passenger|guest|group|fit|capacity|fahrzeug|fahrgäste|fahrgast|passagier|personen|gruppe|passt|यात्री|यात्रियों|गाड़ी|مسافر|مسافروں|گاڑی/i.test(conversationIntentText);
+  const routeDetails = [cleanMessage, ...priorUserMessages.slice().reverse()].map(extractAiTransferRoute).find(Boolean);
   if (partySize > maxPassengers) {
     return res.json({
       success: true,
@@ -1775,6 +1937,21 @@ app.post('/api/chat', async (req, res) => {
         : `Online booking supports up to ${maxPassengers} passengers. Please call PETRANS to enquire about your group's trip.`,
       bookingAction: 'contact'
     });
+  }
+  if(isPaymentConfirmationQuestion(conversationText)){
+    return res.json({success:true,reply:paymentConfirmationReply(lang),provider:'policy',cards:[],quickReplies:[],
+      bookingConfirmation:null,bookingTransfer:null,bookingVehicle:null,bookingPassengers:partySize,bookingTour:null});
+  }
+  if(needsExactBookingDate(conversationText)){
+    const reply=lang==='de'
+      ? 'Welches genaue Kalenderdatum meinen Sie? Bitte geben Sie das Datum im Format JJJJ-MM-TT an. Es wurde keine Buchung erstellt.'
+      : lang==='hi'
+        ? 'कृपया सही कैलेंडर तारीख YYYY-MM-DD प्रारूप में बताएं। अभी कोई बुकिंग नहीं की गई है।'
+        : lang==='ur'
+          ? 'براہِ کرم درست تاریخ YYYY-MM-DD کی شکل میں بتائیں۔ ابھی کوئی بکنگ نہیں کی گئی۔'
+          : 'Which exact calendar date do you mean? Please enter it as YYYY-MM-DD. No booking has been created.';
+    return res.json({success:true,reply,provider:'fallback',cards:[],quickReplies:[],bookingConfirmation:null,
+      bookingTransfer:null,bookingVehicle:null,bookingPassengers:partySize,bookingTour:null});
   }
 
   let reply = '';
@@ -1792,6 +1969,15 @@ app.post('/api/chat', async (req, res) => {
     reply = lang === 'de'
       ? 'Alle PETRANS-Preise sind vorab kalkulierte Fixpreise gemäß unserer transparenten Preisliste ohne versteckte Gebühren. Individuelle Sondervereinbarungen besprechen Sie bitte direkt mit Inhaber Omar Farooq per WhatsApp (+43 660 1640064).'
       : 'All PETRANS fares are fixed and pre-calculated according to our transparent rate schedule with zero hidden charges. Any custom rate adjustments must be discussed directly with owner Omar Farooq on WhatsApp (+43 660 1640064).';
+  } else if (partySize >= 9 && partySize <= maxPassengers && capacityQuestion && !routeDetails) {
+    reply = lang === 'de'
+      ? 'Für Transfers bietet der Sprinter Platz für bis zu 12 Fahrgäste (€3,50/km). Den genauen Preis kann ich erst nach Prüfung der Route nennen. Private Touren sind online auf 8 Fahrgäste begrenzt; größere Tourgruppen müssen direkt angefragt werden.'
+      : lang === 'hi'
+      ? 'ट्रांसफ़र के लिए Sprinter में अधिकतम 12 यात्री बैठ सकते हैं (€3.50 प्रति किमी); सही किराया सत्यापित मार्ग पर निर्भर है। निजी टूर की ऑनलाइन सीमा 8 यात्री है।'
+      : lang === 'ur'
+      ? 'ٹرانسفر کے لیے Sprinter میں زیادہ سے زیادہ 12 مسافر بیٹھ سکتے ہیں (€3.50 فی کلومیٹر)؛ درست کرایہ تصدیق شدہ راستے پر منحصر ہے۔ نجی ٹور کی آن لائن حد 8 مسافر ہے۔'
+      : 'For transfers, a Sprinter fits up to 12 passengers (€3.50/km); the exact fare depends on a verified route. Private tours are limited to 8 passengers online, so larger tour groups must enquire directly.';
+    uiState.cards = getLocalizedVehicleCards(lang).filter(card => card.id === 'SPRINTER');
   } else if (['en', 'de'].includes(lang) && isExplicitTransferIntent(conversationIntentText)) {
     const latestFirst = [cleanMessage, ...priorUserMessages.slice().reverse()];
     const route = latestFirst.map(extractAiTransferRoute).find(Boolean);
@@ -1814,9 +2000,10 @@ app.post('/api/chat', async (req, res) => {
             ? 'Für diese Gruppengröße konnte ich kein passendes Fahrzeug berechnen. Bitte wählen Sie im Buchungsformular ein Fahrzeug mit ausreichender Kapazität.'
             : 'I could not calculate a suitable vehicle for this group size. Please choose a vehicle with enough capacity in the booking form.');
       } catch {
+        const compatibleVehicles=formatAiTransferVehicleGuidance(partySize,lang);
         reply = lang === 'de'
-          ? 'Ich konnte die Route gerade nicht verlässlich berechnen. Bitte verwenden Sie das Buchungsformular für einen aktuellen Preis; es wurde keine Anfrage gesendet.'
-          : 'I could not verify the route just now. Please use the booking form for a current price; no request has been sent.';
+          ? `Ich konnte die Route gerade nicht verlässlich berechnen. Für ${partySize} Fahrgäste passen: ${compatibleVehicles}. Bitte verwenden Sie das Buchungsformular, damit die Route und der Gesamtpreis geprüft werden. Es wurde keine Anfrage gesendet.`
+          : `I could not verify the route just now. Vehicles that fit ${partySize} passengers: ${compatibleVehicles}. Please use the booking form to verify the route and total fare. No request has been sent.`;
       }
     } else {
       const fallback = await getFallbackChatReply(cleanMessage, text, lang, history);
@@ -1845,7 +2032,7 @@ app.post('/api/chat', async (req, res) => {
         ? 'Required response language: Urdu in Urdu script. Do not switch to English or German; keep official vehicle and place names unchanged only when helpful.'
         : `Required response language: ${lang === 'de' ? 'German' : 'English'}.`;
       const messages = [
-        { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\nPreferred UI language code: ${lang}\n${languageDirective}` },
+        { role: 'system', content: `${PETRANS_SYSTEM_PROMPT}\n${aiBookingEnabled() ? '' : 'Guided booking is disabled. Only direct guests to the regular booking form.'}\nPreferred UI language code: ${lang}\n${languageDirective}` },
         ...safeHistory,
         { role: 'user', content: cleanMessage }
       ];
@@ -1978,6 +2165,7 @@ app.post('/api/chat', async (req, res) => {
     provider,
     cards: uiState.cards,
     quickReplies: uiState.quickReplies,
+    guidedBookingEnabled: aiBookingEnabled(),
     bookingConfirmation: null,
     bookingTransfer,
     bookingVehicle: partySize > AI_VEHICLE_CAPACITY[selectedVehicle] ? null : selectedVehicle,

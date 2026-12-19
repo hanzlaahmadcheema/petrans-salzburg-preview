@@ -1256,6 +1256,12 @@ footer a:not(.btn-gold):not(.btn-outline-gold) {
   pointer-events: auto;
 }
 
+@media (max-width: 767px) {
+  #ai-chat-root.mobile-booking-visible {
+    visibility: hidden;
+  }
+}
+
 /* Keep help available without covering the booking action or the fare drawer. */
 .booking-page {
   overflow-x: clip;
