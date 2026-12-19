@@ -1,5 +1,5 @@
 const express = require('express');
-const { randomUUID, createHash, createCipheriv, createDecipheriv, timingSafeEqual } = require('node:crypto');
+const { randomUUID, randomBytes, createHash, createCipheriv, createDecipheriv, timingSafeEqual } = require('node:crypto');
 const { isDeepStrictEqual } = require('node:util');
 const path = require('path');
 const fs = require('fs');
@@ -8,6 +8,7 @@ const { dispatchBookingNotifications, dispatchPendingNotifications, loadOutbox, 
 const {recordRefund,isRefunded}=require('./stripe-refunds');
 const marketingConsent=require('./marketing-consent');
 const {createRateLimiter}=require('./rate-limiter');
+const welcomeBoard=require('./welcome-board');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -141,6 +142,32 @@ const records = require('./booking-store');
 const validateRequest = require('./validate-booking');
 const accountForBooking = require('./account-booking');
 const accountStore = require('./account-store');
+app.get('/api/owner/welcome-board/:reference',async(req,res)=>{
+  res.set({'Cache-Control':'no-store, private','Referrer-Policy':'no-referrer',
+    'X-Robots-Tag':'noindex, nofollow'});
+  if(!/^PET-\d{6}-\d{3,}$/.test(req.params.reference)||
+    !await checkChatRateLimit('welcome-board:'+req.ip,30))return res.sendStatus(404);
+  try{
+    const booking=await records.find(req.params.reference);
+    if(!welcomeBoard.authorized(booking,req.query.expires,req.query.token))return res.sendStatus(404);
+    const format=req.query.format;
+    if(format&&format!=='png'&&format!=='print')return res.sendStatus(404);
+    if(!format){
+      const url=new URL(req.originalUrl,'https://petrans.invalid');
+      url.searchParams.delete('format');
+      const nonce=randomBytes(16).toString('base64');
+      res.set('Content-Security-Policy',`default-src 'none'; img-src 'self'; style-src 'unsafe-inline'; script-src 'nonce-${nonce}'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'`);
+      return res.type('html').send(welcomeBoard.boardHtml(booking.customer.fullName,url.pathname+url.search,nonce));
+    }
+    const size=format==='print'?{width:3840,height:2160}:{width:1920,height:1080};
+    const png=await require('sharp')(Buffer.from(welcomeBoard.boardSvg(booking.customer.fullName,size)))
+      .png({compressionLevel:8}).withMetadata({density:300}).toBuffer();
+    res.set('Content-Disposition',`attachment; filename="petrans-welcome-board-${format}.png"`);
+    return res.type('png').send(png);
+  }catch{
+    return res.sendStatus(503);
+  }
+});
 require('./account-api')(app, {rateLimit:checkChatRateLimit});
 require('./notification-retries').registerRetries(app,{records,dispatch:dispatchPendingNotifications,rateLimit:checkChatRateLimit});
 

@@ -13,6 +13,7 @@ const path = require('path');
 const ViennaTime = require('./public/vienna-time');
 const {isAirportPickup:airportPickup}=require('./validate-booking');
 const claimNotification=require('./notification-lease');
+const welcomeBoard=require('./welcome-board');
 
 const NOTIFICATIONS_FILE = path.join(process.env.PETRANS_DATA_DIR || path.join(__dirname, 'data'), 'notifications.json');
 
@@ -428,6 +429,14 @@ async function dispatchBookingNotifications(booking,eventType='request') {
       const to = owner ? entry.toEmail : entry.to;
       if (!to){entry.lastOutcome='UNKNOWN';return;}
       try {
+        let boardUrl=null;
+        let boardAttachment=null;
+        if(owner && eventType==='request' && welcomeBoard.eligible(booking)){
+          boardUrl=welcomeBoard.access(booking);
+          if(!boardUrl){entry.lastOutcome='REJECTED';throw Error('Welcome board is not configured');}
+          boardAttachment=await require('sharp')(Buffer.from(welcomeBoard.boardSvg(booking.customer.fullName)))
+            .png({compressionLevel:8}).withMetadata({density:300}).toBuffer();
+        }
         // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.
         const hash = createHash('sha1')
           .update(Buffer.from('6ba7b8119dad11d180b400c04fd430c8','hex'))
@@ -443,8 +452,11 @@ async function dispatchBookingNotifications(booking,eventType='request') {
           body:JSON.stringify({
             sender:{name:'PETRANS Salzburg', email:'info@petranstaxisalzburg.com'}, to:[{email:to}],
             subject:entry.subject, headers:{idempotencyKey,...(sandboxMode?{'X-Sib-Sandbox':'drop'}:{})},
-            textContent:owner ? (booking.testMode?'CONTROLLED PREVIEW TEST — DO NOT DISPATCH\n\n':'')+ownerAlert.whatsAppText : customerEmail.text,
-            htmlContent:owner ? '<pre>' + escapeHtml(ownerAlert.whatsAppText) + '</pre>' : customerEmail.html
+            textContent:owner ? (booking.testMode?'CONTROLLED PREVIEW TEST — DO NOT DISPATCH\n\n':'')+ownerAlert.whatsAppText+
+              (boardUrl?'\n\nOpen Welcome Board: '+boardUrl+'\nDownload print quality: '+boardUrl+'&format=print':'') : customerEmail.text,
+            htmlContent:owner ? '<pre>' + escapeHtml(ownerAlert.whatsAppText) + '</pre>'+
+              (boardUrl?`<p><a href="${escapeHtml(boardUrl)}">Open Welcome Board</a> · <a href="${escapeHtml(boardUrl+'&format=print')}">Download print-quality board</a></p>`:'') : customerEmail.html,
+            ...(boardAttachment?{attachment:[{name:'petrans-welcome-board.png',content:boardAttachment.toString('base64')}]}:{})
           })
         });
         const result = await response.json();
