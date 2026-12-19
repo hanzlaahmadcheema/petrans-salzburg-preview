@@ -50,5 +50,6 @@ test('verified account autofill preserves manual edits, separates accounts, and 
   appState.currentStep=1;await context.resumeCheckoutAfterAuth();
   assert.deepEqual(steps,['saved',2,3]);assert.equal(tab.getItem('petrans-account-checkout-return'),null);
   context.clearAccountContact();assert.equal(node('cust-name').value,'');assert.equal(node('cust-email').value,'');
+  assert.equal(node('cust-phone-cc').value,'+43');
   assert.equal(tab.getItem('petrans-contact-draft'),null);assert.equal(appState.serviceType,'ONE_WAY');
 });

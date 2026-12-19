@@ -49,8 +49,10 @@ test('email meeting instructions use the pickup address and approved Omar spelli
   const {buildCustomerEmail}=require('../notifications');
   for(const preferredLanguage of ['en','de']){
     const booking={reference:'PET-202612-001',pickupAddress:'Salzburg Old Town',dropoffAddress:'Hallstatt',
-      pickupAtUtc:'2026-12-31T10:00:00Z',flightNumber:'OS915',customer:{fullName:'Test User',preferredLanguage},pricing:{grossTotal:210}};
+      pickupAtUtc:'2026-12-31T10:00:00Z',flightNumber:'OS915',passengerCount:1,largeLuggageCount:1,
+      customer:{fullName:'Test User',preferredLanguage},pricing:{grossTotal:210}};
     const email=buildCustomerEmail(booking);
+    assert.match(email.html,preferredLanguage==='de'?/1 Passagier • 1 Koffer/:/1 Passenger • 1 Suitcase/);
     assert.ok(email.html.includes('Omar Farooq'));assert.ok(!email.html.includes('Omer'));
     assert.ok(email.text.includes('Omar Farooq'));assert.ok(!email.text.includes('Omer'));
     assert.match(email.text,/10 Minuten|10 minutes/);assert.ok(!email.text.includes('60 minutes')&&!email.text.includes('60 Minuten'));

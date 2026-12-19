@@ -1651,3 +1651,21 @@ html.elderly-mode .accessibility-btn {
   font-weight: 800 !important;
   border-color: #FFFFFF !important;
 }
+
+.google-sign-in-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border: 1px solid #747775;
+  border-radius: 24px;
+  background: #fff;
+  color: #1f1f1f;
+  font: 500 14px/20px 'Google Sans', Arial, sans-serif;
+  cursor: pointer;
+}
+.google-sign-in-button:hover { background: #f7f8f8; box-shadow: 0 1px 2px #0003; }
+.google-sign-in-button:focus-visible { outline: 3px solid #c9a45d; outline-offset: 3px; }
+.google-sign-in-button img { width: 20px; height: auto; flex: none; }

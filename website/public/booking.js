@@ -2371,6 +2371,7 @@ function clearAccountContact(){
   for(const id of ['cust-name','cust-email','cust-phone','cust-company','cust-tax','cust-street']){
     const field=document.getElementById(id);if(field)field.value='';
   }
+  const countryCode=document.getElementById('cust-phone-cc');if(countryCode)countryCode.value='+43';
   for(const key of ['fullName','email','phoneNumber','companyName','taxNumber','billingStreet'])appState.customer[key]='';
   document.getElementById('returning-customer-banner')?.classList.add('hidden');
 }

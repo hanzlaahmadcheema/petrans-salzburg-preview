@@ -207,7 +207,7 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
     await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PENDING_ONLINE_PAYMENT'});
     const paidTest=await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE'});
     assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(1);')),[oldest.reference]);
-    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,paidTest.reference,later.reference]);
+    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,paidTest.reference,later.reference,lifecycle.reference]);
     const claimed=await records.find(lifecycle.reference);
     assert.equal(await records.update(claimed,{status:'CONFIRMED',ownerDecision:'accept',ownerDecisionAt:new Date().toISOString(),
       notificationEvents:{...claimed.notificationEvents,owner_accepted:{status:'NOT_SENT'}}}),true);

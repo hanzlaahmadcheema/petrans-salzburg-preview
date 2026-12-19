@@ -133,7 +133,7 @@ function buildCustomerEmail(booking) {
                     <div style="font-size: 11px; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.5px;">${isDe ? 'Fahrzeug &amp; Personen' : 'Fleet &amp; Capacity'}</div>
                     <div style="font-size: 14px; font-weight: 600; color: #F8FAFC; margin-top: 2px;">
                       ${escapeHtml(booking.vehicleCategory?.replace('_', ' ') || 'Mercedes-Benz V-Class')} • 
-                      ${booking.passengerCount} ${isDe ? 'Passagiere' : 'Passengers'} • ${booking.largeLuggageCount} ${isDe ? 'Koffer' : 'Suitcases'}
+                      ${booking.passengerCount} ${isDe ? (booking.passengerCount===1?'Passagier':'Passagiere') : (booking.passengerCount===1?'Passenger':'Passengers')} • ${booking.largeLuggageCount} ${isDe ? 'Koffer' : (booking.largeLuggageCount===1?'Suitcase':'Suitcases')}
                     </div>
                   </td>
                 </tr>
@@ -385,6 +385,7 @@ async function dispatchBookingNotifications(booking,eventType='request') {
   if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,
     toEmail:controlledBooking?approved[1]:ownerAlert.recipientEmail,
     subject:ownerAlert.subject,whatsAppManifest:ownerAlert.whatsAppText,dispatched:false};
+  if(booking.testMode)for(const entry of Object.values(channels))entry.subject='[TEST] '+entry.subject;
   let notificationRecord = {
     id: `notif_${booking.id}_${eventType}`,
     eventType,
@@ -442,7 +443,7 @@ async function dispatchBookingNotifications(booking,eventType='request') {
           body:JSON.stringify({
             sender:{name:'PETRANS Salzburg', email:'info@petranstaxisalzburg.com'}, to:[{email:to}],
             subject:entry.subject, headers:{idempotencyKey,...(sandboxMode?{'X-Sib-Sandbox':'drop'}:{})},
-            textContent:owner ? ownerAlert.whatsAppText : customerEmail.text,
+            textContent:owner ? (booking.testMode?'CONTROLLED PREVIEW TEST — DO NOT DISPATCH\n\n':'')+ownerAlert.whatsAppText : customerEmail.text,
             htmlContent:owner ? '<pre>' + escapeHtml(ownerAlert.whatsAppText) + '</pre>' : customerEmail.html
           })
         });

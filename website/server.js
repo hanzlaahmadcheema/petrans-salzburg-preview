@@ -325,6 +325,7 @@ async function createBookingRecord(data, schedule, dryRun = false, account = nul
   const customer = data.customer;
   const newBooking = {
     id: randomUUID(),
+    testMode: process.env.VERCEL_ENV === 'preview',
     status: 'PENDING_OWNER_CONFIRMATION',
     tourKey: isTour ? data.tourKey : null,
     tourHours: isTour ? data.tourHours : null,

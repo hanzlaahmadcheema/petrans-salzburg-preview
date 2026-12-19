@@ -1246,9 +1246,11 @@ test('booking and payment guards with signed local fixtures', async t => {
       return new Response(JSON.stringify({messageId:'controlled-'+sent.length}),{status:201});};
     try{
       const fresh=await records.insert({...record,id:randomUUID(),customer:{...record.customer,
-        fullName:'Test User',email:'hello@hanzlaahmad.com'},notification:undefined},randomUUID());
+        fullName:'Test User',email:'hello@hanzlaahmad.com'},testMode:true,notification:undefined},randomUUID());
       const accepted=await dispatchBookingNotifications(fresh);
       assert.equal(accepted.status,'ACCEPTED');
+      assert.ok(sent.every(item=>item.subject.startsWith('[TEST] ')));
+      assert.match(sent.find(item=>item.to[0].email==='hanzlaahmadch@gmail.com').textContent,/DO NOT DISPATCH/);
       assert.deepEqual(sent.map(item=>item.to[0].email).sort(),
         ['hanzlaahmadch@gmail.com','hello@hanzlaahmad.com']);
       assert.equal((await dispatchBookingNotifications(await records.find(fresh.reference))).status,'ACCEPTED');
