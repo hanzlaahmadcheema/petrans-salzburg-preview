@@ -140,11 +140,11 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
       
       <!-- Brand Logo Lockup -->
-      <a href="/" class="flex items-center group">
-        <img src="/images/petrans-logo-small.webp" alt="PETRANS Logo" class="h-11 sm:h-12 w-auto shrink-0 mr-2.5">
+      <a href="/" class="flex items-center group min-w-0">
+        <img src="/images/petrans-logo-small.webp" alt="PETRANS Logo" class="h-9 sm:h-12 w-auto shrink-0 mr-1.5 sm:mr-2.5">
         <div>
-          <span class="font-cinzel text-xl sm:text-2xl font-bold tracking-wider text-snow block leading-none">PETRANS</span>
-          <span class="text-[9px] sm:text-[10px] font-sans font-semibold tracking-widest text-gold uppercase block mt-1">Taxi & Tour Salzburg</span>
+          <span class="font-cinzel text-lg sm:text-2xl font-bold tracking-wider text-snow block leading-none">PETRANS</span>
+          <span class="hidden sm:block text-[10px] font-sans font-semibold tracking-widest text-gold uppercase mt-1">Taxi & Tour Salzburg</span>
         </div>
       </a>
 
@@ -156,16 +156,19 @@
         <a href="/europe-tours.html" class="hover:text-gold transition flex items-center min-h-[44px] px-2 text-gold font-semibold">Europe Tours</a>
         <a href="#routes" class="hover:text-gold transition flex items-center min-h-[44px] px-2">Route Rates</a>
         <a href="#faq" class="hover:text-gold transition flex items-center justify-center min-h-[44px] min-w-[44px] px-2">FAQ</a>
-        <a href="/account.html" class="hover:text-gold transition flex items-center min-h-[44px] px-2 font-semibold">My account</a>
       </nav>
 
       <!-- Action & Language Toggle (English / Dutch) -->
-      <div class="flex items-center gap-2 sm:gap-3">
+      <div class="flex items-center gap-1.5 sm:gap-3">
         <!-- Language Toggle (Always visible in Header Navbar) -->
         <div class="inline-flex items-center rounded-xl border border-slate-700 bg-surface p-0.5 shrink-0 min-h-[48px]" role="group" aria-label="Language toggle">
           <button type="button" data-lang-btn="en" onclick="setSiteLanguage('en')" class="lang-toggle-btn px-3 rounded-lg text-xs font-bold bg-gold text-midnight transition min-h-[44px] flex items-center justify-center" aria-pressed="true">EN</button>
           <button type="button" data-lang-btn="de" onclick="setSiteLanguage('de')" class="lang-toggle-btn px-3 rounded-lg text-xs font-semibold text-slate-300 hover:text-gold transition min-h-[44px] flex items-center justify-center" aria-pressed="false">DE</button>
         </div>
+
+        <a href="/account.html" data-account-nav aria-label="Sign in to your account" title="Sign in to your account" class="relative flex items-center justify-center w-11 h-12 shrink-0 rounded-lg text-gold hover:bg-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold">
+          <iconify-icon icon="lucide:user-round" width="23" height="23" aria-hidden="true"></iconify-icon><span data-account-dot hidden class="absolute top-2 right-1 w-2 h-2 rounded-full bg-emerald-400"></span>
+        </a>
 
         <a href="/booking.html" class="hidden sm:inline-flex btn-gold text-xs sm:text-sm py-2 px-4 sm:px-5 min-h-[48px]">
           <iconify-icon icon="lucide:calendar" width="16" height="16" class="mr-1.5"></iconify-icon>
@@ -196,7 +199,6 @@
       </div>
 
       <nav class="space-y-2">
-        <a href="/account.html" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-slate-200 hover:text-gold hover:bg-surface text-base font-semibold transition min-h-[48px]"><iconify-icon icon="lucide:user-round" width="20" height="20" class="text-gold"></iconify-icon><span>My account · Google</span></a>
         <a href="/europe-tours.html" class="mobile-nav-link flex items-center gap-3 px-4 py-3 rounded-xl text-gold hover:text-amber-300 hover:bg-surface text-base font-bold transition min-h-[48px]">
           <iconify-icon icon="lucide:globe" width="20" height="20" class="text-gold"></iconify-icon>
           <span>Europe Tours (10 Countries)</span>
@@ -2007,6 +2009,7 @@
   <!-- Client Application Script -->
   <script src="/i18n.js"></script>
   <script src="/locations.js"></script>
+  <script src="/account-session.js"></script>
   <script src="/app.js"></script>
   
 </body>

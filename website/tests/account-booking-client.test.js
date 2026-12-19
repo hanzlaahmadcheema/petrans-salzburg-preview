@@ -10,12 +10,13 @@ test('booking account choice requires verified identity and remains explicitly o
   let now=100000,enabled=true;
   const client=create({storage,panel,choice,status,text:(en)=>en,now:()=>now,
     request:async(url,headers)=>{calls.push({url,headers});return url.endsWith('/config')?{configured:enabled}:
-      {account:{id:'11111111-1111-4111-8111-111111111111',email:'test@example.com'}};}});
+      url.endsWith('/session')?{account:{id:'11111111-1111-4111-8111-111111111111',email:'test@example.com'}}:
+      {profile:{id:'11111111-1111-4111-8111-111111111111',email:'test@example.com',fullName:'Test User'}};}});
   await client.initialize();assert.equal(calls.length,0);assert.equal(panel.hidden,true);
   assert.deepEqual(client.submission(),{headers:{},identityKey:''});
-  values.set(KEY,JSON.stringify({accessToken:token,expiresAt:now+60000}));
+  values.set(KEY,JSON.stringify({accessToken:token,expiresAt:now+60000,signedInAt:now-1}));
   await client.initialize();
-  assert.equal(panel.hidden,false);assert.equal(choice.disabled,false);assert.equal(choice.checked,false);
+  assert.equal(panel.hidden,false);assert.equal(choice.disabled,false);assert.equal(choice.checked,true);
   assert.equal(status.textContent,'Signed in as test@example.com');
   assert.equal(calls[1].headers.Authorization,'Bearer '+token);
   choice.checked=true;
@@ -23,7 +24,7 @@ test('booking account choice requires verified identity and remains explicitly o
   now+=60000;
   assert.throws(()=>client.submission(),{code:'ACCOUNT_SESSION_REQUIRED'});
   choice.checked=false;assert.deepEqual(client.submission(),{headers:{},identityKey:''});
-  values.set(KEY,JSON.stringify({accessToken:token,expiresAt:now+60000}));enabled=false;
+  values.set(KEY,JSON.stringify({accessToken:token,expiresAt:now+60000,signedInAt:now-1}));enabled=false;
   await client.initialize();assert.equal(choice.disabled,true);assert.equal(choice.checked,false);
   assert.match(status.textContent,/continue as a guest/);
   for(const value of ['invalid','{}',JSON.stringify({accessToken:token,expiresAt:Infinity}),JSON.stringify({accessToken:'invalid',expiresAt:now+60000})]){

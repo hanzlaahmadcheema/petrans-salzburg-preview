@@ -31,7 +31,7 @@ test('tracked migration chain enforces PostgreSQL account RLS, ownership, replay
     grant usage on schema auth to authenticated;
     insert into auth.users values ('${a}'),('${b}');`);
   await exec(process.execPath,[path.resolve(__dirname,'../db/migrate.js')],{env,timeout:60000});
-  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'7');
+  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'8');
   const profile=(id,email)=>call(`public.petrans_account_profile('${id}',${literal(email)},now()-interval '1 minute','Test User',null)`);
   await profile(a,'a@example.com');await profile(b,'b@example.com');
   const makeBooking=(email='a@example.com')=>({id:randomUUID(),requestId:randomUUID(),createdAt:new Date().toISOString(),

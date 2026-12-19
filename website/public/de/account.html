@@ -4,20 +4,22 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
 <title>Ihr PETRANS Konto | PETRANS Salzburg</title>
-<link rel="stylesheet" href="/account.css"><script src="/booking-proof.js" defer></script><script src="/account.js" defer></script>
+<link rel="stylesheet" href="/account.css"><script src="/booking-proof.js" defer></script><script src="/account-session.js" defer></script><script src="/account.js" defer></script>
 </head>
 <body>
-<header><a class="brand" href="/de/">PETRANS</a><nav aria-label="Startseite"><a href="/de/">Startseite</a><a href="/account.html">EN</a></nav></header>
+<header><a class="brand" href="/de/">PETRANS</a><nav aria-label="Kontonavigation"><a href="/de/">Startseite</a><a href="/account.html" lang="en">EN</a></nav></header>
 <main>
-<h1>Ihre Fahrten auf einen Blick</h1><p class="muted">Melden Sie sich mit Google an, um Ihre verknüpften Buchungen anzusehen. Jede Buchung muss vom Inhaber bestätigt werden.</p>
+<p class="eyebrow">PETRANS · Salzburg</p><h1>Ihre Fahrten auf einen Blick.</h1><p class="muted intro">Verwalten Sie Ihre Kontaktdaten und Buchungen. Jede Anfrage muss von PETRANS bestätigt werden.</p>
 <p id="status" role="status" aria-live="polite">Kontooptionen werden geladen…</p>
-<section id="signed-out" class="panel"><div class="actions"><button id="google-sign-in" type="button" disabled>Mit Google fortfahren</button><a class="button secondary" href="/de/booking.html">Als Gast buchen</a></div></section>
+<section id="signed-out" class="auth-section"><h2>Willkommen bei PETRANS</h2><p class="muted">Melden Sie sich sicher mit Google an oder buchen Sie als Gast.</p><div class="actions"><button id="google-sign-in" type="button" disabled><span class="google-mark" aria-hidden="true">G</span>Mit Google fortfahren</button><a class="button secondary" href="/de/booking.html">Als Gast buchen</a></div></section>
 <section id="signed-in" hidden>
-<a class="button" href="/de/booking.html">Fahrt buchen</a>
-<p>Angemeldet als <strong id="account-email"></strong></p><button type="button" id="sign-out" class="secondary">Abmelden</button>
-<form id="profile-form" class="panel"><h2>Ihre Kontaktdaten</h2><label for="full-name">Vollständiger Name</label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="120"><label for="phone-number">Telefonnummer</label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" required maxlength="32"><button type="submit" id="save-profile">Kontaktdaten speichern</button></form>
-<form id="link-booking-form" class="panel"><h2>Gastbuchung verknüpfen</h2><p>Verwenden Sie denselben Tab, in dem Sie die Buchungsbestätigung erhalten haben. Die bestätigte Konto-E-Mail muss mit der Buchung übereinstimmen.</p><label for="booking-reference">Buchungsreferenz</label><input id="booking-reference" name="reference" required maxlength="32" pattern="PET-[0-9]{6}-[0-9]{3,}" autocomplete="off"><button type="submit" id="link-booking">Buchung verknüpfen</button></form>
-<section aria-labelledby="bookings-title"><h2 id="bookings-title">Ihre Buchungen</h2><div id="bookings"></div><button type="button" id="load-more" class="secondary" hidden>Weitere laden</button></section>
+<div class="profile-overview"><div class="avatar" aria-hidden="true"><img id="account-avatar" alt="" referrerpolicy="no-referrer" hidden><span id="account-initials"></span></div>
+<div class="profile-intro"><p class="eyebrow">Ihr Profil</p><h2 id="account-name"></h2><p id="account-email"></p><p id="account-phone" class="muted"></p></div>
+<div class="profile-actions"><a class="button" href="/de/booking.html">Fahrt buchen</a><button type="button" id="sign-out" class="secondary">Abmelden</button></div></div>
+<div class="account-grid"><section class="account-section" aria-labelledby="details-title"><h2 id="details-title">Persönliche Angaben</h2><p class="muted">Gespeicherte Daten können Ihre nächste Buchung ausfüllen. Für jede Fahrt können Sie sie ändern.</p>
+<form id="profile-form"><label for="full-name">Vollständiger Name</label><input id="full-name" name="fullName" autocomplete="name" required minlength="2" maxlength="120"><label for="phone-number">Telefonnummer <span class="muted">(optional)</span></label><input id="phone-number" name="phoneNumber" type="tel" autocomplete="tel" maxlength="32" placeholder="+43 660 000 0000"><button type="submit" id="save-profile">Kontaktdaten speichern</button></form></section>
+<section class="account-section history" aria-labelledby="bookings-title"><p class="eyebrow">Übersicht</p><h2 id="bookings-title">Ihre Buchungen</h2><div id="bookings" aria-live="polite"></div><button type="button" id="load-more" class="secondary" hidden>Weitere laden</button>
+<details class="link-guest"><summary>Gastbuchung verknüpfen</summary><p class="muted">Verwenden Sie denselben Tab, in dem Sie die Buchungsbestätigung erhalten haben. Die bestätigte Konto-E-Mail muss mit der Buchung übereinstimmen.</p><form id="link-booking-form"><label for="booking-reference">Buchungsreferenz</label><input id="booking-reference" name="reference" required maxlength="32" pattern="PET-[0-9]{6}-[0-9]{3,}" autocomplete="off" placeholder="PET-YYYYMM-001"><button type="submit" id="link-booking">Buchung verknüpfen</button></form></details></section></div>
 </section>
 <noscript><p>Als Gast buchen: <a href="/de/booking.html">PETRANS</a> · <a href="tel:+436601640064">+43 660 1640064</a></p></noscript>
 </main>

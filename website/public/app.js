@@ -2234,3 +2234,21 @@ if (typeof document !== 'undefined') {
     initAccessibilityMode();
   }
 }
+
+// Account navigation is a visual hint only; server authorization remains authoritative.
+if (typeof document !== 'undefined') {
+  const updateAccountNav=()=>{
+    const signedIn=Boolean(window.PETRANS_ACCOUNT_SESSION?.read(sessionStorage,localStorage));
+    for(const link of document.querySelectorAll('[data-account-nav]')){
+      const label=document.documentElement.lang==='de'
+        ? signedIn?'Mein Konto öffnen':'Bei Ihrem Konto anmelden'
+        : signedIn?'Open your account':'Sign in to your account';
+      link.setAttribute('aria-label',label);link.title=label;
+      const dot=link.querySelector('[data-account-dot]');if(dot)dot.hidden=!signedIn;
+    }
+  };
+  window.addEventListener('pageshow',updateAccountNav);
+  window.addEventListener('storage',event=>{if(event.key===window.PETRANS_ACCOUNT_SESSION?.SIGNOUT)updateAccountNav();});
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',updateAccountNav);
+  else updateAccountNav();
+}

@@ -372,6 +372,9 @@ async function persistAcceptedChannel(records,reference,leaseToken,channel,entry
 
 async function dispatchBookingNotifications(booking,eventType='request') {
   if(!NOTIFICATION_EVENTS.has(eventType))throw Error('Unsupported notification event');
+  const controlledMode=process.env.VERCEL_ENV==='preview' && process.env.NOTIFICATIONS_CONTROLLED_TEST==='true';
+  const approved=['hello@hanzlaahmad.com','hanzlaahmadch@gmail.com'];
+  const controlledBooking=controlledMode && approved.includes(booking.customer?.email?.toLowerCase());
   const customerEmail=eventType==='request'?buildCustomerEmail(booking):buildLifecycleEmail(booking,eventType);
   const ownerAlert=eventType==='request'?buildOwnerAlert(booking):null;
   const channels={customerEmail:{to:booking.customer?.email,subject:customerEmail.subject ||
@@ -379,7 +382,8 @@ async function dispatchBookingNotifications(booking,eventType='request') {
       ? `Buchungsanfrage eingegangen: ${booking.reference} [Wartet auf Bestätigung] — PETRANS Salzburg`
       : `Booking Request Received: ${booking.reference} [Pending Confirmation] — PETRANS Salzburg`),
     dispatched:false,previewText:customerEmail.text.substring(0,250)}};
-  if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,toEmail:ownerAlert.recipientEmail,
+  if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,
+    toEmail:controlledBooking?approved[1]:ownerAlert.recipientEmail,
     subject:ownerAlert.subject,whatsAppManifest:ownerAlert.whatsAppText,dispatched:false};
   let notificationRecord = {
     id: `notif_${booking.id}_${eventType}`,
@@ -390,11 +394,6 @@ async function dispatchBookingNotifications(booking,eventType='request') {
     channels
   };
 
-  const controlledMode=process.env.VERCEL_ENV==='preview' && process.env.NOTIFICATIONS_CONTROLLED_TEST==='true';
-  const approved=['hello@hanzlaahmad.com','hanzlaahmadch@gmail.com'];
-  const controlledBooking=controlledMode &&
-    /^PETRANS OWNER ACCEPTANCE TEST(?: |$)/.test(booking.customer?.fullName||'') &&
-    approved.includes(booking.customer?.email?.toLowerCase());
   const sandboxMode=process.env.BREVO_SANDBOX_MODE==='true'&&
     ((process.env.VERCEL_ENV||process.env.NODE_ENV)==='test'||(process.env.VERCEL_ENV||process.env.NODE_ENV)==='preview');
   const enabled = notificationDeliveryEnabled() && (!controlledMode || controlledBooking);
@@ -425,7 +424,7 @@ async function dispatchBookingNotifications(booking,eventType='request') {
         return;
       }
       const owner = channel === 'ownerAlert';
-      const to = controlledMode && owner ? approved[1] : owner ? entry.toEmail : entry.to;
+      const to = owner ? entry.toEmail : entry.to;
       if (!to){entry.lastOutcome='UNKNOWN';return;}
       try {
         // RFC 9562 UUIDv5, using the URL namespace and a distinct name per notification.

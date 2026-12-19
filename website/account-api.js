@@ -51,7 +51,10 @@ module.exports = function registerAccountRoutes(app, {rateLimit, authenticate=au
         !/^\+?[\d\s().-]+$/.test(fields.phoneNumber) || !/^\d{7,15}$/.test(fields.phoneNumber.replace(/\D/g,'')))) throw invalid();
     const profile=await store.profile(account,fields);
     if (profile?.id !== account.id || profile.email?.toLowerCase() !== account.email.toLowerCase()) throw Error('Profile mismatch');
-    res.json({success:true,profile:{id:profile.id,email:profile.email,fullName:profile.fullName,phoneNumber:profile.phoneNumber}});
+    res.json({success:true,profile:{id:profile.id,email:profile.email,
+      fullName:profile.fullName || account.suggestedName || '',
+      phoneNumber:profile.phoneNumber || account.suggestedPhone || '',
+      avatarUrl:account.avatarUrl || ''}});
   }));
   app.get('/api/account/bookings',guarded(async(req,res,account)=>{
     if (Object.keys(req.query || {}).some(key=>key!=='cursor')) throw invalid();

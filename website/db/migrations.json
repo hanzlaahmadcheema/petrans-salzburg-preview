@@ -6,6 +6,7 @@
     "20261218_lifecycle_notification_outbox.sql",
     "20261218_marketing_consent.sql",
     "20261218_booking_storage_health.sql",
-    "202612190001_account_ownership.sql"
+    "202612190001_account_ownership.sql",
+    "202612190002_test_payment_notification_retry.sql"
   ]
 }

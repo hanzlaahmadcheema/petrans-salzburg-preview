@@ -31,7 +31,23 @@ async function requireAccount(req) {
       user.aud !== 'authenticated' || user.is_anonymous ||
       typeof user.email !== 'string' || user.email.length > 254 ||
       !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(user.email) || !Number.isFinite(Date.parse(user.email_confirmed_at))) throw failure(401);
-  return {id:user.id, email:user.email, emailConfirmedAt:user.email_confirmed_at};
+  // Provider metadata is a profile hint only. Identity and ownership use the verified id/email above.
+  const google=user.app_metadata?.provider==='google' ? user.user_metadata : null;
+  const providedName=google?.full_name || google?.name ||
+    [google?.given_name,google?.family_name].filter(part=>typeof part==='string').join(' ');
+  const name=typeof providedName==='string' ? providedName.trim() : '';
+  let avatarUrl='';
+  try{
+    const candidate=new URL(google?.avatar_url || google?.picture);
+    if(candidate.protocol==='https:' && !candidate.username && !candidate.password &&
+      (candidate.hostname==='googleusercontent.com' || candidate.hostname.endsWith('.googleusercontent.com')) &&
+      candidate.href.length<=2048)avatarUrl=candidate.href;
+  }catch{}
+  const phone=Number.isFinite(Date.parse(user.phone_confirmed_at)) && typeof user.phone==='string' &&
+    /^\+?[\d\s().-]{7,32}$/.test(user.phone) ? user.phone : '';
+  return {id:user.id,email:user.email,emailConfirmedAt:user.email_confirmed_at,
+    suggestedName:name.length>=2 && name.length<=120 && !/[\r\n\0]/.test(name)?name:'',
+    suggestedPhone:phone,avatarUrl};
 }
 
 module.exports = {authConfiguration, requireAccount};

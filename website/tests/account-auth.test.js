@@ -18,8 +18,18 @@ test('account sessions require provider-verified identity and confirmed email', 
       assert.equal(options.redirect,'error');
       return {ok:true,status:200,json:async()=>({...verified,user_metadata:{role:'admin',email:'someone-else@example.com'}})};
     };
-    assert.deepEqual(await requireAccount(request),{id:verified.id,email:verified.email,emailConfirmedAt:verified.email_confirmed_at});
+    assert.deepEqual(await requireAccount(request),{id:verified.id,email:verified.email,emailConfirmedAt:verified.email_confirmed_at,
+      suggestedName:'',suggestedPhone:'',avatarUrl:''});
     assert.equal(calls,1);
+    global.fetch=async()=>({ok:true,status:200,json:async()=>({...verified,app_metadata:{provider:'google'},
+      user_metadata:{full_name:'Test Customer',avatar_url:'https://lh3.googleusercontent.com/photo'},
+      phone:'+436600000000',phone_confirmed_at:'2026-12-01T00:00:00Z'})});
+    assert.deepEqual(await requireAccount(request),{id:verified.id,email:verified.email,emailConfirmedAt:verified.email_confirmed_at,
+      suggestedName:'Test Customer',suggestedPhone:'+436600000000',avatarUrl:'https://lh3.googleusercontent.com/photo'});
+    global.fetch=async()=>({ok:true,status:200,json:async()=>({...verified,app_metadata:{provider:'google'},
+      user_metadata:{full_name:'Manual\nInjection',avatar_url:'https://evil.example.test/pixel'}})});
+    assert.deepEqual(await requireAccount(request),{id:verified.id,email:verified.email,emailConfirmedAt:verified.email_confirmed_at,
+      suggestedName:'',suggestedPhone:'',avatarUrl:''});
     for (const value of ['', 'Bearer forged', 'Bearer '+ 'x'.repeat(9000)]) {
       await assert.rejects(requireAccount({get:()=>value}),{statusCode:401});
     }

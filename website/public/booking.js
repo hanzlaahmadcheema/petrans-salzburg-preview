@@ -213,8 +213,11 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAllSummaries();
   checkCapacityWarning();
   initSpotlightCards();
-  checkAndApplySavedCustomer();
+  purgeLegacyCustomerCache();
+  if (!window.PETRANS_ACCOUNT_SESSION?.read(sessionStorage,localStorage) &&
+      sessionStorage.getItem('petrans-contact-owner')) clearAccountContact();
   setupContactDraft();
+  connectAccountProfile();
 
   appState.customer.language = (window.PETRANS_I18N && window.PETRANS_I18N.getLang()) || 'en';
   document.getElementById('step1-tour-select').value = appState.tourKey;
@@ -245,6 +248,7 @@ document.addEventListener('DOMContentLoaded', () => {
   updateAllSummaries();
   finishBookingInitialization();
   handleStripeReturnParams();
+  if(restoredDraft)void resumeCheckoutAfterAuth();
   if (expiredDraftDate) {
     const error = document.getElementById('step1-error');
     const errorText = document.getElementById('step1-error-text');
@@ -1048,7 +1052,6 @@ async function goToStep(step, pushHistory = true) {
   // Validation before leaving Step 2 -> Step 3
   if (step === 3) {
     updateHospitalityVisibility();
-    checkAndApplySavedCustomer();
     if (appState.currentStep <= 2) {
       const message = getVehicleCapacityError(appState.vehicleCategory);
       if (message) {
@@ -1227,16 +1230,6 @@ function validateAndSubmitStep3() {
     return showErr(localText('Enter the company name and billing address, or close the business invoice section.',
       'Bitte geben Sie Firmennamen und Rechnungsadresse ein oder schließen Sie den Bereich für Firmenrechnungen.'));
   }
-
-  try {
-    const customerProfile = {
-      fullName: name,
-      email,
-      phoneNumber: fullPhone,
-      preferredLanguage: appState.customer.language
-    };
-    persistCustomerProfile(customerProfile);
-  } catch (e) {}
 
   saveBookingDraft();
   submitBooking();
@@ -1442,18 +1435,18 @@ function updateConfirmationNotificationState(notification, reference) {
   return dispatched;
 }
 
+const CONTACT_FIELDS=['cust-name','cust-email','cust-phone','cust-phone-cc','cust-company','cust-tax','cust-street','cust-notes'];
+function captureContactDraft(){
+  const values=Object.fromEntries(CONTACT_FIELDS.map(id=>[id,document.getElementById(id).value]));
+  try{sessionStorage.setItem('petrans-contact-draft',JSON.stringify(values));}catch{}
+}
 function setupContactDraft() {
-  const fields = ['cust-name','cust-email','cust-phone','cust-phone-cc','cust-company','cust-tax','cust-street','cust-notes'];
   let saved;
   try { saved = JSON.parse(sessionStorage.getItem('petrans-contact-draft')); } catch {}
-  const capture = () => {
-    const values = Object.fromEntries(fields.map(id => [id,document.getElementById(id).value]));
-    try { sessionStorage.setItem('petrans-contact-draft', JSON.stringify(values)); } catch {}
-  };
-  for (const id of fields) {
+  for (const id of CONTACT_FIELDS) {
     const field = document.getElementById(id);
     if (typeof saved?.[id] === 'string') field.value = saved[id];
-    field.addEventListener('input', capture);
+    field.addEventListener('input', captureContactDraft);
   }
   if (saved) document.getElementById('cust-notes').dispatchEvent(new Event('input'));
 }
@@ -2365,62 +2358,67 @@ function initSpotlightCards() {
   });
 }
 
-// Returning Customer Auto-Persistence and Autofill
-function persistCustomerProfile(profile) {
-  try { sessionStorage.setItem('petrans_saved_customer', JSON.stringify(profile)); } catch {}
+// Personal details come only from the currently verified account, never a prior booking.
+function purgeLegacyCustomerCache(){
+  try{
+    const legacy=sessionStorage.getItem('petrans_saved_customer') || localStorage.getItem('petrans_saved_customer');
+    sessionStorage.removeItem('petrans_saved_customer');localStorage.removeItem('petrans_saved_customer');
+    if(legacy && !window.PETRANS_ACCOUNT_SESSION?.read(sessionStorage,localStorage))sessionStorage.removeItem('petrans-contact-draft');
+  }catch{}
 }
-
-function checkAndApplySavedCustomer() {
-  // Remove any profile saved by older versions, which kept contact details across sessions.
-  try { localStorage.removeItem('petrans_saved_customer'); } catch {}
-  try {
-    const raw = sessionStorage.getItem('petrans_saved_customer');
-    if (!raw) return;
-    const profile = JSON.parse(raw);
-    if (!profile || typeof profile !== 'object') return;
-
-    const nameInput = document.getElementById('cust-name');
-    const emailInput = document.getElementById('cust-email');
-    const phoneInput = document.getElementById('cust-phone');
-    const langSelect = document.getElementById('cust-lang');
-    const companyInput = document.getElementById('cust-company');
-    const taxInput = document.getElementById('cust-tax');
-    const streetInput = document.getElementById('cust-street');
-
-    if (nameInput && !nameInput.value && profile.fullName) nameInput.value = profile.fullName;
-    if (emailInput && !emailInput.value && profile.email) emailInput.value = profile.email;
-    if (phoneInput && !phoneInput.value && profile.phoneNumber) phoneInput.value = profile.phoneNumber;
-    if (langSelect && profile.preferredLanguage) langSelect.value = profile.preferredLanguage;
-    if (companyInput && !companyInput.value && profile.companyName) companyInput.value = profile.companyName;
-    if (taxInput && !taxInput.value && profile.taxNumber) taxInput.value = profile.taxNumber;
-    if (streetInput && !streetInput.value && profile.billingStreet) streetInput.value = profile.billingStreet;
-
-    const banner = document.getElementById('returning-customer-banner');
-    const nameSpan = document.getElementById('returning-customer-name');
-    if (banner) {
-      banner.classList.remove('hidden');
-      if (nameSpan && profile.fullName) {
-        nameSpan.textContent = localText("Welcome back, ", "Willkommen zurück, ") + profile.fullName + "!";
-      }
-    }
-  } catch (e) {
-    console.warn('Customer profile autofill skipped:', e);
+function clearAccountContact(){
+  try{sessionStorage.removeItem('petrans-contact-draft');sessionStorage.removeItem('petrans-contact-owner');}catch{}
+  for(const id of ['cust-name','cust-email','cust-phone','cust-company','cust-tax','cust-street']){
+    const field=document.getElementById(id);if(field)field.value='';
+  }
+  for(const key of ['fullName','email','phoneNumber','companyName','taxNumber','billingStreet'])appState.customer[key]='';
+  document.getElementById('returning-customer-banner')?.classList.add('hidden');
+}
+function applyVerifiedProfile(profile){
+  if(!/^[a-f0-9-]{36}$/i.test(profile?.id||'') || typeof profile.email!=='string')return;
+  const prior=sessionStorage.getItem('petrans-contact-owner');
+  if(prior && prior!==profile.id)clearAccountContact();
+  const fields=[['cust-name',profile.fullName],['cust-email',profile.email],['cust-phone',profile.phoneNumber]];
+  let filled=false;
+  for(const [id,value] of fields){const input=document.getElementById(id);if(input && !input.value && value){input.value=value;filled=true;}}
+  if(profile.phoneNumber?.startsWith('+') && document.getElementById('cust-phone')?.value===profile.phoneNumber){
+    const cc=document.getElementById('cust-phone-cc');const prefix=[...cc.options].map(option=>option.value).filter(Boolean)
+      .sort((a,b)=>b.length-a.length).find(value=>profile.phoneNumber.startsWith(value));
+    if(prefix){cc.value=prefix;document.getElementById('cust-phone').value=profile.phoneNumber.slice(prefix.length).trim();}
+    else cc.value='';
+  }
+  sessionStorage.setItem('petrans-contact-owner',profile.id);
+  if(filled){
+    const banner=document.getElementById('returning-customer-banner');banner?.classList.remove('hidden');
+    const name=document.getElementById('returning-customer-name');if(name)name.textContent=profile.fullName
+      ? localText('Welcome back, ','Willkommen zurück, ')+profile.fullName+'!'
+      : localText('Your account is ready.','Ihr Konto ist bereit.');
+    captureContactDraft();
   }
 }
-
-function clearSavedCustomerProfile() {
-  try {
-    localStorage.removeItem('petrans_saved_customer');
-    sessionStorage.removeItem('petrans_saved_customer');
-    sessionStorage.removeItem('petrans-contact-draft');
-    const ids = ['cust-name', 'cust-email', 'cust-phone', 'cust-company', 'cust-tax', 'cust-street'];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.value = '';
-    });
-    const banner = document.getElementById('returning-customer-banner');
-    if (banner) banner.classList.add('hidden');
-  } catch (e) {}
+function clearSavedCustomerProfile(){clearAccountContact();}
+function startCheckoutGoogle(){
+  captureContactDraft();saveBookingDraft();
+  const path=document.documentElement.lang==='de'?'/de/booking.html':'/booking.html';
+  sessionStorage.setItem('petrans-account-checkout-return',JSON.stringify({path,createdAt:Date.now()}));
+  location.assign(document.documentElement.lang==='de'?'/de/account.html':'/account.html');
+}
+function connectAccountProfile(){
+  window.addEventListener('petrans-account-profile',event=>applyVerifiedProfile(event.detail));
+  window.addEventListener('petrans-account-signed-out',clearAccountContact);
+  window.PETRANS_BOOKING_ACCOUNT?.ready?.then(profile=>{if(profile)applyVerifiedProfile(profile);});
+  document.getElementById('booking-google-sign-in')?.addEventListener('click',startCheckoutGoogle);
+  window.addEventListener('pageshow',event=>{
+    if(event.persisted && !window.PETRANS_ACCOUNT_SESSION?.read(sessionStorage,localStorage))clearAccountContact();
+  });
+}
+async function resumeCheckoutAfterAuth(){
+  let pending;try{pending=JSON.parse(sessionStorage.getItem('petrans-account-checkout-return'));}catch{}
+  sessionStorage.removeItem('petrans-account-checkout-return');
+  if(!pending || pending.path!==location.pathname || !Number.isFinite(pending.createdAt) ||
+      Date.now()-pending.createdAt<0 || Date.now()-pending.createdAt>600000)return;
+  await goToStep(2);
+  if(appState.currentStep===2)await goToStep(3);
 }
 
 // Senior / Low Vision Accessibility Mode Toggle

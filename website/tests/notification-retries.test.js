@@ -43,9 +43,10 @@ test('retry eligibility rechecks payment, outcome, schedule and active leases',(
   const now=Date.parse('2026-12-16T10:00:00Z');
   assert.equal(eligible(ready,now),true);
   assert.equal(eligible({...ready,paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID'},now),true);
+  assert.equal(eligible({...ready,paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE',notification:{status:'DELIVERY_INCOMPLETE'}},now),true);
   assert.equal(eligible({...ready,notification:{status:'ACCEPTED'},notificationEvents:{payment_confirmed:{status:'DELIVERY_INCOMPLETE'}}},now),true);
   assert.equal(eligible({...ready,notification:{status:'ACCEPTED'},notificationEvents:{payment_confirmed:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:'2026-12-16T11:00:00Z'}}},now),false);
-  for(const state of ['PAID_TEST_MODE','PENDING_ONLINE_PAYMENT','REFUNDED','PARTIALLY_REFUNDED']){
+  for(const state of ['PENDING_ONLINE_PAYMENT','REFUNDED','PARTIALLY_REFUNDED']){
     assert.equal(eligible({...ready,paymentMethod:'STRIPE_ONLINE',paymentStatus:state},now),false);
   }
   for(const status of ['ACCEPTED','NOT_SENT','RECONCILIATION_REQUIRED']){

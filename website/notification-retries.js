@@ -4,7 +4,7 @@ const referencePattern=/^PET-\d{6}-\d{3,}$/;
 
 function eligible(booking,now){
   if(!booking || !((booking.paymentMethod==='PAY_TO_DRIVER_CASH' && booking.paymentStatus==='UNPAID') ||
-    (booking.paymentMethod==='STRIPE_ONLINE' && booking.paymentStatus==='PAID')))return false;
+    (booking.paymentMethod==='STRIPE_ONLINE' && ['PAID','PAID_TEST_MODE'].includes(booking.paymentStatus))))return false;
   const states=[booking.notification,...Object.values(booking.notificationEvents||{})].filter(Boolean);
   if(!states.length)return true;
   return states.some(state=>{

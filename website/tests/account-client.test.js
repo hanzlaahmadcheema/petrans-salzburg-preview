@@ -34,7 +34,7 @@ test('Google OAuth uses a tab-bound expiring PKCE verifier and exact account cal
 
 test('browser session retains only a bounded access token and expiry',()=>{
   assert.deepEqual(sessionValue({access_token:'fixture.payload.signature',expires_in:3600,refresh_token:'PRIVATE',provider_token:'PRIVATE'},1000),
-    {accessToken:'fixture.payload.signature',expiresAt:3601000});
+    {accessToken:'fixture.payload.signature',expiresAt:3601000,signedInAt:1000});
   for(const patch of [{access_token:'bad'},{expires_in:0},{expires_in:90000},{expires_in:'3600'},{access_token:'x'.repeat(9000)}]){
     assert.throws(()=>sessionValue({access_token:'fixture.payload.signature',expires_in:3600,...patch}));
   }

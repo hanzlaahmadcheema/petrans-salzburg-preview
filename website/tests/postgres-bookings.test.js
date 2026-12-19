@@ -27,7 +27,7 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
   const migrationEnv={...env};
   await exec(process.execPath,[path.join(__dirname,'../db/migrate.js')],{env:migrationEnv,timeout:60000});
   await exec(process.execPath,[path.join(__dirname,'../db/migrate.js')],{env:migrationEnv,timeout:60000});
-  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'7');
+  assert.equal(await sql('select count(*) from public.petrans_schema_migrations'),'8');
 
   // Translate the five known RPCs to real SQL. Hosted gateway authentication is tested separately.
   const sent = [];
@@ -205,9 +205,9 @@ test('booking store against isolated PostgreSQL with service-role RPC transport 
     await add({notification:{status:'PENDING',leaseToken:'busy',leaseExpiresAt:new Date(Date.now()+60000).toISOString()}});
     await add({notification:{status:'DELIVERY_INCOMPLETE',nextAttemptAt:new Date(Date.now()+60000).toISOString()}});
     await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PENDING_ONLINE_PAYMENT'});
-    await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE'});
+    const paidTest=await add({paymentMethod:'STRIPE_ONLINE',paymentStatus:'PAID_TEST_MODE'});
     assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(1);')),[oldest.reference]);
-    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,later.reference,lifecycle.reference]);
+    assert.deepEqual(JSON.parse(await sql('set role service_role; select public.petrans_due_notifications(5);')),[oldest.reference,paidTest.reference,later.reference]);
     const claimed=await records.find(lifecycle.reference);
     assert.equal(await records.update(claimed,{status:'CONFIRMED',ownerDecision:'accept',ownerDecisionAt:new Date().toISOString(),
       notificationEvents:{...claimed.notificationEvents,owner_accepted:{status:'NOT_SENT'}}}),true);

@@ -19,7 +19,7 @@
   function sessionValue(data,now=Date.now()) {
     if(typeof data?.access_token!=='string' || data.access_token.length>8192 || !jwtPattern.test(data.access_token) ||
         !Number.isFinite(data.expires_in) || data.expires_in<30 || data.expires_in>86400) throw Error('Invalid session');
-    return {accessToken:data.access_token,expiresAt:now+data.expires_in*1000};
+    return {accessToken:data.access_token,expiresAt:now+data.expires_in*1000,signedInAt:now};
   }
   function consumeVerifier(storage,state,now=Date.now()) {
     const raw=storage.getItem(PKCE);storage.removeItem(PKCE);
@@ -40,17 +40,21 @@
   const de=document.documentElement.lang==='de';
   const text=(en,german)=>de?german:en;
   const $=id=>document.getElementById(id);
+  const accountSession=window.PETRANS_ACCOUNT_SESSION;
   let config=null, nextCursor=null;
   const unavailable=()=>text('Account access is unavailable right now. You can book as a guest or call PETRANS.',
     'Der Kontozugang ist derzeit nicht verfügbar. Sie können als Gast buchen oder PETRANS anrufen.');
   function status(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
   function token(){
-    try{const s=JSON.parse(sessionStorage.getItem(SESSION));if(s?.expiresAt>Date.now()+10000 && jwtPattern.test(s.accessToken || ''))return s.accessToken;
-      sessionStorage.removeItem(SESSION);}catch{}return null;
+    const value=accountSession.read(sessionStorage,localStorage);
+    if(value)return value.accessToken;
+    sessionStorage.removeItem(SESSION);return null;
   }
   function clearPrivateView(){
     sessionStorage.removeItem(SESSION);$('signed-in').hidden=true;$('signed-out').hidden=false;
     $('account-email').textContent='';$('bookings').replaceChildren();$('full-name').value='';$('phone-number').value='';
+    $('account-name').textContent='';$('account-phone').textContent='';$('account-avatar').hidden=true;
+    $('account-avatar').removeAttribute('src');$('account-initials').textContent='';
     $('booking-reference').value='';
     $('load-more').hidden=true;nextCursor=null;
   }
@@ -66,7 +70,7 @@
       ...(body===undefined?{}:{'Content-Type':'application/json'}),...headers},...(body===undefined?{}:{body:JSON.stringify(body)})});
   }
   function failed(error){
-    if(error.status===401){clearPrivateView();status(text('Your session expired. Please sign in again.','Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.'),true);}
+    if(error.status===401){accountSession.clear(sessionStorage,localStorage);clearPrivateView();status(text('Your session expired. Please sign in again.','Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.'),true);}
     else status(unavailable(),true);
   }
   function renderBooking(row){
@@ -86,12 +90,16 @@
   }
   async function loadBookings(append=false){
     $('load-more').disabled=true;
+    if(!append)$('bookings').textContent=text('Loading your bookings…','Ihre Buchungen werden geladen…');
     try{
       const data=await api('/api/account/bookings'+(append&&nextCursor?'?cursor='+encodeURIComponent(nextCursor):''));
       if(!append)$('bookings').replaceChildren();
       for(const row of data.bookings)renderBooking(row);
       if(!append&&!data.bookings.length){const p=document.createElement('p');p.textContent=text('No bookings are linked to this account yet.','Mit diesem Konto sind noch keine Buchungen verknüpft.');$('bookings').append(p);}
       nextCursor=data.nextCursor;$('load-more').hidden=!nextCursor;
+    }catch(error){
+      if(!append)$('bookings').textContent=text('Bookings could not be loaded. Please retry.','Buchungen konnten nicht geladen werden. Bitte erneut versuchen.');
+      throw error;
     }finally{$('load-more').disabled=false;}
   }
   async function showAccount(){
@@ -99,7 +107,14 @@
     $('account-email').textContent=session.account.email;$('signed-out').hidden=true;$('signed-in').hidden=false;
     const data=await api('/api/account/profile',{});
     $('full-name').value=data.profile.fullName || '';$('phone-number').value=data.profile.phoneNumber || '';
-    await loadBookings();status(text('Account loaded.','Ihr Konto wurde geladen.'));
+    const name=data.profile.fullName || text('Your profile','Ihr Profil');
+    $('account-name').textContent=name;
+    $('account-phone').textContent=data.profile.phoneNumber || text('Add a phone number for your driver.','Fügen Sie eine Telefonnummer für Ihren Fahrer hinzu.');
+    $('account-initials').textContent=(name.match(/\p{L}+/gu)||[]).slice(0,2).map(part=>part[0].toUpperCase()).join('') || 'P';
+    if(data.profile.avatarUrl){$('account-avatar').src=data.profile.avatarUrl;$('account-avatar').hidden=false;}
+    else {$('account-avatar').hidden=true;$('account-avatar').removeAttribute('src');}
+    try{await loadBookings();status(text('Account loaded.','Ihr Konto wurde geladen.'));}
+    catch(error){failed(error);}
   }
   $('google-sign-in').addEventListener('click',async()=>{
     $('google-sign-in').disabled=true;status(text('Opening secure Google sign-in…','Sichere Google-Anmeldung wird geöffnet…'));
@@ -108,7 +123,16 @@
   });
   $('profile-form').addEventListener('submit',async event=>{
     event.preventDefault();$('save-profile').disabled=true;status(text('Saving…','Wird gespeichert…'));
-    try{await api('/api/account/profile',{fullName:$('full-name').value,phoneNumber:$('phone-number').value});status(text('Details saved.','Kontaktdaten gespeichert.'));}
+    try{
+      const fields={fullName:$('full-name').value.trim()};
+      if($('phone-number').value.trim())fields.phoneNumber=$('phone-number').value.trim();
+      const data=await api('/api/account/profile',fields);
+      $('account-name').textContent=data.profile.fullName;
+      $('account-phone').textContent=data.profile.phoneNumber || text('Add a phone number for your driver.','Fügen Sie eine Telefonnummer für Ihren Fahrer hinzu.');
+      $('full-name').value=data.profile.fullName;$('phone-number').value=data.profile.phoneNumber || '';
+      $('account-initials').textContent=(data.profile.fullName.match(/\p{L}+/gu)||[]).slice(0,2).map(part=>part[0].toUpperCase()).join('') || 'P';
+      status(text('Details saved.','Kontaktdaten gespeichert.'));
+    }
     catch(error){if(error.status===422)status(text('Enter your full name and a valid international phone number.','Bitte geben Sie Ihren vollständigen Namen und eine gültige internationale Telefonnummer ein.'),true);else failed(error);}
     finally{$('save-profile').disabled=false;}
   });
@@ -134,7 +158,8 @@
     }finally{$('link-booking').disabled=false;}
   });
   $('sign-out').addEventListener('click',async()=>{
-    const access=token();clearPrivateView();status(text('Signed out of this browser.','In diesem Browser abgemeldet.'));
+    const access=token();accountSession.clear(sessionStorage,localStorage);clearPrivateView();
+    status(text('Signed out of this browser.','In diesem Browser abgemeldet.'));
     if(access&&config)try{const r=await fetch(config.url+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:config.publishableKey,Authorization:'Bearer '+access},redirect:'error',signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error('Not revoked');}
     catch{status(text('Signed out of this browser. Remote session sign-out could not be verified.','In diesem Browser abgemeldet. Die Abmeldung der Serversitzung konnte nicht bestätigt werden.'),true);}
   });
@@ -150,9 +175,22 @@
         const verifier=consumeVerifier(sessionStorage,state);
         if(!/^[a-f0-9-]{36}$/i.test(code))throw Error('Invalid callback');
         const data=await request(config.url+'/auth/v1/token?grant_type=pkce',{method:'POST',headers:{apikey:config.publishableKey,'Content-Type':'application/json'},body:JSON.stringify({auth_code:code,code_verifier:verifier})});
-        sessionStorage.setItem(SESSION,JSON.stringify(sessionValue(data)));
+        const value=sessionValue(data);
+        const signedOutAt=Number(localStorage.getItem(accountSession.SIGNOUT))||0;
+        value.signedInAt=Math.max(value.signedInAt,signedOutAt+1);
+        accountSession.publish(sessionStorage,value);
       }
-      if(token())await showAccount();else status(text('Sign in securely or continue as a guest.','Melden Sie sich sicher an oder fahren Sie als Gast fort.'));
+      if(token()){
+        await showAccount();
+        let pending;try{pending=JSON.parse(sessionStorage.getItem('petrans-account-checkout-return'));}catch{}
+        if(code && pending && pending.path===(de?'/de/booking.html':'/booking.html') &&
+          Number.isFinite(pending.createdAt) && Date.now()-pending.createdAt<600000){
+          location.replace(pending.path+'#step-3');return;
+        }
+      }else status(text('Sign in securely or continue as a guest.','Melden Sie sich sicher an oder fahren Sie als Gast fort.'));
     }catch(error){failed(error);}
   })();
+  window.addEventListener('storage',event=>{if(event.key===accountSession.SIGNOUT){clearPrivateView();status(text('Signed out of this browser.','In diesem Browser abgemeldet.'));}});
+  window.addEventListener('pageshow',event=>{if(event.persisted&&!token()){clearPrivateView();status(text('Sign in securely or continue as a guest.','Melden Sie sich sicher an oder fahren Sie als Gast fort.'));}});
+  $('account-avatar').addEventListener('error',()=>{$('account-avatar').hidden=true;$('account-avatar').removeAttribute('src');});
 })();
