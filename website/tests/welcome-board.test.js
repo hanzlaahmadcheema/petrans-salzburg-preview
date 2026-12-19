@@ -8,7 +8,8 @@ const {randomUUID}=require('node:crypto');
 test('airport board links bind one booking and expire after pickup',()=>{
   const vercel=JSON.parse(fs.readFileSync(path.join(__dirname,'../../vercel.json'),'utf8'));
   assert.equal(vercel.builds.find(build=>build.src==='website/server.js').config.includeFiles,
-    'website/brand/petrans-logo.png');
+    'website/brand/**');
+  assert.ok(fs.existsSync(path.join(__dirname,'../brand/NotoSansDisplay-Bold.ttf')));
   const prior={WELCOME_BOARD_SIGNING_SECRET:process.env.WELCOME_BOARD_SIGNING_SECRET,
     PETRANS_PUBLIC_URL:process.env.PETRANS_PUBLIC_URL};
   process.env.WELCOME_BOARD_SIGNING_SECRET='synthetic-board-signing-secret-32-chars-plus';
@@ -96,7 +97,15 @@ test('board endpoint denies unsigned access and serves only signed airport guest
   const png=await fetch(base+link.pathname+link.search+'&format=png');
   assert.equal(png.status,200);
   assert.equal(png.headers.get('content-type'),'image/png');
-  assert.deepEqual(Buffer.from((await png.arrayBuffer()).slice(0,8)),Buffer.from([137,80,78,71,13,10,26,10]));
+  const pngBuffer=Buffer.from(await png.arrayBuffer());
+  assert.deepEqual(pngBuffer.subarray(0,8),Buffer.from([137,80,78,71,13,10,26,10]));
+  const {data:pixels,info}=await require('sharp')(pngBuffer).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  let whitePixels=0;
+  for(let y=450;y<750;y++)for(let x=600;x<800;x++){
+    const offset=(y*info.width+x)*info.channels;
+    if(pixels[offset]>210&&pixels[offset+1]>210&&pixels[offset+2]>210)whitePixels++;
+  }
+  assert.ok(whitePixels>1000,'the passenger name must render as large visible text');
   const print=await fetch(base+link.pathname+link.search+'&format=print');
   assert.equal(print.status,200);
   const printImage=await require('sharp')(Buffer.from(await print.arrayBuffer())).metadata();
