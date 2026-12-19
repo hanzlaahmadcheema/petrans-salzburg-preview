@@ -6,6 +6,9 @@ const path=require('node:path');
 const {randomUUID}=require('node:crypto');
 
 test('airport board links bind one booking and expire after pickup',()=>{
+  const vercel=JSON.parse(fs.readFileSync(path.join(__dirname,'../../vercel.json'),'utf8'));
+  assert.equal(vercel.builds.find(build=>build.src==='website/server.js').config.includeFiles,
+    'website/brand/petrans-logo.png');
   const prior={WELCOME_BOARD_SIGNING_SECRET:process.env.WELCOME_BOARD_SIGNING_SECRET,
     PETRANS_PUBLIC_URL:process.env.PETRANS_PUBLIC_URL};
   process.env.WELCOME_BOARD_SIGNING_SECRET='synthetic-board-signing-secret-32-chars-plus';

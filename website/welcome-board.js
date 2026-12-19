@@ -3,7 +3,8 @@ const fs=require('node:fs');
 const path=require('node:path');
 const {isAirportPickup}=require('./validate-booking');
 
-const logo=fs.readFileSync(path.join(__dirname,'public/images/petrans-logo.png')).toString('base64');
+// Public images are excluded from the Vercel function bundle; this copy is traced with the server.
+const logo=fs.readFileSync(path.join(__dirname,'brand/petrans-logo.png')).toString('base64');
 const escapeHtml=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const eligible=booking=>Boolean(booking?.id&&booking?.reference&&isAirportPickup(booking.pickupAddress)&&
   typeof booking.customer?.fullName==='string'&&booking.customer.fullName.trim());

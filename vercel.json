@@ -7,7 +7,8 @@
       "src": "website/server.js",
       "use": "@vercel/node",
       "config": {
-        "excludeFiles": "website/public/{images,card,logo,fonts}/**"
+        "excludeFiles": "website/public/{images,card,logo,fonts}/**",
+        "includeFiles": "website/brand/petrans-logo.png"
       }
     },
     {
