@@ -90,7 +90,21 @@ app.post('/api/stripe/webhook', express.raw({ type: 'application/json' }), async
   } else if (event.type === 'payment_intent.succeeded') {
     const intent = event.data.object;
     const booking = await records.find(intent.metadata?.bookingReference);
-    if (intent.metadata?.bookingReference && (!booking || !await recordPayment(booking, intent))) return res.sendStatus(409);
+    if (intent.metadata?.bookingReference) {
+      if (!booking) return res.sendStatus(409);
+      // Checkout's PaymentIntent can arrive before checkout.session.completed.
+      // Resolve it through the stored session instead of requiring an intent ID
+      // that the later session event has not yet written to the booking.
+      let recorded;
+      if (booking.stripeCheckoutSessionId && !booking.stripePaymentIntentId) {
+        const session = await stripe.checkout.sessions.retrieve(booking.stripeCheckoutSessionId);
+        recorded = session.payment_intent === intent.id &&
+          await recordCheckoutSessionPayment(booking, session, event.id);
+      } else {
+        recorded = await recordPayment(booking, intent);
+      }
+      if (!recorded) return res.sendStatus(409);
+    }
   } else if (['checkout.session.completed','checkout.session.async_payment_succeeded'].includes(event.type)) {
     const session = event.data.object;
     if (session.payment_status === 'paid') {

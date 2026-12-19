@@ -1065,10 +1065,30 @@ test('booking and payment guards with signed local fixtures', async t => {
     const paidSession={...sessions.get(retryCheckoutResult.sessionId),status:'complete',payment_status:'paid'};
     sessions.set(retryCheckoutResult.sessionId,paidSession);
     const checkoutEvent={id:'evt_checkout_fixture_1',type:'checkout.session.completed',data:{object:paidSession}};
-    const checkoutOutboxCount=require('../notifications').loadOutbox().length;
     const sendCheckout=event=>post('/api/stripe/webhook',event,{'stripe-signature':stripe.webhooks.generateTestHeaderString({
       payload:JSON.stringify(event),secret:process.env.STRIPE_WEBHOOK_SECRET
     })});
+    const earlyCard=(await (await post('/api/bookings',{
+      ...booking,requestId:randomUUID(),paymentMethod:'STRIPE_ONLINE',expectedCents:21000
+    })).json()).booking;
+    const earlyCheckout=await post(checkoutRoute,{bookingReference:earlyCard.reference,expectedCents:21000,language:'en'},
+      {'X-Booking-Token':earlyCard.id});
+    assert.equal(earlyCheckout.status,200);
+    const earlySessionId=(await earlyCheckout.json()).sessionId;
+    const earlySession={...sessions.get(earlySessionId),status:'complete',payment_status:'paid'};
+    sessions.set(earlySessionId,earlySession);
+    const earlyIntent={id:'evt_intent_before_session',type:'payment_intent.succeeded',data:{object:{
+      id:earlySession.payment_intent,status:'succeeded',currency:'eur',livemode:false,
+      amount:21000,amount_received:21000,metadata:earlySession.metadata
+    }}};
+    const earlyOutboxCount=require('../notifications').loadOutbox().length;
+    assert.equal((await sendCheckout(earlyIntent)).status,200);
+    assert.equal((await records.find(earlyCard.reference)).paymentStatus,'PAID_TEST_MODE');
+    assert.equal((await sendCheckout(earlyIntent)).status,200);
+    assert.equal((await sendCheckout({id:'evt_session_after_intent',type:'checkout.session.completed',
+      data:{object:earlySession}})).status,200);
+    assert.equal(require('../notifications').loadOutbox().length,earlyOutboxCount+2);
+    const checkoutOutboxCount=require('../notifications').loadOutbox().length;
     assert.equal((await sendCheckout(checkoutEvent)).status,200);
     assert.equal((await sendCheckout(checkoutEvent)).status,200);
     const paidCheckout=await records.find(checkoutCard.reference);
