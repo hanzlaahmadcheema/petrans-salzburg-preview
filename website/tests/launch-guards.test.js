@@ -1456,6 +1456,8 @@ test('booking and payment guards with signed local fixtures', async t => {
     assert.match(locationsSource,/dialog\.setAttribute\('aria-label',de\?'Buchungsanfrage':'Booking request'\)/);
     assert.match(locationsSource,/if\(validTours\.includes\(prefill\.tourKey\)\)\{service\.value='TOUR';tour\.value=prefill\.tourKey;\}/);
     assert.match(locationsSource,/if\(validVehicles\.includes\(prefill\.vehicleCategory\)\)vehicle\.value=prefill\.vehicleCategory/);
+    assert.match(locationsSource,/Number\(pax\.value\)>capacities\[vehicle\.value\]/);
+    assert.match(locationsSource,/Number\(pax\.value\)<=8\?'VITO':'SPRINTER'/);
     assert.match(locationsSource,/pickup\.value=validText\(prefill\.pickupAddress\)/);
     assert.match(locationsSource,/dropoff\.value=validText\(prefill\.dropoffAddress\)/);
     assert.match(locationsSource,/tourHours:values\.tour==='salzburg-city'\?Number\(values\.hours\):8/);

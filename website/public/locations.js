@@ -959,6 +959,8 @@
       if(tour.value==='salzburg-city'&&Number.isInteger(prefill.tourHours)&&prefill.tourHours>=3&&prefill.tourHours<=24)hours.value=String(prefill.tourHours);
       if(validVehicles.includes(prefill.vehicleCategory))vehicle.value=prefill.vehicleCategory;
       if(Number.isInteger(prefill.passengerCount)&&prefill.passengerCount>=1&&prefill.passengerCount<=12)pax.value=String(prefill.passengerCount);
+      if(!validVehicles.includes(prefill.vehicleCategory)&&Number(pax.value)>capacities[vehicle.value])
+        vehicle.value=Number(pax.value)<=6?'V_CLASS':Number(pax.value)<=8?'VITO':'SPRINTER';
       if(Number.isInteger(prefill.intermediateStopsCount)&&prefill.intermediateStopsCount>=0&&prefill.intermediateStopsCount<=5)stops.value=String(prefill.intermediateStopsCount);
       pickup.value=validText(prefill.pickupAddress);
       dropoff.value=validText(prefill.dropoffAddress);
