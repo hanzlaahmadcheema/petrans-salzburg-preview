@@ -30,12 +30,24 @@ function getStripeClient() {
   return require('stripe')(process.env.STRIPE_SECRET_KEY.trim(), { timeout: 8000, maxNetworkRetries: 1 });
 }
 
+function canIndexPublicSite() {
+  return process.env.PUBLIC_INDEXING_ENABLED === 'true' && process.env.VERCEL_ENV === 'production';
+}
+
+function routeMustNotBeIndexed(pathname) {
+  const normalized = pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
+  return normalized === '/api' || normalized.startsWith('/api/') ||
+    /^\/(?:card-preview|logo|visiting-card)(?:\.html)?$/.test(normalized) ||
+    normalized === '/stripe-test-checkout.html' ||
+    /^\/(?:de\/)?(?:account\.html|booking\/(?:place|vehicle|review|details|confirmation)\.html)$/.test(normalized);
+}
+
 app.disable('x-powered-by');
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');
   res.set('Referrer-Policy', 'strict-origin-when-cross-origin');
   res.set('X-Frame-Options', 'SAMEORIGIN');
-  if (!liveModeEnabled()) res.set('X-Robots-Tag', 'noindex');
+  if (!canIndexPublicSite() || routeMustNotBeIndexed(req.path)) res.set('X-Robots-Tag', 'noindex');
   next();
 });
 app.use('/api', async (req, res, next) => {

@@ -10,7 +10,8 @@
   <link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/" />
   <link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/" />
   <link rel="alternate" type="text/markdown" href="https://petranstaxisalzburg.com/de/pricing.md" title="PETRANS Flotten- und Tourenpreise">
-  
+  <link rel="alternate" type="text/plain" href="https://petranstaxisalzburg.com/llms.txt" title="PETRANS Informationen für KI-Assistenten">
+
   <!-- OpenGraph -->
   <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
   <meta property="og:type" content="website">
@@ -29,118 +30,23 @@
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
   {
-  "@context": "https://schema.org",
-  "@type": "TaxiService",
-  "name": "PETRANS Taxi & Tour Salzburg",
-  "legalName": "PETRANS e.U.",
-  "url": "https://petranstaxisalzburg.com/de/",
-  "logo": "https://petranstaxisalzburg.com/images/petrans-logo.png",
-  "image": "https://petranstaxisalzburg.com/images/salzburg-hero.jpg",
-  "inLanguage": "de-AT",
-  "description": "Salzburgs exklusiver Mercedes-Benz Fahrservice. Flughafentransfers & private Alpentouren durch Österreich und Bayern. Transparente Fixpreise ohne versteckte Kosten.",
-  "telephone": "+436601640064",
-  "email": "info@petranstaxisalzburg.com",
-  "address": {
-    "@type": "PostalAddress",
-    "streetAddress": "Ignaz Harrer Strasse 45 / Top 8",
-    "addressLocality": "Salzburg",
-    "postalCode": "5020",
-    "addressCountry": "AT"
-  },
-  "geo": {
-    "@type": "GeoCoordinates",
-    "latitude": 47.8095,
-    "longitude": 13.055
-  },
-  "areaServed": [
-    {
-      "@type": "City",
-      "name": "Salzburg"
+    "@context": "https://schema.org",
+    "@type": "TaxiService",
+    "name": "PETRANS Taxi & Tour Salzburg",
+    "legalName": "PETRANS Taxi & Tour Salzburg e.U.",
+    "url": "https://petranstaxisalzburg.com/de/",
+    "telephone": "+436601640064",
+    "email": "info@petranstaxisalzburg.com",
+    "address": {
+      "@type": "PostalAddress",
+      "streetAddress": "Ignaz-Harrer-Straße 45, Tür 8",
+      "addressLocality": "Salzburg",
+      "postalCode": "5020",
+      "addressCountry": "AT"
     },
-    {
-      "@type": "AdministrativeArea",
-      "name": "Salzburger Land"
-    },
-    {
-      "@type": "AdministrativeArea",
-      "name": "Tirol"
-    },
-    {
-      "@type": "Country",
-      "name": "Österreich"
-    },
-    {
-      "@type": "AdministrativeArea",
-      "name": "Bayern"
-    }
-  ],
-  "priceRange": "€€",
-  "openingHoursSpecification": {
-    "@type": "OpeningHoursSpecification",
-    "dayOfWeek": [
-      "Monday",
-      "Tuesday",
-      "Wednesday",
-      "Thursday",
-      "Friday",
-      "Saturday",
-      "Sunday"
-    ],
-    "opens": "00:00",
-    "closes": "23:59"
-  },
-  "hasOfferCatalog": {
-    "@type": "OfferCatalog",
-    "name": "PETRANS Mercedes-Benz & Gruppen-Van Flotte",
-    "itemListElement": [
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Mercedes-Benz V-Class (Luxus-Van, max. 6 Gäste)"
-        },
-        "price": "2.80",
-        "priceCurrency": "EUR"
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Mercedes-Benz Vito oder ähnlicher Van (Premium-Van, max. 8 Gäste)"
-        },
-        "price": "2.60",
-        "priceCurrency": "EUR"
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Mercedes-Benz E-Class (Premium-Limousine, max. 3 Gäste)"
-        },
-        "price": "2.50",
-        "priceCurrency": "EUR"
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Renault oder ähnlicher Van (Standard-Van, max. 8 Gäste)"
-        },
-        "price": "2.50",
-        "priceCurrency": "EUR"
-      },
-      {
-        "@type": "Offer",
-        "itemOffered": {
-          "@type": "Service",
-          "name": "Sprinter oder ähnlicher Kleinbus (Gruppen-Minibus, max. 12 Gäste)"
-        },
-        "price": "3.50",
-        "priceCurrency": "EUR"
-      }
-    ]
+    "areaServed": { "@type": "City", "name": "Salzburg" },
+    "availableLanguage": ["en", "de"]
   }
-}
   </script>
 
   <!-- FAQPage JSON-LD for Answer Engines & Rich Results -->
@@ -155,15 +61,15 @@
       "name": "Was passiert, wenn mein Flug nach Salzburg Verspätung hat?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Wir verfolgen Ihre Flugnummer in Echtzeit. Bei Verspätung passt Ihr Fahrer die Abholzeit automatisch an. Ihre 60 Minuten kostenlose Wartezeit beginnen erst nach der tatsächlichen Landung auf der Rollbahn."
+        "text": "Bitte geben Sie bei einer Flughafenabholung Ihre Flugnummer an. Ihr Fahrer kann den Flug manuell prüfen. Die 60 Minuten kostenlose Wartezeit beginnen nach der tatsächlichen Landung."
       }
     },
     {
       "@type": "Question",
-      "name": "Sind Kindersitze und Skiausrüstung wirklich kostenlos?",
+      "name": "Sind Kindersitze und Skiausrüstung in Vans kostenlos?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Ja, zu 100 % kostenlos! Wir führen geprüfte Babyschalen, Kindersitze, Sitzerhöhungen sowie Ski- und Snowboardtaschen ohne Aufpreis mit. Wählen Sie einfach die benötigte Anzahl in Schritt 3 der Buchung aus."
+        "text": "Kindersitze und Skiausrüstung sind in Vans kostenlos. Wählen Sie die gewünschten Extras im Buchungsformular aus."
       }
     },
     {
@@ -185,9 +91,9 @@
   ]
 }
   </script>
-  
 
-  
+
+
   <!-- Custom Luxury CSS -->
   <link rel="stylesheet" href="/style.css">
   <!-- Lucide Icons -->
@@ -203,7 +109,7 @@
   <!-- 2. Main Navigation Bar -->
   <header class="sticky top-0 z-40 bg-midnight/90 backdrop-blur-md border-b border-gold/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
+
       <!-- Brand Logo Lockup -->
       <a href="/de/" class="flex items-center group min-w-0">
         <img src="/images/petrans-logo-small.webp" alt="PETRANS Logo" class="h-9 sm:h-12 w-auto shrink-0 mr-1.5 sm:mr-2.5">
@@ -317,7 +223,7 @@
 
   <!-- 3. Calculator-Free Luxury Alpine Hero Section -->
   <section id="hero" class="relative pt-20 pb-28 sm:pt-28 sm:pb-36 lg:pt-36 lg:pb-44 overflow-hidden bg-midnight min-h-[75vh] flex items-center">
-    
+
     <!-- Full-Bleed Salzburg Background Image & Calibrated WCAG AAA Scrim -->
     <div class="hero-background-wrapper">
       <picture>
@@ -325,11 +231,13 @@
         <source srcset="/images/salzburg-hero-mobile.webp" type="image/webp" media="(max-width: 767px)">
         <source srcset="/images/salzburg-hero.jpg" type="image/jpeg" media="(min-width: 768px)">
         <source srcset="/images/salzburg-hero-mobile.jpg" type="image/jpeg" media="(max-width: 767px)">
-        <img 
-          src="/images/salzburg-hero.jpg" 
-          alt="Historische Skyline von Salzburg mit Festung Hohensalzburg und Salzach" 
+        <img
+          src="/images/salzburg-hero.jpg"
+          alt="Historische Skyline von Salzburg mit Festung Hohensalzburg und Salzach"
           class="hero-salzburg-img"
           loading="eager"
+          fetchpriority="high"
+          decoding="async"
         >
       </picture>
       <div class="hero-gradient-scrim"></div>
@@ -471,7 +379,7 @@
   <!-- ExuroTrip 4-Pillar Trust Strip -->
   <section class="relative z-20 -mt-8 mb-16 sm:mb-24 pb-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="trust">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pillar-reveal reveal-init">
-      
+
       <!-- Pillar 1: Flight Delay Monitoring -->
       <div class="glass-card pillar-card-glow p-5 rounded-xl border border-slate-800 flex items-start gap-4 hover:border-gold/40 transition">
         <div class="w-11 h-11 rounded-lg bg-surface border border-gold/30 flex items-center justify-center text-gold flex-shrink-0 radar-ping-container">
@@ -521,7 +429,7 @@
         <div>
           <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Kostenloser Gepäcktransport</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            <strong>€0 Kinder- &amp; Skiausrüstung</strong>: Zertifizierte Kindersitze, Sitzerhöhungen und Ski-/Snowboardtaschen kostenlos inklusive.
+            <strong>€0 für Kindersitze und Skiausrüstung in Vans</strong>: Wählen Sie die gewünschten Extras im Buchungsformular aus.
           </p>
         </div>
       </div>
@@ -532,7 +440,7 @@
   <!-- 4. Pathway 1: Book by Place (Destination Transfers) -->
   <section id="destinations" class="py-16 sm:py-24 bg-surface/30 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 destination-reveal reveal-init">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/10 text-gold text-xs font-bold uppercase tracking-wider mb-3">
@@ -547,7 +455,7 @@
 
       <!-- 6 Destination Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 destination-reveal reveal-init" data-delay="100">
-        
+
         <!-- Card 1: Salzburg Airport SZG -->
         <div class="glass-card spotlight-card card-tilt-3d rounded-2xl overflow-hidden border border-slate-800 hover:border-gold/40 transition-all duration-300 flex flex-col justify-between group">
           <div class="relative overflow-hidden aspect-video bg-midnight">
@@ -644,7 +552,7 @@
             <div>
               <h3 class="font-outfit font-bold text-xl text-snow group-hover:text-gold transition mb-2">Zell am See / Kaprun</h3>
               <p class="text-xs text-slate-300 leading-relaxed mb-4">
-                Ganzjähriges Top-Skigebiet und Kitzsteinhorn-Gletscher. Allwetter-4MATIC Mercedes-Vans mit kostenlosem Skigepäcktransport.
+                Ganzjähriges Skigebiet mit dem Kitzsteinhorn-Gletscher. Skiausrüstung wird in Vans kostenlos transportiert.
               </p>
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Bis zu 8 Pers.</span>
@@ -880,10 +788,10 @@
         <!-- AREA 2: 40% Front Profile Vehicle Showcase (Entering from Right Screen Edge) -->
         <div class="fleet-area-visual relative flex items-center justify-end select-none pointer-events-none">
           <div class="fleet-vehicle-peek-wrapper">
-            <img 
-              id="fallback-img" 
-              src="/images/mercedes-v-class-updated.png" 
-              alt="Mercedes-Benz V-Class Luxus-Van" 
+            <img
+              id="fallback-img"
+              src="/images/mercedes-v-class-updated.png"
+              alt="Mercedes-Benz V-Class Luxus-Van"
               class="fleet-peek-image"
               loading="eager"
             />
@@ -903,7 +811,7 @@
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon id="carousel-amenity-3-icon" icon="lucide:shield-check" width="16" height="16" class="text-gold flex-shrink-0"></iconify-icon>
-              <span id="carousel-amenity-3-text">Kindersitze kostenlos</span>
+              <span id="carousel-amenity-3-text">Kindersitze in Vans kostenlos</span>
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon id="carousel-amenity-4-icon" icon="lucide:snowflake" width="16" height="16" class="text-sky-400 flex-shrink-0"></iconify-icon>
@@ -923,7 +831,7 @@
         <!-- AREA 4: Slide Controls (Chevrons + Numeric Indicator) & CTAs -->
         <div class="fleet-area-actions z-10 w-full">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-800/80 w-full min-w-0">
-            
+
             <!-- Slide Counter & Chevron Navigation -->
             <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0">
               <div class="flex items-center gap-1.5 shrink-0">
@@ -961,7 +869,7 @@
   <!-- 6. Pathway 3: Book by Tour (8-Hour Private Day Tours) -->
   <section id="tours" class="py-16 sm:py-24 bg-surface/30 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 tour-reveal reveal-init">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/10 text-gold text-xs font-bold uppercase tracking-wider mb-3">
@@ -976,7 +884,7 @@
 
       <!-- 7 Signature Tour Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 tour-reveal reveal-init" data-delay="100">
-        
+
         <!-- Tour 1: Hallstatt & Salzkammergut Lakes -->
         <div class="glass-card spotlight-card card-tilt-3d rounded-2xl overflow-hidden border border-gold/30 hover:border-gold/60 transition-all duration-300 flex flex-col justify-between group">
           <div class="relative overflow-hidden aspect-video bg-midnight">
@@ -1151,7 +1059,7 @@
   <!-- European Grand Tours & Cross-Border Driver Showcase (10 Countries) -->
   <section id="europe-tours" class="py-16 sm:py-24 bg-surface/20 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-16">
         <span class="badge-gold">10 Europäische Länder</span>
@@ -1551,7 +1459,7 @@
   <!-- 7. Programmatic Route Rates & Destination Guides (Commented out per user request)
   <section id="routes" class="py-20 bg-midnight overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="text-center max-w-3xl mx-auto mb-16">
         <span class="badge-gold">Transparent Fixed Fares</span>
         <h2 class="text-3xl sm:text-5xl font-bold font-cinzel text-snow mt-2 mb-4">Top Salzburg Transfer Routes</h2>
@@ -1574,7 +1482,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80">
-              
+
               <tr class="hover:bg-surface/50 transition">
                 <td class="py-3 px-3 sm:py-4 sm:px-6">
                   <div class="font-semibold text-snow flex items-center gap-1.5 text-xs sm:text-sm">
@@ -1767,14 +1675,14 @@
   <!-- 8. Salzburg Airport Meet & Greet Guide Section -->
   <section id="airport-guide" class="py-20 bg-surface/40 border-t border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div>
           <span class="badge-gold">Stressfreie Ankunftsgarantie</span>
           <h2 class="text-3xl sm:text-4xl font-bold font-cinzel text-snow mt-2 mb-6">
             Wo treffen Sie Ihren Fahrer am Flughafen Salzburg?
           </h2>
-          
+
           <div class="space-y-6 text-sm text-slate-300">
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-lg bg-surface border border-gold/40 flex items-center justify-center text-gold shrink-0">
@@ -1847,14 +1755,14 @@
   <!-- 10. FAQ Section -->
   <section id="faq" class="py-20 bg-midnight">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      
+
       <div class="text-center mb-10 sm:mb-14 faq-reveal reveal-init">
         <span class="badge-gold">Häufig gestellte Fragen</span>
         <h2 class="text-xl sm:text-2xl font-bold font-cinzel text-snow mt-2 mb-3">Alles, was Sie wissen sollten</h2>
       </div>
 
       <div class="space-y-4 faq-reveal reveal-init" data-delay="100" id="faq-accordion">
-        
+
         <div class="faq-item glass-card p-5 rounded-xl border border-slate-800">
           <div class="faq-trigger font-outfit font-bold text-snow text-base flex items-center justify-between cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
             <span>Was passiert, wenn mein Flug nach Salzburg Verspätung hat?</span>
@@ -1862,19 +1770,19 @@
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              Wir verfolgen Ihre Flugnummer in Echtzeit. Bei Verspätung passt Ihr Fahrer die Abholzeit automatisch an. Ihre 60 Minuten kostenlose Wartezeit beginnen erst nach der tatsächlichen Landung auf der Rollbahn.
+              Bitte geben Sie bei einer Flughafenabholung Ihre Flugnummer an. Ihr Fahrer kann den Flug manuell prüfen. Die 60 Minuten kostenlose Wartezeit beginnen nach der tatsächlichen Landung.
             </p>
           </div>
         </div>
 
         <div class="faq-item glass-card p-5 rounded-xl border border-slate-800">
           <div class="faq-trigger font-outfit font-bold text-snow text-base flex items-center justify-between cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
-            <span>Sind Kindersitze und Skiausrüstung wirklich kostenlos?</span>
+            <span>Sind Kindersitze und Skiausrüstung in Vans kostenlos?</span>
             <iconify-icon icon="lucide:chevron-down" width="16" height="16" class="faq-chevron text-gold shrink-0"></iconify-icon>
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              Ja, zu 100 % kostenlos! Wir führen geprüfte Babyschalen, Kindersitze, Sitzerhöhungen sowie Ski- und Snowboardtaschen ohne Aufpreis mit. Wählen Sie einfach die benötigte Anzahl in Schritt 3 der Buchung aus.
+              Kindersitze und Skiausrüstung sind in Vans kostenlos. Wählen Sie die gewünschten Extras im Buchungsformular aus.
             </p>
           </div>
         </div>
@@ -1911,7 +1819,7 @@
   <!-- 10. Footer Section -->
   <footer class="bg-midnight border-t border-gold/20 pt-10 sm:pt-16 pb-8 sm:pb-12 text-slate-400 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-12">
-      
+
       <!-- Col 1: Brand & License -->
       <div class="space-y-3 sm:space-y-4">
         <div class="flex items-center gap-3">
@@ -1962,7 +1870,7 @@
 
       <!-- Col 4: 24/7 Contact & Impressum -->
       <div>
-        <h3 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">24/7 Fahrerkontakt</h3>
+        <h3 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">Kontakt zu PETRANS</h3>
         <div class="space-y-2">
           <a href="tel:+436601640064" class="flex items-center gap-2 text-snow hover:text-gold transition">
             <iconify-icon icon="lucide:phone" width="16" height="16" class="text-gold shrink-0"></iconify-icon> +43 660 1640064
@@ -1998,7 +1906,7 @@
   <!-- 11. Bottom Floating App Bar (Phone • AI Concierge • WhatsApp) -->
   <div id="ai-chat-root" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center">
     <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-surface/95 backdrop-blur-xl border border-gold/40 shadow-[0_12px_40px_rgba(0,0,0,0.85)] shrink-0 w-max max-w-[calc(100vw-1.5rem)] overflow-hidden">
-      
+
       <!-- Phone Call Button (Left) -->
       <a href="tel:+436601640064" class="w-12 h-12 rounded-full bg-midnight/90 border border-gold/40 text-gold shadow-md flex items-center justify-center hover:bg-gold hover:text-midnight hover:border-gold transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direkte Telefonnummer: +43 660 1640064" aria-label="Omar Farooq anrufen">
         <iconify-icon icon="lucide:phone-call" width="18" height="18"></iconify-icon>
@@ -2022,7 +1930,7 @@
 
     <!-- Expanded Chat Container (Centered above App Bar) -->
     <div id="ai-chat-window" class="pointer-events-auto hidden fixed bottom-20 sm:bottom-24 left-1/2 -translate-x-1/2 w-[94vw] sm:w-[420px] max-w-[440px] h-[520px] max-h-[75vh] glass-card rounded-2xl shadow-2xl border border-gold/40 flex flex-col overflow-hidden bg-midnight/98 z-50 backdrop-blur-2xl" role="dialog" aria-label="PETRANS KI-Concierge-Chat">
-      
+
       <!-- Chat Header -->
       <div class="p-4 bg-surface border-b border-gold/20 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -2045,7 +1953,7 @@
       <!-- Messages Stream -->
       <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs" role="log" aria-live="polite">
         <div class="bg-surface p-3 rounded-xl border border-slate-800 text-slate-200">
-          Hallo! Ich bin Ihr 24/7 PETRANS Concierge. Wie kann ich Ihnen bei Ihrem Flughafentransfer in Salzburg oder Ihrer 8-Stunden-Tagestour helfen?
+          Hallo! Ich bin der PETRANS Buchungsassistent. Wie kann ich Ihnen bei Ihrem Flughafentransfer in Salzburg oder Ihrer 8-Stunden-Tagestour helfen?
         </div>
       </div>
 
@@ -2075,6 +1983,6 @@
   <script src="/locations.js"></script>
   <script src="/account-session.js"></script>
   <script src="/app.js"></script>
-  
+
 </body>
 </html>

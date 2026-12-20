@@ -10,7 +10,8 @@
   <link rel="alternate" hreflang="de" href="https://petranstaxisalzburg.com/de/" />
   <link rel="alternate" hreflang="x-default" href="https://petranstaxisalzburg.com/" />
   <link rel="alternate" type="text/markdown" href="https://petranstaxisalzburg.com/pricing.md" title="PETRANS Fleet and Tour Pricing">
-  
+  <link rel="alternate" type="text/plain" href="https://petranstaxisalzburg.com/llms.txt" title="PETRANS information for AI assistants">
+
   <!-- OpenGraph -->
   <meta property="og:site_name" content="PETRANS Taxi & Tour Salzburg">
   <meta property="og:type" content="website">
@@ -32,50 +33,19 @@
     "@context": "https://schema.org",
     "@type": "TaxiService",
     "name": "PETRANS Taxi & Tour Salzburg",
-    "legalName": "PETRANS e.U.",
-    "url": "https://petranstaxisalzburg.com",
-    "logo": "https://petranstaxisalzburg.com/images/petrans-logo.png",
-    "image": "https://petranstaxisalzburg.com/images/salzburg-hero.jpg",
-    "description": "Salzburg's premier Mercedes-Benz driver service. Airport transfers & private Alpine day tours across Austria and Bavaria. Fixed rates, zero hidden fees.",
+    "legalName": "PETRANS Taxi & Tour Salzburg e.U.",
+    "url": "https://petranstaxisalzburg.com/",
     "telephone": "+436601640064",
     "email": "info@petranstaxisalzburg.com",
     "address": {
       "@type": "PostalAddress",
-      "streetAddress": "Ignaz Harrer Strasse 45 / Top 8",
+      "streetAddress": "Ignaz-Harrer-Straße 45, Tür 8",
       "addressLocality": "Salzburg",
       "postalCode": "5020",
       "addressCountry": "AT"
     },
-    "geo": {
-      "@type": "GeoCoordinates",
-      "latitude": 47.8095,
-      "longitude": 13.0550
-    },
-    "areaServed": [
-      { "@type": "City", "name": "Salzburg" },
-      { "@type": "AdministrativeArea", "name": "Salzburger Land" },
-      { "@type": "AdministrativeArea", "name": "Tyrol" },
-      { "@type": "Country", "name": "Austria" },
-      { "@type": "AdministrativeArea", "name": "Bavaria" }
-    ],
-    "priceRange": "€€",
-    "openingHoursSpecification": {
-      "@type": "OpeningHoursSpecification",
-      "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      "opens": "00:00",
-      "closes": "23:59"
-    },
-    "hasOfferCatalog": {
-      "@type": "OfferCatalog",
-      "name": "PETRANS Mercedes-Benz & Group Van Fleet",
-      "itemListElement": [
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz V-Class (Luxury Van, Max 6 Guests)" }, "price": "2.80", "priceCurrency": "EUR" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz Vito or similar van (Premium Van, Max 8 Guests)" }, "price": "2.60", "priceCurrency": "EUR" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Mercedes-Benz E-Class (Premium Car, Max 3 Guests)" }, "price": "2.50", "priceCurrency": "EUR" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Renault or similar van (Standard Van, Max 8 Guests)" }, "price": "2.50", "priceCurrency": "EUR" },
-        { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Sprinter or similar minibus (Group Minibus, Max 12 Guests)" }, "price": "3.50", "priceCurrency": "EUR" }
-      ]
-    }
+    "areaServed": { "@type": "City", "name": "Salzburg" },
+    "availableLanguage": ["en", "de"]
   }
   </script>
 
@@ -90,15 +60,15 @@
         "name": "What happens if my flight to Salzburg is delayed?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "We track your flight number in real-time. If your arrival is delayed, your driver automatically adjusts the pickup schedule. Your 60 minutes of complimentary waiting time starts only after your plane touches down on the runway."
+          "text": "Please include your flight number with an airport pickup booking. Your driver can check it manually. The 60 minutes of complimentary airport waiting starts after touchdown."
         }
       },
       {
         "@type": "Question",
-        "name": "Are child seats and ski equipment really free of charge?",
+        "name": "Are child seats and ski equipment free in vans?",
         "acceptedAnswer": {
           "@type": "Answer",
-          "text": "Yes, 100% free! We carry certified baby capsules, child seats, booster cushions, and ski/snowboard bags at zero additional fee. Just select the required quantities in Step 3 of the booking form so our driver can prepare the vehicle in advance."
+          "text": "Child seats and ski gear are free in vans. Select the items you need in the booking form."
         }
       },
       {
@@ -120,9 +90,9 @@
     ]
   }
   </script>
-  
 
-  
+
+
   <!-- Custom Luxury CSS -->
   <link rel="stylesheet" href="/style.css">
   <!-- Lucide Icons -->
@@ -138,7 +108,7 @@
   <!-- 2. Main Navigation Bar -->
   <header class="sticky top-0 z-40 bg-midnight/90 backdrop-blur-md border-b border-gold/20">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
-      
+
       <!-- Brand Logo Lockup -->
       <a href="/" class="flex items-center group min-w-0">
         <img src="/images/petrans-logo-small.webp" alt="PETRANS Logo" class="h-9 sm:h-12 w-auto shrink-0 mr-1.5 sm:mr-2.5">
@@ -252,7 +222,7 @@
 
   <!-- 3. Calculator-Free Luxury Alpine Hero Section -->
   <section id="hero" class="relative pt-20 pb-28 sm:pt-28 sm:pb-36 lg:pt-36 lg:pb-44 overflow-hidden bg-midnight min-h-[75vh] flex items-center">
-    
+
     <!-- Full-Bleed Salzburg Background Image & Calibrated WCAG AAA Scrim -->
     <div class="hero-background-wrapper">
       <picture>
@@ -260,11 +230,13 @@
         <source srcset="/images/salzburg-hero-mobile.webp" type="image/webp" media="(max-width: 767px)">
         <source srcset="/images/salzburg-hero.jpg" type="image/jpeg" media="(min-width: 768px)">
         <source srcset="/images/salzburg-hero-mobile.jpg" type="image/jpeg" media="(max-width: 767px)">
-        <img 
-          src="/images/salzburg-hero.jpg" 
-          alt="Salzburg historic skyline featuring Hohensalzburg Fortress and Salzach river" 
+        <img
+          src="/images/salzburg-hero.jpg"
+          alt="Salzburg historic skyline featuring Hohensalzburg Fortress and Salzach river"
           class="hero-salzburg-img"
           loading="eager"
+          fetchpriority="high"
+          decoding="async"
         >
       </picture>
       <div class="hero-gradient-scrim"></div>
@@ -406,7 +378,7 @@
   <!-- ExuroTrip 4-Pillar Trust Strip -->
   <section class="relative z-20 -mt-8 mb-16 sm:mb-24 pb-4 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8" id="trust">
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pillar-reveal reveal-init">
-      
+
       <!-- Pillar 1: Flight Delay Monitoring -->
       <div class="glass-card pillar-card-glow p-5 rounded-xl border border-slate-800 flex items-start gap-4 hover:border-gold/40 transition">
         <div class="w-11 h-11 rounded-lg bg-surface border border-gold/30 flex items-center justify-center text-gold flex-shrink-0 radar-ping-container">
@@ -415,9 +387,9 @@
           <iconify-icon icon="lucide:plane-takeoff" width="22" height="22"></iconify-icon>
         </div>
         <div>
-          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Flight Monitoring</h2>
+          <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Airport flight details</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            Real-time flight touchdown sync with <strong>60 min complimentary airport waiting</strong>.
+            Include your flight number for driver reference. <strong>60 minutes of complimentary airport waiting</strong> starts after touchdown.
           </p>
         </div>
       </div>
@@ -456,7 +428,7 @@
         <div>
           <h2 class="text-sm font-bold font-outfit text-snow uppercase tracking-wider">Free Equipment Transport</h2>
           <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-            <strong>€0 Child & Ski Gear</strong>: Certified baby/booster seats and ski/snowboard bags included free.
+            <strong>€0 child &amp; ski gear in vans</strong>: Select the items you need in the booking form.
           </p>
         </div>
       </div>
@@ -467,7 +439,7 @@
   <!-- 4. Pathway 1: Book by Place (Destination Transfers) -->
   <section id="destinations" class="py-16 sm:py-24 bg-surface/30 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 destination-reveal reveal-init">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/10 text-gold text-xs font-bold uppercase tracking-wider mb-3">
@@ -482,7 +454,7 @@
 
       <!-- 6 Destination Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 destination-reveal reveal-init" data-delay="100">
-        
+
         <!-- Card 1: Salzburg Airport SZG -->
         <div class="glass-card spotlight-card card-tilt-3d rounded-2xl overflow-hidden border border-slate-800 hover:border-gold/40 transition-all duration-300 flex flex-col justify-between group">
           <div class="relative overflow-hidden aspect-video bg-midnight">
@@ -501,12 +473,12 @@
             <div>
               <h3 class="font-outfit font-bold text-xl text-snow group-hover:text-gold transition mb-2">Salzburg Airport (SZG)</h3>
               <p class="text-xs text-slate-300 leading-relaxed mb-4">
-                Direct terminal transfer with real-time flight tracking, personalized meet &amp; greet in Arrival Hall, and 60 minutes free waiting.
+                Direct terminal transfer with an Arrival Hall meet &amp; greet and 60 minutes free waiting after touchdown. Include your flight number for driver reference.
               </p>
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -545,7 +517,7 @@
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -584,7 +556,7 @@
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -623,7 +595,7 @@
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -662,7 +634,7 @@
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -701,7 +673,7 @@
               <div class="flex items-center gap-3 text-xs text-slate-400 mb-4 pb-3 border-b border-slate-800/80">
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:users" width="14" height="14" class="text-gold"></iconify-icon> Up to 8 Pax</span>
                 <span class="flex items-center gap-1"><iconify-icon icon="lucide:briefcase" width="14" height="14" class="text-gold"></iconify-icon> 8 Bags</span>
-                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free Ski</span>
+                <span class="flex items-center gap-1"><iconify-icon icon="lucide:snowflake" width="14" height="14" class="text-sky-400"></iconify-icon> Free ski gear in vans</span>
               </div>
             </div>
             <div class="flex items-center justify-between pt-2">
@@ -815,10 +787,10 @@
         <!-- AREA 2: 40% Front Profile Vehicle Showcase (Entering from Right Screen Edge) -->
         <div class="fleet-area-visual relative flex items-center justify-end select-none pointer-events-none">
           <div class="fleet-vehicle-peek-wrapper">
-            <img 
-              id="fallback-img" 
-              src="/images/mercedes-v-class-updated.png" 
-              alt="Mercedes-Benz V-Class Luxury Van" 
+            <img
+              id="fallback-img"
+              src="/images/mercedes-v-class-updated.png"
+              alt="Mercedes-Benz V-Class Luxury Van"
               class="fleet-peek-image"
               loading="lazy"
               decoding="async"
@@ -839,11 +811,11 @@
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon id="carousel-amenity-3-icon" icon="lucide:shield-check" width="16" height="16" class="text-gold flex-shrink-0"></iconify-icon>
-              <span id="carousel-amenity-3-text">Free Child Seats</span>
+              <span id="carousel-amenity-3-text">Child seats free in vans</span>
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon id="carousel-amenity-4-icon" icon="lucide:snowflake" width="16" height="16" class="text-sky-400 flex-shrink-0"></iconify-icon>
-              <span id="carousel-amenity-4-text">Free Ski Equipment</span>
+              <span id="carousel-amenity-4-text">Ski gear free in vans</span>
             </div>
             <div class="flex items-center gap-2 sm:gap-2.5 p-2 sm:p-2.5 rounded-xl bg-surface/60 border border-slate-800/80 min-h-[44px]">
               <iconify-icon id="carousel-amenity-5-icon" icon="lucide:wifi" width="16" height="16" class="text-gold flex-shrink-0"></iconify-icon>
@@ -859,7 +831,7 @@
         <!-- AREA 4: Slide Controls (Chevrons + Numeric Indicator) & CTAs -->
         <div class="fleet-area-actions z-10 w-full">
           <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 pt-3 border-t border-slate-800/80 w-full min-w-0">
-            
+
             <!-- Slide Counter & Chevron Navigation -->
             <div class="flex items-center gap-2.5 sm:gap-3 flex-wrap min-w-0">
               <div class="flex items-center gap-1.5 shrink-0">
@@ -897,7 +869,7 @@
   <!-- 6. Pathway 3: Book by Tour (8-Hour Private Day Tours) -->
   <section id="tours" class="py-16 sm:py-24 bg-surface/30 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-12 sm:mb-16 tour-reveal reveal-init">
         <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full border border-gold/30 bg-gold/10 text-gold text-xs font-bold uppercase tracking-wider mb-3">
@@ -912,7 +884,7 @@
 
       <!-- 7 Signature Tour Cards Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 tour-reveal reveal-init" data-delay="100">
-        
+
         <!-- Tour 1: Hallstatt & Salzkammergut Lakes -->
         <div class="glass-card spotlight-card card-tilt-3d rounded-2xl overflow-hidden border border-gold/30 hover:border-gold/60 transition-all duration-300 flex flex-col justify-between group">
           <div class="relative overflow-hidden aspect-video bg-midnight">
@@ -1087,7 +1059,7 @@
   <!-- European Grand Tours & Cross-Border Driver Showcase (10 Countries) -->
   <section id="europe-tours" class="py-16 sm:py-24 bg-surface/20 border-t border-b border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <!-- Section Header -->
       <div class="text-center max-w-3xl mx-auto mb-16">
         <span class="badge-gold">10 European Nations</span>
@@ -1487,7 +1459,7 @@
   <!-- 7. Programmatic Route Rates & Destination Guides (Commented out per user request)
   <section id="routes" class="py-20 bg-midnight overflow-hidden">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="text-center max-w-3xl mx-auto mb-16">
         <span class="badge-gold">Transparent Fixed Fares</span>
         <h2 class="text-3xl sm:text-5xl font-bold font-cinzel text-snow mt-2 mb-4">Top Salzburg Transfer Routes</h2>
@@ -1510,7 +1482,7 @@
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-800/80">
-              
+
               <tr class="hover:bg-surface/50 transition">
                 <td class="py-3 px-3 sm:py-4 sm:px-6">
                   <div class="font-semibold text-snow flex items-center gap-1.5 text-xs sm:text-sm">
@@ -1528,7 +1500,7 @@
                   <div>€189.80</div>
                   <div class="text-[10px] font-sans font-normal text-slate-400 sm:hidden">all-inclusive</div>
                 </td>
-                <td class="hidden lg:table-cell py-4 px-6 text-xs text-slate-400">VAT + Vignette + Free Ski Gear</td>
+                <td class="hidden lg:table-cell py-4 px-6 text-xs text-slate-400">VAT + Vignette + free ski gear in vans</td>
                 <td class="py-3 px-3 sm:py-4 sm:px-6 text-right whitespace-nowrap">
                   <div class="flex items-center justify-end gap-2">
                     <a href="/tours/hallstatt.html" class="hidden sm:inline-flex items-center justify-center text-xs font-semibold text-gold hover:text-snow py-2.5 px-3 rounded-lg min-h-[44px]">Details</a>
@@ -1554,7 +1526,7 @@
                   <div>€221.00</div>
                   <div class="text-[10px] font-sans font-normal text-slate-400 sm:hidden">all-inclusive</div>
                 </td>
-                <td class="hidden lg:table-cell py-4 px-6 text-xs text-slate-400">VAT + Vignette + Free Ski Gear</td>
+                <td class="hidden lg:table-cell py-4 px-6 text-xs text-slate-400">VAT + Vignette + free ski gear in vans</td>
                 <td class="py-3 px-3 sm:py-4 sm:px-6 text-right whitespace-nowrap">
                   <div class="flex items-center justify-end gap-2">
                     <a href="/tours/zell-am-see.html" class="hidden sm:inline-flex items-center justify-center text-xs font-semibold text-gold hover:text-snow py-2.5 px-3 rounded-lg min-h-[44px]">Details</a>
@@ -1703,14 +1675,14 @@
   <!-- 8. Salzburg Airport Meet & Greet Guide Section -->
   <section id="airport-guide" class="py-20 bg-surface/40 border-t border-gold/15">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-      
+
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
         <div>
           <span class="badge-gold">Seamless Arrival Guarantee</span>
           <h2 class="text-3xl sm:text-4xl font-bold font-cinzel text-snow mt-2 mb-6">
             Where Do We Meet Your Driver at Salzburg Airport?
           </h2>
-          
+
           <div class="space-y-6 text-sm text-slate-300">
             <div class="flex items-start gap-4">
               <div class="w-10 h-10 rounded-lg bg-surface border border-gold/40 flex items-center justify-center text-gold shrink-0">
@@ -1783,14 +1755,14 @@
   <!-- 10. FAQ Section -->
   <section id="faq" class="py-20 bg-midnight">
     <div class="max-w-4xl mx-auto px-4 sm:px-6">
-      
+
       <div class="text-center mb-10 sm:mb-14 faq-reveal reveal-init">
         <span class="badge-gold">Frequently Asked Questions</span>
         <h2 class="text-xl sm:text-2xl font-bold font-cinzel text-snow mt-2 mb-3">Everything You Need to Know</h2>
       </div>
 
       <div class="space-y-4 faq-reveal reveal-init" data-delay="100" id="faq-accordion">
-        
+
         <div class="faq-item glass-card p-5 rounded-xl border border-slate-800">
           <div class="faq-trigger font-outfit font-bold text-snow text-base flex items-center justify-between cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
             <span>What happens if my flight to Salzburg is delayed?</span>
@@ -1798,19 +1770,19 @@
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              We track your flight number in real-time. If your arrival is delayed, your driver automatically adjusts the pickup schedule. Your 60 minutes of complimentary waiting time starts only after your plane touches down on the runway.
+              Please include your flight number with an airport pickup booking. Your driver can check it manually. The 60 minutes of complimentary airport waiting starts after touchdown.
             </p>
           </div>
         </div>
 
         <div class="faq-item glass-card p-5 rounded-xl border border-slate-800">
           <div class="faq-trigger font-outfit font-bold text-snow text-base flex items-center justify-between cursor-pointer select-none" role="button" tabindex="0" aria-expanded="false">
-            <span>Are child seats and ski equipment really free of charge?</span>
+            <span>Are child seats and ski equipment free in vans?</span>
             <iconify-icon icon="lucide:chevron-down" width="16" height="16" class="faq-chevron text-gold shrink-0"></iconify-icon>
           </div>
           <div class="faq-answer">
             <p class="text-xs text-slate-300 mt-2.5 leading-relaxed">
-              Yes, 100% free! We carry certified infant seats, child booster cushions, and ski/snowboard bags at zero additional fee. Just select the required quantities in Step 3 of the booking form so our driver can prepare the vehicle in advance.
+              Child seats and ski gear are free in vans. Select the items you need in the booking form.
             </p>
           </div>
         </div>
@@ -1847,7 +1819,7 @@
   <!-- 10. Footer Section -->
   <footer class="bg-midnight border-t border-gold/20 pt-10 sm:pt-16 pb-8 sm:pb-12 text-slate-400 text-xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 sm:gap-8 mb-8 sm:mb-12">
-      
+
       <!-- Col 1: Brand & License -->
       <div class="space-y-3 sm:space-y-4">
         <div class="flex items-center gap-3">
@@ -1898,7 +1870,7 @@
 
       <!-- Col 4: 24/7 Contact & Impressum -->
       <div>
-        <h3 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">24/7 Driver Contact</h3>
+        <h3 class="font-outfit font-bold text-snow text-sm mb-2.5 sm:mb-4 uppercase tracking-wider text-gold">Contact PETRANS</h3>
         <div class="space-y-2">
           <a href="tel:+436601640064" class="flex items-center gap-2 text-snow hover:text-gold transition">
             <iconify-icon icon="lucide:phone" width="16" height="16" class="text-gold shrink-0"></iconify-icon> +43 660 1640064
@@ -1934,7 +1906,7 @@
   <!-- 11. Bottom Floating App Bar (Phone • AI Concierge • WhatsApp) -->
   <div id="ai-chat-root" class="fixed bottom-4 sm:bottom-6 left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center">
     <div class="pointer-events-auto flex items-center gap-2 sm:gap-3 px-4 py-2 sm:px-6 sm:py-2.5 rounded-full bg-surface/95 backdrop-blur-xl border border-gold/40 shadow-[0_12px_40px_rgba(0,0,0,0.85)] shrink-0 w-max max-w-[calc(100vw-1.5rem)] overflow-hidden">
-      
+
       <!-- Phone Call Button (Left) -->
       <a href="tel:+436601640064" class="w-12 h-12 rounded-full bg-midnight/90 border border-gold/40 text-gold shadow-md flex items-center justify-center hover:bg-gold hover:text-midnight hover:border-gold transition-all duration-300 transform hover:scale-105 active:scale-95 shrink-0" title="Direct Phone: +43 660 1640064" aria-label="Call Omar Farooq">
         <iconify-icon icon="lucide:phone-call" width="18" height="18"></iconify-icon>
@@ -1958,7 +1930,7 @@
 
     <!-- Expanded Chat Container (Centered above App Bar) -->
     <div id="ai-chat-window" class="pointer-events-auto hidden fixed bottom-20 sm:bottom-24 left-1/2 -translate-x-1/2 w-[94vw] sm:w-[420px] max-w-[440px] h-[520px] max-h-[75vh] glass-card rounded-2xl shadow-2xl border border-gold/40 flex flex-col overflow-hidden bg-midnight/98 z-50 backdrop-blur-2xl" role="dialog" aria-label="PETRANS AI Concierge Chat">
-      
+
       <!-- Chat Header -->
       <div class="p-4 bg-surface border-b border-gold/20 flex items-center justify-between">
         <div class="flex items-center gap-3">
@@ -1981,7 +1953,7 @@
       <!-- Messages Stream -->
       <div id="ai-chat-messages" class="flex-1 p-4 overflow-y-auto space-y-3 text-xs" role="log" aria-live="polite">
         <div class="bg-surface p-3 rounded-xl border border-slate-800 text-slate-200">
-          Hello! I am your 24/7 PETRANS Concierge. How can I assist you with your Salzburg airport transfer or 8-hour private day tour?
+          Hello! I am the PETRANS booking assistant. How can I assist you with your Salzburg airport transfer or 8-hour private day tour?
         </div>
       </div>
 
@@ -2011,6 +1983,6 @@
   <script src="/locations.js"></script>
   <script src="/account-session.js"></script>
   <script src="/app.js"></script>
-  
+
 </body>
 </html>

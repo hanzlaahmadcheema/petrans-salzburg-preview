@@ -77,7 +77,7 @@ test('Vienna wall times resolve to UTC only when unambiguous', () => {
 
 test('booking and payment guards with signed local fixtures', async t => {
   for (const key of Object.keys(process.env)) {
-    if (/STRIPE|VERCEL|NOTIFICATION|GROQ|AI_BOOKING|UPSTASH|BREVO|MARKETING|RESEND|OWNER_API/.test(key)) delete process.env[key];
+    if (/STRIPE|VERCEL|NOTIFICATION|GROQ|AI_BOOKING|UPSTASH|BREVO|MARKETING|RESEND|OWNER_API|PUBLIC_INDEXING/.test(key)) delete process.env[key];
   }
   process.env.NODE_ENV = 'test';
   process.env.PETRANS_BOOKING_STORE = 'legacy';
@@ -870,6 +870,15 @@ test('booking and payment guards with signed local fixtures', async t => {
   assert.equal(liveModeEnabled(),false);
   assert.equal((await fetch(base + '/api/health')).headers.get('x-robots-tag'),'noindex');
   assert.equal((await (await fetch(base + '/api/stripe/config')).json()).mode,'test');
+  process.env.PUBLIC_INDEXING_ENABLED='true';
+  assert.equal(liveModeEnabled(),false,'Public indexing must not enable live Stripe or notifications.');
+  assert.equal((await fetch(base + '/')).headers.get('x-robots-tag'),null,'Approved Production public pages may be indexed without live payments.');
+  for(const route of ['/api/health','/account.html/','/de/account.html/','/booking/details.html/','/de/booking/review.html/','/card-preview/','/logo/','/visiting-card/','/stripe-test-checkout.html'])
+    assert.equal((await fetch(base+route,{redirect:'manual'})).headers.get('x-robots-tag'),'noindex',`${route} must remain noindex.`);
+  process.env.VERCEL_ENV='preview';
+  assert.equal((await fetch(base + '/')).headers.get('x-robots-tag'),'noindex','Preview must remain noindex even with the flag set.');
+  delete process.env.PUBLIC_INDEXING_ENABLED;
+  process.env.VERCEL_ENV='production';
   process.env.PETRANS_LIVE_MODE = 'true';
   assert.equal(liveModeEnabled(),true);
   assert.equal((await (await fetch(base + '/api/stripe/config')).json()).configured,false);

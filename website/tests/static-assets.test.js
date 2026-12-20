@@ -82,6 +82,85 @@ test('large public assets use CDN outputs while HTML and APIs retain Express rou
   }
 });
 
+test('SEO crawler files, localized metadata and verified business data stay aligned',()=>{
+  const origin='https://petranstaxisalzburg.com';
+  const robots=fs.readFileSync(path.join(publicDir,'robots.txt'),'utf8');
+  const llms=fs.readFileSync(path.join(publicDir,'llms.txt'),'utf8');
+  const sitemap=fs.readFileSync(path.join(publicDir,'sitemap.xml'),'utf8');
+  assert.match(robots,/^Sitemap:\s*https:\/\/petranstaxisalzburg\.com\/sitemap\.xml\s*$/m);
+  assert.match(robots,/^User-agent:\s*\*\s*$/m);
+  assert.doesNotMatch(robots,/^User-agent:\s*(?:OAI-SearchBot|ChatGPT-User|Claude-SearchBot|PerplexityBot)/m);
+  assert.match(llms,/https:\/\/petranstaxisalzburg\.com\/booking\.html/);
+  assert.match(llms,/info@petranstaxisalzburg\.com/);
+  assert.doesNotMatch(llms,/24\s*\/\s*7|4MATIC|FlightAware|Flightradar24|€\s*\d/i);
+  const urls=[...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match=>match[1]);
+  assert.ok(urls.length>0);
+  assert.equal(new Set(urls).size,urls.length,'Sitemap URLs should be unique.');
+  const titles=new Set(),descriptions=new Set();
+  for(const location of urls){
+    const url=new URL(location);
+    assert.equal(url.origin,origin,location);
+    const relative=decodeURIComponent(url.pathname).replace(/^\//,'');
+    const file=path.join(publicDir,relative.endsWith('/')?`${relative}index.html`:(relative||'index.html'));
+    if(!file.endsWith('.html'))continue;
+    assert.ok(fs.existsSync(file),`Sitemap target should exist: ${location}`);
+    const html=fs.readFileSync(file,'utf8');
+    const title=html.match(/<title\b[^>]*>([\s\S]*?)<\/title\s*>/i)?.[1]?.replace(/\s+/g,' ').trim();
+    const description=html.match(/<meta\b[^>]*\bname=["']description["'][^>]*>/i)?.[0]?.match(/\bcontent=["']([^"']*)["']/i)?.[1]?.replace(/\s+/g,' ').trim();
+    const ogUrl=html.match(/<meta\b[^>]*\bproperty=["']og:url["'][^>]*>/i)?.[0]?.match(/\bcontent=["']([^"']+)["']/i)?.[1];
+    const ogImage=html.match(/<meta\b[^>]*\bproperty=["']og:image["'][^>]*>/i)?.[0]?.match(/\bcontent=["']([^"']+)["']/i)?.[1];
+    assert.ok(title,`${relative} should have a title.`);
+    assert.ok(description,`${relative} should have a description.`);
+    assert.ok(!titles.has(title),`${relative} title should be unique.`);
+    assert.ok(!descriptions.has(description),`${relative} description should be unique.`);
+    titles.add(title);descriptions.add(description);
+    const canonical=[...html.matchAll(/<link\b[^>]*>/gi)].map(([tag])=>tag).filter(tag=>/\brel=["']canonical["']/i.test(tag));
+    const alternates=[...html.matchAll(/<link\b[^>]*\bhreflang=["']([^"']+)["'][^>]*>/gi)].map(match=>match[1]);
+    assert.equal(canonical.length,1,`${relative} should have one canonical.`);
+    assert.equal(canonical[0].match(/\bhref=["']([^"']+)["']/i)?.[1],location,`${relative} canonical should match the sitemap.`);
+    assert.equal(alternates.length,new Set(alternates).size,`${relative} hreflang values should not repeat.`);
+    assert.deepEqual([...alternates].sort(),['de','en','x-default'],`${relative} should have one EN, DE and x-default alternate.`);
+    assert.equal(ogUrl,location,`${relative} og:url should match canonical.`);
+    assert.ok(ogImage,`${relative} should provide an Open Graph image.`);
+    assert.equal(new URL(ogImage).origin,origin,`${relative} og:image should use the canonical host.`);
+    assert.ok(fs.existsSync(path.join(publicDir,decodeURIComponent(new URL(ogImage).pathname))),`${relative} og:image should resolve locally.`);
+  }
+  for(const language of ['','de/']){
+    const html=fs.readFileSync(path.join(publicDir,language,'index.html'),'utf8');
+    assert.match(html,/rel="alternate" type="text\/plain" href="https:\/\/petranstaxisalzburg\.com\/llms\.txt"/);
+    assert.match(html,/fetchpriority="high"/);
+    assert.match(html,/decoding="async"/);
+    for(const match of html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi))assert.doesNotThrow(()=>JSON.parse(match[1]));
+    const taxi=[...html.matchAll(/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script\s*>/gi)].map(match=>JSON.parse(match[1])).find(value=>value['@type']==='TaxiService');
+    assert.ok(taxi,`${language||'en'} homepage should expose its verified service identity.`);
+    assert.equal(taxi.telephone,'+436601640064');
+    assert.equal(taxi.email,'info@petranstaxisalzburg.com');
+    for(const key of ['openingHoursSpecification','priceRange','hasOfferCatalog','geo'])assert.equal(key in taxi,false,`${language||'en'} schema must not publish unverified ${key}.`);
+  }
+});
+
+test('public service copy does not claim automatic flight monitoring or all-vehicle free equipment',()=>{
+  const files=['index.html','de/index.html','booking.html','de/booking.html','destinations/munich-airport.html','destinations/vienna.html','europe-tours.html','de/europe-tours.html'];
+  for(const relative of files){
+    const html=fs.readFileSync(path.join(publicDir,relative),'utf8');
+    assert.doesNotMatch(html,/real[- ]time flight|flight status live|Flight Monitoring|24\/7 PETRANS Concierge/i,relative);
+  }
+  const english=fs.readFileSync(path.join(publicDir,'index.html'),'utf8');
+  const german=fs.readFileSync(path.join(publicDir,'de/index.html'),'utf8');
+  assert.match(english,/Child seats free in vans/i);
+  assert.match(german,/Kindersitze in vans kostenlos/i);
+  function walk(dir){for(const entry of fs.readdirSync(dir,{withFileTypes:true})){
+    const file=path.join(dir,entry.name);
+    if(entry.isDirectory())walk(file);
+    else if(file.endsWith('.html')){
+      const html=fs.readFileSync(file,'utf8');
+      assert.doesNotMatch(html,/<script\b[^>]*type=["']application\/ld\+json["'][^>]*>[\s\S]*?"@type"\s*:\s*"(?:AggregateRating|Review)"[\s\S]*?<\/script\s*>/i,`${file} should not publish unverified review schema.`);
+      assert.doesNotMatch(html,/\b(?:rated\s+)?(?:4\.9|5\.0)\s*(?:out of 5|stars?)\b|★{3,}|★★★★★/i,`${file} should not publish unverified rating claims.`);
+    }
+  }}
+  walk(publicDir);
+});
+
 test('ignored build step skips docs only, preserves multi-commit code changes and environment redeploys',()=>{
   const {spawnSync}=require('node:child_process');
   const dir=fs.mkdtempSync(path.join(os.tmpdir(),'petrans-build-ignore-'));

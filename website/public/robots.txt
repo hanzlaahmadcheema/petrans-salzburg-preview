@@ -4,35 +4,20 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /account.html
+Disallow: /de/account.html
 Disallow: /card-preview.html
 Disallow: /logo.html
 Disallow: /visiting-card.html
 Disallow: /booking/confirmation.html
 Disallow: /booking/review.html
 Disallow: /booking/details.html
-
-User-agent: OAI-SearchBot
-Allow: /
-Disallow: /api/
-
-User-agent: ChatGPT-User
-Allow: /
-Disallow: /api/
-
-User-agent: PerplexityBot
-Allow: /
-Disallow: /api/
-
-User-agent: Perplexity-User
-Allow: /
-Disallow: /api/
-
-User-agent: Claude-SearchBot
-Allow: /
-Disallow: /api/
-
-User-agent: Claude-User
-Allow: /
-Disallow: /api/
+Disallow: /booking/vehicle.html
+Disallow: /booking/place.html
+Disallow: /de/booking/confirmation.html
+Disallow: /de/booking/review.html
+Disallow: /de/booking/details.html
+Disallow: /de/booking/vehicle.html
+Disallow: /de/booking/place.html
 
 Sitemap: https://petranstaxisalzburg.com/sitemap.xml
