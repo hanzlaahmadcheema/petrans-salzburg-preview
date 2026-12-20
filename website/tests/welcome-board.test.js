@@ -45,7 +45,7 @@ test('airport board links bind one booking and expire after pickup',()=>{
     assert.match(html,/format=print/);
     assert.match(html,/Pickup details/);
     for(const control of ['Edit name','Decrease name size','Increase name size','Light theme',
-      'Landscape','Print','Trip info','Download PNG','Print-quality PNG'])assert.match(html,new RegExp(control));
+      'Landscape','Print','Trip info','Home','Contact PETRANS','Download PNG','Print-quality PNG'])assert.match(html,new RegExp(control));
     assert.match(html,/screen\.orientation\.lock/);
     assert.match(html,/downloadEdited/);
     const inline=html.match(/<script nonce="syntheticNonce">([\s\S]*?)<\/script>/)?.[1];
