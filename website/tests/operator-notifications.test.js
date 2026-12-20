@@ -28,6 +28,9 @@ test('customer and owner templates contain confirmed fare, operational actions a
   assert.match(owner.whatsAppText,/CONTROLLED TEST/);
   assert.match(owner.whatsAppText,/flightradar24\.com\/data\/flights\/os915/);
   assert.equal(owner.recipientEmail,'info@petranstaxisalzburg.com');
+  assert.match(owner.html,/name="viewport"/);
+  assert.doesNotMatch(owner.html,/width:38%|max-width:620px/);
+  assert.match(owner.html,/display:block;padding:15px 12px/);
   const german=content.buildCustomerEmail({...booking,customer:{...booking.customer,preferredLanguage:'de'}});
   assert.match(german.subject,/bestätigt/i);
   assert.match(german.text,/Barzahlung beim Fahrer/);

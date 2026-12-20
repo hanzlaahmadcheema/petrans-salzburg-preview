@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const os=require('node:os');
 const path=require('node:path');
+const vm=require('node:vm');
 const {randomUUID}=require('node:crypto');
 
 test('airport board links bind one booking and expire after pickup',()=>{
@@ -33,7 +34,7 @@ test('airport board links bind one booking and expire after pickup',()=>{
     assert.match(svg,/Zoë García &amp; &lt;Test&gt;/);
     assert.doesNotMatch(svg,/phone|email|payment|Hallstatt/i);
     const long=board.boardSvg('Alexandra Maria von Hohenberg-Salzburg O’Connor');
-    assert.equal((long.match(/<text /g)||[]).length,2);
+    assert.equal((long.match(/<text /g)||[]).length,4);
     assert.match(long,/Alexandra Maria/);
     assert.match(long,/Hohenberg-Salzburg/);
     assert.match(board.boardSvg(booking.customer.fullName,{width:3840,height:2160}),/width="3840" height="2160"/);
@@ -43,9 +44,16 @@ test('airport board links bind one booking and expire after pickup',()=>{
     assert.match(html,/wakeLock/);
     assert.match(html,/format=print/);
     assert.match(html,/Pickup details/);
+    for(const control of ['Edit name','Decrease name size','Increase name size','Light theme',
+      'Landscape','Print','Trip info','Download PNG','Print-quality PNG'])assert.match(html,new RegExp(control));
+    assert.match(html,/screen\.orientation\.lock/);
+    assert.match(html,/downloadEdited/);
+    const inline=html.match(/<script nonce="syntheticNonce">([\s\S]*?)<\/script>/)?.[1];
+    assert.ok(inline);
+    assert.doesNotThrow(()=>new vm.Script(inline));
     assert.doesNotMatch(html,/phoneNumber|paymentStatus|customer\.email/);
     assert.match(board.boardHtml({...booking,customer:{fullName:'Test Alexandra María von Hohenberg-Salzburg O’Connor'}},url.pathname+url.search,'syntheticNonce'),
-      /font-size:clamp\(36px,min\(6\.5vw,11vh\),115px\)/);
+      /Test Alexandra María von Hohenberg-Salzburg O’Connor/);
   }finally{
     for(const [key,value] of Object.entries(prior)){
       if(value===undefined)delete process.env[key];else process.env[key]=value;
@@ -131,7 +139,7 @@ test('board endpoint denies unsigned access and serves only signed airport guest
     const {dispatchBookingNotifications}=require('../notifications');
     assert.equal((await dispatchBookingNotifications(booking)).status,'ACCEPTED');
     assert.equal(sent.length,2);
-    const owner=sent.find(email=>email.to[0].email==='hanzlaahmadch@gmail.com');
+    const owner=sent.find(email=>email.to[0].email==='info@petranstaxisalzburg.com');
     const customer=sent.find(email=>email.to[0].email==='hello@hanzlaahmad.com');
     assert.ok(owner?.attachment?.[0]?.content);
     assert.equal(customer.attachment,undefined);

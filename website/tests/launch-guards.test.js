@@ -1261,7 +1261,7 @@ test('booking and payment guards with signed local fixtures', async t => {
       for (const key of ['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','NOTIFICATIONS_LIVE_MODE','VERCEL_ENV','PETRANS_LIVE_MODE']) delete process.env[key];
     }
   });
-  await t.test('controlled Preview notifies approved test inboxes without a name marker and never resends accepted channels',async()=>{
+  await t.test('controlled Preview sends customer and official owner mail separately without resending accepted channels',async()=>{
     const {dispatchBookingNotifications}=require('../notifications');
     const originalFetch=global.fetch;
     const keys=['BREVO_API_KEY','BREVO_SANDBOX_MODE','NOTIFICATIONS_ENABLED','NOTIFICATIONS_CONTROLLED_TEST','VERCEL_ENV'];
@@ -1277,9 +1277,9 @@ test('booking and payment guards with signed local fixtures', async t => {
       const accepted=await dispatchBookingNotifications(fresh);
       assert.equal(accepted.status,'ACCEPTED');
       assert.ok(sent.every(item=>item.subject.startsWith('[TEST] ')));
-      assert.match(sent.find(item=>item.to[0].email==='hanzlaahmadch@gmail.com').textContent,/DO NOT DISPATCH/);
+      assert.match(sent.find(item=>item.to[0].email==='info@petranstaxisalzburg.com').textContent,/DO NOT DISPATCH/);
       assert.deepEqual(sent.map(item=>item.to[0].email).sort(),
-        ['hanzlaahmadch@gmail.com','hello@hanzlaahmad.com']);
+        ['hello@hanzlaahmad.com','info@petranstaxisalzburg.com']);
       assert.equal((await dispatchBookingNotifications(await records.find(fresh.reference))).status,'ACCEPTED');
       assert.equal(sent.length,2);
       const excluded=await records.insert({...record,id:randomUUID(),customer:{...record.customer,

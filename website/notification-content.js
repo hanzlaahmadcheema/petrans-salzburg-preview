@@ -50,34 +50,36 @@ function status(booking,de){
 }
 function row(title,value){
   if(value===null||value===undefined||value==='')return '';
-  return `<tr><td style="padding:10px 0;border-bottom:1px solid #e8ebef;color:#526075;font-size:13px;vertical-align:top;width:38%">${e(title)}</td><td style="padding:10px 0;border-bottom:1px solid #e8ebef;color:#152039;font-size:14px;font-weight:600;vertical-align:top;overflow-wrap:anywhere">${e(value)}</td></tr>`;
+  return `<tr><td style="padding:11px 0;border-bottom:1px solid #e8ebef;vertical-align:top;word-break:break-word">
+  <span style="display:block;color:#526075;font-size:12px;line-height:1.4">${e(title)}</span>
+  <strong style="display:block;margin-top:3px;color:#152039;font-size:15px;line-height:1.45;font-weight:600;word-break:break-word">${e(value)}</strong></td></tr>`;
 }
 function button(text,url){
   if(!url)return '';
-  return `<a href="${e(url)}" style="display:inline-block;margin:0 8px 10px 0;padding:12px 16px;border-radius:6px;background:#10203b;color:#fff;text-decoration:none;font-size:14px;font-weight:700">${e(text)}</a>`;
+  return `<p style="margin:0 0 9px"><a href="${e(url)}" style="display:block;padding:15px 12px;border-radius:5px;background:#10203b;color:#fff;text-align:center;text-decoration:none;font-size:15px;line-height:1.3;font-weight:700;word-break:break-word">${e(text)}</a></p>`;
 }
 function shell({de,eyebrow,title,lead,reference,rows,actions='',footnote='',testMode=false}){
   const html=`<!doctype html><html lang="${de?'de':'en'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(title)} | PETRANS</title></head>
 <body style="margin:0;background:#edf0f3;color:#152039;font-family:Arial,Helvetica,sans-serif">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#edf0f3"><tr><td align="center" style="padding:20px 12px 32px">
-<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:620px;background:#fff">
-<tr><td style="background:#0b1425;padding:22px 26px;border-bottom:4px solid #c5a059">
-<img src="${e(logoUrl())}" alt="PETRANS" width="68" height="68" style="display:inline-block;vertical-align:middle;max-width:68px;height:auto">
-<span style="display:inline-block;vertical-align:middle;margin-left:12px;color:#fff;font:700 21px Georgia,serif;letter-spacing:2px">PETRANS</span>
-<div style="color:#d4bd88;font-size:11px;letter-spacing:1px;margin-top:8px">TAXI &amp; TOUR SALZBURG</div></td></tr>
-<tr><td style="padding:27px 26px 10px">
-${testMode?'<p style="margin:0 0 16px;padding:9px;background:#fff2d9;color:#6e4300;font-weight:700;font-size:12px">CONTROLLED TEST BOOKING — DO NOT DISPATCH</p>':''}
-<p style="margin:0;color:#8c6a31;font-size:12px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase">${e(eyebrow)}</p>
-<h1 style="margin:8px 0 12px;font:700 28px/1.2 Arial,Helvetica,sans-serif;color:#10203b">${e(title)}</h1>
-<p style="margin:0 0 18px;color:#34435a;font-size:15px;line-height:1.55">${e(lead)}</p>
-<p style="margin:0;padding:13px 15px;background:#f2f5f8;border-left:4px solid #c5a059;font-size:14px">
-${de?'Buchungsreferenz':'Booking reference'} <strong style="font-size:17px;color:#10203b">${e(reference)}</strong></p></td></tr>
-<tr><td style="padding:8px 26px 4px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${rows.map(([a,b])=>row(a,b)).join('')}</table></td></tr>
-${actions?`<tr><td style="padding:17px 26px 5px"><p style="margin:0 0 13px;color:#526075;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:1px">${de?'Aktionen':'Actions'}</p>${actions}</td></tr>`:''}
-${footnote?`<tr><td style="padding:12px 26px 25px;color:#526075;font-size:13px;line-height:1.5">${e(footnote)}</td></tr>`:''}
-<tr><td style="background:#0b1425;padding:22px 26px;color:#c9d0dc;font-size:12px;line-height:1.6">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background:#edf0f3"><tr><td align="center" style="padding:8px 8px 20px">
+<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="max-width:560px;background:#fff">
+<tr><td style="background:#0b1425;padding:16px 18px;border-bottom:3px solid #c5a059">
+<img src="${e(logoUrl())}" alt="PETRANS" width="48" height="48" style="display:inline-block;vertical-align:middle;width:48px;height:auto">
+<span style="display:inline-block;vertical-align:middle;margin-left:9px;color:#fff;font:700 19px Georgia,serif;letter-spacing:1px">PETRANS</span>
+<div style="color:#d4bd88;font-size:10px;letter-spacing:1px;margin-top:5px">TAXI &amp; TOUR SALZBURG</div></td></tr>
+<tr><td style="padding:21px 18px 7px">
+${testMode?'<p style="margin:0 0 15px;padding:9px;background:#fff2d9;color:#6e4300;font-weight:700;font-size:12px;line-height:1.4">CONTROLLED TEST BOOKING — DO NOT DISPATCH</p>':''}
+<p style="margin:0;color:#8c6a31;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase">${e(eyebrow)}</p>
+<h1 style="margin:7px 0 10px;font:700 25px/1.2 Arial,Helvetica,sans-serif;color:#10203b">${e(title)}</h1>
+<p style="margin:0 0 16px;color:#34435a;font-size:15px;line-height:1.5">${e(lead)}</p>
+<p style="margin:0;padding:12px;background:#f2f5f8;border-left:3px solid #c5a059;font-size:13px;line-height:1.5;word-break:break-word">
+${de?'Buchungsreferenz':'Booking reference'}<br><strong style="font-size:17px;color:#10203b">${e(reference)}</strong></p></td></tr>
+<tr><td style="padding:4px 18px"><table role="presentation" cellpadding="0" cellspacing="0" width="100%">${rows.map(([a,b])=>row(a,b)).join('')}</table></td></tr>
+${actions?`<tr><td style="padding:16px 18px 5px"><p style="margin:0 0 12px;color:#526075;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px">${de?'Aktionen':'Actions'}</p>${actions}</td></tr>`:''}
+${footnote?`<tr><td style="padding:9px 18px 20px;color:#526075;font-size:13px;line-height:1.5;word-break:break-word">${e(footnote)}</td></tr>`:''}
+<tr><td style="background:#0b1425;padding:18px;color:#c9d0dc;font-size:12px;line-height:1.6;word-break:break-word">
 <strong style="color:#d4bd88">PETRANS Taxi &amp; Tour Salzburg</strong><br>
-<a href="tel:+436601640064" style="color:#fff">+43 660 1640064</a> ·
+<a href="tel:+436601640064" style="color:#fff">+43 660 1640064</a><br>
 <a href="mailto:info@petranstaxisalzburg.com" style="color:#fff">info@petranstaxisalzburg.com</a><br>
 ${de?'Private Fahrten und Touren in Salzburg':'Private transfers and tours in Salzburg'}</td></tr>
 </table></td></tr></table></body></html>`;

@@ -90,7 +90,7 @@ async function dispatchBookingNotifications(booking,eventType='request') {
   const channels={customerEmail:{to:booking.customer?.email,subject:customerEmail.subject,
     dispatched:false,previewText:customerEmail.text.substring(0,250)}};
   if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,
-    toEmail:controlledBooking?approved[1]:ownerAlert.recipientEmail,
+    toEmail:ownerAlert.recipientEmail,
     subject:ownerAlert.subject,whatsAppManifest:ownerAlert.whatsAppText,dispatched:false};
   if(ownerAlert && agentInbox.enabled() && (!controlledMode || controlledBooking))
     channels.agentInbox={subject:ownerAlert.subject,dispatched:false};
