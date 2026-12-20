@@ -121,6 +121,10 @@ async function runAll() {
     assert.match(deHome, /Mercedes-Benz &amp; Renault Flotte/);
     assert.doesNotMatch(enHome, /Exclusively Mercedes-Benz Fleet/);
     assert.doesNotMatch(deHome, /Exklusive Mercedes-Benz Flotte/);
+    assert.match(enHome, /Flight Number Checked Manually/);
+    assert.match(deHome, /Flugnummer wird manuell geprüft/);
+    assert.doesNotMatch(enHome, /Active Live Tracking/);
+    assert.doesNotMatch(deHome, /Aktive Live-Flugverfolgung|Flugzeit-Synchronisation in Echtzeit/);
   });
 
   // -------------------------------------------------------------
