@@ -114,6 +114,15 @@ async function runAll() {
     });
   }
 
+  runTest('Homepage fleet descriptions include the approved Renault vehicle', () => {
+    const enHome = fs.readFileSync(path.join(__dirname, '../public/index.html'), 'utf8');
+    const deHome = fs.readFileSync(path.join(__dirname, '../public/de/index.html'), 'utf8');
+    assert.match(enHome, /Mercedes-Benz &amp; Renault Fleet/);
+    assert.match(deHome, /Mercedes-Benz &amp; Renault Flotte/);
+    assert.doesNotMatch(enHome, /Exclusively Mercedes-Benz Fleet/);
+    assert.doesNotMatch(deHome, /Exklusive Mercedes-Benz Flotte/);
+  });
+
   // -------------------------------------------------------------
   // SUITE 2: SEO, Metadata & Schema.org Structured Data
   // -------------------------------------------------------------
