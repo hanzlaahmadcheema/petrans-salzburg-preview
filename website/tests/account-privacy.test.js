@@ -45,7 +45,7 @@ test('verified account autofill preserves manual edits, separates accounts, and 
   context.applyVerifiedProfile({id:b,fullName:'Second Customer',email:'second@example.com'});
   assert.equal(node('cust-name').value,'Second Customer');assert.equal(node('cust-email').value,'second@example.com');
   assert.equal(appState.serviceType,'ONE_WAY');
-  context.startCheckoutGoogle();assert.deepEqual(navigations,['/account.html']);
+  context.startCheckoutGoogle();assert.deepEqual(navigations,['/account.html?checkout=1']);
   assert.equal(JSON.parse(tab.getItem('petrans-account-checkout-return')).path,'/booking.html');
   appState.currentStep=1;await context.resumeCheckoutAfterAuth();
   assert.deepEqual(steps,['saved',2,3]);assert.equal(tab.getItem('petrans-account-checkout-return'),null);
