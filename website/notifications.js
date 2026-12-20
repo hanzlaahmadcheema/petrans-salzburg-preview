@@ -42,6 +42,12 @@ function saveOutbox(outbox) {
 }
 
 const {buildCustomerEmail,buildOwnerAlert,buildLifecycleEmail}=require('./notification-content');
+const CONTROLLED_TEST_CUSTOMER_RECIPIENTS = Object.freeze([
+  'hello@hanzlaahmad.com',
+  'hanzlaahmadch@gmail.com'
+]);
+const CONTROLLED_TEST_OWNER_RECIPIENT = 'hello@hanzlaahmad.com';
+
 function liveModeEnabled() {
   return process.env.PETRANS_LIVE_MODE === 'true' &&
     (process.env.VERCEL_ENV || process.env.NODE_ENV) === 'production';
@@ -58,6 +64,30 @@ function notificationDeliveryEnabled() {
     process.env.NOTIFICATIONS_LIVE_MODE === 'true' &&
     process.env.BREVO_SANDBOX_MODE !== 'true';
   return process.env.NOTIFICATIONS_ENABLED === 'true' && (sandboxMode || productionMode || controlledMode);
+}
+
+function isControlledPreview() {
+  return process.env.VERCEL_ENV === 'preview' &&
+    process.env.NOTIFICATIONS_CONTROLLED_TEST === 'true';
+}
+
+function getOwnerEmailRecipient(ownerAlert) {
+  return isControlledPreview() ? CONTROLLED_TEST_OWNER_RECIPIENT : ownerAlert.recipientEmail;
+}
+
+function previewDiagnostics() {
+  const controlledPreview = isControlledPreview();
+  const ownerEmailRecipient = getOwnerEmailRecipient({recipientEmail:'info@petranstaxisalzburg.com'});
+  return {
+    deliveryEnabled: notificationDeliveryEnabled(),
+    controlledPreview,
+    brevoConfigured: Boolean(process.env.BREVO_API_KEY?.trim()),
+    brevoSandboxMode: process.env.BREVO_SANDBOX_MODE === 'true',
+    customerTestRecipientAllowlist: controlledPreview ? 'enforced' : 'not-enforced',
+    ownerEmailRecipient,
+    ownerEmailRecipientInControlledAllowlist: controlledPreview &&
+      CONTROLLED_TEST_CUSTOMER_RECIPIENTS.includes(ownerEmailRecipient)
+  };
 }
 
 const NOTIFICATION_EVENTS=new Set(['request','payment_confirmed','owner_accepted','owner_cancelled']);
@@ -82,15 +112,14 @@ async function persistAcceptedChannel(records,reference,leaseToken,channel,entry
 
 async function dispatchBookingNotifications(booking,eventType='request') {
   if(!NOTIFICATION_EVENTS.has(eventType))throw Error('Unsupported notification event');
-  const controlledMode=process.env.VERCEL_ENV==='preview' && process.env.NOTIFICATIONS_CONTROLLED_TEST==='true';
-  const approved=['hello@hanzlaahmad.com','hanzlaahmadch@gmail.com'];
-  const controlledBooking=controlledMode && approved.includes(booking.customer?.email?.toLowerCase());
+  const controlledMode=isControlledPreview();
+  const controlledBooking=controlledMode && CONTROLLED_TEST_CUSTOMER_RECIPIENTS.includes(booking.customer?.email?.toLowerCase());
   const customerEmail=eventType==='request'?buildCustomerEmail(booking):buildLifecycleEmail(booking,eventType);
   const ownerAlert=eventType==='request'?buildOwnerAlert(booking):null;
   const channels={customerEmail:{to:booking.customer?.email,subject:customerEmail.subject,
     dispatched:false,previewText:customerEmail.text.substring(0,250)}};
   if(ownerAlert)channels.ownerAlert={toPhone:ownerAlert.recipientPhone,
-    toEmail:ownerAlert.recipientEmail,
+    toEmail:getOwnerEmailRecipient(ownerAlert),
     subject:ownerAlert.subject,whatsAppManifest:ownerAlert.whatsAppText,dispatched:false};
   if(ownerAlert && agentInbox.enabled() && (!controlledMode || controlledBooking))
     channels.agentInbox={subject:ownerAlert.subject,dispatched:false};
@@ -242,6 +271,8 @@ async function dispatchPendingNotifications(booking){
 module.exports = {
   liveModeEnabled,
   notificationDeliveryEnabled,
+  getOwnerEmailRecipient,
+  previewDiagnostics,
   buildCustomerEmail,
   buildOwnerAlert,
   buildLifecycleEmail,

@@ -82,6 +82,37 @@ function ownerOnly(req, res, next) {
 
 app.use('/api/customers', ownerOnly);
 app.get(['/api/bookings','/api/notifications'], ownerOnly);
+app.get('/api/owner/preview-diagnostics', ownerOnly, (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (process.env.VERCEL_ENV !== 'preview') return res.sendStatus(404);
+
+  let databaseProjectRef = null;
+  try {
+    const hostname = new URL(process.env.SUPABASE_URL).hostname;
+    const match = /^([a-z0-9]+)\.supabase\.co$/i.exec(hostname);
+    if (match) databaseProjectRef = match[1].toLowerCase();
+  } catch {}
+
+  const notificationStatus = require('./notifications').previewDiagnostics();
+  const inbox = require('./agent-inbox-client');
+  const inboxTransportConfigured = Boolean(
+    (process.env.AGENT_INBOX_URL && process.env.AGENT_INBOX_API_KEY?.length >= 32) ||
+    (process.env.WHATSAPP_API_KEY && /^\d{1,20}$/.test(process.env.WHATSAPP_USER_ID || ''))
+  );
+  res.json({
+    environment: 'preview',
+    bookingStore: process.env.PETRANS_BOOKING_STORE === 'supabase' ? 'supabase' : 'legacy',
+    databaseProjectRef,
+    stripeMode: getStripeMode(),
+    stripeWebhookConfigured: Boolean(process.env.STRIPE_WEBHOOK_SECRET?.trim()),
+    notifications: notificationStatus,
+    agentInbox: {
+      enabled: inbox.enabled(),
+      transportConfigured: inboxTransportConfigured,
+      recipientVerified: false
+    }
+  });
+});
 app.all('/stripe-test-checkout.html', (req, res) => res.sendStatus(410));
 app.all('/api/stripe/confirm-test-payment', express.json({ limit: '32kb' }), (req, res) => res.sendStatus(410));
 
